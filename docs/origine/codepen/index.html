@@ -1,0 +1,69 @@
+<main class="atelier">
+  <header class="entete">
+    <h1>À neuf <span>!</span></h1>
+    <div class="entete-actions">
+      <button id="son" type="button" aria-label="Bruitages" aria-pressed="true">Son ✓</button>
+      <div class="bourse"><span aria-hidden="true">✦</span> <strong id="solde">0</strong> pièces</div>
+    </div>
+  </header>
+
+  <section id="jeu" aria-label="Commande en cours">
+    <div class="commande">
+      <div>
+        <p id="numero" class="surtitre"></p>
+        <h2 id="client"></h2>
+      </div>
+      <div class="jauge">
+        <label for="proprete">Propreté <strong id="pourcentage"></strong></label>
+        <progress id="proprete" max="100" value="0"></progress>
+      </div>
+    </div>
+
+    <ol id="etapes" aria-label="Ordre de nettoyage conseillé"></ol>
+    <nav id="objets" aria-label="Objets de la commande"></nav>
+
+    <div class="plateau">
+      <canvas id="surface" tabindex="0" role="application"
+        aria-label="Surface de nettoyage" aria-describedby="instruction">
+        Cette surface nécessite Canvas 2D.
+      </canvas>
+      <span class="etiquette" id="nom-objet"></span>
+    </div>
+
+    <p id="instruction" class="aide">Glisse sur l’objet. Au clavier, utilise les flèches et Espace.</p>
+    <p id="indice" role="status"></p>
+
+    <div id="outils" role="group" aria-label="Outils de nettoyage"></div>
+    <div class="actions">
+      <button id="magasin-jeu" type="button">Magasin</button>
+      <button id="livrer" type="button" class="primaire">Livrer la commande</button>
+    </div>
+  </section>
+
+  <section id="resultat" class="carte" hidden aria-labelledby="titre-resultat">
+    <h2 id="titre-resultat" tabindex="-1">Bilan de la commande</h2>
+    <p id="satisfaction"></p>
+    <div id="bilan"></div>
+    <p id="recompense"></p>
+    <div class="actions">
+      <button id="ouvrir-magasin" type="button">Magasin</button>
+      <button id="suivante" type="button" class="primaire">Commande suivante</button>
+    </div>
+  </section>
+
+  <section id="magasin" class="carte" hidden aria-labelledby="titre-magasin">
+    <h2 id="titre-magasin" tabindex="-1">Magasin</h2>
+    <p id="message-magasin" role="status"></p>
+    <div id="articles"></div>
+    <button id="fermer-magasin" type="button" class="primaire">Retour</button>
+  </section>
+</main>
+
+<dialog id="confirmation" aria-labelledby="titre-confirmation">
+  <h2 id="titre-confirmation">Livrer maintenant ?</h2>
+  <ul id="problemes"></ul>
+  <div class="actions">
+    <button id="reprendre" type="button" autofocus>Reprendre</button>
+    <button id="confirmer" type="button" class="primaire">Livrer quand même</button>
+  </div>
+</dialog>

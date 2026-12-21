@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>icônes</title><body><script type="module">
+// Génère les icônes de l'appli (canard brillant sur fond noyer). Lancé par tools/icones.py.
+import { objetSeul } from "../src/presentation/rendu/etabli.js";
+function icone(taille, { marge = .1, fond = true, rond = false } = {}) {
+  const c = document.createElement("canvas"); c.width = c.height = taille;
+  const g = c.getContext("2d");
+  if (fond) {
+    const gr = g.createRadialGradient(taille * .4, taille * .3, taille * .05, taille / 2, taille / 2, taille * .75);
+    gr.addColorStop(0, "#6a4a30"); gr.addColorStop(1, "#24170e");
+    g.fillStyle = gr;
+    if (rond) { g.beginPath(); g.arc(taille / 2, taille / 2, taille / 2, 0, Math.PI * 2); g.fill(); g.clip(); }
+    else g.fillRect(0, 0, taille, taille);
+  }
+  const s = taille * (1 - 2 * marge);
+  // le canard occupe x 50..360, y 50..260 de son repère 400×300
+  const sx = s / 310;
+  g.save();
+  g.translate(taille / 2 - 205 * sx, taille / 2 - 158 * sx);
+  g.drawImage(objetSeul("canard"), 0, 0, 400 * sx, 300 * sx);
+  g.restore();
+  // étincelle
+  const e = (x, y, r) => { g.save(); g.translate(x, y); g.fillStyle = "#fffbe0"; g.beginPath();
+    g.moveTo(0, -r); g.quadraticCurveTo(0, 0, r, 0); g.quadraticCurveTo(0, 0, 0, r); g.quadraticCurveTo(0, 0, -r, 0); g.quadraticCurveTo(0, 0, 0, -r); g.fill(); g.restore(); };
+  e(taille * (.5 + .3 * (1 - 2 * marge)), taille * (.5 - .3 * (1 - 2 * marge)), taille * .09 * (1 - 2 * marge));
+  e(taille * (.5 + .14 * (1 - 2 * marge)), taille * (.5 - .4 * (1 - 2 * marge)), taille * .045 * (1 - 2 * marge));
+  return c.toDataURL("image/png");
+}
+window.ICONES = {
+  "icons/icon-192.png": icone(192),
+  "icons/icon-512.png": icone(512),
+  "icons/icon-maskable-512.png": icone(512, { marge: .2 }),
+};
+const res = { ldpi: 36, mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+for (const [d, t] of Object.entries(res)) {
+  ICONES[`android-res/res/mipmap-${d}/ic_launcher.png`] = icone(t);
+  ICONES[`android-res/res/mipmap-${d}/ic_launcher_round.png`] = icone(t, { rond: true });
+  ICONES[`android-res/res/mipmap-${d}/ic_launcher_foreground.png`] = icone(Math.round(t * 2.25), { fond: false, marge: .12 });
+}
+ICONES["android-res/res/drawable-nodpi/splash_logo.png"] = icone(288, { fond: false, marge: .08 });
+document.title = "pret";
+</script>

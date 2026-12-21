@@ -1,0 +1,107 @@
+// État d'une partie et règles de progression : commandes, livraison, pièces, magasin, collection.
+import { OUTILS, MATERIEL, article } from "./outils.js";
+import { commande, graineObjet } from "./commandes.js";
+import { creerSurface, mesurer } from "./surface.js";
+import { OBJETS } from "./objets.js";
+
+export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite: "auto" };
+
+export function creerObjets(numero) {
+  const c = commande(numero);
+  return c.objets.map((id, index) => creerSurface(id, graineObjet(numero, index), !c.guidee));
+}
+
+export function nouvellePartie() {
+  return {
+    numero: 0, solde: 0, actif: 0, livree: false,
+    possedes: Object.fromEntries(OUTILS.map(o => [o, [0]])),
+    equipes: Object.fromEntries(OUTILS.map(o => [o, 0])),
+    objets: creerObjets(0),
+    collection: {},
+    tutoriel: { fini: false },
+    reglages: { ...REGLAGES_DEFAUT },
+    stats: { livrees: 0, acceptees: 0, pieces: 0 },
+    bilan: null
+  };
+}
+
+export const commandeEnCours = etat => commande(etat.numero);
+export const objetActif = etat => etat.objets[etat.actif];
+export const articleEquipe = (etat, outil) => article(outil, etat.equipes[outil]);
+
+export function etoilesPour(satisfaction, accepte) {
+  if (!accepte) return 0;
+  return satisfaction >= 98 ? 3 : satisfaction >= 94 ? 2 : 1;
+}
+
+export function evaluerCommande(etat) {
+  const c = commandeEnCours(etat);
+  const objets = etat.objets.map(mesurer);
+  const satisfaction = Math.round(objets.reduce((t, o) => t + o.note, 0) / objets.length);
+  const accepte = satisfaction >= 88 && objets.every(o => o.admissible);
+  // Prime du prototype : 4 pièces si tout est fini dans l'ordre conseillé.
+  const prime = accepte && objets.every((o, i) => o.fini && etat.objets[i].ordre) ? 4 : 0;
+  const etoiles = etoilesPour(satisfaction, accepte);
+  const pourboire = etoiles === 3 ? Math.max(2, Math.round(c.prix * .15)) : 0;
+  const pieces = accepte ? c.prix + prime + pourboire : 0;
+  return { objets, satisfaction, accepte, prime, pourboire, etoiles, pieces, prix: c.prix, client: c.client };
+}
+
+export function livrer(etat) {
+  if (etat.livree) return null;
+  const evaluation = evaluerCommande(etat);
+  etat.livree = true;
+  etat.solde += evaluation.pieces;
+  etat.stats.livrees++;
+  etat.stats.pieces += evaluation.pieces;
+  if (evaluation.accepte) {
+    etat.stats.acceptees++;
+    etat.objets.forEach((s, i) => {
+      const fiche = etat.collection[s.id] ?? { restaurations: 0, meilleure: 0 };
+      fiche.restaurations++;
+      fiche.meilleure = Math.max(fiche.meilleure, evaluation.objets[i].note);
+      etat.collection[s.id] = fiche;
+    });
+  }
+  etat.bilan = {
+    numero: etat.numero, client: evaluation.client, satisfaction: evaluation.satisfaction,
+    accepte: evaluation.accepte, etoiles: evaluation.etoiles, pieces: evaluation.pieces,
+    prime: evaluation.prime, pourboire: evaluation.pourboire,
+    objets: evaluation.objets.map((m, i) => ({ id: etat.objets[i].id, note: m.note, problemes: m.problemes, admissible: m.admissible }))
+  };
+  return evaluation;
+}
+
+export function commandeSuivante(etat) {
+  if (!etat.livree) return false;
+  etat.numero++;
+  etat.objets = creerObjets(etat.numero);
+  etat.actif = 0;
+  etat.livree = false;
+  return true;
+}
+
+// Magasin : pas de double achat, rééquipement libre du matériel possédé.
+export function etatArticle(etat, outil, index) {
+  const a = MATERIEL[outil][index];
+  const possede = etat.possedes[outil].includes(index);
+  const equipe = etat.equipes[outil] === index;
+  return { article: a, possede, equipe, abordable: possede || etat.solde >= a.prix };
+}
+
+export function acheterOuEquiper(etat, outil, index) {
+  const a = MATERIEL[outil]?.[index];
+  if (!a) return { ok: false, raison: "inconnu" };
+  if (etat.equipes[outil] === index) return { ok: false, raison: "deja-equipe" };
+  const possede = etat.possedes[outil].includes(index);
+  if (!possede) {
+    if (etat.solde < a.prix) return { ok: false, raison: "solde" };
+    etat.solde -= a.prix;
+    etat.possedes[outil].push(index);
+    etat.possedes[outil].sort((x, y) => x - y);
+  }
+  etat.equipes[outil] = index;
+  return { ok: true, achat: !possede, article: a };
+}
+
+export const objetsCollection = () => Object.keys(OBJETS);

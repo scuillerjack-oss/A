@@ -1,0 +1,95 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { nouvellePartie, evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle } from "../src/domain/partie.js";
+import { commande, GUIDEES, disponibles } from "../src/domain/commandes.js";
+import { OBJETS, IDS_OBJETS } from "../src/domain/objets.js";
+import { MATERIEL, OUTILS } from "../src/domain/outils.js";
+import { nettoyer } from "./helpers/robot.js";
+
+const toutNettoyer = etat => etat.objets.forEach(s => nettoyer(s, etat.equipes));
+
+test("les premières commandes sont guidées et courtes (1 objet puis 2)", () => {
+  assert.equal(commande(0).objets.length, 1);
+  assert.ok(commande(0).tutoriel);
+  assert.ok(GUIDEES.slice(0, 4).every(c => c.objets.length === 1));
+  assert.ok(GUIDEES.some(c => c.objets.length === 2));
+});
+
+test("les commandes générées sont reproductibles, sans doublon et n'utilisent que des objets débloqués", () => {
+  for (let n = GUIDEES.length; n < 200; n++) {
+    const c = commande(n);
+    assert.deepEqual(c, commande(n));
+    assert.equal(new Set(c.objets).size, c.objets.length);
+    assert.ok(c.objets.every(id => OBJETS[id].debloque <= n));
+    assert.ok(c.prix > 0);
+  }
+  assert.equal(disponibles(500).length, IDS_OBJETS.length);
+});
+
+test("chaque objet du catalogue apparaît dans les 40 premières commandes", () => {
+  const vus = new Set();
+  for (let n = 0; n < 40; n++) commande(n).objets.forEach(id => vus.add(id));
+  assert.deepEqual([...vus].sort(), [...IDS_OBJETS].sort());
+});
+
+test("commande nettoyée à fond : acceptée, payée, collection mise à jour, puis commande suivante", () => {
+  const etat = nouvellePartie();
+  toutNettoyer(etat);
+  const ev = livrer(etat);
+  assert.ok(ev.accepte);
+  assert.ok(ev.etoiles >= 1);
+  assert.equal(etat.solde, ev.pieces);
+  assert.ok(ev.pieces >= commande(0).prix);
+  assert.equal(etat.collection.paillasson.restaurations, 1);
+  assert.equal(livrer(etat), null, "pas de double livraison");
+  assert.ok(commandeSuivante(etat));
+  assert.equal(etat.numero, 1);
+  assert.equal(etat.livree, false);
+});
+
+test("commande bâclée : refusée, 0 pièce", () => {
+  const etat = nouvellePartie();
+  const ev = livrer(etat);
+  assert.equal(ev.accepte, false);
+  assert.equal(etat.solde, 0);
+});
+
+test("magasin : 3 paliers par outil, prix croissants, pas de double achat, rééquipement libre", () => {
+  for (const o of OUTILS) {
+    assert.equal(MATERIEL[o].length, 3);
+    assert.ok(MATERIEL[o][0].prix === 0 && MATERIEL[o][1].prix < MATERIEL[o][2].prix);
+    assert.ok(MATERIEL[o][0].rayon < MATERIEL[o][1].rayon && MATERIEL[o][1].rayon < MATERIEL[o][2].rayon);
+  }
+  const etat = nouvellePartie();
+  assert.equal(acheterOuEquiper(etat, "frotter", 1).raison, "solde");
+  etat.solde = 100;
+  assert.ok(acheterOuEquiper(etat, "frotter", 1).achat);
+  assert.equal(etat.solde, 100 - MATERIEL.frotter[1].prix);
+  assert.equal(acheterOuEquiper(etat, "frotter", 1).raison, "deja-equipe");
+  const r = acheterOuEquiper(etat, "frotter", 0);
+  assert.ok(r.ok && !r.achat);
+  const r2 = acheterOuEquiper(etat, "frotter", 1);
+  assert.ok(r2.ok && !r2.achat, "rééquiper ne recoûte rien");
+  assert.equal(etat.solde, 100 - MATERIEL.frotter[1].prix);
+  assert.deepEqual(etat.possedes.frotter, [0, 1]);
+  assert.ok(etatArticle(etat, "frotter", 1).equipe);
+});
+
+test("économie : le premier achat Pro arrive vite, tout l'Expert demande une vraie progression", () => {
+  const etat = nouvellePartie();
+  let premierAchat = null, toutExpert = null;
+  for (let n = 0; n < 150 && toutExpert === null; n++) {
+    toutNettoyer(etat);
+    livrer(etat);
+    for (const o of OUTILS) for (const i of [1, 2]) {
+      if (!etat.possedes[o].includes(i) && etat.solde >= MATERIEL[o][i].prix) {
+        acheterOuEquiper(etat, o, i);
+        premierAchat ??= n + 1;
+      }
+    }
+    if (OUTILS.every(o => etat.possedes[o].includes(2))) toutExpert = n + 1;
+    commandeSuivante(etat);
+  }
+  assert.ok(premierAchat <= 3, `premier achat après ${premierAchat} commandes`);
+  assert.ok(toutExpert >= 15 && toutExpert <= 60, `tout l'expert après ${toutExpert} commandes`);
+});
