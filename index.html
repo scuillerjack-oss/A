@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1d14">
+  <meta name="description" content="À neuf ! — l’atelier de restauration : nettoie, livre, améliore ton matériel.">
+  <title>À neuf ! — L’atelier</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" class="app" data-vue="titre">
+
+  <!-- ===== Écran titre ===== -->
+  <section id="titre" class="ecran ecran-titre" aria-labelledby="titre-jeu">
+    <div class="titre-contenu">
+      <p class="studio">JS GAMES présente</p>
+      <h1 id="titre-jeu" class="logo">À neuf<span>&nbsp;!</span></h1>
+      <p class="accroche">L’atelier de restauration</p>
+      <canvas id="vitrine" class="vitrine" width="800" height="600" aria-hidden="true"></canvas>
+      <button id="jouer" type="button" class="bouton primaire grand">Ouvrir l’atelier</button>
+      <p class="version">VERSION BÊTA <span id="app-version">__VERSION__</span></p>
+    </div>
+  </section>
+
+  <!-- ===== Atelier (jeu) ===== -->
+  <section id="jeu" class="ecran ecran-jeu" hidden aria-label="Atelier">
+    <header class="barre">
+      <span class="logo petit" aria-hidden="true">À neuf<span>&nbsp;!</span></span>
+      <div class="barre-droite">
+        <div class="bourse" aria-live="polite"><span class="piece" aria-hidden="true"></span><strong id="solde">0</strong><span class="sr"> pièces</span></div>
+        <button id="ouvrir-reglages" type="button" class="bouton rond" aria-label="Réglages">⚙</button>
+      </div>
+    </header>
+
+    <div class="zone-jeu">
+      <div class="colonne-plateau">
+        <div class="commande">
+          <div class="commande-texte">
+            <p id="numero" class="surtitre"></p>
+            <h2 id="client"></h2>
+          </div>
+          <div class="jauge">
+            <div class="jauge-haut"><span>Propreté</span><strong id="pourcentage">0 %</strong></div>
+            <div class="jauge-fond"><div id="proprete" class="jauge-barre"></div></div>
+          </div>
+        </div>
+        <nav id="objets" class="onglets-objets" aria-label="Objets de la commande"></nav>
+        <div class="plateau">
+          <canvas id="surface" tabindex="0" role="application" aria-label="Surface de nettoyage" aria-describedby="indice">
+            Ce jeu nécessite Canvas 2D.
+          </canvas>
+          <span class="etiquette" id="nom-objet"></span>
+          <div id="toast" class="toast" role="status" hidden></div>
+        </div>
+      </div>
+
+      <div class="colonne-outils">
+        <ol id="etapes" class="etapes" aria-label="Ordre de nettoyage conseillé"></ol>
+        <p id="indice" class="indice" role="status"></p>
+        <div id="outils" class="outils" role="group" aria-label="Outils de nettoyage"></div>
+        <div class="actions">
+          <button id="ouvrir-magasin" type="button" class="bouton">Magasin</button>
+          <button id="ouvrir-collection" type="button" class="bouton">Collection</button>
+          <button id="livrer" type="button" class="bouton primaire">Livrer</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Bilan ===== -->
+  <section id="bilan" class="ecran ecran-carte" hidden aria-labelledby="titre-bilan">
+    <div class="carte">
+      <p class="surtitre" id="bilan-numero"></p>
+      <h2 id="titre-bilan" tabindex="-1">Bilan</h2>
+      <div id="etoiles" class="etoiles" aria-label=""></div>
+      <p id="satisfaction" class="satisfaction"></p>
+      <div class="avant-apres">
+        <canvas id="comparaison" width="800" height="600" aria-label="Avant et après : fais glisser pour comparer"></canvas>
+        <span class="tag tag-avant">Avant</span><span class="tag tag-apres">Après</span>
+        <div id="poignee" class="poignee" aria-hidden="true"></div>
+      </div>
+      <nav id="bilan-objets" class="onglets-objets" aria-label="Objets livrés"></nav>
+      <ul id="bilan-liste" class="liste"></ul>
+      <p id="recompense" class="recompense"></p>
+      <div id="emplacement-pub" class="emplacement-pub" data-mode="test" hidden></div>
+      <div class="actions">
+        <button id="bilan-magasin" type="button" class="bouton">Magasin</button>
+        <button id="suivante" type="button" class="bouton primaire">Commande suivante</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Magasin ===== -->
+  <section id="magasin" class="ecran ecran-carte" hidden aria-labelledby="titre-magasin">
+    <div class="carte large">
+      <div class="entete-carte">
+        <div><p class="surtitre">Matériel</p><h2 id="titre-magasin" tabindex="-1">Magasin</h2></div>
+        <div class="bourse"><span class="piece" aria-hidden="true"></span><strong id="solde-magasin">0</strong></div>
+      </div>
+      <p id="message-magasin" class="message" role="status"></p>
+      <div id="articles" class="articles"></div>
+      <button id="fermer-magasin" type="button" class="bouton primaire">Retour</button>
+    </div>
+  </section>
+
+  <!-- ===== Collection ===== -->
+  <section id="collection" class="ecran ecran-carte" hidden aria-labelledby="titre-collection">
+    <div class="carte large">
+      <div class="entete-carte">
+        <div><p class="surtitre">Mes restaurations</p><h2 id="titre-collection" tabindex="-1">Collection</h2></div>
+        <strong id="compte-collection" class="compte"></strong>
+      </div>
+      <div id="vitrines" class="vitrines"></div>
+      <button id="fermer-collection" type="button" class="bouton primaire">Retour</button>
+    </div>
+  </section>
+
+  <!-- ===== Tutoriel ===== -->
+  <div id="bulle" class="bulle" role="dialog" aria-live="polite" hidden>
+    <p id="bulle-texte"></p>
+    <div class="bulle-actions">
+      <button id="bulle-passer" type="button" class="lien">Passer le tutoriel</button>
+      <button id="bulle-ok" type="button" class="bouton primaire petit" hidden>OK</button>
+    </div>
+  </div>
+</div>
+
+<dialog id="confirmation" aria-labelledby="titre-confirmation">
+  <h2 id="titre-confirmation">Livrer maintenant ?</h2>
+  <ul id="problemes" class="liste"></ul>
+  <div class="actions">
+    <button id="reprendre" type="button" class="bouton" autofocus>Reprendre</button>
+    <button id="confirmer" type="button" class="bouton primaire">Livrer quand même</button>
+  </div>
+</dialog>
+
+<dialog id="reglages" aria-labelledby="titre-reglages">
+  <h2 id="titre-reglages">Réglages</h2>
+  <label class="ligne-reglage"><span>Bruitages</span><input id="r-son" type="checkbox"></label>
+  <label class="ligne-reglage"><span>Volume</span><input id="r-volume" type="range" min="0" max="1" step="0.05"></label>
+  <label class="ligne-reglage"><span>Vibrations</span><input id="r-vibration" type="checkbox"></label>
+  <label class="ligne-reglage"><span>Qualité graphique</span>
+    <select id="r-qualite">
+      <option value="auto">Automatique</option>
+      <option value="haute">Haute</option>
+      <option value="reduite">Réduite (téléphone modeste)</option>
+    </select>
+  </label>
+  <p class="petit-texte">Ta progression est enregistrée sur cet appareil, sans compte ni serveur.</p>
+  <p class="petit-texte">Idée et prototype : Jack — JS GAMES. Sons synthétisés en direct. <span id="version-reglages"></span></p>
+  <div class="actions"><button id="fermer-reglages" type="button" class="bouton primaire">Fermer</button></div>
+</dialog>
+
+<script type="module" src="src/presentation/ui/app.js"></script>
+<script>
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+</script>
+</body>
+</html>

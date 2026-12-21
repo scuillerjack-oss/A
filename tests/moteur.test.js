@@ -96,3 +96,18 @@ test("les textiles ne demandent pas d'aspiration, le paillasson si", () => {
   assert.ok(!proprietes(OBJETS.coussin).etapes.includes("aspirer"));
   assert.ok(proprietes(OBJETS.paillasson).etapes.includes("aspirer"));
 });
+
+test("ajouter un objet = ajouter une fiche : aucune règle à modifier", async () => {
+  const { OBJETS: catalogue } = await import("../src/domain/objets.js");
+  catalogue.essai = {
+    nom: "Boîte d’essai", matiere: "plastique", teinte: "#58a", valeur: 10, debloque: 999,
+    silhouette: "M100 80 H300 V220 H100 Z", poussiere: [], taches: [[200, 150, 40, .9]]
+  };
+  try {
+    const s = creerSurface("essai", 7);
+    const { mesure } = nettoyer(s);
+    assert.ok(mesure.fini && mesure.admissible);
+  } finally {
+    delete catalogue.essai;
+  }
+});

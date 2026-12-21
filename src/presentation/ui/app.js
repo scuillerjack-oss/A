@@ -1,0 +1,612 @@
+// Démarrage et écrans d'À neuf ! (atelier, bilan, magasin, collection, réglages, tutoriel).
+import { ETAPES, OUTILS, MATERIEL, PALIERS, puissance } from "../../domain/outils.js";
+import { OBJETS } from "../../domain/objets.js";
+import { MATIERES } from "../../domain/matieres.js";
+import { commande, graineObjet } from "../../domain/commandes.js";
+import { creerSurface, mesurer, etapeSuivante } from "../../domain/surface.js";
+import {
+  evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle, objetActif, articleEquipe, commandeEnCours
+} from "../../domain/partie.js";
+import { charger, enregistrer } from "../../domain/sauvegarde.js";
+import { Audio, vibrer } from "../audio.js";
+import { Scene } from "./scene.js";
+import { fondObjet, objetSeul } from "../rendu/etabli.js";
+import { cheminObjet } from "../rendu/objets.js";
+import { CoucheSalete } from "../rendu/salissures.js";
+import { vignetteOutil, COULEURS_PALIER } from "../rendu/outils.js";
+import { W, H } from "../rendu/peinture.js";
+
+const $ = id => document.getElementById(id);
+
+// ---------- Stockage local (le jeu continue en mémoire si le stockage est bloqué) ----------
+const stockage = {
+  lire(cle) { try { return localStorage.getItem(cle); } catch { return null; } },
+  ecrire(cle, v) { try { localStorage.setItem(cle, v); } catch { /* mémoire seule */ } }
+};
+
+const chargement = charger(stockage);
+let etat = chargement.etat;
+const sauver = () => enregistrer(stockage, etat);
+if (chargement.origine !== "v2") sauver();
+
+const audio = new Audio();
+audio.regler({ actif: etat.reglages.son, volume: etat.reglages.volume });
+
+let vue = "titre";
+let selection = premiereEtape();
+let retourDepuis = "jeu";
+let introTutoVue = false;
+let bilanTutoVu = false;
+let objetBilan = 0;
+
+function premiereEtape() {
+  const s = objetActif(etat);
+  return etapeSuivante(s) ?? s.props.etapes[0];
+}
+
+const palierSelection = () => etat.equipes[selection];
+
+const scene = new Scene($("surface"), {
+  audio,
+  outil: () => selection,
+  palier: palierSelection,
+  article: () => articleEquipe(etat, selection),
+  peutJouer: () => vue === "jeu" && !etat.livree && !document.querySelector("dialog[open]") && !tutoBloque(),
+  qualiteAuto: () => etat.reglages.qualite === "auto",
+  onQualiteReduite: () => toast("Qualité réduite pour plus de fluidité"),
+  onProgres: m => afficherMesure(m),
+  onEtape: (etape, m) => etapeValidee(etape, m),
+  onFinGeste: trait => {
+    if (trait.travail <= .01 && !etat.livree) {
+      $("indice").textContent = `Rien à ${ETAPES[trait.outil].nom.toLowerCase()} ici : cherche une zone que cet outil peut traiter.`;
+    }
+    sauver();
+    majTuto();
+  }
+});
+
+function qualiteEffective() {
+  return etat.reglages.qualite === "reduite" ? "reduite" : "haute";
+}
+scene.regler({ qualite: qualiteEffective() });
+
+// ---------- Utilitaires d'interface ----------
+function bouton(texte, action, classe = "bouton") {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = classe;
+  b.textContent = texte;
+  b.addEventListener("click", e => { audio.jouer("clic"); action(e); });
+  return b;
+}
+
+let minuterieToast;
+function toast(texte) {
+  const t = $("toast");
+  t.hidden = true;
+  void t.offsetWidth;
+  t.textContent = texte;
+  t.hidden = false;
+  clearTimeout(minuterieToast);
+  minuterieToast = setTimeout(() => (t.hidden = true), 1900);
+}
+
+function majSolde(gain = false) {
+  for (const id of ["solde", "solde-magasin"]) $(id).textContent = etat.solde;
+  if (gain) {
+    document.querySelectorAll(".bourse").forEach(b => { b.classList.remove("gain"); void b.offsetWidth; b.classList.add("gain"); });
+  }
+}
+
+function changerVue(nouvelle) {
+  scene.terminerGeste();
+  audio.arreter();
+  vue = nouvelle;
+  $("app").dataset.vue = nouvelle;
+  for (const id of ["titre", "jeu", "bilan", "magasin", "collection"]) $(id).hidden = id !== nouvelle;
+  majSolde();
+  if (nouvelle === "jeu") afficherJeu();
+  else if (nouvelle === "bilan") afficherBilan();
+  else if (nouvelle === "magasin") afficherMagasin();
+  else if (nouvelle === "collection") afficherCollection();
+  window.scrollTo(0, 0);
+  majTuto();
+}
+
+// ---------- Atelier ----------
+function afficherJeu() {
+  const c = commandeEnCours(etat);
+  $("numero").textContent = `Commande ${etat.numero + 1}${c.guidee ? " · guidée" : ""}`;
+  $("client").textContent = c.client;
+  const onglets = $("objets");
+  onglets.hidden = etat.objets.length < 2;
+  onglets.replaceChildren(...etat.objets.map((s, i) => {
+    const b = bouton(OBJETS[s.id].nom, () => choisirObjet(i), "");
+    b.append(document.createElement("span"));
+    return b;
+  }));
+  construireOutils();
+  choisirObjet(etat.actif, false);
+  requestAnimationFrame(() => scene.dimensionner());
+}
+
+function choisirObjet(index, enregistrerChoix = true) {
+  etat.actif = index;
+  const s = objetActif(etat);
+  const f = OBJETS[s.id];
+  $("nom-objet").textContent = `${f.nom} · ${MATIERES[f.matiere].nom}`;
+  $("etapes").replaceChildren(...s.props.etapes.map((outil, i) => {
+    const li = document.createElement("li");
+    li.dataset.etape = outil;
+    const p = document.createElement("span");
+    p.className = "pastille";
+    p.textContent = i + 1;
+    const n = document.createElement("span");
+    n.textContent = ETAPES[outil].nom;
+    li.append(p, n);
+    return li;
+  }));
+  scene.charger(s);
+  const suivante = etapeSuivante(s);
+  if (suivante && !s.props.etapes.includes(selection)) selection = suivante;
+  if (enregistrerChoix) sauver();
+  choisirOutil(selection, false);
+  afficherMesure(mesurer(s), true);
+}
+
+function construireOutils() {
+  $("outils").replaceChildren(...OUTILS.map(outil => {
+    const b = bouton("", () => choisirOutil(outil), "outil");
+    b.dataset.outil = outil;
+    const nom = document.createElement("span");
+    nom.textContent = ETAPES[outil].nom;
+    const pastille = document.createElement("i");
+    pastille.className = "palier";
+    b.append(vignetteOutil(outil, etat.equipes[outil], 44), nom, pastille);
+    return b;
+  }));
+}
+
+function choisirOutil(outil, son = true) {
+  scene.terminerGeste();
+  selection = outil;
+  const s = objetActif(etat);
+  for (const b of $("outils").children) {
+    const o = b.dataset.outil;
+    const art = articleEquipe(etat, o);
+    b.setAttribute("aria-pressed", String(o === outil));
+    b.setAttribute("aria-label", `${ETAPES[o].nom} : ${art.nom}`);
+    b.title = art.nom;
+    b.querySelector(".palier").style.background = COULEURS_PALIER[etat.equipes[o]];
+    b.disabled = !s.props.etapes.includes(o);
+  }
+  $("indice").textContent = ETAPES[outil].aide;
+  if (son) majTuto();
+  scene.demander();
+}
+
+function afficherMesure(m, tous = false) {
+  const s = objetActif(etat);
+  $("pourcentage").textContent = `${m.pourcentage} %`;
+  $("proprete").style.width = `${m.pourcentage}%`;
+  $("proprete").classList.toggle("fini", m.fini);
+  const suivante = etapeSuivante(s, m);
+  for (const li of $("etapes").children) {
+    const ok = m.etapes[li.dataset.etape];
+    li.classList.toggle("validee", ok);
+    li.classList.toggle("suivante", li.dataset.etape === suivante);
+    li.firstElementChild.textContent = ok ? "✓" : s.props.etapes.indexOf(li.dataset.etape) + 1;
+  }
+  for (const b of $("outils").children) b.classList.toggle("conseille", b.dataset.outil === suivante && b.dataset.outil !== selection);
+  [...$("objets").children].forEach((b, i) => {
+    const ici = i === etat.actif;
+    b.setAttribute("aria-pressed", String(ici));
+    if (!ici && !tous) return;
+    const r = ici ? m : mesurer(etat.objets[i]);
+    b.lastElementChild.textContent = r.fini ? "✓ À neuf" : `${r.pourcentage} %`;
+  });
+}
+
+function etapeValidee(etape, m) {
+  audio.jouer("etape");
+  vibrer(etat.reglages.vibration, 15);
+  const s = objetActif(etat);
+  if (m.fini) {
+    scene.briller();
+    audio.jouer("propre");
+    vibrer(etat.reglages.vibration, [20, 40, 30]);
+    const reste = etat.objets.findIndex(o => !mesurer(o).fini);
+    toast(reste >= 0 ? `${OBJETS[s.id].nom} à neuf ! Au suivant.` : "Tout est à neuf ! Tu peux livrer.");
+    if (reste >= 0 && reste !== etat.actif) setTimeout(() => { if (vue === "jeu") choisirObjet(reste); }, 1300);
+  } else {
+    toast(`✓ ${ETAPES[etape].nom} : terminé`);
+    const suivante = etapeSuivante(s, m);
+    if (suivante) $("indice").textContent = `Étape suivante : ${ETAPES[suivante].nom.toLowerCase()}. ${ETAPES[suivante].aide}`;
+  }
+  sauver();
+}
+
+// ---------- Livraison ----------
+$("livrer").addEventListener("click", () => {
+  if (etat.livree) return;
+  audio.jouer("clic");
+  scene.terminerGeste();
+  const ev = evaluerCommande(etat);
+  const alertes = [];
+  ev.objets.forEach((m, i) => {
+    const s = etat.objets[i];
+    const textes = [...m.problemes];
+    if (!m.fini) {
+      const restantes = s.props.etapes.filter(o => !m.etapes[o]);
+      textes.push(`étapes restantes : ${restantes.map(o => ETAPES[o].nom).join(", ")}`);
+    }
+    if (textes.length) alertes.push([OBJETS[s.id].nom, textes.join(" · ")]);
+  });
+  if (!ev.accepte) alertes.push(["Attention", "en l’état, le client refusera : aucune pièce gagnée."]);
+  if (!alertes.length) return effectuerLivraison();
+  $("problemes").replaceChildren(...alertes.map(([titre, texte]) => {
+    const li = document.createElement("li");
+    const s = document.createElement("strong");
+    s.textContent = titre;
+    li.append(s, texte);
+    return li;
+  }));
+  $("confirmation").showModal();
+});
+$("reprendre").addEventListener("click", () => $("confirmation").close());
+$("confirmer").addEventListener("click", () => { $("confirmation").close(); effectuerLivraison(); });
+
+function effectuerLivraison() {
+  const ev = livrer(etat);
+  if (!ev) return;
+  sauver();
+  objetBilan = 0;
+  changerVue("bilan");
+  if (ev.accepte) {
+    audio.jouer("succes");
+    setTimeout(() => { audio.jouer("piece"); majSolde(true); }, 600);
+    vibrer(etat.reglages.vibration, [15, 60, 15]);
+  } else audio.jouer("refus");
+}
+
+$("suivante").addEventListener("click", () => {
+  if (!commandeSuivante(etat)) return;
+  audio.jouer("clic");
+  selection = premiereEtape();
+  sauver();
+  changerVue("jeu");
+});
+
+// ---------- Bilan avec avant / après ----------
+let partage = .5;
+let animationReveal = 0;
+
+function afficherBilan() {
+  const b = etat.bilan;
+  if (!b) { changerVue("jeu"); return; }
+  $("bilan-numero").textContent = `Commande ${b.numero + 1} · ${b.client}`;
+  $("titre-bilan").textContent = b.accepte ? (b.etoiles === 3 ? "Travail d’orfèvre !" : "Commande acceptée") : "Commande refusée";
+  $("etoiles").replaceChildren(...[0, 1, 2].map(i => {
+    const s = document.createElement("span");
+    s.textContent = "★";
+    s.className = i < b.etoiles ? "pleine" : "";
+    s.style.animationDelay = `${.25 + i * .22}s`;
+    return s;
+  }));
+  $("etoiles").setAttribute("aria-label", `${b.etoiles} étoile${b.etoiles > 1 ? "s" : ""} sur 3`);
+  $("satisfaction").textContent = `Satisfaction de ${b.client} : ${b.satisfaction} %`;
+  $("bilan-liste").replaceChildren(...b.objets.map(o => {
+    const li = document.createElement("li");
+    const s = document.createElement("strong");
+    s.textContent = `${OBJETS[o.id].nom} · ${o.note}/100`;
+    li.append(s, o.problemes.join(" · ") || "Impeccable, aucun résidu.");
+    return li;
+  }));
+  const details = [];
+  if (b.prime) details.push(`${b.prime} de prime pour l’ordre conseillé`);
+  if (b.pourboire) details.push(`${b.pourboire} de pourboire`);
+  $("recompense").textContent = b.accepte
+    ? `+ ${b.pieces} pièces${details.length ? ` (dont ${details.join(" et ")})` : ""}`
+    : "Aucune pièce : nettoie chaque étape avant de livrer.";
+  const onglets = $("bilan-objets");
+  onglets.hidden = etat.objets.length < 2;
+  onglets.replaceChildren(...etat.objets.map((s, i) => {
+    const bt = bouton(OBJETS[s.id].nom, () => { objetBilan = i; preparerComparaison(); }, "");
+    bt.setAttribute("aria-pressed", String(i === objetBilan));
+    return bt;
+  }));
+  preparerComparaison();
+  const suivante = commande(etat.numero + 1);
+  $("suivante").textContent = `Commande suivante · ${suivante.client}`;
+}
+
+let imagesComparaison = null;
+function imageSurface(surface) {
+  const c = document.createElement("canvas");
+  c.width = W * 2; c.height = H * 2;
+  const g = c.getContext("2d");
+  g.scale(2, 2);
+  g.drawImage(fondObjet(surface.id), 0, 0, W, H);
+  new CoucheSalete(surface, cheminObjet(surface.id)).dessiner(g);
+  return c;
+}
+
+function preparerComparaison() {
+  [...$("bilan-objets").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === objetBilan)));
+  const s = etat.objets[objetBilan];
+  const c = commandeEnCours(etat);
+  const avant = creerSurface(s.id, graineObjet(etat.numero, objetBilan), !c.guidee);
+  imagesComparaison = { avant: imageSurface(avant), apres: imageSurface(s) };
+  cancelAnimationFrame(animationReveal);
+  const debut = performance.now();
+  const anim = t => {
+    const k = Math.min(1, (t - debut) / 1400);
+    partage = 1 - .5 * (1 - Math.pow(1 - k, 3));
+    dessinerComparaison();
+    if (k < 1) animationReveal = requestAnimationFrame(anim);
+  };
+  animationReveal = requestAnimationFrame(anim);
+}
+
+function dessinerComparaison() {
+  if (!imagesComparaison) return;
+  const cv = $("comparaison");
+  const g = cv.getContext("2d");
+  const x = Math.round(cv.width * partage);
+  g.drawImage(imagesComparaison.apres, 0, 0, cv.width, cv.height);
+  g.save();
+  g.beginPath(); g.rect(0, 0, x, cv.height); g.clip();
+  g.drawImage(imagesComparaison.avant, 0, 0, cv.width, cv.height);
+  g.restore();
+  $("poignee").style.left = `${partage * 100}%`;
+}
+
+(() => {
+  const zone = document.querySelector(".avant-apres");
+  let tire = false;
+  const placer = e => {
+    const r = zone.getBoundingClientRect();
+    partage = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    dessinerComparaison();
+  };
+  zone.addEventListener("pointerdown", e => { tire = true; cancelAnimationFrame(animationReveal); zone.setPointerCapture(e.pointerId); placer(e); });
+  zone.addEventListener("pointermove", e => tire && placer(e));
+  const fin = () => (tire = false);
+  zone.addEventListener("pointerup", fin);
+  zone.addEventListener("pointercancel", fin);
+})();
+
+// ---------- Magasin ----------
+function ouvrirMagasin() {
+  retourDepuis = vue;
+  $("message-magasin").textContent = "";
+  changerVue("magasin");
+}
+$("ouvrir-magasin").addEventListener("click", () => { audio.jouer("clic"); ouvrirMagasin(); });
+$("bilan-magasin").addEventListener("click", () => { audio.jouer("clic"); ouvrirMagasin(); });
+$("fermer-magasin").addEventListener("click", () => { audio.jouer("clic"); changerVue(retourDepuis === "bilan" ? "bilan" : "jeu"); });
+
+function stat(nom, valeur) {
+  const d = document.createElement("span");
+  d.className = "stat";
+  const n = document.createElement("span");
+  n.textContent = nom;
+  const i = document.createElement("i");
+  const b = document.createElement("b");
+  b.style.width = `${Math.round(valeur * 100)}%`;
+  i.append(b);
+  d.append(n, i);
+  return d;
+}
+
+function afficherMagasin() {
+  majSolde();
+  $("articles").replaceChildren(...OUTILS.map(outil => {
+    const famille = document.createElement("section");
+    famille.className = "famille";
+    const h3 = document.createElement("h3");
+    h3.textContent = ETAPES[outil].nom;
+    const paliers = document.createElement("div");
+    paliers.className = "paliers";
+    MATERIEL[outil].forEach((a, index) => {
+      const e = etatArticle(etat, outil, index);
+      const carte = document.createElement("article");
+      carte.className = `article${e.equipe ? " equipe" : ""}`;
+      const nom = document.createElement("span");
+      nom.className = "nom";
+      nom.textContent = a.nom;
+      const pal = document.createElement("span");
+      pal.className = "surtitre";
+      pal.textContent = PALIERS[index];
+      const stats = document.createElement("div");
+      stats.className = "stats";
+      stats.append(stat(`Force ${puissance(a)}`, puissance(a) / 100), stat(`Rayon ${a.rayon}`, a.rayon / 50));
+      const effet = document.createElement("span");
+      effet.className = "effet";
+      effet.textContent = a.effet;
+      const prix = document.createElement("span");
+      prix.className = "prix";
+      if (a.prix) {
+        const p = document.createElement("span"); p.className = "piece";
+        prix.append(p, String(a.prix));
+      } else prix.textContent = "Inclus";
+      const manque = a.prix - etat.solde;
+      const texte = e.equipe ? "Équipé" : e.possede ? "Équiper" : manque > 0 ? `Il manque ${manque}` : "Acheter";
+      const action = bouton(texte, () => acheter(outil, index), `bouton${!e.possede && !e.equipe && manque <= 0 ? " primaire" : ""}`);
+      action.disabled = e.equipe || !e.abordable;
+      action.dataset.outil = outil;
+      action.dataset.palier = index;
+      action.setAttribute("aria-label", `${texte} : ${a.nom}`);
+      carte.append(pal, vignetteOutil(outil, index, 56), nom, stats, effet, prix, action);
+      paliers.append(carte);
+    });
+    famille.append(h3, paliers);
+    return famille;
+  }));
+}
+
+function acheter(outil, index) {
+  const r = acheterOuEquiper(etat, outil, index);
+  if (!r.ok) return;
+  sauver();
+  if (r.achat) { audio.jouer("achat"); vibrer(etat.reglages.vibration, 20); }
+  $("message-magasin").textContent = r.achat ? `${r.article.nom} acheté et équipé !` : `${r.article.nom} équipé.`;
+  majSolde();
+  afficherMagasin();
+}
+
+// ---------- Collection ----------
+$("ouvrir-collection").addEventListener("click", () => { audio.jouer("clic"); retourDepuis = vue; changerVue("collection"); });
+$("fermer-collection").addEventListener("click", () => { audio.jouer("clic"); changerVue(retourDepuis === "bilan" ? "bilan" : "jeu"); });
+
+function afficherCollection() {
+  const ids = Object.keys(OBJETS);
+  const connus = ids.filter(id => etat.collection[id]);
+  $("compte-collection").textContent = `${connus.length} / ${ids.length}`;
+  $("vitrines").replaceChildren(...ids.map(id => {
+    const f = OBJETS[id];
+    const fiche = etat.collection[id];
+    const d = document.createElement("article");
+    d.className = `vitrine-objet${fiche ? "" : " inconnu"}`;
+    const c = document.createElement("canvas");
+    c.width = 280; c.height = 210;
+    c.getContext("2d").drawImage(objetSeul(id), 0, 0, 280, 210);
+    const nom = document.createElement("strong");
+    nom.textContent = fiche ? f.nom : "???";
+    const info = document.createElement("span");
+    info.textContent = fiche
+      ? `${MATIERES[f.matiere].nom} · meilleure note ${fiche.meilleure}/100 · ×${fiche.restaurations}`
+      : `${MATIERES[f.matiere].nom} · arrive vers la commande ${Math.max(1, f.debloque + 1)}`;
+    const h = document.createElement("span");
+    h.className = "histoire";
+    h.textContent = fiche ? f.histoire : "Pas encore restauré.";
+    d.append(c, nom, info, h);
+    return d;
+  }));
+}
+
+// ---------- Réglages ----------
+$("ouvrir-reglages").addEventListener("click", () => {
+  audio.jouer("clic");
+  scene.terminerGeste();
+  $("r-son").checked = etat.reglages.son;
+  $("r-volume").value = etat.reglages.volume;
+  $("r-vibration").checked = etat.reglages.vibration;
+  $("r-qualite").value = etat.reglages.qualite;
+  $("reglages").showModal();
+});
+$("r-son").addEventListener("change", e => { etat.reglages.son = e.target.checked; audio.regler({ actif: e.target.checked }); audio.preparer(); sauver(); });
+$("r-volume").addEventListener("input", e => { etat.reglages.volume = Number(e.target.value); audio.regler({ volume: etat.reglages.volume }); sauver(); });
+$("r-vibration").addEventListener("change", e => { etat.reglages.vibration = e.target.checked; vibrer(e.target.checked, 20); sauver(); });
+$("r-qualite").addEventListener("change", e => { etat.reglages.qualite = e.target.value; scene.regler({ qualite: qualiteEffective() }); sauver(); });
+$("fermer-reglages").addEventListener("click", () => $("reglages").close());
+
+// ---------- Tutoriel (première commande, jouable, court) ----------
+const TEXTES_TUTO = {
+  choisir: {
+    aspirer: "Choisis l’aspirateur en bas.",
+    produit: "Bien ! Prends maintenant le produit.",
+    frotter: "Prends la brosse.",
+    rincer: "Prends le chiffon.",
+    secher: "Dernier outil : le séchoir."
+  },
+  nettoyer: {
+    aspirer: "Glisse ton doigt sur le paillasson pour aspirer les grains foncés.",
+    produit: "Vaporise le produit sur les taches brunes : la mousse les ramollit.",
+    frotter: "Frotte les taches jusqu’à ce qu’elles disparaissent.",
+    rincer: "Essuie toute la mousse blanche.",
+    secher: "Sèche les zones bleues encore humides."
+  }
+};
+
+function etapeTuto() {
+  if (etat.tutoriel.fini) return null;
+  if (etat.numero > 0) { etat.tutoriel.fini = true; sauver(); return null; }
+  if (vue === "bilan") return bilanTutoVu ? null : { texte: "Bravo ! Fais glisser l’image pour comparer avant/après. Tes pièces servent à acheter du meilleur matériel au Magasin.", ok: true, fin: true };
+  if (vue !== "jeu") return null;
+  if (!introTutoVue) return { texte: "Bienvenue dans ton atelier ! Mila t’apporte son paillasson tout sale. On le remet à neuf ensemble ?", ok: true, intro: true };
+  const s = objetActif(etat);
+  const suivante = etapeSuivante(s);
+  if (!suivante) return { texte: "C’est à neuf ! Appuie sur « Livrer » pour rendre le paillasson à Mila.", cible: $("livrer") };
+  if (selection !== suivante) return { texte: TEXTES_TUTO.choisir[suivante], cible: $("outils").querySelector(`[data-outil="${suivante}"]`), haut: true };
+  return { texte: TEXTES_TUTO.nettoyer[suivante], cible: $("surface"), haut: true };
+}
+
+let etapeTutoCourante = null;
+function tutoBloque() {
+  return Boolean(etapeTutoCourante?.ok);
+}
+
+function majTuto() {
+  document.querySelectorAll(".cible-tuto").forEach(e => e.classList.remove("cible-tuto"));
+  const e = etapeTuto();
+  etapeTutoCourante = e;
+  const bulle = $("bulle");
+  $("app").classList.toggle("avec-bulle", Boolean(e));
+  if (!e) { bulle.hidden = true; return; }
+  $("bulle-texte").textContent = e.texte;
+  $("bulle-ok").hidden = !e.ok;
+  bulle.classList.toggle("haut", Boolean(e.haut));
+  bulle.hidden = false;
+  if (e.cible && e.cible !== $("surface")) e.cible.classList.add("cible-tuto");
+}
+
+$("bulle-ok").addEventListener("click", () => {
+  audio.preparer();
+  audio.jouer("clic");
+  const e = etapeTutoCourante;
+  if (e?.intro) introTutoVue = true;
+  if (e?.fin) { bilanTutoVu = true; etat.tutoriel.fini = true; sauver(); }
+  majTuto();
+});
+$("bulle-passer").addEventListener("click", () => {
+  etat.tutoriel.fini = true;
+  sauver();
+  majTuto();
+});
+
+// ---------- Écran titre ----------
+function dessinerVitrine() {
+  const cv = $("vitrine");
+  const g = cv.getContext("2d");
+  g.setTransform(2, 0, 0, 2, 0, 0);
+  g.drawImage(fondObjet("canard"), 0, 0, W, H);
+  const s = creerSurface("canard", 4242, false);
+  s.cellules.forEach(c => { if (c.x > 205) { c.tache = 0; } else { c.tache = Math.max(c.tache, .25 + .2 * Math.sin(c.y / 9)); c.poussiere = c.grain * .5; } });
+  const couche = new CoucheSalete(s, cheminObjet("canard"));
+  couche.dessiner(g);
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  const gr = g.createLinearGradient(200, 0, 300, 60);
+  gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, "rgba(255,250,220,.35)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.clip(cheminObjet("canard"), "evenodd");
+  g.fillStyle = gr; g.fillRect(205, 0, 200, 300);
+  g.restore();
+}
+
+const version = $("app-version").textContent.trim();
+$("version-reglages").textContent = `Version ${version.includes("__") ? "de développement" : version}.`;
+if (version.includes("__")) $("app-version").textContent = "dev";
+$("jouer").textContent = etat.numero > 0 || etat.stats.livrees > 0 ? "Reprendre l’atelier" : "Ouvrir l’atelier";
+$("jouer").addEventListener("click", () => {
+  audio.preparer();
+  audio.jouer("clic");
+  changerVue(etat.livree && etat.bilan ? "bilan" : "jeu");
+  if (chargement.origine === "v1") toast("Ta partie du prototype a été reprise !");
+  if (chargement.origine === "secours") toast("Sauvegarde illisible : copie de secours gardée.");
+});
+
+new ResizeObserver(() => vue === "jeu" && scene.dimensionner()).observe($("surface"));
+window.addEventListener("resize", () => vue === "jeu" && scene.dimensionner());
+dessinerVitrine();
+
+// Accès de test (Playwright) : lecture seule de l'état et du nettoyage automatique.
+window.__aNeuf = {
+  etat: () => etat,
+  vue: () => vue,
+  selection: () => selection,
+  mesure: () => { const m = mesurer(objetActif(etat)); return { pourcentage: m.pourcentage, fini: m.fini, etapes: m.etapes, suivante: etapeSuivante(objetActif(etat), m) }; },
+  boite: () => objetActif(etat).silhouette.boite,
+  tuto: () => etapeTutoCourante?.texte ?? null,
+  fps: () => scene.dernierFps ?? null
+};

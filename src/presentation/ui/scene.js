@@ -1,0 +1,295 @@
+// La surface de jeu : rendu Canvas (établi, objet, saleté, effets, outil) et gestes
+// (souris, tactile, stylet, clavier). Gestes fiables : capture du pointeur, points
+// intermédiaires (getCoalescedEvents) et interpolation, arrêt propre si le toucher est
+// interrompu (appel, notification, perte de focus, changement d'outil).
+import { W, H, preparerTrait, tampon, prolonger, mesurer } from "../../domain/surface.js";
+import { limite } from "../../domain/util.js";
+import { fondObjet } from "../rendu/etabli.js";
+import { cheminObjet } from "../rendu/objets.js";
+import { CoucheSalete, COULEURS_SALETE } from "../rendu/salissures.js";
+import { Particules } from "../rendu/particules.js";
+import { dessinerOutil, dessinerJet } from "../rendu/outils.js";
+
+export class Scene {
+  constructor(canvas, options) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.o = options; // { audio, outil(), palier(), article(), onProgres(m), onFinGeste(trait), onEtape(outil), peutJouer() }
+    this.surface = null;
+    this.couche = null;
+    this.geste = null;
+    this.curseur = null;
+    this.particules = new Particules();
+    this.image = 0;
+    this.dernierTemps = 0;
+    this.derniereMesure = 0;
+    this.dernierTravail = 0;
+    this.brillance = null;
+    this.qualite = "haute";
+    this.mesuresFps = [];
+    this.etapesValidees = {};
+    this.installer();
+  }
+
+  regler({ qualite }) {
+    if (qualite && qualite !== this.qualite) {
+      this.qualite = qualite;
+      this.particules.actif = qualite !== "reduite";
+      if (this.surface) this.couche = new CoucheSalete(this.surface, cheminObjet(this.surface.id), { qualite });
+      this.dimensionner(true);
+    }
+  }
+
+  charger(surface) {
+    this.terminerGeste();
+    this.surface = surface;
+    this.couche = new CoucheSalete(surface, cheminObjet(surface.id), { qualite: this.qualite });
+    this.particules.liste = [];
+    this.brillance = null;
+    this.etapesValidees = { ...mesurer(surface).etapes };
+    this.demander();
+  }
+
+  // Après une modification extérieure (chargement de sauvegarde, etc.)
+  rafraichir() {
+    this.couche?.reconstruire();
+    this.demander();
+  }
+
+  dimensionner(force = false) {
+    const { width, height } = this.canvas.getBoundingClientRect();
+    if (!width || !height) return;
+    const densite = this.qualite === "reduite" ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    const l = Math.round(width * densite), h = Math.round(height * densite);
+    if (force || this.canvas.width !== l || this.canvas.height !== h) {
+      this.terminerGeste();
+      this.canvas.width = l;
+      this.canvas.height = h;
+    }
+    this.demander();
+  }
+
+  demander() {
+    if (!this.image) this.image = requestAnimationFrame(t => this.peindre(t));
+  }
+
+  briller() {
+    this.brillance = { debut: performance.now() };
+    const b = this.surface.silhouette.boite;
+    this.particules.etincelles((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, 18, Math.min(120, (b.x1 - b.x0) / 2));
+    this.demander();
+  }
+
+  peindre(temps) {
+    this.image = 0;
+    if (!this.surface) return;
+    const pas = this.dernierTemps ? limite((temps - this.dernierTemps) / 16.67, .25, 4) : 1;
+    if (this.geste && this.dernierTemps) this.mesurerFps(temps - this.dernierTemps);
+    this.dernierTemps = temps;
+    const ctx = this.ctx;
+    ctx.setTransform(this.canvas.width / W, 0, 0, this.canvas.height / H, 0, 0);
+    ctx.drawImage(fondObjet(this.surface.id), 0, 0, W, H);
+    this.couche.dessiner(ctx);
+
+    let encore = false;
+    if (this.brillance) {
+      const t = (performance.now() - this.brillance.debut) / 1100;
+      if (t < 1) {
+        ctx.save();
+        ctx.clip(cheminObjet(this.surface.id), "evenodd");
+        ctx.globalCompositeOperation = "lighter";
+        const x = -120 + t * 640;
+        const gr = ctx.createLinearGradient(x - 70, 0, x + 70, 60);
+        gr.addColorStop(0, "rgba(255,255,255,0)");
+        gr.addColorStop(.5, "rgba(255,250,225,.55)");
+        gr.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = gr;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+        encore = true;
+      } else this.brillance = null;
+    }
+
+    if (this.particules.vivantes) {
+      this.particules.dessiner(ctx, pas);
+      encore = true;
+    }
+
+    if (this.curseur && this.o.peutJouer()) {
+      const outil = this.o.outil();
+      const palier = this.o.palier();
+      const art = this.o.article();
+      const c = this.curseur;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, art.rayon, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,253,243,.9)";
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(41,78,67,.85)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      const enContact = this.geste && this.surface.silhouette.dans(c.x, c.y);
+      if (outil === "rincer" && palier === 1 && enContact) {
+        dessinerJet(ctx, c, temps);
+        dessinerOutil(ctx, outil, palier, c.x - 66, c.y + 55, 1, -.56);
+        encore = true;
+      } else {
+        const x = limite(c.x + 24, 27, W - 27);
+        const y = limite(c.y - 25, 28, H - 29);
+        const vib = this.geste && outil === "frotter" ? Math.sin(temps / 30) * 1.5 : 0;
+        dessinerOutil(ctx, outil, palier, x + vib, y, .9, -.24);
+      }
+    }
+
+    if (this.geste && temps - this.derniereMesure > 110) {
+      this.derniereMesure = temps;
+      this.progres();
+    }
+    if (this.geste && temps - this.dernierTravail > 140) this.o.audio.arreter();
+    if (encore || this.geste) this.demander();
+  }
+
+  mesurerFps(dt) {
+    this.mesuresFps.push(dt);
+    if (this.mesuresFps.length >= 90) {
+      const moyenne = this.mesuresFps.reduce((a, b) => a + b, 0) / this.mesuresFps.length;
+      this.mesuresFps = [];
+      this.dernierFps = Math.round(1000 / moyenne);
+      if (this.o.qualiteAuto() && moyenne > 26 && this.qualite !== "reduite") {
+        this.regler({ qualite: "reduite" });
+        this.o.onQualiteReduite?.();
+      }
+    }
+  }
+
+  progres() {
+    const m = mesurer(this.surface);
+    for (const [etape, ok] of Object.entries(m.etapes)) {
+      if (ok && !this.etapesValidees[etape] && this.surface.props.etapes.includes(etape)) this.o.onEtape?.(etape, m);
+      this.etapesValidees[etape] = ok;
+    }
+    this.o.onProgres(m);
+    return m;
+  }
+
+  position(e, rect) {
+    return {
+      x: limite((e.clientX - rect.left) * W / rect.width, -1, W + 1),
+      y: limite((e.clientY - rect.top) * H / rect.height, -1, H + 1)
+    };
+  }
+
+  appliquer(de, vers) {
+    const modifiees = new Set();
+    const travail = de ? prolonger(this.geste.trait, de, vers, modifiees) : tampon(this.geste.trait, vers.x, vers.y, modifiees);
+    if (modifiees.size) {
+      this.couche.modifier(modifiees);
+      this.etincellesPropres(modifiees, vers);
+    }
+    return travail;
+  }
+
+  etincellesPropres(modifiees, p) {
+    const outil = this.geste.trait.outil;
+    if (outil !== "frotter" && outil !== "secher") return;
+    let propres = 0;
+    for (const c of modifiees) {
+      if (outil === "frotter" ? (c.initiale > .35 && c.tache < .02) : (c.eau < .01)) propres++;
+    }
+    if (propres > 6 && Math.random() < .25) this.particules.etincelles(p.x, p.y, 1, 14);
+  }
+
+  installer() {
+    const cv = this.canvas;
+    cv.addEventListener("pointerdown", e => {
+      if (!this.o.peutJouer() || this.geste || (e.pointerType === "mouse" && e.button !== 0)) return;
+      const rect = cv.getBoundingClientRect();
+      if (!rect.width) return;
+      e.preventDefault();
+      this.o.audio.preparer();
+      const p = this.position(e, rect);
+      const outil = this.o.outil();
+      this.geste = { id: e.pointerId, dernier: p, trait: preparerTrait(this.surface, outil, this.o.article()), palier: this.o.palier() };
+      try { cv.setPointerCapture(e.pointerId); } catch { /* pointeur déjà relâché */ }
+      this.curseur = p;
+      this.travailler(this.appliquer(null, p), p);
+      this.demander();
+    });
+    cv.addEventListener("pointermove", e => {
+      if (this.geste?.id === e.pointerId) {
+        const rect = cv.getBoundingClientRect();
+        if (!rect.width) return;
+        const points = e.getCoalescedEvents?.() || [];
+        const intervalle = Math.max(1, Math.ceil(points.length / 8));
+        let travail = 0;
+        for (let i = 0; i < points.length; i += intervalle) {
+          const p = this.position(points[i], rect);
+          travail += this.appliquer(this.geste.dernier, p);
+          this.geste.dernier = p;
+        }
+        const fin = this.position(e, rect);
+        travail += this.appliquer(this.geste.dernier, fin);
+        this.geste.dernier = fin;
+        this.curseur = fin;
+        this.travailler(travail, fin);
+        this.demander();
+      } else if (!this.geste && e.pointerType === "mouse" && this.o.peutJouer()) {
+        this.curseur = this.position(e, cv.getBoundingClientRect());
+        this.demander();
+      }
+    });
+    const fin = e => {
+      if (!this.geste || (e && e.pointerId !== this.geste.id)) return;
+      this.terminerGeste();
+    };
+    cv.addEventListener("pointerup", fin);
+    cv.addEventListener("pointercancel", fin);
+    cv.addEventListener("lostpointercapture", fin);
+    cv.addEventListener("pointerleave", e => {
+      if (e.pointerType === "mouse" && !this.geste) { this.curseur = null; this.demander(); }
+    });
+    window.addEventListener("blur", () => this.terminerGeste());
+    document.addEventListener("visibilitychange", () => { if (document.hidden) this.terminerGeste(); });
+
+    cv.addEventListener("keydown", e => {
+      const fleches = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      if (!this.o.peutJouer() || this.geste || (e.code !== "Space" && !fleches[e.key])) return;
+      e.preventDefault();
+      this.curseur ??= { x: W / 2, y: H / 2 };
+      if (e.code === "Space") {
+        this.o.audio.preparer();
+        this.geste = { id: "clavier", dernier: this.curseur, trait: preparerTrait(this.surface, this.o.outil(), this.o.article()), palier: this.o.palier() };
+        this.travailler(this.appliquer(null, this.curseur), this.curseur);
+        this.terminerGeste(true);
+      } else {
+        const [dx, dy] = fleches[e.key];
+        this.curseur = { x: limite(this.curseur.x + dx * 8, 0, W), y: limite(this.curseur.y + dy * 8, 0, H) };
+      }
+      this.demander();
+    });
+    cv.addEventListener("blur", () => { if (!this.geste) { this.curseur = null; this.demander(); } });
+  }
+
+  travailler(travail, p) {
+    if (travail > .003) {
+      this.dernierTravail = performance.now();
+      this.o.audio.tenir(this.geste.trait.outil, this.geste.palier);
+      const couleur = COULEURS_SALETE[this.surface.props.salete]?.tache ?? [90, 60, 35];
+      this.particules.emettre(this.geste.trait.outil, p.x, p.y, this.geste.trait.article.rayon * .6, travail, couleur);
+    }
+  }
+
+  terminerGeste(garderCurseur = false) {
+    if (!this.geste) return;
+    const g = this.geste;
+    this.geste = null;
+    this.o.audio.arreter();
+    if (typeof g.id === "number" && this.canvas.hasPointerCapture?.(g.id)) {
+      try { this.canvas.releasePointerCapture(g.id); } catch { /* déjà relâché */ }
+    }
+    if (!garderCurseur && g.id !== "clavier") this.curseur = null;
+    this.progres();
+    this.o.onFinGeste?.(g.trait);
+    this.demander();
+  }
+}
