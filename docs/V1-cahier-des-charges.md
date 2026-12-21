@@ -69,3 +69,14 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
 ## Reprise (si une session est coupée)
 - Tout est dans le dépôt : `npm test`, puis `python3 -m http.server 8765` et `python3 -I tools/parcours.py`.
 - Repartir de la section « Reste à faire » ; un objet = une fiche + un dessin (voir CLAUDE.md, « Technique »).
+
+## Réalisé — 0.1.1 et 0.1.2
+- **0.1.1** : `deploy.yml` corrigé (ligne YAML invalide, le déploiement ne démarrait pas), activation de Pages par
+  `actions/configure-pages`, test anti-régression sur tous les workflows.
+- **0.1.2 (relecture indépendante)** : la sauvegarde ne repart plus jamais à 0 après une mise à jour du contenu.
+  Seul le cœur est exigé (numéro, pièces, matériel, collection, stats, tutoriel, réglages). Si la commande en cours ne
+  se reconstruit plus (objet ajouté au catalogue, silhouette retouchée, commandes guidées modifiées), elle est
+  reprise avec ses objets d'origine si possible, sinon recréée ; une copie exacte de l'ancienne sauvegarde est gardée.
+  3 copies de secours tournantes et horodatées (`a-neuf-sauvegarde-v2-secours-1..3`).
+  Service worker : réseau d'abord, mais au plus 3 s avant de servir le cache. Tests : scénario « commande 20,
+  500 pièces, ajout d'un objet debloque:14 » et « silhouette retouchée ».
