@@ -1,0 +1,234 @@
+// La surface nettoyable d'un objet : une grille de cellules de 5 × 5 px dans le repère
+// 400 × 300 du prototype. Chaque cellule porte poussière, tache, mousse, eau.
+// Les règles (tampon, mesurer) viennent du CodePen de Jack ; elles sont rendues
+// paramétrables par la fiche de l'objet et sa matière.
+import { limite, hasard, bruit2D } from "./util.js";
+import { forme } from "./geometrie.js";
+import { fiche as ficheObjet } from "./objets.js";
+import { proprietes } from "./matieres.js";
+
+export const W = 400;
+export const H = 300;
+export const MAILLE = 5;
+export const COLS = W / MAILLE;
+export const RANGS = H / MAILLE;
+export const PAS = 4; // distance entre deux « tampons » d'un même trait
+
+export const SEUILS = { poussiere: .08, couverture: .62, taches: .08, mousse: .07, eau: .08 };
+
+// graine : identique pour une même commande => salissures reproductibles.
+// varier : faux pour les commandes guidées (foyers exacts de la fiche).
+export function creerSurface(id, graine, varier = true) {
+  const definition = ficheObjet(id);
+  const props = proprietes(definition);
+  const silhouette = forme(definition.silhouette);
+  const rand = hasard(graine);
+  const bruit = bruit2D(graine);
+
+  const deplacer = foyers => foyers.map(([x, y, rayon, intensite]) => {
+    if (!varier) return [x, y, rayon, intensite];
+    const nx = x + (rand() - .5) * 55;
+    const ny = y + (rand() - .5) * 45;
+    const ok = silhouette.dans(nx, ny);
+    return [ok ? nx : x, ok ? ny : y, rayon * (.8 + rand() * .38), intensite];
+  });
+
+  const grains = deplacer(definition.poussiere);
+  const marques = deplacer(definition.taches);
+
+  // Bords irréguliers : le rayon effectif ondule avec un bruit lissé.
+  const concentration = (foyers, x, y, local, decalage) => foyers.reduce((max, [cx, cy, rayon, intensite]) => {
+    const ondulation = .78 + .5 * bruit(x / 21 + decalage, y / 21 - decalage);
+    const centre = 1 - Math.hypot(x - cx, y - cy) / (rayon * ondulation);
+    return Math.max(max, limite(centre * 1.65) * intensite * local);
+  }, 0);
+
+  const grille = new Array(COLS * RANGS).fill(null);
+  const cellules = [];
+  let poussiereInitiale = 0;
+  let tachesInitiales = 0;
+
+  for (let ligne = 0; ligne < RANGS; ligne++) {
+    for (let col = 0; col < COLS; col++) {
+      const x = (col + .5) * MAILLE;
+      const y = (ligne + .5) * MAILLE;
+      if (!silhouette.dans(x, y)) continue;
+      const grainBruit = .58 + rand() * .42;
+      const tacheBruit = .76 + rand() * .24;
+      const poussiere = concentration(grains, x, y, grainBruit, 3.7);
+      const tache = concentration(marques, x, y, tacheBruit * (.85 + .3 * bruit(x / 9, y / 9)), 11.3);
+      const c = {
+        i: cellules.length, col, ligne, x, y,
+        poussiere, tache, initiale: tache, poussiereDepart: poussiere,
+        mousse: 0, eau: 0, couverture: 0, boost: 1,
+        dx: (rand() - .5) * MAILLE, dy: (rand() - .5) * MAILLE, grain: rand()
+      };
+      grille[ligne * COLS + col] = c;
+      cellules.push(c);
+      poussiereInitiale += poussiere;
+      tachesInitiales += tache;
+    }
+  }
+
+  return {
+    id, definition, props, silhouette, graine, varier, grille, cellules,
+    poussiereInitiale, tachesInitiales,
+    ordre: true, essuye: false, seche: false
+  };
+}
+
+// Prépare un trait : retient l'outil, le matériel et si l'ordre conseillé est respecté.
+export function preparerTrait(surface, outil, article) {
+  const ordre = surface.props.etapes;
+  const validations = mesurer(surface).etapes;
+  const position = ordre.indexOf(outil);
+  return {
+    outil, article, surface, travail: 0, reste: 0,
+    horsOrdre: position >= 0 && ordre.slice(0, position).some(e => !validations[e])
+  };
+}
+
+// Applique l'outil autour du point (x, y). Renvoie la quantité de travail utile
+// et remplit trait.modifiees (Set de cellules) si fourni.
+export function tampon(trait, x, y, modifiees) {
+  const { surface, outil, article } = trait;
+  const { props } = surface;
+  const r = article.rayon;
+  const gauche = Math.max(0, Math.floor((x - r) / MAILLE));
+  const droite = Math.min(COLS - 1, Math.floor((x + r) / MAILLE));
+  const haut = Math.max(0, Math.floor((y - r) / MAILLE));
+  const bas = Math.min(RANGS - 1, Math.floor((y + r) / MAILLE));
+  let travail = 0;
+
+  for (let ligne = haut; ligne <= bas; ligne++) {
+    for (let col = gauche; col <= droite; col++) {
+      const c = surface.grille[ligne * COLS + col];
+      if (!c) continue;
+      const dx = c.x - x;
+      const dy = c.y - y;
+      const carre = dx * dx + dy * dy;
+      if (carre >= r * r) continue;
+
+      const bord = 1 - Math.sqrt(carre) / r;
+      const dose = article.force * Math.min(1, bord * 1.7);
+      let gain = 0;
+
+      switch (outil) {
+        case "aspirer":
+          gain = Math.min(c.poussiere, dose);
+          c.poussiere -= gain;
+          break;
+        case "produit":
+          gain = Math.min(1 - c.mousse, dose);
+          c.mousse += gain;
+          c.couverture = Math.max(c.couverture, c.mousse);
+          if (gain > 0) c.boost = Math.max(c.boost, article.boost);
+          break;
+        case "frotter": {
+          const mousse = Math.min(1, c.mousse * 1.5);
+          const multiplicateur = 1 + (c.boost - 1) * mousse;
+          const tenacite = 1 - props.tenacite * (1 - mousse);
+          const force = dose * props.frottement * (props.fragile ? article.fragile : 1) * tenacite;
+          gain = Math.min(c.tache, force * multiplicateur);
+          c.tache -= gain;
+          break;
+        }
+        case "rincer":
+          gain = Math.min(c.mousse, dose);
+          c.mousse -= gain;
+          c.eau = limite(c.eau + gain * article.mouille * props.eau);
+          if (gain > 0) surface.essuye = true;
+          if (c.mousse < .001) c.boost = 1;
+          break;
+        case "secher":
+          gain = Math.min(c.eau, dose);
+          c.eau -= gain;
+          if (gain > 0) surface.seche = true;
+          break;
+      }
+
+      if (gain > 0) {
+        travail += gain;
+        modifiees?.add(c);
+      }
+    }
+  }
+
+  trait.travail += travail;
+  if (travail > .01 && trait.horsOrdre) surface.ordre = false;
+  return travail;
+}
+
+// Prolonge un trait d'un point à un autre en posant un tampon tous les PAS pixels :
+// un geste rapide ne laisse pas de trous (interpolation).
+export function prolonger(trait, de, vers, modifiees) {
+  const dx = vers.x - de.x;
+  const dy = vers.y - de.y;
+  const distance = Math.hypot(dx, dy);
+  let travail = 0;
+  if (distance > 0) {
+    for (let d = PAS - trait.reste; d <= distance; d += PAS) {
+      travail += tampon(trait, de.x + dx * d / distance, de.y + dy * d / distance, modifiees);
+    }
+    trait.reste = (trait.reste + distance) % PAS;
+  }
+  return travail;
+}
+
+export function mesurer(surface) {
+  let poussiere = 0, taches = 0, mousse = 0, eau = 0, couverture = 0;
+  const coins = [0, 0, 0, 0];
+  const initiaux = [0, 0, 0, 0];
+
+  for (const c of surface.cellules) {
+    poussiere += c.poussiere;
+    taches += c.tache;
+    mousse += c.mousse;
+    eau += c.eau;
+    couverture += c.couverture * c.initiale;
+    const coin = (c.y >= H / 2 ? 2 : 0) + (c.x >= W / 2 ? 1 : 0);
+    coins[coin] += c.tache;
+    initiaux[coin] += c.initiale;
+  }
+
+  const reference = Math.max(12, surface.tachesInitiales);
+  poussiere = surface.poussiereInitiale ? limite(poussiere / surface.poussiereInitiale) : 0;
+  taches = surface.tachesInitiales ? limite(taches / surface.tachesInitiales) : 0;
+  mousse = limite(mousse / reference);
+  eau = limite(eau / reference);
+  couverture = surface.tachesInitiales ? couverture / surface.tachesInitiales : 1;
+
+  const etapes = {
+    aspirer: poussiere <= SEUILS.poussiere,
+    produit: couverture >= SEUILS.couverture,
+    frotter: taches <= SEUILS.taches,
+    rincer: surface.essuye && mousse <= SEUILS.mousse,
+    secher: surface.seche && eau <= SEUILS.eau
+  };
+
+  const proprete = Math.round(limite(1 - .35 * poussiere - .65 * taches) * 100);
+  const note = Math.max(0, Math.round(100 - 30 * poussiere - 55 * taches - 20 * mousse - 22 * eau));
+  const problemes = [];
+  if (poussiere > SEUILS.poussiere) problemes.push("Poussière ou débris encore visibles");
+  if (taches > SEUILS.taches) {
+    const coin = coins.indexOf(Math.max(...coins));
+    problemes.push(`Taches en ${coin < 2 ? "haut" : "bas"} à ${coin % 2 ? "droite" : "gauche"}`);
+  }
+  if (mousse > SEUILS.mousse) problemes.push("Résidus de produit");
+  if (eau > SEUILS.eau) problemes.push("Encore humide");
+
+  const foyerOublie = coins.some((masse, i) => initiaux[i] > 4 && masse / initiaux[i] > .55);
+  const fini = surface.props.etapes.every(o => etapes[o]);
+  return {
+    etapes, proprete, note, problemes, fini,
+    niveaux: { poussiere, taches, mousse, eau, couverture },
+    // « 100 % » affiché seulement quand l'objet est réellement prêt à livrer.
+    pourcentage: fini ? 100 : Math.min(99, proprete),
+    admissible: note >= 82 && eau <= SEUILS.eau && mousse <= SEUILS.mousse && !foyerOublie
+  };
+}
+
+// Prochaine étape conseillée non validée (ou null si tout est fait).
+export function etapeSuivante(surface, mesure = mesurer(surface)) {
+  return surface.props.etapes.find(o => !mesure.etapes[o]) ?? null;
+}
