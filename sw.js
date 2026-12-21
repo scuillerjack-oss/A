@@ -20,6 +20,7 @@ const ASSETS = [
   './src/domain/partie.js',
   './src/domain/sauvegarde.js',
   './src/domain/pub.js',
+  './src/domain/atelier.js',
   './src/presentation/audio.js',
   './src/presentation/rendu/peinture.js',
   './src/presentation/rendu/objets.js',
@@ -30,24 +31,42 @@ const ASSETS = [
   './src/presentation/ui/scene.js',
   './src/presentation/ui/app.js'
 ];
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
+const VERSION = '__VERSION__';
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
-  .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+  .then(keys => Promise.all(keys.filter(k => k.startsWith('a-neuf-') && k !== CACHE).map(k => caches.delete(k))))
   .then(() => self.clients.claim())));
-// Réseau d'abord, mais au plus ~3 s : au-delà (réseau de chantier, 3G faible), la copie en cache est servie
-// tout de suite (si elle existe) et le réseau met quand même le cache à jour en arrière-plan.
-// Seules les réponses valides de même origine remplacent la copie.
+
+// Une page et ses fichiers viennent TOUJOURS de la même version :
+//  - fichiers du jeu (JS, CSS, icônes) : servis depuis le cache de CE service worker (sa version), réseau en secours ;
+//  - pages (navigation) : réseau d'abord, au plus 3 s. Si le réseau renvoie une page d'une AUTRE version
+//    (nouveau déploiement), on sert la page en cache de notre version et on lance la mise à jour du service worker :
+//    la nouvelle version s'ouvre au lancement suivant, complète (jamais de HTML neuf avec des JS anciens).
 const DELAI_RESEAU_MS = 3000;
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  const reseau = fetch(e.request).then(r => {
-    if (r.ok && r.type === 'basic') { const copie = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copie)).catch(() => {}); }
+const versionDe = html => (html.match(/<meta name="a-neuf-version" content="([^"]*)"/) || [])[1] || null;
+
+function pageEnCache() {
+  return caches.open(CACHE).then(c => c.match('./index.html'));
+}
+
+function servirPage(requete) {
+  const reseau = fetch(requete).then(async r => {
+    if (!r.ok || r.type !== 'basic') return r;
+    const texte = await r.clone().text();
+    const version = versionDe(texte);
+    if (version && version !== VERSION) {
+      self.registration.update().catch(() => {});
+      return (await pageEnCache()) || r;
+    }
     return r;
   });
-  const secours = () => caches.match(e.request).then(r => r || caches.match('./index.html'));
-  const delai = new Promise(ok => setTimeout(ok, DELAI_RESEAU_MS))
-    .then(() => caches.match(e.request))
-    .then(r => r || reseau); // rien en cache : on continue d'attendre le réseau
-  e.waitUntil(reseau.catch(() => {}));
-  e.respondWith(Promise.race([reseau, delai]).catch(secours));
+  const delai = new Promise(ok => setTimeout(ok, DELAI_RESEAU_MS)).then(pageEnCache).then(r => r || reseau);
+  return Promise.race([reseau, delai]).catch(() => pageEnCache().then(r => r || caches.match('./offline.html')));
+}
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (req.mode === 'navigate') { e.respondWith(servirPage(req)); return; }
+  e.respondWith(caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true })).then(r => r || fetch(req)));
 });

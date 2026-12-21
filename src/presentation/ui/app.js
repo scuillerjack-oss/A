@@ -5,8 +5,10 @@ import { MATIERES } from "../../domain/matieres.js";
 import { commande, graineObjet } from "../../domain/commandes.js";
 import { creerSurface, mesurer, etapeSuivante } from "../../domain/surface.js";
 import {
-  evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle, objetActif, articleEquipe, commandeEnCours
+  evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle, objetActif, articleEquipe, commandeEnCours,
+  nouvellePartie, acheterAmelioration
 } from "../../domain/partie.js";
+import { AMELIORATIONS, bonusAtelier } from "../../domain/atelier.js";
 import { charger, enregistrer } from "../../domain/sauvegarde.js";
 import { Audio, vibrer } from "../audio.js";
 import { Scene } from "./scene.js";
@@ -21,12 +23,26 @@ const $ = id => document.getElementById(id);
 // ---------- Stockage local (le jeu continue en mémoire si le stockage est bloqué) ----------
 const stockage = {
   lire(cle) { try { return localStorage.getItem(cle); } catch { return null; } },
-  ecrire(cle, v) { try { localStorage.setItem(cle, v); } catch { /* mémoire seule */ } }
+  ecrire(cle, v) { try { localStorage.setItem(cle, v); return true; } catch { return false; } }
 };
 
-const chargement = charger(stockage);
+let chargement;
+try {
+  chargement = charger(stockage);
+} catch {
+  // Filet de sécurité : jamais d'écran noir. On joue en mémoire sans toucher au stockage.
+  chargement = { etat: nouvellePartie(), origine: "secours", lectureSeule: true };
+}
 let etat = chargement.etat;
-const sauver = () => enregistrer(stockage, etat);
+let alerteStockage = false;
+function sauver() {
+  // Stockage plein et copie de secours impossible : on n'écrase pas l'ancienne sauvegarde.
+  if (chargement.lectureSeule) return;
+  if (!enregistrer(stockage, etat) && !alerteStockage) {
+    alerteStockage = true;
+    setTimeout(() => toast("Stockage du téléphone plein : progression non enregistrée"), 400);
+  }
+}
 if (chargement.origine !== "v2") sauver();
 
 const audio = new Audio();
@@ -48,6 +64,7 @@ const palierSelection = () => etat.equipes[selection];
 
 const scene = new Scene($("surface"), {
   audio,
+  decor: () => etat.atelier,
   outil: () => selection,
   palier: palierSelection,
   article: () => articleEquipe(etat, selection),
@@ -134,7 +151,11 @@ function choisirObjet(index, enregistrerChoix = true) {
   etat.actif = index;
   const s = objetActif(etat);
   const f = OBJETS[s.id];
-  $("nom-objet").textContent = `${f.nom} · ${MATIERES[f.matiere].nom}`;
+  const etiquette = $("nom-objet");
+  etiquette.textContent = `${f.nom} · ${MATIERES[f.matiere].nom}`;
+  etiquette.style.animation = "none";
+  void etiquette.offsetWidth;
+  etiquette.style.animation = "";
   $("etapes").replaceChildren(...s.props.etapes.map((outil, i) => {
     const li = document.createElement("li");
     li.dataset.etape = outil;
@@ -305,6 +326,7 @@ function afficherBilan() {
   const details = [];
   if (b.prime) details.push(`${b.prime} de prime pour l’ordre conseillé`);
   if (b.pourboire) details.push(`${b.pourboire} de pourboire`);
+  if (b.bonusPieces) details.push(`${b.bonusPieces} de bonus d’atelier`);
   $("recompense").textContent = b.accepte
     ? `+ ${b.pieces} pièces${details.length ? ` (dont ${details.join(" et ")})` : ""}`
     : "Aucune pièce : nettoie chaque étape avant de livrer.";
@@ -326,7 +348,7 @@ function imageSurface(surface) {
   c.width = W * 2; c.height = H * 2;
   const g = c.getContext("2d");
   g.scale(2, 2);
-  g.drawImage(fondObjet(surface.id), 0, 0, W, H);
+  g.drawImage(fondObjet(surface.id, etat.atelier), 0, 0, W, H);
   new CoucheSalete(surface, cheminObjet(surface.id)).dessiner(g);
   return c;
 }
@@ -442,7 +464,45 @@ function afficherMagasin() {
     });
     famille.append(h3, paliers);
     return famille;
-  }));
+  }), sectionAtelier());
+}
+
+function sectionAtelier() {
+  const famille = document.createElement("section");
+  famille.className = "famille atelier";
+  const h3 = document.createElement("h3");
+  const bonus = Math.round(bonusAtelier(etat.atelier) * 100);
+  h3.textContent = `Atelier${bonus ? ` · +${bonus} % de pièces` : ""}`;
+  const aide = document.createElement("p");
+  aide.className = "petit-texte";
+  aide.textContent = "Embellis ton établi : chaque amélioration se voit à l’écran et rapporte un peu plus à chaque commande.";
+  const liste = document.createElement("div");
+  liste.className = "paliers";
+  for (const a of AMELIORATIONS) {
+    const possede = etat.atelier.includes(a.id);
+    const carte = document.createElement("article");
+    carte.className = `article${possede ? " equipe" : ""}`;
+    const nom = document.createElement("span"); nom.className = "nom"; nom.textContent = a.nom;
+    const effet = document.createElement("span"); effet.className = "effet"; effet.textContent = a.effet;
+    const prix = document.createElement("span"); prix.className = "prix";
+    const p = document.createElement("span"); p.className = "piece"; prix.append(p, String(a.prix));
+    const manque = a.prix - etat.solde;
+    const texte = possede ? "Installé" : manque > 0 ? `Il manque ${manque}` : "Acheter";
+    const action = bouton(texte, () => {
+      const r = acheterAmelioration(etat, a.id);
+      if (!r.ok) return;
+      sauver();
+      audio.jouer("achat");
+      $("message-magasin").textContent = `${a.nom} installée dans l’atelier !`;
+      afficherMagasin();
+    }, `bouton${!possede && manque <= 0 ? " primaire" : ""}`);
+    action.disabled = possede || manque > 0;
+    action.dataset.atelier = a.id;
+    carte.append(nom, effet, prix, action);
+    liste.append(carte);
+  }
+  famille.append(h3, aide, liste);
+  return famille;
 }
 
 function acheter(outil, index) {
@@ -594,6 +654,7 @@ $("jouer").addEventListener("click", () => {
   changerVue(etat.livree && etat.bilan ? "bilan" : "jeu");
   if (chargement.origine === "v1") toast("Ta partie du prototype a été reprise !");
   if (chargement.origine === "secours") toast("Sauvegarde illisible : copie de secours gardée.");
+  if (chargement.lectureSeule) toast("Stockage plein : ancienne partie protégée, celle-ci ne sera pas enregistrée.");
   if (chargement.origine === "v2-commande-recreee") toast("Mise à jour : ta commande en cours a été renouvelée.");
 });
 

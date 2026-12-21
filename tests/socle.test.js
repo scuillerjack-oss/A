@@ -38,9 +38,14 @@ test("l'APK de bêta pointe sur le site GitHub Pages du dépôt « a »", () => 
   assert.ok(lire("scripts/apk-beta-config.js").includes("https://scuillerjack-oss.github.io/a/"));
 });
 
-test("service worker : réseau d'abord avec un délai maximum (~3 s) avant le cache", () => {
+test("service worker : délai de 3 s pour les pages seulement, fichiers servis depuis le cache de leur version", () => {
   const sw = lire("sw.js");
   const m = sw.match(/DELAI_RESEAU_MS = (\d+)/);
   assert.ok(m && Number(m[1]) <= 3000 && Number(m[1]) >= 1000);
-  assert.ok(sw.includes("Promise.race"));
+  assert.ok(sw.includes("req.mode === 'navigate'"));
+  assert.ok(sw.includes("const VERSION = '__VERSION__'"));
+  // la page publiée porte sa version, comparée par le service worker
+  assert.ok(lire("index.html").includes('<meta name="a-neuf-version" content="__VERSION__">'));
+  // l'ancienne pratique (cache rempli page par page, toutes versions mélangées) a disparu
+  assert.ok(!sw.includes("c.put(e.request"));
 });

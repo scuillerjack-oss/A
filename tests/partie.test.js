@@ -93,3 +93,23 @@ test("économie : le premier achat Pro arrive vite, tout l'Expert demande une vr
   assert.ok(premierAchat <= 3, `premier achat après ${premierAchat} commandes`);
   assert.ok(toutExpert >= 15 && toutExpert <= 60, `tout l'expert après ${toutExpert} commandes`);
 });
+
+test("économie : après l'Expert, les améliorations d'atelier donnent un but aux pièces (≈ 30 commandes de plus)", async () => {
+  const { AMELIORATIONS } = await import("../src/domain/atelier.js");
+  const { acheterAmelioration } = await import("../src/domain/partie.js");
+  const etat = nouvellePartie();
+  let toutExpert = null, toutAtelier = null;
+  for (let n = 0; n < 200 && toutAtelier === null; n++) {
+    toutNettoyer(etat);
+    livrer(etat);
+    for (const o of OUTILS) for (const i of [1, 2]) {
+      if (!etat.possedes[o].includes(i) && etat.solde >= MATERIEL[o][i].prix) acheterOuEquiper(etat, o, i);
+    }
+    if (toutExpert === null && OUTILS.every(o => etat.possedes[o].includes(2))) toutExpert = n + 1;
+    if (toutExpert !== null) for (const a of AMELIORATIONS) if (!etat.atelier.includes(a.id) && etat.solde >= a.prix) acheterAmelioration(etat, a.id);
+    if (etat.atelier.length === AMELIORATIONS.length) toutAtelier = n + 1;
+    commandeSuivante(etat);
+  }
+  assert.ok(toutAtelier - toutExpert >= 15, `atelier complet ${toutAtelier - toutExpert} commandes après l'Expert`);
+  console.log(`# Expert complet : commande ${toutExpert} ; atelier complet : commande ${toutAtelier}`);
+});

@@ -80,3 +80,27 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
   3 copies de secours tournantes et horodatées (`a-neuf-sauvegarde-v2-secours-1..3`).
   Service worker : réseau d'abord, mais au plus 3 s avant de servir le cache. Tests : scénario « commande 20,
   500 pièces, ajout d'un objet debloque:14 » et « silhouette retouchée ».
+
+## Réalisé — 0.2.0
+- **Robustesse (relecture)** : `Object.hasOwn` pour les ids d'objets, aucune exception ne sort du chargement
+  (stockage corrompu, `__proto__`, stockage qui lève des erreurs : toujours une partie jouable, jamais d'écran noir) ;
+  réglages, statistiques, bilan et atelier validés champ par champ ; si la copie de secours ne peut pas être écrite
+  (stockage plein), l'ancienne sauvegarde n'est **pas** écrasée (jeu en mémoire, message au joueur) ; l'ancienne
+  copie unique `a-neuf-sauvegarde-v2-secours` (0.1.0) est encore lue.
+- **Service worker** : fichiers du jeu servis depuis le cache de LEUR version (pré-chargés sans cache HTTP) ;
+  pages réseau d'abord avec 3 s maximum ; une page d'une autre version n'est jamais mélangée aux anciens fichiers :
+  la nouvelle version s'installe et s'ouvre au lancement suivant (ou tout de suite si le joueur est sur l'écran titre).
+  Vérifié dans Chromium : version A servie → déploiement B → la page reste A (cohérente) → rechargement : B → hors ligne : B.
+- **Objets 11 à 15** (dessins détaillés) : basket en toile (tissu, avec aspiration), valise rétro (plastique moulé,
+  étiquettes de voyage), sac à dos (le sac du prototype de Jack, redessiné), arrosoir en zinc (métal galvanisé,
+  rouille), vase en céramique émaillée (nouvelle matière **céramique**). Débloqués aux commandes 15, 17, 19, 21, 23.
+  Chacun nettoyable à 100 % avec le matériel de base (test sur 2 graines). Catalogue : **15 objets**.
+- **Économie après l'Expert** : 5 améliorations d'atelier (lampe, plante, râtelier à outils, radio, plaque en laiton ;
+  300 à 800 pièces) visibles sur l'établi et +4 % de pièces chacune. Simulation : Expert complet commande 35,
+  atelier complet commande 73. Rien de payant. L'étiquette du nom de l'objet s'estompe pour laisser voir le décor.
+- Tests : 44 tests ; parcours Playwright portrait + paysage avec achat des améliorations.
+  Captures : `docs/assets/objets-15-salis.jpg`, `objets-15-propres.jpg`, `*-10-magasin-atelier.jpg`, `*-11-atelier-decore.jpg`.
+
+## Reste à faire (mis à jour 0.2.0)
+- Objets 16 à 20 (gant, bonnet, chausson, trousse de `docs/objets-a-venir.md`, + un objet bois ou cuir).
+- Mesure réelle des performances sur le Xiaomi de Jack ; musique facultative ; AAB Google Play ; fiche Play.

@@ -87,6 +87,48 @@ export const OBJETS = {
   }
 };
 
+
+// ---- Objets 11 à 15 (0.2.0) ----
+Object.assign(OBJETS, {
+  basket: {
+    nom: "Basket en toile", matiere: "tissu", teinte: "#e9e4d8", valeur: 16, debloque: 14,
+    etapes: ["aspirer", "produit", "frotter", "rincer", "secher"], salete: "boue",
+    histoire: "Une basket blanche revenue d’un festival sous la pluie.",
+    silhouette: "M58 222 Q56 186 80 168 L104 150 Q110 112 134 96 Q150 86 166 96 L192 128 Q208 146 238 154 L314 168 Q346 176 350 206 V222 Q350 244 324 244 H82 Q58 244 58 222 Z",
+    poussiere: [[200, 232, 26, .85], [300, 228, 22, .8]],
+    taches: [[150, 140, 24, .85], [262, 182, 28, .92], [108, 200, 22, .82]]
+  },
+  valise: {
+    nom: "Valise rétro", matiere: "plastique", teinte: "#7fc4b8", valeur: 18, debloque: 16,
+    histoire: "La valise des vacances de 1985, retrouvée dans une cave humide.",
+    silhouette: "M90 86 H310 Q330 86 330 106 V246 Q330 262 314 262 H86 Q70 262 70 246 V106 Q70 86 90 86 Z M170 86 V62 Q170 50 182 50 H218 Q230 50 230 62 V86 H218 V64 H182 V86 Z",
+    poussiere: [],
+    taches: [[140, 150, 30, .9], [252, 212, 30, .92], [290, 122, 22, .85], [118, 228, 20, .8]]
+  },
+  sac: {
+    nom: "Sac à dos", matiere: "tissu", teinte: "#c49643", valeur: 18, debloque: 18,
+    frottement: .91, eau: 1.09, etapes: ["aspirer", "produit", "frotter", "rincer", "secher"],
+    histoire: "Le sac de randonnée de Yanis, qui a dormi dans la boue du camp.",
+    silhouette: "M111 73 Q135 58 165 60 L166 45 Q166 29 184 29 H218 Q235 29 235 59 Q278 62 292 88 Q309 111 311 212 Q314 250 280 257 H118 Q86 257 88 224 L91 120 Q92 85 111 73 Z M180 61 H221 L219 46 H183 Z",
+    poussiere: [[119, 203, 26, .88], [269, 188, 28, .76]],
+    taches: [[155, 112, 29, .89], [229, 202, 35, .95]]
+  },
+  arrosoir: {
+    nom: "Arrosoir en zinc", matiere: "metal", teinte: "#9fb0b4", valeur: 19, debloque: 20,
+    histoire: "Un vieil arrosoir de jardin, piqué de rouille après des hivers dehors.",
+    silhouette: "M132 260 Q120 260 120 250 L125 205 L70 124 Q58 128 50 120 Q44 110 52 100 L62 92 Q72 86 80 96 Q84 106 76 114 L128 178 L130 130 Q132 118 146 118 H150 Q154 60 205 58 Q258 60 262 118 H254 Q268 118 270 130 L280 250 Q280 260 268 260 Z M172 118 Q176 78 205 76 Q236 78 240 118 Z",
+    poussiere: [[200, 142, 24, .8], [160, 230, 20, .75]],
+    taches: [[204, 205, 32, .92], [250, 160, 22, .88], [160, 236, 20, .85]]
+  },
+  vase: {
+    nom: "Vase en céramique", matiere: "ceramique", teinte: "#2f6f9a", valeur: 17, debloque: 22,
+    histoire: "Un vase émaillé de grand-tante, terni par des années sur la cheminée.",
+    silhouette: "M170 40 H230 Q238 40 236 50 L230 70 Q228 84 246 96 Q300 130 296 190 Q292 240 248 262 H152 Q108 240 104 190 Q100 130 154 96 Q172 84 170 70 L164 50 Q162 40 170 40 Z",
+    poussiere: [],
+    taches: [[200, 172, 34, .9], [158, 222, 24, .85], [242, 122, 22, .85]]
+  }
+});
+
 export const IDS_OBJETS = Object.keys(OBJETS);
 
 export function fiche(id) {

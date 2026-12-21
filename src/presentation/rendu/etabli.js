@@ -5,9 +5,12 @@ import { hasard } from "../../domain/util.js";
 
 const ECHELLE = 2; // les fonds sont peints en 800 × 600 pour rester nets sur les écrans denses
 
-let etabliCache = null;
-export function etabli() {
-  if (etabliCache) return etabliCache;
+const etablis = new Map();
+// decor : liste des améliorations d'atelier achetées (src/domain/atelier.js), dessinées en bord d'établi,
+// hors de la zone des objets.
+export function etabli(decor = []) {
+  const cle = [...decor].sort().join();
+  if (etablis.has(cle)) return etablis.get(cle);
   const c = toile(W * ECHELLE, H * ECHELLE);
   const g = c.getContext("2d");
   g.scale(ECHELLE, ECHELLE);
@@ -71,20 +74,81 @@ export function etabli() {
     [0, "rgba(255,244,214,.28)"], [.55, "rgba(255,244,214,0)"], [1, "rgba(40,18,4,.55)"]
   ]);
   g.fillRect(0, 0, W, H);
-  etabliCache = c;
+  peindreDecor(g, decor);
+  etablis.set(cle, c);
   return c;
 }
 
+function peindreDecor(g, decor) {
+  const a = id => decor.includes(id);
+  if (a("lampe")) {
+    g.save();
+    g.globalCompositeOperation = "soft-light";
+    g.fillStyle = radial(g, 340, 0, 10, 300, 60, 260, [[0, "rgba(255,236,170,.9)"], [1, "rgba(255,236,170,0)"]]);
+    g.fillRect(0, 0, W, H);
+    g.restore();
+    g.fillStyle = lineaire(g, 330, 0, 380, 16, ["#f6dc8a", "#b9892c", "#6e4f14"]);
+    g.beginPath(); g.moveTo(326, 0); g.lineTo(384, 0); g.quadraticCurveTo(378, 16, 355, 17); g.quadraticCurveTo(332, 16, 326, 0); g.fill();
+    ellipse(g, 355, 15, 12, 3, "rgba(255,250,215,.95)");
+  }
+  if (a("plante")) {
+    const feuille = (x, y, l, ang, c) => {
+      g.save(); g.translate(x, y); g.rotate(ang);
+      g.fillStyle = c;
+      g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * .5, -l * .32, l, 0); g.quadraticCurveTo(l * .5, l * .32, 0, 0); g.fill();
+      g.strokeStyle = "rgba(20,60,25,.5)"; g.lineWidth = .8;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(l * .9, 0); g.stroke();
+      g.restore();
+    };
+    ellipse(g, 6, 6, 26, 24, "rgba(60,30,10,.25)");
+    ellipse(g, 0, 0, 22, 20, lineaire(g, 0, -20, 0, 20, ["#d07a4a", "#9a4a28"]));
+    [[2, 4, 48, .35, "#3f8a4a"], [4, 2, 42, .9, "#2f7040"], [2, 6, 36, 1.35, "#4c9a55"], [6, 2, 34, -.1, "#357d45"]]
+      .forEach(([x, y, l, ang, c]) => feuille(x, y, l, ang, c));
+  }
+  if (a("outils")) {
+    // tournevis et pince posés dans le coin bas gauche
+    g.save(); g.translate(14, 282); g.rotate(-.22);
+    g.fillStyle = "#c94a3a"; g.beginPath(); g.roundRect(0, -5, 22, 10, 4); g.fill();
+    g.fillStyle = "#b8c2c4"; g.fillRect(22, -1.6, 26, 3.2);
+    g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(2, -3.5, 18, 2);
+    g.restore();
+    g.save(); g.translate(52, 296); g.rotate(-.5);
+    g.strokeStyle = "#2f6b8f"; g.lineWidth = 5; g.lineCap = "round";
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(18, -4); g.moveTo(0, 6); g.lineTo(18, 9); g.stroke();
+    g.strokeStyle = "#9aa6a8"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(18, -4); g.lineTo(30, 3); g.moveTo(18, 9); g.lineTo(30, 3); g.stroke();
+    g.restore();
+  }
+  if (a("radio")) {
+    g.save(); g.translate(356, 266); g.rotate(-.06);
+    g.fillStyle = "rgba(40,20,5,.35)"; g.beginPath(); g.roundRect(3, 4, 48, 36, 7); g.fill();
+    g.fillStyle = lineaire(g, 0, 0, 0, 34, ["#8a5a34", "#5b3518"]); g.beginPath(); g.roundRect(0, 0, 48, 34, 7); g.fill();
+    g.fillStyle = "#e9d8b0"; g.beginPath(); g.roundRect(5, 5, 22, 13, 3); g.fill();
+    for (let x = 7; x < 26; x += 3) { g.fillStyle = "rgba(90,60,30,.6)"; g.fillRect(x, 8, 1, 7); }
+    ellipse(g, 37, 11, 5, 5, "#d9a93f"); ellipse(g, 37, 25, 4, 4, "#d9a93f");
+    g.fillStyle = "rgba(0,0,0,.3)"; for (let x = 6; x < 28; x += 3.5) g.fillRect(x, 22, 2, 8);
+    g.restore();
+  }
+  if (a("enseigne")) {
+    g.fillStyle = "rgba(40,20,5,.35)"; g.beginPath(); g.roundRect(62, 3, 80, 16, 4); g.fill();
+    g.fillStyle = lineaire(g, 60, 0, 60, 16, ["#fbe7a6", "#d9a93f", "#8f6a1c"]); g.beginPath(); g.roundRect(60, 1, 80, 16, 4); g.fill();
+    g.fillStyle = "#5a3e0c"; g.font = "700 10px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("À NEUF !", 100, 9.5);
+    ellipse(g, 65, 9, 1.4, 1.4, "#5a3e0c"); ellipse(g, 135, 9, 1.4, 1.4, "#5a3e0c");
+  }
+}
+
 const fonds = new Map();
-export function fondObjet(id) {
-  if (fonds.has(id)) return fonds.get(id);
+export function fondObjet(id, decor = []) {
+  const cle = `${id}|${[...decor].sort().join()}`;
+  if (fonds.has(cle)) return fonds.get(cle);
   const c = toile(W * ECHELLE, H * ECHELLE);
   const g = c.getContext("2d");
-  const base = etabli();
+  const base = etabli(decor);
   g.drawImage(base, 0, 0);
   g.scale(ECHELLE, ECHELLE);
   peindreObjet(g, id, base);
-  fonds.set(id, c);
+  fonds.set(cle, c);
   return c;
 }
 

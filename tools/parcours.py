@@ -111,6 +111,17 @@ def parcours(p, largeur, hauteur, nom):
     page.screenshot(path=f"{OUT}/{nom}-08-collection.png", full_page=True)
     page.click("#fermer-collection"); page.wait_for_timeout(400)
     page.screenshot(path=f"{OUT}/{nom}-09-commande-3.png")
+    # Améliorations d'atelier (0.2.0) : on crédite des pièces de test, on achète tout, l'établi change.
+    page.evaluate("__aNeuf.etat().solde = 3000")
+    page.click("#ouvrir-magasin"); page.wait_for_timeout(300)
+    for a in ["lampe", "plante", "outils", "radio", "enseigne"]:
+        page.click(f'button[data-atelier="{a}"]'); page.wait_for_timeout(120)
+    e = page.evaluate("__aNeuf.etat()")
+    ok(len(e["atelier"]) == 5 and e["solde"] == 3000 - 2650, f"5 améliorations d'atelier achetées (reste {e['solde']})")
+    ok(page.is_disabled('button[data-atelier="lampe"]'), "amélioration : pas de double achat")
+    page.screenshot(path=f"{OUT}/{nom}-10-magasin-atelier.png", full_page=True)
+    page.click("#fermer-magasin"); page.wait_for_timeout(500)
+    page.screenshot(path=f"{OUT}/{nom}-11-atelier-decore.png")
     b.close()
 
 with sync_playwright() as p:

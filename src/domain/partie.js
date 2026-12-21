@@ -3,6 +3,7 @@ import { OUTILS, MATERIEL, article } from "./outils.js";
 import { commande, graineObjet } from "./commandes.js";
 import { creerSurface, mesurer } from "./surface.js";
 import { OBJETS } from "./objets.js";
+import { amelioration, bonusAtelier } from "./atelier.js";
 
 export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite: "auto" };
 
@@ -18,6 +19,7 @@ export function nouvellePartie() {
     equipes: Object.fromEntries(OUTILS.map(o => [o, 0])),
     objets: creerObjets(0),
     collection: {},
+    atelier: [],
     tutoriel: { fini: false },
     reglages: { ...REGLAGES_DEFAUT },
     stats: { livrees: 0, acceptees: 0, pieces: 0 },
@@ -43,8 +45,11 @@ export function evaluerCommande(etat) {
   const prime = accepte && objets.every((o, i) => o.fini && etat.objets[i].ordre) ? 4 : 0;
   const etoiles = etoilesPour(satisfaction, accepte);
   const pourboire = etoiles === 3 ? Math.max(2, Math.round(c.prix * .15)) : 0;
-  const pieces = accepte ? c.prix + prime + pourboire : 0;
-  return { objets, satisfaction, accepte, prime, pourboire, etoiles, pieces, prix: c.prix, client: c.client };
+  const base = c.prix + prime + pourboire;
+  // Améliorations d'atelier : +4 % chacune sur les pièces d'une commande acceptée.
+  const bonusPieces = accepte ? Math.round(base * bonusAtelier(etat.atelier)) : 0;
+  const pieces = accepte ? base + bonusPieces : 0;
+  return { objets, satisfaction, accepte, prime, pourboire, bonusPieces, etoiles, pieces, prix: c.prix, client: c.client };
 }
 
 export function livrer(etat) {
@@ -66,7 +71,7 @@ export function livrer(etat) {
   etat.bilan = {
     numero: etat.numero, client: evaluation.client, satisfaction: evaluation.satisfaction,
     accepte: evaluation.accepte, etoiles: evaluation.etoiles, pieces: evaluation.pieces,
-    prime: evaluation.prime, pourboire: evaluation.pourboire,
+    prime: evaluation.prime, pourboire: evaluation.pourboire, bonusPieces: evaluation.bonusPieces,
     objets: evaluation.objets.map((m, i) => ({ id: etat.objets[i].id, note: m.note, problemes: m.problemes, admissible: m.admissible }))
   };
   return evaluation;
@@ -105,3 +110,14 @@ export function acheterOuEquiper(etat, outil, index) {
 }
 
 export const objetsCollection = () => Object.keys(OBJETS);
+
+// Améliorations d'atelier : achat unique, pas de double achat.
+export function acheterAmelioration(etat, id) {
+  const a = amelioration(id);
+  if (!a) return { ok: false, raison: "inconnu" };
+  if (etat.atelier.includes(id)) return { ok: false, raison: "deja" };
+  if (etat.solde < a.prix) return { ok: false, raison: "solde" };
+  etat.solde -= a.prix;
+  etat.atelier.push(id);
+  return { ok: true, amelioration: a };
+}

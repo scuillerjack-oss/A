@@ -442,6 +442,196 @@ function carafe(g, chemin, fiche, fond) {
   g.restore();
 }
 
+
+// ------------------------------------------------------------------ Basket en toile (0.2.0)
+function basket(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = lineaire(g, 60, 90, 330, 240, ["#fbf8f0", "#ece6d7", "#cfc6b2"]);
+    g.fillRect(0, 0, W, H);
+    motif(g, tissage(2, "rgba(255,255,255,.12)", "rgba(80,60,30,.12)"), { alpha: 1 });
+    // ouverture (col) sombre
+    remplir(g, "M108 150 Q114 116 136 102 Q150 94 162 102 L172 116 Q150 112 132 128 Q118 140 116 156 Z", lineaire(g, 110, 100, 160, 150, ["#5b5246", "#2f2a24"]));
+    courbe(g, "M106 152 Q112 114 135 99 Q150 90 165 99", "#b9ae98", 4);
+    // œillets et lacet
+    for (let k = 0; k < 5; k++) {
+      const x = 176 + k * 13, y = 122 + k * 7.5;
+      ellipse(g, x, y, 3.4, 3.4, "#7f8c92");
+      ellipse(g, x, y, 1.8, 1.8, "#2a2a2a");
+      ellipse(g, x + 9, y + 12, 3.4, 3.4, "#7f8c92");
+      ellipse(g, x + 9, y + 12, 1.8, 1.8, "#2a2a2a");
+      if (k < 4) {
+        trait(g, [[x, y], [x + 22, y + 19.5]], "#fdfdf8", 3.2);
+        trait(g, [[x + 9, y + 12], [x + 13, y + 7.5]], "#fdfdf8", 3.2);
+      }
+    }
+    courbe(g, "M176 122 Q160 108 150 118 Q146 128 160 126", "#fdfdf8", 2.6);
+    // bandes latérales marine
+    courbe(g, "M140 200 Q200 164 268 190", "#24456b", 7);
+    courbe(g, "M150 214 Q208 182 280 204", "#c0392b", 4);
+    // contrefort du talon
+    remplir(g, "M58 222 Q56 186 80 168 L96 156 Q92 190 100 222 Z", "rgba(36,69,107,.85)");
+    couture(g, "M98 222 Q90 190 96 158", "rgba(255,255,255,.7)", 1, [2.5, 2.5]);
+    // semelle et bout en caoutchouc
+    remplir(g, "M56 220 H352 V246 H56 Z", lineaire(g, 0, 220, 0, 246, ["#ffffff", "#e6e3dc", "#bdb8ad"]));
+    trait(g, [[58, 224], [350, 224]], "#24456b", 2);
+    trait(g, [[58, 238], [350, 238]], "rgba(90,80,60,.35)", 1);
+    remplir(g, "M286 176 Q330 180 346 200 Q352 212 350 222 H288 Q282 200 286 176 Z", lineaire(g, 286, 176, 350, 222, ["#ffffff", "#ddd8cc"]));
+    courbe(g, "M286 178 Q284 200 290 222", "rgba(120,110,90,.45)", 1.2);
+    couture(g, "M100 214 Q200 210 286 214", "rgba(120,100,70,.55)", .9, [2, 2]);
+  });
+  finition(g, chemin, { volume: 14, liseré: .45, grainForce: .08 });
+  dansForme(g, chemin, () => reflet(g, 320, 196, 14, 6, .6, .3));
+}
+
+// ------------------------------------------------------------------ Valise rétro (plastique moulé)
+function valise(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = lineaire(g, 70, 86, 330, 262, ["#a8e0d4", "#7fc4b8", "#4f988c"]);
+    g.fillRect(0, 0, W, H);
+    // nervures verticales moulées
+    for (let x = 92; x < 320; x += 24) {
+      g.fillStyle = lineaire(g, x, 0, x + 14, 0, ["rgba(255,255,255,0)", "rgba(255,255,255,.28)", "rgba(0,60,50,.18)", "rgba(0,0,0,0)"]);
+      g.fillRect(x, 96, 14, 158);
+    }
+    // jonc central et coins métal
+    remplir(g, "M70 150 H330 V160 H70 Z", lineaire(g, 0, 150, 0, 160, ["#e8eef0", "#8e9aa0", "#c9d2d6"]));
+    for (const [x, y, sx, sy] of [[70, 86, 1, 1], [330, 86, -1, 1], [70, 262, 1, -1], [330, 262, -1, -1]]) {
+      remplir(g, `M${x} ${y} h${30 * sx} v${8 * sy} h${-22 * sx} v${22 * sy} h${-8 * sx} Z`, "#c3ccd0");
+      ellipse(g, x + 8 * sx, y + 8 * sy, 2, 2, "#6f7b80");
+    }
+    // fermoirs
+    for (const x of [120, 280]) {
+      remplir(g, `M${x - 12} 140 h24 v26 h-24 Z`, lineaire(g, 0, 140, 0, 166, ["#f4f6f7", "#9aa6ab", "#d8dee1"]));
+      remplir(g, `M${x - 5} 146 h10 v12 h-10 Z`, "#5e6a70");
+    }
+    // poignée en cuir
+    remplir(g, "M170 86 V62 Q170 50 182 50 H218 Q230 50 230 62 V86 H218 V64 H182 V86 Z", lineaire(g, 0, 50, 0, 86, ["#8a5a34", "#5b3518"]));
+    couture(g, "M175 84 V63 Q175 55 183 55 H217 Q225 55 225 63 V84", "rgba(240,210,160,.7)", .9, [2, 2]);
+    // étiquettes de voyage
+    g.save();
+    g.translate(236, 206); g.rotate(-.18);
+    ellipse(g, 0, 0, 26, 26, "#f3e3b5");
+    ellipse(g, 0, 0, 21, 21, "#c0392b");
+    g.fillStyle = "#f3e3b5"; g.font = "800 11px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("PARIS", 0, 1);
+    g.restore();
+    g.save();
+    g.translate(140, 214); g.rotate(.12);
+    remplir(g, "M-34 -14 H34 V14 H-34 Z", "#f6efe0");
+    remplir(g, "M-34 -14 H34 V-4 H-34 Z", "#24456b");
+    g.fillStyle = "#24456b"; g.font = "700 10px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("NICE 1985", 0, 6);
+    g.restore();
+  });
+  finition(g, chemin, { volume: 16, liseré: .5, grainForce: .05 });
+  dansForme(g, chemin, () => { reflet(g, 120, 110, 40, 10, .55, -.1); reflet(g, 300, 236, 14, 30, .25, .2); });
+}
+
+// ------------------------------------------------------------------ Sac à dos (toile, prototype de Jack)
+function sac(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = lineaire(g, 88, 30, 312, 257, ["#e2b45e", "#c49643", "#8f6a28"]);
+    g.fillRect(0, 0, W, H);
+    motif(g, tissage(3, "rgba(255,240,200,.14)", "rgba(60,40,10,.18)"), { alpha: 1 });
+    // fermeture éclair du rabat
+    courbe(g, "M104 96 Q200 76 298 96", "#5a4020", 5);
+    for (let x = 108; x < 296; x += 4) trait(g, [[x, 95 - Math.sin((x - 104) / 194 * Math.PI) * 9.5], [x, 99 - Math.sin((x - 104) / 194 * Math.PI) * 9.5]], "#d9c08a", 1.2);
+    remplir(g, "M286 92 h10 v16 h-10 Z", "#b9a27a");
+    // poche avant (prototype)
+    remplir(g, "M127 157 Q127 144 145 144 H257 Q274 145 275 163 V219 Q274 233 255 233 H143 Q126 232 126 215 Z", lineaire(g, 0, 144, 0, 233, ["#9a6c34", "#7a5426"]));
+    motif(g, tissage(3, "rgba(255,240,200,.08)", "rgba(40,20,0,.14)"), { alpha: .7 });
+    couture(g, "M131 160 Q131 150 146 150 H256 Q269 150 270 164 V216 Q269 228 255 228 H144 Q131 228 131 215 Z", "rgba(250,224,164,.8)", 1, [3, 2.5]);
+    trait(g, [[133, 160], [263, 160]], "#fbe0a4", 3);
+    trait(g, [[242, 160], [242, 173]], "#fbe0a4", 3);
+    // sangles et boucles
+    for (const x of [160, 240]) {
+      remplir(g, `M${x - 7} 100 h14 v84 h-14 Z`, "#5a3e1c");
+      couture(g, `M${x - 4} 104 V180`, "rgba(250,224,164,.6)", .8, [2, 2]);
+      remplir(g, `M${x - 10} 174 h20 v12 h-20 Z`, "#d9cfa8");
+      remplir(g, `M${x - 6} 177 h12 v6 h-12 Z`, "#5a3e1c");
+    }
+    // étiquette (prototype)
+    remplir(g, "M179 104 H222 V124 H179 Z", "#f4d38b");
+    trait(g, [[189, 112], [211, 112]], "#8c5a35", 2);
+    trait(g, [[189, 118], [204, 118]], "#8c5a35", 1.4);
+  });
+  finition(g, chemin, { volume: 18, liseré: .3 });
+}
+
+// ------------------------------------------------------------------ Arrosoir en zinc (métal)
+function arrosoir(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = lineaire(g, 120, 0, 280, 0, [[0, "#6e7d82"], [.18, "#c9d4d6"], [.32, "#eef3f3"], [.5, "#9fb0b4"], [.75, "#c3cdd0"], [1, "#5d6b70"]]);
+    g.fillRect(0, 0, W, H);
+    // paillettes du zinc galvanisé
+    const r = hasardLocal(41);
+    for (let i = 0; i < 70; i++) {
+      const x = 110 + r() * 180, y = 60 + r() * 200;
+      g.fillStyle = r() < .5 ? "rgba(255,255,255,.12)" : "rgba(40,60,70,.1)";
+      g.beginPath();
+      g.moveTo(x, y); g.lineTo(x + 6 + r() * 10, y + (r() - .5) * 6); g.lineTo(x + 4 + r() * 6, y + 6 + r() * 8); g.lineTo(x - 3, y + 4 + r() * 6);
+      g.fill();
+    }
+    motif(g, brosse(), { alpha: .6 });
+    // bec verseur plus sombre (dans l'ombre)
+    remplir(g, "M125 205 L70 124 Q58 128 50 120 Q44 110 52 100 L62 92 Q72 86 80 96 Q84 106 76 114 L128 178 Z", "rgba(40,55,60,.18)");
+    // pomme d'arrosoir et ses trous
+    ellipse(g, 64, 106, 14, 16, lineaire(g, 50, 90, 78, 122, ["#d8e0e2", "#7d8b90"]), -.6);
+    for (const [dx, dy] of [[0, 0], [-4, -4], [4, 4], [-4, 4], [4, -4], [0, -7], [0, 7], [-7, 0], [7, 0]]) ellipse(g, 64 + dx, 106 + dy, .9, .9, "#2f3a3e");
+    // cerclages et rivets
+    for (const y of [150, 230]) {
+      courbe(g, `M126 ${y} Q200 ${y + 8} 276 ${y}`, "rgba(50,65,70,.6)", 3.5);
+      courbe(g, `M126 ${y - 2.5} Q200 ${y + 5.5} 276 ${y - 2.5}`, "rgba(255,255,255,.55)", 1.2);
+    }
+    for (const x of [150, 200, 250]) { ellipse(g, x, 190, 2.2, 2.2, "#55656a"); ellipse(g, x - .6, 189.4, .9, .9, "#fff"); }
+    // anse : ombre intérieure
+    courbe(g, "M162 118 Q166 70 205 67 Q246 70 250 118", "rgba(50,65,70,.45)", 2);
+  });
+  finition(g, chemin, { volume: 12, liseré: .55, grainForce: .06 });
+  dansForme(g, chemin, () => { reflet(g, 166, 190, 8, 50, .5, .05); reflet(g, 186, 70, 14, 4, .5, -.2); });
+}
+
+// ------------------------------------------------------------------ Vase en céramique émaillée
+function vase(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = lineaire(g, 100, 0, 300, 0, [[0, "#12324a"], [.25, "#2f6f9a"], [.42, "#5fa3cc"], [.6, "#2f6f9a"], [1, "#0f2a3e"]]);
+    g.fillRect(0, 0, W, H);
+    // bande blanche peinte avec fleurs
+    remplir(g, "M108 160 Q200 176 292 160 V204 Q200 220 108 204 Z", "rgba(246,242,230,.96)");
+    courbe(g, "M108 160 Q200 176 292 160", "#c9a548", 2);
+    courbe(g, "M108 204 Q200 220 292 204", "#c9a548", 2);
+    for (let k = 0; k < 6; k++) {
+      const x = 128 + k * 29, y = 184 + Math.sin(k) * 2;
+      for (let p = 0; p < 5; p++) {
+        const a = p * Math.PI * 2 / 5;
+        ellipse(g, x + Math.cos(a) * 5, y + Math.sin(a) * 5, 4, 2.6, "#2f6f9a", a);
+      }
+      ellipse(g, x, y, 2.4, 2.4, "#c9a548");
+      courbe(g, `M${x + 8} ${y + 4} q6 4 12 0`, "#3f8a5a", 1.4);
+    }
+    // col : filet doré et motif de vagues
+    courbe(g, "M164 52 H236", "#c9a548", 2.2);
+    for (let x = 160; x < 300; x += 14) courbe(g, `M${x - 40} 118 q7 -6 14 0`, "rgba(240,236,220,.55)", 1.4);
+    // craquelures fines de l'émail
+    const r = hasardLocal(19);
+    g.strokeStyle = "rgba(10,30,45,.22)"; g.lineWidth = .5;
+    for (let i = 0; i < 26; i++) {
+      let x = 110 + r() * 180, y = 100 + r() * 150;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 4; k++) { x += (r() - .5) * 18; y += (r() - .5) * 14; g.lineTo(x, y); }
+      g.stroke();
+    }
+    ellipse(g, 200, 42, 30, 4, "rgba(10,25,35,.55)");
+  });
+  finition(g, chemin, { volume: 16, liseré: .6, grainForce: .05 });
+  dansForme(g, chemin, () => { reflet(g, 152, 150, 9, 56, .75, .1); reflet(g, 186, 62, 3, 10, .7); reflet(g, 262, 214, 6, 18, .3, -.3); });
+}
+
+function hasardLocal(graine) {
+  let n = graine >>> 0;
+  return () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+
 // ------------------------------------------------------------------ Rendu générique par matière
 const TEXTURE_MATIERE = {
   tissu: () => tissage(2),
@@ -452,6 +642,7 @@ const TEXTURE_MATIERE = {
   bois: () => veinesBois("#9a6236"),
   metal: () => brosse(),
   plastique: null,
+  ceramique: null,
   verre: null
 };
 
@@ -462,14 +653,14 @@ function generique(g, chemin, fiche) {
     g.fillRect(0, 0, W, H);
     const tex = TEXTURE_MATIERE[fiche.matiere]?.();
     if (tex) motif(g, tex, { alpha: fiche.matiere === "bois" ? .55 : 1, mode: fiche.matiere === "bois" ? "multiply" : "source-over" });
-    if (fiche.matiere === "plastique" || fiche.matiere === "verre" || fiche.matiere === "metal") {
+    if (["plastique", "verre", "metal", "ceramique"].includes(fiche.matiere)) {
       reflet(g, 160, 100, 40, 14, .5, -.3);
     }
   });
   finition(g, chemin, { volume: 16 });
 }
 
-const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe };
+const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase };
 
 export function aUnDessinDedie(id) {
   return Boolean(DESSINS[id]);
