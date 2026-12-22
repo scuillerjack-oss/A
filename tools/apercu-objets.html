@@ -13,7 +13,7 @@ for (const id of IDS_OBJETS) {
   const c = document.createElement("canvas"); c.width = 800; c.height = 600; document.body.append(c);
   const g = c.getContext("2d"); g.scale(2, 2);
   g.drawImage(fondObjet(id, [], or), 0, 0, 400, 300);
-  if (sale) { const s = creerSurface(id, 99, true); if (id==="tapis") { s.cellules.forEach(x=>{ if (x.x>200) {x.mousse=.7*x.initiale+.2*(x.x<300); if(x.x>300){x.mousse=0;x.eau=.6}} }); }
+  if (sale) { const s = creerSurface(id, 99, true);
     new CoucheSalete(s, cheminObjet(id)).dessiner(g); }
   g.fillStyle="#fff";g.font="12px sans-serif";g.fillText(id,6,14);
 }

@@ -14,17 +14,20 @@ export const COULEURS_SALETE = {
 };
 
 const texturesSalete = new Map();
+// Texture de la saleté (0.5.1 : plus organique, moins « voile gris flou ») : plaques, grain fin, mouchetures sombres
+// et traînées. Elle colore la carte des taches (qui garde la forme et l'intensité exactes de la saleté).
 function textureSalete(type) {
   if (texturesSalete.has(type)) return texturesSalete.get(type);
   const { tache, sombre } = COULEURS_SALETE[type];
-  const w = 200, h = 150;
+  const w = 400, h = 300;
   const c = toile(w, h);
   const g = c.getContext("2d");
   const img = g.createImageData(w, h);
-  const n1 = bruit2D(type.length * 31 + 5), n2 = bruit2D(type.length * 17 + 9);
+  const n1 = bruit2D(type.length * 31 + 5), n2 = bruit2D(type.length * 17 + 9), n3 = bruit2D(type.length * 7 + 3);
+  const rand = hasard(type.length * 101 + 7);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const v = n1(x / 9, y / 9) * .6 + n2(x / 3, y / 3) * .4;
-    const k = Math.min(1, Math.max(0, (v - .3) * 1.6));
+    const v = n1(x / 18, y / 18) * .5 + n2(x / 6, y / 6) * .3 + n3(x / 2.2, y / 2.2) * .2 + (rand() - .5) * .18;
+    const k = Math.min(1, Math.max(0, (v - .28) * 1.8));
     const i = (y * w + x) * 4;
     img.data[i] = sombre[0] + (tache[0] - sombre[0]) * k;
     img.data[i + 1] = sombre[1] + (tache[1] - sombre[1]) * k;
@@ -32,6 +35,22 @@ function textureSalete(type) {
     img.data[i + 3] = 255;
   }
   g.putImageData(img, 0, 0);
+  // mouchetures et petites croûtes
+  for (let k = 0; k < 900; k++) {
+    const x = rand() * w, y = rand() * h, r = .4 + rand() * 1.6;
+    g.fillStyle = `rgba(${sombre[0] * .6},${sombre[1] * .6},${sombre[2] * .6},${.25 + rand() * .45})`;
+    g.beginPath(); g.ellipse(x, y, r, r * (.5 + rand() * .5), rand() * 3, 0, Math.PI * 2); g.fill();
+  }
+  // traînées (coulures, traces d'essuyage ratées)
+  g.lineCap = "round";
+  for (let k = 0; k < 40; k++) {
+    let x = rand() * w, y = rand() * h;
+    g.strokeStyle = `rgba(${sombre[0] * .7},${sombre[1] * .7},${sombre[2] * .7},${.08 + rand() * .14})`;
+    g.lineWidth = 1 + rand() * 3;
+    g.beginPath(); g.moveTo(x, y);
+    for (let s = 0; s < 6; s++) { x += 6 + rand() * 10; y += (rand() - .3) * 6; g.lineTo(x, y); }
+    g.stroke();
+  }
   texturesSalete.set(type, c);
   return c;
 }

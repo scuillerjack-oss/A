@@ -23,7 +23,7 @@ une théière noircie, une botte couverte de boue, une guitare oubliée au greni
 rendre leur éclat.
 
 ✨ UN NETTOYAGE VRAIMENT SATISFAISANT
-Aspire la poussière, vaporise le produit, frotte les taches, essuie la mousse, sèche les zones
+Aspire la poussière, vaporise le produit, frotte les taches, rince la mousse au jet haute pression, sèche les zones
 humides. Chaque geste se voit et s’entend : bulles, gouttes, étincelles… jusqu’au « À neuf ! ».
 
 🧵 20 OBJETS, 10 MATIÈRES

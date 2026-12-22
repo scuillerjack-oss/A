@@ -1,6 +1,6 @@
 # À neuf ! — L’atelier
 
-Jeu mobile 2D de restauration d’objets (JS GAMES) : aspire, vaporise, frotte, essuie, sèche,
+Jeu mobile 2D de restauration d’objets (JS GAMES) : aspire, vaporise, frotte, rince au jet haute pression, sèche,
 livre la commande, gagne des pièces et achète du meilleur matériel.
 
 - Jouer (bêta) : https://scuillerjack-oss.github.io/A/

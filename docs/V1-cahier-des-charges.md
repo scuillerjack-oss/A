@@ -184,6 +184,16 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
 - **Mises à jour de l'APK** : service worker enregistré avec `updateViaCache: "none"` et vérifié à chaque lancement ;
   la nouvelle version s'installe et l'écran titre se recharge tout seul.
 
+## Réalisé — 0.5.1 (relecture de la 0.5.0)
+- Textes : l'aide de Sécher parle de mousse « rincée » ; fiche Play et README sans « essuyer » ; test qui interdit
+  tout reste d'« essuyer » dans les textes visibles (identifiants internes de sauvegarde inchangés).
+- `docs/assets/avant-apres.jpg` refait (sans la démonstration mousse/eau sur le tapis qui ressemblait à un bug) ;
+  la démonstration est retirée de `tools/apercu-objets.html`.
+- Audio : `moduler()` limité à ~30 automatisations par seconde, seulement si le volume visé change (test).
+- Crasse de fond plus organique : plaques + marbrure fine + traînées dans les règles, texture de saleté en pleine
+  résolution avec grain, mouchetures et coulures (fini le voile gris flou). Même intensité maximale : nettoyage
+  toujours aussi rapide (tests).
+
 ## GO / NO GO avant publication (checklist du plan de Jack)
 | Condition | État au 22/12 (0.4.0) |
 |---|---|
