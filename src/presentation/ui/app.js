@@ -570,14 +570,14 @@ const TEXTES_TUTO = {
     aspirer: "Choisis l’aspirateur en bas.",
     produit: "Bien ! Prends maintenant le produit.",
     frotter: "Prends la brosse.",
-    rincer: "Prends le chiffon.",
+    rincer: "Prends le nettoyeur haute pression.",
     secher: "Dernier outil : le séchoir."
   },
   nettoyer: {
     aspirer: "Glisse ton doigt sur le paillasson pour aspirer les grains foncés.",
     produit: "Vaporise le produit sur les taches brunes : la mousse les ramollit.",
     frotter: "Frotte les taches jusqu’à ce qu’elles disparaissent.",
-    rincer: "Essuie toute la mousse blanche.",
+    rincer: "Rince toute la mousse blanche au jet d’eau.",
     secher: "Sèche les zones bleues encore humides."
   }
 };
@@ -667,6 +667,9 @@ dessinerVitrine();
 
 // ---------- Compteur de performance caché (?fps=1, ou 5 appuis sur la version dans les réglages) ----------
 const CLE_FPS = "a-neuf-compteur-fps";
+// Outils de bêta (compteur de fluidité) : présents sur le site et dans l'APK de bêta, RETIRÉS du build Google Play
+// (scripts/build.js remplace la valeur ci-dessous quand ANEUF_PLAY_BUILD est défini).
+const OUTILS_BETA = "__OUTILS_BETA__" !== "non";
 let compteurFps = null;
 // enregistrer : faux pour ?fps=1 (affichage ponctuel), vrai pour les 5 appuis (réglage gardé, pratique dans l'APK).
 function basculerCompteurFps(actif, enregistrer = true) {
@@ -693,15 +696,20 @@ function basculerCompteurFps(actif, enregistrer = true) {
   };
   requestAnimationFrame(boucle);
 }
-if (stockage.lire(CLE_FPS) === "1") basculerCompteurFps(true, false);
-else if (new URLSearchParams(location.search).get("fps") === "1") basculerCompteurFps(true, false);
-let appuisVersion = 0;
-let minuterieAppuis;
-$("version-reglages").addEventListener("click", () => {
-  clearTimeout(minuterieAppuis);
-  minuterieAppuis = setTimeout(() => (appuisVersion = 0), 3000); // 5 appuis rapprochés, sinon on recommence
-  if (++appuisVersion >= 5) { appuisVersion = 0; basculerCompteurFps(!compteurFps); }
-});
+if (OUTILS_BETA) {
+  if (stockage.lire(CLE_FPS) === "1") basculerCompteurFps(true, false);
+  else if (new URLSearchParams(location.search).get("fps") === "1") basculerCompteurFps(true, false);
+  let appuisVersion = 0;
+  let minuterieAppuis;
+  $("version-reglages").addEventListener("click", () => {
+    clearTimeout(minuterieAppuis);
+    minuterieAppuis = setTimeout(() => (appuisVersion = 0), 3000); // 5 appuis rapprochés, sinon on recommence
+    if (++appuisVersion >= 5) { appuisVersion = 0; basculerCompteurFps(!compteurFps); $("r-fps") && ($("r-fps").checked = Boolean(compteurFps)); }
+  });
+  // Interrupteur visible dans les réglages (bêta seulement)
+  $("r-fps")?.addEventListener("change", e => basculerCompteurFps(e.target.checked));
+  $("ouvrir-reglages").addEventListener("click", () => { if ($("r-fps")) $("r-fps").checked = Boolean(compteurFps); });
+}
 
 // Accès de test (Playwright) : lecture seule de l'état et du nettoyage automatique.
 window.__aNeuf = {

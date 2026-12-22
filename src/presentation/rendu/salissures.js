@@ -57,7 +57,32 @@ export class CoucheSalete {
     this.gc = this.calque.getContext("2d");
     this.gc.scale(DENSITE_CALQUE, DENSITE_CALQUE);
     this.zone = null;
+    // Pixels des cartes juste HORS de l'objet : ils recopient leurs voisins. Sans ça, le lissage de l'agrandissement
+    // fondait la mousse/l'eau vers la transparence au bord, et les coins semblaient impossibles à couvrir
+    // (retour bêta 0.4 : coin du paillasson).
+    this.bords = [];
+    for (let l = 0; l < RANGS; l++) for (let col = 0; col < COLS; col++) {
+      if (surface.grille[l * COLS + col]) continue;
+      const voisins = [];
+      for (let dl = -1; dl <= 1; dl++) for (let dc = -1; dc <= 1; dc++) {
+        const c = surface.grille[(l + dl) * COLS + (col + dc)];
+        if (c && l + dl >= 0 && l + dl < RANGS && col + dc >= 0 && col + dc < COLS) voisins.push(c);
+      }
+      if (voisins.length) this.bords.push({ i: (l * COLS + col) * 4, voisins });
+    }
     this.reconstruire();
+  }
+
+  etendreBords() {
+    for (const nom of ["tache", "eau", "voile", "mousse"]) {
+      const d = this.cartes[nom].img.data;
+      for (const { i, voisins } of this.bords) {
+        let meilleur = voisins[0];
+        for (const v of voisins) if (d[(v.ligne * COLS + v.col) * 4 + 3] > d[(meilleur.ligne * COLS + meilleur.col) * 4 + 3]) meilleur = v;
+        const j = (meilleur.ligne * COLS + meilleur.col) * 4;
+        d[i] = d[j]; d[i + 1] = d[j + 1]; d[i + 2] = d[j + 2]; d[i + 3] = d[j + 3];
+      }
+    }
   }
 
   reconstruire() {
@@ -73,7 +98,7 @@ export class CoucheSalete {
     const [tr, tg, tb] = this.couleurs.tache;
     const t = this.cartes.tache.img.data;
     t[i] = tr; t[i + 1] = tg; t[i + 2] = tb;
-    t[i + 3] = Math.min(255, c.tache * (this.surface.props.salete === "calcaire" ? 255 : 235));
+    t[i + 3] = Math.min(255, c.tache * (this.surface.props.salete === "calcaire" ? 270 : 262));
     const e = this.cartes.eau.img.data;
     e[i] = 30; e[i + 1] = 78; e[i + 2] = 120;
     e[i + 3] = Math.min(255, c.eau * 150);
@@ -158,6 +183,7 @@ export class CoucheSalete {
   rafraichirCartes() {
     if (!this.cartesSales) return;
     this.cartesSales = false;
+    this.etendreBords();
     for (const nom of ["tache", "eau", "voile", "mousse"]) {
       const { g, img } = this.cartes[nom];
       g.putImageData(img, 0, 0);

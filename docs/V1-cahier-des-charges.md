@@ -164,6 +164,26 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
   dépôt, avec majuscule). `BETA_URL` de l'APK, URL de la politique (https://scuillerjack-oss.github.io/A/privacy.html),
   fiche Play, README, CLAUDE.md et workflows alignés ; le jeu lui-même n'utilise que des chemins relatifs (aucun `/a/` en dur).
 
+## Réalisé — 0.5.0 (premiers retours de Jack sur son Xiaomi)
+- **Sons refaits** : aspirateur = vrai moteur (souffle + grondement + moteur en dents de scie avec vibrato) ;
+  produit = « pschitt » court de pulvérisateur, répété toutes les ~0,23 s tant que le doigt bouge ; brosse = frottement
+  continu tant que le doigt bouge sur l'objet, plus fort sur une tache (avant : coupé dès qu'il n'y avait rien à retirer) ;
+  haute pression = sifflement de jet + éclaboussures. Tous les sons tenus s'arrêtent quand le doigt s'arrête ou sort de l'objet.
+- **Coin inatteignable du paillasson** : côté règles, toutes les cellules étaient atteignables (nouveau test
+  `tests/atteignable.test.js` : chaque cellule de chaque objet, avec chaque outil de départ, doigt dans l'écran).
+  La cause était visuelle : l'agrandissement lissé des cartes (mousse, eau, taches) fondait le bord vers la transparence,
+  les coins paraissaient jamais couverts. Les cartes recopient maintenant leurs voisins hors de l'objet.
+- **Objets bien plus sales** (les 20) : crasse de fond irrégulière sur tout l'objet, foyers 15 % plus étendus et plus
+  denses ; une passe de brosse suffit toujours (tests : 100 % avec le matériel de base, durée bornée).
+  Capture : `docs/assets/avant-apres-0.5.0.jpg` (tapis, coussin, canard, guitare).
+- **« Essuyer » remplacé par le nettoyeur haute pression** (identifiant `rincer` inchangé, même place : après Frotter,
+  avant Sécher) : nom « Haute pression », pistolet à jet aux 3 paliers, jet d'eau en éventail, éclaboussures et gouttes,
+  son de jet. Magasin : Nettoyeur compact / pro / expert (index de matériel inchangés : sauvegardes intactes).
+- **Fluidité** : interrupteur « Afficher la fluidité (FPS) — bêta » dans les réglages (en plus des 5 appuis) ;
+  **retiré du build Google Play** (ni interrupteur, ni 5 appuis, ni `?fps=1` ; test qui le vérifie).
+- **Mises à jour de l'APK** : service worker enregistré avec `updateViaCache: "none"` et vérifié à chaque lancement ;
+  la nouvelle version s'installe et l'écran titre se recharge tout seul.
+
 ## GO / NO GO avant publication (checklist du plan de Jack)
 | Condition | État au 22/12 (0.4.0) |
 |---|---|

@@ -24,6 +24,8 @@ export class Scene {
     this.dernierTemps = 0;
     this.derniereMesure = 0;
     this.dernierTravail = 0;
+    this.dernierMouvement = 0;
+    this.dernierPschitt = 0;
     this.brillance = null;
     this.qualite = "haute";
     this.mesuresFps = [];
@@ -130,8 +132,8 @@ export class Scene {
       ctx.lineWidth = 1;
       ctx.stroke();
       const enContact = this.geste && this.surface.silhouette.dans(c.x, c.y);
-      if (outil === "rincer" && palier === 1 && enContact) {
-        dessinerJet(ctx, c, temps);
+      if (outil === "rincer" && enContact) {
+        dessinerJet(ctx, c, temps, palier);
         dessinerOutil(ctx, outil, palier, c.x - 66, c.y + 55, 1, -.56);
         encore = true;
       } else {
@@ -146,7 +148,8 @@ export class Scene {
       this.derniereMesure = temps;
       this.progres();
     }
-    if (this.geste && temps - this.dernierTravail > 140) this.o.audio.arreter();
+    // son : continu tant que le doigt BOUGE sur l'objet ; coupé dès qu'il s'arrête ou sort de l'objet
+    if (this.geste && temps - this.dernierMouvement > 160) this.o.audio.arreter();
     this.dureeRendu = performance.now() - debutRendu;
     if (encore || this.geste) this.demander();
   }
@@ -273,9 +276,30 @@ export class Scene {
   }
 
   travailler(travail, p) {
+    const outil = this.geste.trait.outil;
+    const maintenant = performance.now();
+    const surObjet = this.surface.silhouette.dans(p.x, p.y) || travail > .003;
+    const bouge = !this.geste.dernierSon || Math.hypot(p.x - this.geste.dernierSon.x, p.y - this.geste.dernierSon.y) > .6;
+    if (surObjet && bouge) {
+      this.dernierMouvement = maintenant;
+      this.geste.dernierSon = p;
+      if (outil === "produit") {
+        if (!this.dernierPschitt || maintenant - this.dernierPschitt > 230) {
+          this.o.audio.pschitt(this.geste.palier);
+          this.dernierPschitt = maintenant;
+        }
+      } else {
+        this.o.audio.tenir(outil, this.geste.palier);
+        this.o.audio.moduler(travail > .003 ? 1 : 0);
+      }
+    } else if (!surObjet) {
+      this.o.audio.arreter();
+    }
+    if (outil === "rincer" && surObjet && bouge && travail <= .003) {
+      this.particules.emettre("rincer", p.x, p.y, this.geste.trait.article.rayon * .5, .2); // le jet éclabousse toujours
+    }
     if (travail > .003) {
-      this.dernierTravail = performance.now();
-      this.o.audio.tenir(this.geste.trait.outil, this.geste.palier);
+      this.dernierTravail = maintenant;
       const couleur = COULEURS_SALETE[this.surface.props.salete]?.tache ?? [90, 60, 35];
       this.particules.emettre(this.geste.trait.outil, p.x, p.y, this.geste.trait.article.rayon * .6, travail, couleur);
     }

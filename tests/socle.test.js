@@ -94,3 +94,26 @@ test("adresse du site = nom réel du dépôt (A, majuscule) ; aucun chemin /a/ e
     assert.ok(!/["'(]\/a\//.test(lire(f)), `${f} : chemin /a/ en dur`);
   }
 });
+
+test("compteur de fluidité : présent en bêta, totalement absent du build Google Play", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { mkdtempSync, cpSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  // build Google Play dans une copie temporaire du dépôt (ne touche pas dist/ du dépôt)
+  const copie = mkdtempSync(join(tmpdir(), "a-neuf-play-"));
+  for (const f of ["package.json", "index.html", "offline.html", "privacy.html", "sw.js", "manifest.webmanifest", "styles.css", "icons", "src", "scripts"]) {
+    cpSync(join(racine, f), join(copie, f), { recursive: true });
+  }
+  try {
+    execFileSync("node", ["scripts/build.js", "test"], { cwd: copie, env: { ...process.env, ANEUF_PLAY_BUILD: "1" }, stdio: "pipe" });
+    const html = readFileSync(join(copie, "dist/index.html"), "utf8");
+    const app = readFileSync(join(copie, "dist/src/presentation/ui/app.js"), "utf8");
+    assert.ok(!html.includes("r-fps") && !html.includes("fluidité"), "pas d'interrupteur dans l'AAB");
+    assert.ok(!html.includes("BÊTA"));
+    assert.ok(app.includes('const OUTILS_BETA = "non" !== "non"'), "5 appuis et ?fps=1 désactivés dans l'AAB");
+    execFileSync("node", ["scripts/build.js", "test"], { cwd: copie, env: { ...process.env, ANEUF_PLAY_BUILD: "" }, stdio: "pipe" });
+    assert.ok(readFileSync(join(copie, "dist/index.html"), "utf8").includes('id="r-fps"'), "interrupteur présent en bêta");
+  } finally {
+    rmSync(copie, { recursive: true, force: true });
+  }
+});

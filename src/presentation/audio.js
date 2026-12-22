@@ -42,64 +42,121 @@ export class Audio {
     if (!this.actif) this.arreter();
   }
 
+  // 0.5.0 (retour bêta) : l'aspirateur a un vrai moteur, le produit fait « pschitt » (jets courts, voir pschitt()),
+  // la brosse sonne en continu tant que le doigt bouge (plus fort sur une tache), le nettoyeur haute pression siffle.
   profil(outil, palier) {
-    const k = [1, 1.25, 1.5][palier] ?? 1;
+    const k = [1, 1.18, 1.36][palier] ?? 1;
     switch (outil) {
-      case "aspirer": return { type: "lowpass", coupe: 380 * k, ton: 80 * k, volume: .22 };
-      case "produit": return { type: "highpass", coupe: 2250 * k, ton: 0, volume: .2 };
-      case "frotter": return { type: "bandpass", coupe: 1000 * k, ton: 0, volume: .3, rythme: 11 + palier * 3 };
-      case "rincer": return { type: "bandpass", coupe: palier === 1 ? 380 : 620 / k, ton: 0, volume: .26, rythme: palier === 1 ? 0 : 4 };
-      case "secher": return { type: "bandpass", coupe: 1100 * k, ton: 300 * k, volume: .19 };
+      case "aspirer": return { couches: [
+        { type: "bandpass", f: 1100 * k, q: .7, g: .55 },
+        { type: "lowpass", f: 320, q: .5, g: .7 }
+      ], moteur: { type: "sawtooth", f: 92 * k, g: .09, filtre: 650, vibrato: 5 }, volume: .32 };
+      case "frotter": return { couches: [
+        { type: "bandpass", f: 1700 * k, q: 1.1, g: .9 },
+        { type: "highpass", f: 4200, q: .4, g: .25 }
+      ], rythme: 8 + palier * 3, volume: .3 };
+      case "rincer": return { couches: [
+        { type: "highpass", f: 1600, q: .5, g: .6 },
+        { type: "bandpass", f: 3000 * k, q: .6, g: .7 },
+        { type: "lowpass", f: 380, q: .5, g: .45 }
+      ], moteur: { type: "square", f: 52, g: .025, filtre: 300, vibrato: 0 }, rythme: 23, profondeur: .12, volume: .3 };
+      case "secher": return { couches: [{ type: "bandpass", f: 1100 * k, q: .65, g: 1 }],
+        moteur: { type: "sine", f: 300 * k, g: .05, filtre: 2000, vibrato: 0 }, volume: .2 };
     }
     return null;
   }
 
-  // Son tenu tant que l'outil travaille sur l'objet.
+  // Son tenu tant que le doigt bouge sur l'objet (le produit utilise pschitt()).
   tenir(outil, palier) {
-    if (!this.pret) return;
+    if (!this.pret || outil === "produit") return;
     const cle = `${outil}-${palier}`;
     if (this.boucle?.cle === cle) return;
     this.arreter();
     const a = this.ctx;
     const p = this.profil(outil, palier);
     const t = a.currentTime;
-    const source = a.createBufferSource();
-    const filtre = a.createBiquadFilter();
-    const texture = a.createGain();
     const sortie = a.createGain();
-    const sources = [source];
-    const noeuds = [source, filtre, texture, sortie];
-    source.buffer = this.bruit;
-    source.loop = true;
-    filtre.type = p.type;
-    filtre.frequency.value = p.coupe;
-    filtre.Q.value = outil === "frotter" ? 1.15 : .65;
-    texture.gain.value = p.rythme ? .62 : 1;
+    const texture = a.createGain();
+    const sources = [];
+    const noeuds = [sortie, texture];
     sortie.gain.setValueAtTime(0, t);
-    sortie.gain.linearRampToValueAtTime(p.volume, t + .035);
-    source.connect(filtre).connect(texture).connect(sortie).connect(this.maitre);
-    if (p.ton) {
-      const moteur = a.createOscillator();
-      const niveau = a.createGain();
-      moteur.type = outil === "aspirer" ? "triangle" : "sine";
-      moteur.frequency.value = p.ton;
-      niveau.gain.value = outil === "aspirer" ? .16 : .055;
-      moteur.connect(niveau).connect(sortie);
-      sources.push(moteur);
-      noeuds.push(moteur, niveau);
+    sortie.gain.linearRampToValueAtTime(p.volume * .6, t + .04);
+    texture.gain.value = 1;
+    texture.connect(sortie).connect(this.maitre);
+    for (const c of p.couches) {
+      const src = a.createBufferSource();
+      src.buffer = this.bruit;
+      src.loop = true;
+      const f = a.createBiquadFilter();
+      f.type = c.type; f.frequency.value = c.f; f.Q.value = c.q;
+      const gc = a.createGain();
+      gc.gain.value = c.g;
+      src.connect(f).connect(gc).connect(texture);
+      sources.push(src);
+      noeuds.push(src, f, gc);
+    }
+    if (p.moteur) {
+      const m = a.createOscillator();
+      m.type = p.moteur.type; m.frequency.value = p.moteur.f;
+      const fm = a.createBiquadFilter();
+      fm.type = "lowpass"; fm.frequency.value = p.moteur.filtre;
+      const gm = a.createGain();
+      gm.gain.value = p.moteur.g;
+      m.connect(fm).connect(gm).connect(sortie);
+      sources.push(m);
+      noeuds.push(m, fm, gm);
+      if (p.moteur.vibrato) {
+        const v = a.createOscillator();
+        const pv = a.createGain();
+        v.frequency.value = p.moteur.vibrato; pv.gain.value = 3;
+        v.connect(pv).connect(m.frequency);
+        sources.push(v); noeuds.push(v, pv);
+      }
     }
     if (p.rythme) {
       const lfo = a.createOscillator();
       const prof = a.createGain();
       lfo.frequency.value = p.rythme;
-      prof.gain.value = .32;
+      prof.gain.value = p.profondeur ?? .3;
       lfo.connect(prof).connect(texture.gain);
       sources.push(lfo);
       noeuds.push(lfo, prof);
     }
-    source.onended = () => noeuds.forEach(n => n.disconnect());
-    this.boucle = { cle, sources, sortie };
-    sources.forEach(s => s.start(t, s === source ? Math.random() * 1.5 : 0));
+    sources[0].onended = () => noeuds.forEach(n => n.disconnect());
+    this.boucle = { cle, sources, sortie, volume: p.volume };
+    sources.forEach(src => src.start(t, src.buffer ? Math.random() * 1.5 : 0));
+  }
+
+  // intensite : 0 = le doigt bouge sans rien nettoyer, 1 = il nettoie (tache, poussière…).
+  moduler(intensite) {
+    if (!this.boucle || !this.ctx) return;
+    const cible = this.boucle.volume * (.55 + .45 * Math.min(1, intensite));
+    this.boucle.sortie.gain.setTargetAtTime(cible, this.ctx.currentTime, .05);
+  }
+
+  // « Pschitt » du pulvérisateur : jet court de bruit aigu.
+  pschitt(palier = 0) {
+    if (!this.pret) return;
+    const a = this.ctx;
+    const t = a.currentTime;
+    const src = a.createBufferSource();
+    src.buffer = this.bruit;
+    const f = a.createBiquadFilter();
+    f.type = "highpass";
+    f.frequency.setValueAtTime(2600 + palier * 500, t);
+    f.frequency.exponentialRampToValueAtTime(5200 + palier * 600, t + .12);
+    const b = a.createBiquadFilter();
+    b.type = "peaking"; b.frequency.value = 6000; b.gain.value = 6;
+    const g = a.createGain();
+    const duree = .16 + palier * .04;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(.34, t + .008);
+    g.gain.exponentialRampToValueAtTime(.12, t + duree * .6);
+    g.gain.exponentialRampToValueAtTime(.001, t + duree);
+    src.connect(f).connect(b).connect(g).connect(this.maitre);
+    src.start(t, Math.random() * 1.5);
+    src.stop(t + duree + .02);
+    src.onended = () => { src.disconnect(); f.disconnect(); b.disconnect(); g.disconnect(); };
   }
 
   arreter() {
@@ -108,8 +165,8 @@ export class Audio {
     this.boucle = null;
     const t = this.ctx.currentTime;
     b.sortie.gain.cancelScheduledValues(t);
-    b.sortie.gain.setTargetAtTime(0, t, .012);
-    b.sources.forEach(s => s.stop(t + .07));
+    b.sortie.gain.setTargetAtTime(0, t, .015);
+    b.sources.forEach(src => src.stop(t + .08));
   }
 
   note(freq, debut, duree, { type = "sine", volume = .2 } = {}) {

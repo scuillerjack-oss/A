@@ -7,7 +7,8 @@ export const ETAPES = {
   aspirer: { nom: "Aspirer", verbe: "Aspire", aide: "Aspire les grains foncés. Une surface sans débris est déjà dépoussiérée." },
   produit: { nom: "Produit", verbe: "Vaporise", aide: "Dépose le produit sur les taches : il rend la brosse bien plus efficace." },
   frotter: { nom: "Frotter", verbe: "Frotte", aide: "Frotte les taches brunes. Une passe les éclaircit, le produit accélère le travail." },
-  rincer: { nom: "Essuyer", verbe: "Essuie", aide: "Retire toute la mousse avec le chiffon." },
+  // 0.5.0 : l'ancien « Essuyer » (chiffon) devient le nettoyeur haute pression. Identifiant `rincer` inchangé (sauvegardes).
+  rincer: { nom: "Haute pression", verbe: "Rince", aide: "Rince toute la mousse au jet d’eau haute pression." },
   secher: { nom: "Sécher", verbe: "Sèche", aide: "Sèche les zones bleues. Elles apparaissent après avoir essuyé la mousse." }
 };
 
@@ -32,9 +33,9 @@ export const MATERIEL = {
     { nom: "Brosse rotative", prix: 280, rayon: 38, force: .6, fragile: 1.7, effet: "Vient à bout des taches tenaces." }
   ],
   rincer: [
-    { nom: "Chiffon humide", prix: 0, rayon: 24, force: .24, mouille: .62, effet: "Essuie et humidifie légèrement." },
-    { nom: "Nettoyeur haute pression", prix: 28, rayon: 29, force: .39, mouille: .37, effet: "Rince vite, laisse 40 % d’eau en moins." },
-    { nom: "Microfibre XXL", prix: 230, rayon: 36, force: .55, mouille: .22, effet: "Essuie large, presque sans eau." }
+    { nom: "Nettoyeur compact", prix: 0, rayon: 24, force: .24, mouille: .62, effet: "Rince la mousse au jet d’eau." },
+    { nom: "Nettoyeur pro", prix: 28, rayon: 29, force: .39, mouille: .37, effet: "Rince vite, laisse 40 % d’eau en moins." },
+    { nom: "Nettoyeur expert", prix: 230, rayon: 36, force: .55, mouille: .22, effet: "Jet large, presque sans eau à sécher." }
   ],
   secher: [
     { nom: "Séchoir compact", prix: 0, rayon: 29, force: .36, effet: "Sèche les zones humides." },
