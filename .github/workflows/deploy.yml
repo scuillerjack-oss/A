@@ -1,7 +1,7 @@
 name: Déployer la bêta
 
 # À chaque fusion dans main : tests -> build tamponné avec le commit -> GitHub Pages
-# (https://scuillerjack-oss.github.io/a/). L'APK de bêta charge ce site : il se met à jour tout seul.
+# (https://scuillerjack-oss.github.io/A/). L'APK de bêta charge ce site : il se met à jour tout seul.
 on:
   push:
     branches: [main]

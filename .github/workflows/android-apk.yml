@@ -2,7 +2,7 @@ name: APK Android de bêta
 
 # À chaque fusion dans main : fabrique un vrai APK Android (Capacitor), signé avec la clé de bêta
 # publique stable (android-debug/), publié à une adresse FIXE à ouvrir sur le téléphone :
-#   https://github.com/scuillerjack-oss/a/releases/download/beta/a-neuf-beta.apk
+#   https://github.com/scuillerjack-oss/A/releases/download/beta/a-neuf-beta.apk
 # Cet APK charge le jeu depuis le site (scripts/apk-beta-config.js) : chaque fusion met à jour
 # l'appli déjà installée au lancement suivant, sans retélécharger l'APK.
 # android/ n'est pas commité : il est régénéré ici (npx cap add android + scripts/android-prepare.js).
