@@ -136,7 +136,8 @@ with sync_playwright() as p:
 try:
     from PIL import Image
     import glob, os
-    for f in glob.glob(f"{OUT}/*.png"):
+    # seulement les captures du parcours (les visuels boutique play-*.png, icône, présentation restent en PNG)
+    for f in glob.glob(f"{OUT}/portrait-*.png") + glob.glob(f"{OUT}/paysage-*.png"):
         im = Image.open(f).convert("RGB")
         if im.width > 1000: im = im.resize((im.width * 2 // 5, im.height * 2 // 5), Image.LANCZOS)
         im.save(f[:-4] + ".jpg", quality=84); os.remove(f)

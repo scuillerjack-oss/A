@@ -1,4 +1,4 @@
-# Fiche de rentabilité — À neuf ! (V1 0.1.0, 22/12/2026)
+# Fiche de rentabilité — À neuf ! (mise à jour 0.4.0, 22/12/2026)
 
 Règle du studio : « aucun jeu à perte ». Fiche à mettre à jour avant chaque publication.
 Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffres viendront d’AdMob et de la Play Console.
@@ -20,47 +20,49 @@ Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffre
 (il faut GitHub Pro, ~4 $/mois). L’AAB Google Play embarque le jeu et n’a pas besoin du site : il suffira alors
 d’arrêter le site de bêta (ou de garder un dépôt public pour la bêta). À trancher avec Jack avant de passer en privé.
 
-## 2. Modèle proposé (rien n’est activé dans la V1)
+## 2. Modèle proposé (0.4.0 : RIEN n’est activé, accord écrit de Jack nécessaire)
 
-- **Pub récompensée facultative** : « doubler les pièces de cette commande » au bilan. Jamais imposée.
-- **Pub plein écran** : au plus une toutes les ~10 minutes, seulement au bilan ou au menu, jamais pendant un
-  geste, jamais dans le tutoriel, jamais pour un joueur « Sans pub ». Règles déjà codées et testées (`src/domain/pub.js`, `PUB.active = false`).
-- **Achat « Sans pub »** à 2,99 € (net ≈ 2,12 € après TVA 20 % et commission Google 15 %).
-- Pas de monnaie payante dans la V1 : progression 100 % gratuite (le plan de Jack l’exige : « sans blocage »).
+Choix adapté à un jeu de nettoyage « casual » joué en petites sessions, sans jamais gêner le geste :
+- **Pub récompensée facultative** : au bilan, « Regarder une vidéo pour doubler les pièces de cette commande ».
+  Jamais imposée, jamais pendant un geste ni dans le tutoriel (règles déjà codées : `src/domain/pub.js`).
+- **Achat « Sans pub » à 2,99 €** (net ≈ 2,12 € après TVA 20 % et commission Google 15 %) : le bonus ×2 est
+  accordé sans regarder de vidéo, pour toujours.
+- **Pas de pub plein écran imposée** dans ce modèle (elle reste possible plus tard, au plus 1 toutes les 10 min, au bilan).
+- Progression 100 % gratuite : le bonus accélère, il ne débloque rien d’exclusif.
 
 ## 3. Revenus pour 10 000 joueurs actifs par mois
 
 | Par mois | Prudent | Central | Optimiste |
 |---|---|---|---|
-| Pubs plein écran (bilan) | 36 € | 192 € | 756 € |
-| Pubs récompensées (doubler les pièces) | 24 € | 307 € | 2 117 € |
+| Pubs récompensées (doubler les pièces) | 29 € | 358 € | 2 911 € |
 | Achat « Sans pub », net | 64 € | 170 € | 318 € |
-| **Total net** | **≈ 124 €** | **≈ 669 €** | **≈ 3 190 €** |
-| Après cotisations URSSAF (~22 %, approximatif) | ≈ 97 € | ≈ 520 € | ≈ 2 490 € |
+| **Total net** | **≈ 92 €** | **≈ 528 €** | **≈ 3 230 €** |
+| Après cotisations URSSAF (~22 %, approximatif) | ≈ 72 € | ≈ 410 € | ≈ 2 520 € |
 | Coût de fonctionnement | 0 € | 0 € | 0 € |
 
 | Hypothèses | Prudent | Central | Optimiste |
 |---|---|---|---|
 | Jours de jeu par joueur et par mois | 4 | 8 | 14 |
-| Pubs plein écran par jour joué (plafond 1 / 10 min) | 1 | 1 | 1,2 |
-| Pubs réellement servies | 60 % | 80 % | 90 % |
-| Gain pour 1 000 pubs plein écran (France) | 1,50 € | 3 € | 5 € |
-| Joueurs qui regardent la pub récompensée | 25 % | 40 % | 60 % |
-| Pubs récompensées par jour joué (chez ceux qui en regardent) | 1 | 1,5 | 2 |
-| Gain pour 1 000 pubs récompensées | 4 € | 8 € | 14 € |
+| Joueurs qui acceptent la vidéo récompensée | 20 % | 35 % | 55 % |
+| Vidéos par jour joué (chez ceux qui en regardent) | 1,5 | 2 | 3 |
+| Vidéos réellement servies | 60 % | 80 % | 90 % |
+| Gain pour 1 000 vidéos récompensées (France) | 4 € | 8 € | 14 € |
 | Joueurs qui achètent « Sans pub » (par mois) | 0,3 % | 0,8 % | 1,5 % |
 
-## 4. Combien de joueurs pour X € net par mois ?
+## 4. Seuil et nombre de joueurs pour X € net par mois
+
+**Seuil de rentabilité : 1 joueur** (aucun coût de fonctionnement). Objectifs de revenu :
 
 | Objectif | Prudent | Central | Optimiste |
 |---|---|---|---|
-| 100 € | ≈ 8 100 joueurs | ≈ 1 500 | ≈ 310 |
-| 500 € | ≈ 40 300 | ≈ 7 500 | ≈ 1 570 |
-| 1 000 € | ≈ 80 600 | ≈ 15 000 | ≈ 3 130 |
+| 100 € | ≈ 10 900 joueurs | ≈ 1 900 | ≈ 310 |
+| 500 € | ≈ 54 300 | ≈ 9 500 | ≈ 1 550 |
+| 1 000 € | ≈ 108 700 | ≈ 18 900 | ≈ 3 100 |
 
-Avis franc : un jeu de nettoyage « satisfaisant » se joue en sessions courtes et fréquentes, ce qui convient mieux
-à la pub que la stratégie (ARKEN). Mais le revenu dépend entièrement du nombre de joueurs, inconnu avant la sortie :
-le test fermé Google Play ne rapportera presque rien. Premiers virements AdMob à partir de 70 € cumulés.
+Avis franc : sans pub imposée, le revenu dépend de la bonne volonté des joueurs. C’est le modèle le plus respectueux
+(et le mieux noté en boutique), mais il faut beaucoup de joueurs : le cas prudent ne paie qu’un petit complément.
+Les chiffres de marché (valeur des vidéos en France, taux d’acceptation) ne seront connus qu’après la sortie ;
+premiers virements AdMob à partir de 70 € cumulés. Le test fermé Google Play ne rapportera rien.
 
 ## 5. Économie du jeu (simulée par les tests, `tests/partie.test.js`)
 

@@ -1,0 +1,142 @@
+name: AAB Google Play
+
+# Fabrique l'AAB à importer dans la Play Console. Le jeu y est EMBARQUÉ (pas de chargement depuis le site,
+# contrairement à l'APK de bêta) : scripts/apk-beta-config.js n'est PAS utilisé ici.
+#
+# Signature : avec la CLÉ D'IMPORTATION Google Play seulement si les 4 secrets existent
+#   PLAY_UPLOAD_KEYSTORE_BASE64, PLAY_UPLOAD_KEYSTORE_PASSWORD, PLAY_UPLOAD_KEY_ALIAS, PLAY_UPLOAD_KEY_PASSWORD
+# (aucun secret dans le dépôt ; voir docs/fiche-play-store.md). Sans eux : AAB NON signé, déposé en artefact du
+# workflow pour contrôle (non importable dans la Play Console).
+# Empreinte attendue (facultative) : variable de dépôt PLAY_UPLOAD_CERT_SHA256 (publique, pas un secret).
+#
+# versionCode = 10000 + numéro d'exécution de CE workflow (toujours croissant, au-dessus des APK de bêta).
+# Aucune pub ni achat : rien de payant n'est branché dans cette version.
+on:
+  push:
+    branches: [main, 'mission/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-aab-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PLAY_VERSION_CODE_OFFSET: 10000
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Construire le jeu embarqué (sans la mention « BÊTA »)
+        env:
+          ANEUF_PLAY_BUILD: '1'
+        run: node scripts/build.js "$GITHUB_SHA"
+
+      - name: Clé d'importation configurée ?
+        id: cle
+        env:
+          KEYSTORE_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "signe=false" >> "$GITHUB_OUTPUT"
+            echo "ANEUF_AAB_NON_SIGNE=1" >> "$GITHUB_ENV"
+            echo "::notice title=AAB Google Play::clé d'importation non configurée : AAB NON signé (artefact de contrôle)."
+          else
+            echo "signe=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Générer et personnaliser le projet Android (jeu embarqué, targetSdk vérifié)
+        run: |
+          npx cap add android
+          node scripts/android-prepare.js
+          npx cap sync android
+          chmod +x android/gradlew
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Décoder la clé d'importation (dans $RUNNER_TEMP, hors du dépôt)
+        if: steps.cle.outputs.signe == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          KS="$RUNNER_TEMP/play-upload.jks"
+          printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$KS"
+          chmod 600 "$KS"
+          test -s "$KS"
+          echo "ANEUF_PLAY_STORE_FILE=$KS" >> "$GITHUB_ENV"
+
+      - name: Compiler l'AAB
+        working-directory: android
+        env:
+          ANEUF_PLAY_STORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          ANEUF_PLAY_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          ANEUF_PLAY_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+        run: |
+          ANEUF_VERSION_CODE=$(( PLAY_VERSION_CODE_OFFSET + GITHUB_RUN_NUMBER ))
+          ANEUF_VERSION_NAME="$(cat ../dist/version.txt)"
+          export ANEUF_VERSION_CODE ANEUF_VERSION_NAME
+          echo "ANEUF_VERSION_CODE=${ANEUF_VERSION_CODE}" >> "$GITHUB_ENV"
+          echo "versionCode=${ANEUF_VERSION_CODE} versionName=${ANEUF_VERSION_NAME}"
+          ./gradlew bundleRelease --stacktrace --no-daemon
+
+      - name: Supprimer la clé d'importation du runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play-upload.jks"
+
+      - name: Vérifier (signature si clé) et renommer
+        env:
+          ATTENDUE: ${{ vars.PLAY_UPLOAD_CERT_SHA256 }}
+          SIGNE: ${{ steps.cle.outputs.signe }}
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -f "$AAB"
+          if [ "$SIGNE" = "true" ]; then
+            jarsigner -verify "$AAB" | tee verify.txt
+            grep -q "jar verified" verify.txt
+            if [ -n "$ATTENDUE" ]; then
+              TROUVEE="$(keytool -printcert -jarfile "$AAB" | grep -m1 'SHA256:' | sed 's/.*SHA256: *//' | tr -d ':' | tr 'a-f' 'A-F')"
+              if [ "$TROUVEE" != "$ATTENDUE" ]; then echo "::error::AAB signé avec une autre clé que la clé d'importation attendue"; exit 1; fi
+            fi
+            cp "$AAB" a-neuf.aab
+          else
+            cp "$AAB" a-neuf-non-signe.aab
+          fi
+          {
+            echo "### AAB Google Play : $(cat dist/version.txt) (versionCode ${ANEUF_VERSION_CODE})"
+            if [ "$SIGNE" = "true" ]; then echo "- Signé avec la clé d'importation"; else echo "- NON signé (secrets PLAY_UPLOAD_* absents) : artefact de contrôle"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aab-google-play
+          path: a-neuf*.aab
+          retention-days: 14
+
+      - name: Publier dans la pré-version « play » (adresse fixe, seulement signé et sur main)
+        if: steps.cle.outputs.signe == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="$(cat dist/version.txt)"
+          NOTES="AAB Google Play ${VERSION} (versionCode ${ANEUF_VERSION_CODE}, commit ${GITHUB_SHA}).
+          À importer dans la Play Console (Test interne puis fermé). Ce fichier ne s'installe pas sur le téléphone."
+          if gh release view play >/dev/null 2>&1; then
+            gh release upload play a-neuf.aab --clobber
+            gh release edit play --prerelease --title "Google Play ${VERSION}" --notes "$NOTES"
+          else
+            gh release create play a-neuf.aab --prerelease --target "$GITHUB_SHA" --title "Google Play ${VERSION}" --notes "$NOTES"
+          fi

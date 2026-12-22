@@ -4,7 +4,9 @@
 //  2. versionCode / versionName lus dans l'environnement au moment du build Gradle ;
 //  3. signature STABLE avec la clé de bêta publique android-debug/aneuf-debug.keystore ;
 //  4. signature « play » avec la clé d'importation Google Play UNIQUEMENT si ANEUF_PLAY_STORE_FILE est
-//     défini au build (futur workflow AAB, clé dans les secrets GitHub). Aucun secret dans ce fichier.
+//     défini au build (workflow android-aab.yml, clé dans les secrets GitHub). Aucun secret dans ce fichier.
+//     Sans clé et avec ANEUF_AAB_NON_SIGNE=1 : AAB non signé (artefact de contrôle).
+//  5. vérifie que targetSdk respecte l'exigence Google Play (≥ TARGET_SDK_MINIMUM).
 import { cpSync, readFileSync, writeFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,10 +55,19 @@ android {
     }
     buildTypes {
         debug { signingConfig signingConfigs.aneufBeta }
-        release { signingConfig(aneufPlayStore ? signingConfigs.aneufPlay : signingConfigs.aneufBeta) }
+        release {
+            // Play : clé d'importation (secrets) ; AAB sans secrets : NON signé (ANEUF_AAB_NON_SIGNE) ; APK de bêta : clé publique.
+            if (aneufPlayStore) { signingConfig signingConfigs.aneufPlay }
+            else if (!System.getenv("ANEUF_AAB_NON_SIGNE")) { signingConfig signingConfigs.aneufBeta }
+        }
     }
 }
 `;
   writeFileSync(gradleFile, gradle);
 }
-console.log('android/ personnalisé : icônes, version, signature de bêta');
+// 5. Exigence Google Play : nouvelles applis et mises à jour en targetSdk 35 minimum (Android 15) ; Capacitor 8 = 36.
+export const TARGET_SDK_MINIMUM = 35;
+const variables = readFileSync(join(root, 'android', 'variables.gradle'), 'utf8');
+const target = Number((variables.match(/targetSdkVersion\s*=\s*(\d+)/) || [])[1]);
+if (!(target >= TARGET_SDK_MINIMUM)) throw new Error(`targetSdkVersion ${target} < ${TARGET_SDK_MINIMUM} exigé par Google Play`);
+console.log(`android/ personnalisé : icônes, version, signature ; targetSdk ${target}`);

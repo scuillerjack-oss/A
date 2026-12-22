@@ -49,3 +49,22 @@ test("service worker : délai de 3 s pour les pages seulement, fichiers servis d
   // l'ancienne pratique (cache rempli page par page, toutes versions mélangées) a disparu
   assert.ok(!sw.includes("c.put(e.request"));
 });
+
+test("AAB Google Play : jeu embarqué, signé seulement avec les secrets, targetSdk vérifié", () => {
+  const aab = lire(".github/workflows/android-aab.yml");
+  assert.ok(!aab.includes("node scripts/apk-beta-config.js"), "l'AAB ne charge pas le jeu depuis le site");
+  assert.ok(aab.includes("secrets.PLAY_UPLOAD_KEYSTORE_BASE64"));
+  assert.ok(aab.includes("ANEUF_AAB_NON_SIGNE"));
+  assert.ok(aab.includes("bundleRelease"));
+  assert.ok(/TARGET_SDK_MINIMUM = (3[5-9]|[4-9]\d)/.test(lire("scripts/android-prepare.js")));
+});
+
+test("politique de confidentialité publiée sur le site, fiche Play prête", () => {
+  const html = lire("privacy.html");
+  assert.ok(html.includes("ne collecte aucune donnée personnelle"));
+  assert.ok(!/_\[|\]_/.test(html), "italiques bien converties");
+  assert.ok(lire("scripts/build.js").includes("'privacy.html'"));
+  const fiche = lire("docs/fiche-play-store.md");
+  const courte = fiche.match(/`(Nettoie[^`]+)`/)[1];
+  assert.ok([...courte].length <= 80, `description courte : ${[...courte].length} caractères`);
+});

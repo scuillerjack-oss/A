@@ -74,7 +74,10 @@ const scene = new Scene($("surface"), {
   onProgres: m => afficherMesure(m),
   onEtape: (etape, m) => etapeValidee(etape, m),
   onFinGeste: trait => {
-    if (trait.travail <= .01 && !etat.livree) {
+    const fini = etat.objets.every(o => mesurer(o).fini);
+    if (fini && !etat.livree) {
+      $("indice").textContent = "Tout est à neuf ! Appuie sur « Livrer » pour rendre la commande.";
+    } else if (trait.travail <= .01 && !etat.livree) {
       $("indice").textContent = `Rien à ${ETAPES[trait.outil].nom.toLowerCase()} ici : cherche une zone que cet outil peut traiter.`;
     }
     sauver();
@@ -665,10 +668,11 @@ dessinerVitrine();
 // ---------- Compteur de performance caché (?fps=1, ou 5 appuis sur la version dans les réglages) ----------
 const CLE_FPS = "a-neuf-compteur-fps";
 let compteurFps = null;
-function basculerCompteurFps(actif) {
-  if (!actif) { compteurFps?.remove(); compteurFps = null; stockage.ecrire(CLE_FPS, "0"); return; }
+// enregistrer : faux pour ?fps=1 (affichage ponctuel), vrai pour les 5 appuis (réglage gardé, pratique dans l'APK).
+function basculerCompteurFps(actif, enregistrer = true) {
+  if (!actif) { compteurFps?.remove(); compteurFps = null; if (enregistrer) stockage.ecrire(CLE_FPS, "0"); return; }
   if (compteurFps) return;
-  stockage.ecrire(CLE_FPS, "1");
+  if (enregistrer) stockage.ecrire(CLE_FPS, "1");
   compteurFps = document.createElement("div");
   compteurFps.id = "compteur-fps";
   compteurFps.className = "compteur-fps";
@@ -689,9 +693,13 @@ function basculerCompteurFps(actif) {
   };
   requestAnimationFrame(boucle);
 }
-if (new URLSearchParams(location.search).get("fps") === "1" || stockage.lire(CLE_FPS) === "1") basculerCompteurFps(true);
+if (stockage.lire(CLE_FPS) === "1") basculerCompteurFps(true, false);
+else if (new URLSearchParams(location.search).get("fps") === "1") basculerCompteurFps(true, false);
 let appuisVersion = 0;
+let minuterieAppuis;
 $("version-reglages").addEventListener("click", () => {
+  clearTimeout(minuterieAppuis);
+  minuterieAppuis = setTimeout(() => (appuisVersion = 0), 3000); // 5 appuis rapprochés, sinon on recommence
   if (++appuisVersion >= 5) { appuisVersion = 0; basculerCompteurFps(!compteurFps); }
 });
 

@@ -129,6 +129,45 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
 - Tests : 49 ; parcours Playwright portrait + paysage (avec compteur FPS). Captures : `docs/assets/objets-20-salis.jpg`,
   `objets-20-propres.jpg`, `objets-20-editions-dorees.jpg`.
 
+## Réalisé — 0.4.0 (préparation Google Play, rien de payant)
+- **Workflow « AAB Google Play »** (`.github/workflows/android-aab.yml`, adapté d'ARKEN) : jeu **embarqué** (pas de
+  chargement depuis le site), build sans la mention « BÊTA », targetSdk vérifié ≥ 35 (Capacitor 8 : 36, vérifié en
+  générant le projet Android), versionCode = 10000 + exécution. Signé avec la clé d'importation **seulement** si les
+  4 secrets `PLAY_UPLOAD_*` existent ; sinon AAB **non signé** déposé en artefact du workflow (contrôle).
+  Publication dans la pré-version « play » seulement si signé et sur `main`.
+- **Politique de confidentialité** : `docs/politique-confidentialite.md` + page publiée `privacy.html`
+  (générée par `tools/privacy.py`) : aucune donnée collectée, sauvegarde locale, pas de compte ; section pub/achats
+  à compléter le jour où Jack les activera. **E-mail de contact à compléter par Jack.**
+- **Fiche Play** : `docs/fiche-play-store.md` (nom, description courte de 80 caractères, description longue,
+  catégorie Simulation, questionnaire de classification → PEGI 3, sécurité des données, liste des visuels exigés).
+- **Visuels boutique** (`tools/captures-play.py`) : 6 captures portrait 1080 × 1920 (`docs/assets/play-1…6-*.png`),
+  image de présentation 1024 × 500 (`presentation-1024x500.png`), icône 512 × 512 (`icone-512.png`) ; l'icône de
+  lancement adaptative Android (fond noyer + canard) était déjà en place (`android-res/`).
+- Retouches : `?fps=1` n'est plus enregistré (affichage ponctuel ; les 5 appuis sur « Version » restent enregistrés) ;
+  le compteur d'appuis se remet à zéro après 3 s ; éditions dorées : couleurs d'origine retirées avant la dorure
+  (basket entièrement dorée), objets sombres éclaircis (vase) ; message « Tout est à neuf ! » à la fin du nettoyage.
+- Fiche de rentabilité refaite pour le modèle « vidéo récompensée facultative + Sans pub » (non activés).
+
+## GO / NO GO avant publication (checklist du plan de Jack)
+| Condition | État au 22/12 (0.4.0) |
+|---|---|
+| Commandes terminables, aucun blocage critique | ✅ tests : les 20 objets à 100 % avec le matériel de base ; parcours réel portrait + paysage |
+| Sauvegarde récupérable | ✅ sauvegarde tolérante aux mises à jour, 3 copies de secours, migration du prototype |
+| Performances validées sur Android | ⏳ à mesurer par Jack sur son Xiaomi (compteur : `?fps=1` ou 5 appuis sur « Version ») |
+| Interface validée sur Android | ⏳ bêta APK à tester par Jack et des testeurs externes |
+| Économie testée | ✅ simulée (Pro à la 2e-6e commande, Expert à la 35e, atelier à la 58e) ; ⏳ à confirmer en bêta |
+| Droits des visuels et de l'audio | ✅ tout est dessiné et synthétisé par le code ; prototype de Jack sous licence MIT |
+| Fiche Play et déclarations cohérentes avec le jeu | ✅ brouillon prêt (aucune pub, aucune donnée) ; ⏳ e-mail de contact |
+| AAB testé | ⏳ workflow prêt ; AAB signé dès que Jack ajoute les secrets de la clé d'importation |
+| Exigences du compte (organisation / DUNS, test fermé) | ⏳ côté Jack (Play Console) |
+**Verdict actuel : NO GO** tant que les ⏳ ne sont pas levés — normal à ce stade, aucun blocage technique connu.
+
+## Reprise (mise à jour 0.4.0)
+- Branches empilées : `mission/v0.1.1-deploiement` → `v0.1.2-sauvegarde` → `v0.2.0` → `v0.3.0` → `v0.4.0`
+  (PR #1 à #5, à fusionner dans l'ordre avec l'accord de Jack).
+- Vérifier : `npm test` ; `python3 -m http.server PORT` puis `python3 -I tools/parcours.py http://localhost:PORT/index.html`,
+  `tools/captures-play.py`, `tools/apercu-objets.html` (`?sale=0`, `?or=1`).
+
 ## Reste à faire (mis à jour 0.3.0)
 - Mesure réelle sur le Xiaomi de Jack avec le compteur (`?fps=1` ou 5 appuis sur la version).
 - Musique facultative ; AAB Google Play (clé d'importation dans les secrets) ; politique de confidentialité ; fiche Play.
