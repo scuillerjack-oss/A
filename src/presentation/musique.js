@@ -128,6 +128,12 @@ export class Musique {
     this.ambiance = ambiancePour(niveau);
     if (!this.actif || this.suspendue) return;
     const ctx = this.ctx;
+    // contexte encore suspendu (premier appui, retour d'arrière-plan) : on relance quand il a vraiment repris
+    if (ctx && ctx.state === "suspended" && ctx.resume && !this.attente) {
+      this.attente = true;
+      ctx.resume().then(() => { this.attente = false; this.jouer(niveau); }, () => { this.attente = false; });
+      return;
+    }
     if (!ctx || ctx.state !== "running" || !this.preparerSortie()) return;
     this.sortie.gain.setTargetAtTime(this.gainCible(), ctx.currentTime, 1.2);
     if (this.enCours) return;

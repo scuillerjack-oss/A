@@ -1,9 +1,10 @@
 # Parcours réel des objets 26 à 40 (0.8.0) dans un Chrome mobile simulé (Playwright), portrait ET paysage :
 # une sauvegarde de test (tools/sauvegarde-essai.mjs) ouvre directement la commande où l'objet est la vedette ;
 # l'objet est nettoyé AU DOIGT (vrais événements tactiles) jusqu'à 100 %, puis une commande complète est livrée.
-# Usage : python3 -I tools/parcours-lot2.py URL dossier_captures [ids séparés par des virgules] [--lot K/N] [--portrait|--paysage]
+# Usage : python3 -I tools/parcours-lot2.py URL dossier_captures [ids séparés par des virgules] [--lot K/N] [--portrait|--paysage] [--rapide]
 # 0.9.0 (relecture 0.8.0) : plus rapide (un seul navigateur, un contexte par objet, attentes réduites) et découpable :
-#   --lot 1/3 ne joue que le 1er tiers des objets (à lancer en parallèle sur 3 terminaux), --portrait / --paysage une orientation.
+#   --lot 1/3 ne joue que le 1er tiers des objets (à lancer en parallèle sur 3 terminaux), --portrait / --paysage une orientation,
+#   --rapide : densité d’écran 1 (≈ 40 % plus vite : 90 s au lieu de 153 s pour la poêle).
 import sys, json, subprocess, os
 from playwright.sync_api import sync_playwright
 
@@ -24,6 +25,8 @@ if LOT:
     k, n = map(int, LOT.split("/"))
     CHOIX = [c for i, c in enumerate(CHOIX) if i % n == k - 1]
 ORIENTATIONS = ["portrait", "paysage"]
+# --rapide : écran en densité 1 (rendu bien plus léger, mêmes règles et mêmes gestes ; captures moins fines)
+ECHELLE = 1 if "--rapide" in OPTIONS else 2.625
 if "--portrait" in OPTIONS: ORIENTATIONS = ["portrait"]
 if "--paysage" in OPTIONS: ORIENTATIONS = ["paysage"]
 
@@ -78,7 +81,7 @@ def ouvrir(p, largeur, hauteur, numero, boutique):
     global NAVIGATEUR
     sauvegarde = subprocess.run(["node", os.path.join(RACINE, "tools", "sauvegarde-essai.mjs"), str(numero), str(boutique)], capture_output=True, text=True, check=True).stdout
     NAVIGATEUR = NAVIGATEUR or p.chromium.launch()
-    b = NAVIGATEUR.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2.625, is_mobile=True, has_touch=True)
+    b = NAVIGATEUR.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=ECHELLE, is_mobile=True, has_touch=True)
     ctx = b
     ctx.add_init_script(f"if (!sessionStorage.getItem('essai')) {{ localStorage.setItem('a-neuf-sauvegarde-v2', {json.dumps(sauvegarde)}); sessionStorage.setItem('essai', '1'); }}")
     page = ctx.new_page()

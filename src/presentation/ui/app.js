@@ -378,7 +378,8 @@ function effectuerLivraison() {
   if (ev.bonusJour) setTimeout(() => toast(t("bilan.jour", { n: ev.bonusJour })), 900);
   // Pub imposée (rythme décidé par Jack) : en bêta, emplacement de TEST uniquement ; rien de réel n'est branché.
   if (OUTILS_BETA && peutAfficherPubImposee({ moment: "bilan", commandesLivrees: etat.stats.livrees, enGeste: false,
-    tutoriel: !etat.tutoriel.fini, refus: etat.refusPub, sansPub: etat.sansPub, tempsDepuisDerniereMs: Date.now() - (etat.pub.derniereMs || 0) })) {
+    // pas encore de réponse au consentement = pas de pub imposée (la question revient au lancement suivant)
+    tutoriel: !etat.tutoriel.fini, refus: etat.refusPub || doitDemanderConsentement(etat), sansPub: etat.sansPub, tempsDepuisDerniereMs: Date.now() - (etat.pub.derniereMs || 0) })) {
     // affichée tout de suite, au bilan ; comptée (derniereMs) seulement si elle s'affiche vraiment
     if (peutAfficherMaintenant({ vue, enGeste: Boolean(scene.geste) })) {
       montrerPubTest(t("pub.imposee"), 5, () => {});

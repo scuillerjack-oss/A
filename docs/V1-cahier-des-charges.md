@@ -340,7 +340,9 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
   toujours verts) ; (c) le type de crasse change à CHAQUE niveau pour les 40 objets (tapis : boue → boue séchée → suie →
   moisi → goudron ; trophée et théière : 5 crasses différentes), ténacité jamais en baisse ; grain de texture tiré du
   nom du type (`graineDuType`, plus de la longueur) ; (d) ligne en double retirée de `tests/partie.test.js` ;
-  (e) `tools/parcours-lot2.py` : un seul navigateur, attentes réduites, découpable (`--lot 1/3`, `--portrait`, `--paysage`).
+  (e) `tools/parcours-lot2.py` : un seul navigateur (un contexte par objet), attentes réduites, découpable (`--lot 1/3`,
+  `--portrait`, `--paysage`) et `--rapide` (densité d’écran 1 : 90 s au lieu de 153 s pour un objet). Joué en 0.9.0 :
+  les 15 objets du lot 2 à 100 % au doigt en portrait + 3 commandes livrées (3 lots en parallèle, ≈ 20 min).
 - **Puits de pièces : décorations de la rue** (`src/domain/decorations.js`, dessins dans `rendu/rue.js`) : jardinières,
   banc, vélo de livraison, terrasse de café, guirlande lumineuse, lampadaire ancien, chat de l’atelier, fontaine, statue du
   canard doré, plaque « Meilleur atelier de la ville » ; 300 → 3 200 pièces (15 000 au total), débloquées avec le niveau

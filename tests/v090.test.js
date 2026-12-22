@@ -195,3 +195,15 @@ test("relecture 0.8.0 (c) : le type de crasse change à CHAQUE niveau (tapis, tr
   assert.equal(new Set(graines).size, graines.length, "un grain par type (plus par longueur du nom)");
   assert.notEqual(graineDuType("boue"), graineDuType("suie"));
 });
+
+test("musique : contexte encore suspendu au premier appui → démarre dès qu'il a repris", async () => {
+  const ctx = fauxContexte();
+  ctx.state = "suspended";
+  ctx.resume = () => { ctx.state = "running"; return Promise.resolve(); };
+  const m = new Musique(() => ctx);
+  m.jouer(3);
+  assert.ok(!m.enCours);
+  await new Promise(r => setTimeout(r, 0));
+  assert.ok(m.enCours && m.ambiance === "boutique");
+  m.arreter();
+});
