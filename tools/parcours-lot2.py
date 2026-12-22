@@ -35,7 +35,8 @@ def balayer(page, doigt, pas=14):
     r = page.eval_on_selector("#surface", "e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }")
     conv = lambda x, y: (r[0] + x * r[2] / 400, r[1] + y * r[3] / 300)
     y = b["y0"] + 4; sens = 0
-    while y <= b["y1"] - 2:
+    # le doigt descend jusqu'à 60 px sous l'objet : la haute pression nettoie au-dessus du doigt (comme parcours.py)
+    while y <= min(300, b["y1"] + 60):
         xs = [b["x0"], b["x1"]] if sens == 0 else [b["x1"], b["x0"]]
         doigt.glisser([conv(xs[0] + (xs[1] - xs[0]) * k / 12, y) for k in range(13)])
         y += pas; sens ^= 1
