@@ -33,9 +33,24 @@ export function tailleCommande(numero, rand) {
   return 3;
 }
 
-export function commande(numero) {
+// collection (facultative) : objets déjà restaurés par le joueur ({ id: {...} }). Un objet débloqué que le joueur
+// n'a JAMAIS restauré devient la vedette de sa prochaine commande générée, même s'il a dépassé la commande
+// où cet objet est apparu (joueur déjà loin quand une mise à jour ajoute des objets, partie reprise du prototype…).
+export function commande(numero, collection = null) {
   if (numero < GUIDEES.length) return { numero, guidee: true, ...GUIDEES[numero] };
+  const c = commandeDeBase(numero);
+  if (!collection) return c;
+  const jamaisVus = disponibles(numero)
+    .filter(id => !Object.hasOwn(collection, id))
+    .sort((a, b) => OBJETS[a].debloque - OBJETS[b].debloque);
+  if (!jamaisVus.length || c.objets.some(id => jamaisVus.includes(id))) return c;
+  const objets = [jamaisVus[0], ...c.objets.filter(id => id !== jamaisVus[0])].slice(0, c.objets.length);
+  return { ...c, objets, prix: prixDe(objets, numero), decouverte: jamaisVus[0] };
+}
 
+const prixDe = (objets, numero) => objets.reduce((s, id) => s + OBJETS[id].valeur, 0) + Math.floor(numero / 10) * 2;
+
+function commandeDeBase(numero) {
   const rand = hasard(numero * 607 + 41);
   const candidats = disponibles(numero);
   const taille = Math.min(candidats.length, tailleCommande(numero, rand));
@@ -45,8 +60,7 @@ export function commande(numero) {
   const reste = candidats.filter(id => !objets.includes(id));
   while (objets.length < taille) objets.push(reste.splice(Math.floor(rand() * reste.length), 1)[0]);
 
-  const prix = objets.reduce((s, id) => s + OBJETS[id].valeur, 0) + Math.floor(numero / 10) * 2;
-  return { numero, guidee: false, client: CLIENTS[numero % CLIENTS.length], objets, prix };
+  return { numero, guidee: false, client: CLIENTS[numero % CLIENTS.length], objets, prix: prixDe(objets, numero) };
 }
 
 // Graine des salissures (formule du prototype de Jack).

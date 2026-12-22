@@ -67,5 +67,6 @@ le test fermé Google Play ne rapportera presque rien. Premiers virements AdMob 
 - Une commande rapporte 14 à 30 pièces au début (≈ 40 à 70 vers la commande 50), + prime d’ordre 4 et pourboire 3 étoiles.
 - Premier achat Pro dès la 2e commande ; tout le matériel Pro vers la 6e ; tout l’Expert vers la 35e commande
   (joueur parfait simulé ; un vrai joueur sera plus lent).
-- Limite connue : après l’Expert, les pièces n’ont plus d’usage → à prévoir pour les mises à jour
-  (décoration de l’atelier, nouveaux paliers, objets rares) avant d’activer la pub récompensée « doubler les pièces ».
+- 0.2.1 : après l’Expert, 5 **améliorations d’atelier** (200 à 480 pièces, 1 660 au total) décorent l’établi et
+  donnent chacune +10 % de pièces par commande acceptée (+50 % au total). Simulation : Expert complet commande 35,
+  atelier complet commande 58. Rien de payant. Au-delà : prochains contenus (objets rares, défis, nouveaux paliers).

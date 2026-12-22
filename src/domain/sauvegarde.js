@@ -6,26 +6,45 @@
 // - Seul le cœur de la partie est exigé (numéro, pièces, matériel…). Si la commande en cours ne se reconstruit
 //   plus (catalogue ou silhouettes modifiés par une mise à jour), elle est recréée : la partie n'est jamais remise à 0.
 // - Une sauvegarde illisible (ou dont la commande a été recréée) est d'abord copiée dans 3 copies de secours tournantes.
+//   Si cette copie ne peut pas être écrite (stockage plein), l'ancienne sauvegarde n'est PAS écrasée
+//   (charger() renvoie lectureSeule : true et le jeu continue en mémoire).
+// - Le stockage peut renvoyer n'importe quoi : aucune exception ne sort de charger() (jamais d'écran noir).
+// - stockage.ecrire(cle, texte) renvoie true si l'écriture a réussi (false ou exception sinon).
 import { OUTILS, MATERIEL } from "./outils.js";
 import { OBJETS } from "./objets.js";
 import { nouvellePartie, creerObjets, REGLAGES_DEFAUT } from "./partie.js";
 import { creerSurface } from "./surface.js";
 import { commande, graineObjet } from "./commandes.js";
 import { encoderOctets, decoderOctets } from "./util.js";
+import { atelierValide } from "./atelier.js";
 
 export const CLE = "a-neuf-sauvegarde-v2";
 export const CLE_SECOURS = "a-neuf-sauvegarde-v2-secours"; // préfixe : -1 (la plus récente), -2, -3
 export const NB_SECOURS = 3;
 
-// Garde les 3 dernières copies de secours, horodatées : { date, texte }.
-export function copieSecours(stockage, texte, date = Date.now()) {
-  for (let i = NB_SECOURS; i > 1; i--) {
-    const precedente = stockage.lire(`${CLE_SECOURS}-${i - 1}`);
-    if (precedente !== null && precedente !== undefined) stockage.ecrire(`${CLE_SECOURS}-${i}`, precedente);
+const CLE_SECOURS_ANCIENNE = CLE_SECOURS; // 0.1.0-0.1.1 : une seule copie, texte brut, sans suffixe
+
+function ecrireVerifie(stockage, cle, texte) {
+  try {
+    const ok = stockage.ecrire(cle, texte);
+    return ok !== false && stockage.lire(cle) === texte;
+  } catch {
+    return false;
   }
-  stockage.ecrire(`${CLE_SECOURS}-1`, JSON.stringify({ date, texte }));
 }
 
+// Garde les 3 dernières copies de secours, horodatées : { date, texte }. Renvoie true si la copie est bien écrite.
+export function copieSecours(stockage, texte, date = Date.now()) {
+  try {
+    for (let i = NB_SECOURS; i > 1; i--) {
+      const precedente = stockage.lire(`${CLE_SECOURS}-${i - 1}`);
+      if (precedente !== null && precedente !== undefined) stockage.ecrire(`${CLE_SECOURS}-${i}`, precedente);
+    }
+  } catch { /* rotation impossible : on tente quand même la copie la plus récente */ }
+  return ecrireVerifie(stockage, `${CLE_SECOURS}-1`, JSON.stringify({ date, texte }));
+}
+
+// Copies de secours, de la plus récente à la plus ancienne (dont l'ancienne copie unique de la 0.1.0).
 export function copiesSecours(stockage) {
   const copies = [];
   for (let i = 1; i <= NB_SECOURS; i++) {
@@ -34,6 +53,10 @@ export function copiesSecours(stockage) {
       if (c && typeof c.texte === "string") copies.push(c);
     } catch { /* absente */ }
   }
+  try {
+    const ancienne = stockage.lire(CLE_SECOURS_ANCIENNE);
+    if (typeof ancienne === "string" && ancienne) copies.push({ date: null, texte: ancienne, ancienne: true });
+  } catch { /* absente */ }
   return copies;
 }
 export const CLE_V1 = "a-neuf-atelier-v1";
@@ -50,7 +73,7 @@ export function serialiser(etat) {
     v: 2,
     numero: etat.numero, solde: etat.solde, actif: etat.actif, livree: etat.livree,
     possedes: etat.possedes, equipes: etat.equipes,
-    collection: etat.collection, tutoriel: etat.tutoriel, reglages: etat.reglages,
+    collection: etat.collection, atelier: etat.atelier, tutoriel: etat.tutoriel, reglages: etat.reglages,
     stats: etat.stats, bilan: etat.bilan,
     objets: etat.objets.map(s => ({
       id: s.id, ordre: s.ordre, essuye: s.essuye, seche: s.seche,
@@ -73,19 +96,20 @@ function materielValide(possedes, equipes) {
 }
 
 // Reconstruit les objets de la commande en cours et y recopie l'état des cellules ; null si impossible.
-function restaurerCommande(data) {
+function restaurerCommande(data, collection) {
   if (!Array.isArray(data.objets) || !data.objets.length) return null;
-  const attendus = creerObjets(data.numero);
+  const attendus = creerObjets(data.numero, collection);
   const memes = attendus.length === data.objets.length && attendus.every((s, i) => s.id === data.objets[i]?.id);
   // Commande d'origine (ids enregistrés) si le catalogue a changé mais que ses objets existent encore.
   const objets = memes ? attendus
-    : data.objets.every(o => OBJETS[o?.id])
+    : data.objets.every(o => typeof o?.id === "string" && Object.hasOwn(OBJETS, o.id))
       ? data.objets.map((o, i) => creerSurface(o.id, graineObjet(data.numero, i), !commande(data.numero).guidee))
       : null;
   if (!objets) return null;
   for (let i = 0; i < objets.length; i++) {
     const s = objets[i];
     const archive = data.objets[i];
+    if (!archive || typeof archive !== "object") return null;
     if (["ordre", "essuye", "seche"].some(k => typeof archive[k] !== "boolean")) return null;
     const n = s.cellules.length;
     const valeurs = {};
@@ -107,7 +131,45 @@ function restaurerCommande(data) {
   return objets;
 }
 
+const QUALITES = ["auto", "haute", "reduite"];
+function reglagesValides(r) {
+  const d = { ...REGLAGES_DEFAUT };
+  if (!r || typeof r !== "object") return d;
+  if (typeof r.son === "boolean") d.son = r.son;
+  if (Number.isFinite(r.volume) && r.volume >= 0 && r.volume <= 1) d.volume = r.volume;
+  if (typeof r.vibration === "boolean") d.vibration = r.vibration;
+  if (QUALITES.includes(r.qualite)) d.qualite = r.qualite;
+  return d;
+}
+
+function statsValides(s, base) {
+  const d = { ...base };
+  if (!s || typeof s !== "object") return d;
+  for (const k of Object.keys(base)) if (estEntier(s[k])) d[k] = s[k];
+  return d;
+}
+
+function bilanValide(b) {
+  if (!b || typeof b !== "object" || !estEntier(b.numero) || typeof b.client !== "string" ||
+      !Number.isFinite(b.satisfaction) || typeof b.accepte !== "boolean" || !estEntier(b.etoiles) || b.etoiles > 3 ||
+      !estEntier(b.pieces) || !Array.isArray(b.objets)) return null;
+  const objets = b.objets.filter(o => o && typeof o.id === "string" && Object.hasOwn(OBJETS, o.id) && Number.isFinite(o.note))
+    .map(o => ({ id: o.id, note: o.note, admissible: Boolean(o.admissible),
+      problemes: Array.isArray(o.problemes) ? o.problemes.filter(p => typeof p === "string") : [] }));
+  const entier = v => (estEntier(v) ? v : 0);
+  return { numero: b.numero, client: b.client, satisfaction: b.satisfaction, accepte: b.accepte, etoiles: b.etoiles,
+    pieces: b.pieces, prime: entier(b.prime), pourboire: entier(b.pourboire), bonusPieces: entier(b.bonusPieces), objets };
+}
+
 export function deserialiser(texte) {
+  try {
+    return deserialiserBrut(texte);
+  } catch {
+    return null; // jamais d'exception vers l'écran : la sauvegarde est traitée comme illisible (et copiée)
+  }
+}
+
+function deserialiserBrut(texte) {
   let data;
   try {
     data = JSON.parse(texte);
@@ -119,28 +181,34 @@ export function deserialiser(texte) {
 
   // La commande en cours est restaurée si elle se reconstruit à l'identique. Sinon (objet ajouté au catalogue,
   // silhouette retouchée, commandes guidées modifiées…) on la RECRÉE : le cœur de la partie n'est jamais perdu.
-  const restauree = restaurerCommande(data);
-  const objets = restauree ?? creerObjets(data.numero);
-  const actif = restauree && Number.isInteger(data.actif) && objets[data.actif] ? data.actif : 0;
-
-  const base = nouvellePartie();
   const collection = {};
   if (data.collection && typeof data.collection === "object") {
     for (const [id, f] of Object.entries(data.collection)) {
-      if (OBJETS[id] && estEntier(f?.restaurations) && Number.isFinite(f?.meilleure)) {
+      if (Object.hasOwn(OBJETS, id) && estEntier(f?.restaurations) && Number.isFinite(f?.meilleure)) {
         collection[id] = { restaurations: f.restaurations, meilleure: f.meilleure };
       }
     }
   }
+  let restauree = null;
+  try {
+    restauree = restaurerCommande(data, collection);
+  } catch {
+    restauree = null; // données de cellules inattendues : commande recréée
+  }
+  const objets = restauree ?? creerObjets(data.numero, collection);
+  const actif = restauree && Number.isInteger(data.actif) && objets[data.actif] ? data.actif : 0;
+
+  const base = nouvellePartie();
   return {
     ...base,
     numero: data.numero, solde: data.solde, actif, livree: data.livree,
     possedes: data.possedes, equipes: data.equipes, objets, collection,
     commandeRecreee: !restauree,
-    tutoriel: { fini: Boolean(data.tutoriel?.fini) },
-    reglages: { ...REGLAGES_DEFAUT, ...(data.reglages || {}) },
-    stats: { ...base.stats, ...(data.stats || {}) },
-    bilan: data.livree ? data.bilan ?? null : null
+    atelier: atelierValide(data.atelier) ? [...data.atelier] : [],
+    tutoriel: { fini: data.tutoriel?.fini === true },
+    reglages: reglagesValides(data.reglages),
+    stats: statsValides(data.stats, base.stats),
+    bilan: data.livree ? bilanValide(data.bilan) : null
   };
 }
 
@@ -152,6 +220,7 @@ export function migrerV1(texte, texteSon = null) {
   } catch {
     return null;
   }
+  if (!data || typeof data !== "object") return null;
   if (!data || !estEntier(data.numero) || !estEntier(data.solde) || typeof data.livree !== "boolean") return null;
   const etat = nouvellePartie();
   // Une commande déjà livrée (et payée) dans l'ancien jeu : on passe à la suivante.
@@ -161,7 +230,7 @@ export function migrerV1(texte, texteSon = null) {
     etat.possedes = Object.fromEntries(OUTILS.map(o => [o, [...data.possedes[o]].sort((a, b) => a - b)]));
     etat.equipes = { ...data.equipes };
   }
-  etat.objets = creerObjets(etat.numero);
+  etat.objets = creerObjets(etat.numero, etat.collection);
   etat.tutoriel = { fini: etat.numero > 0 };
   etat.stats.livrees = data.numero + (data.livree ? 1 : 0);
   if (texteSon === "0") etat.reglages.son = false;
@@ -170,24 +239,37 @@ export function migrerV1(texte, texteSon = null) {
 }
 
 export function charger(stockage) {
-  const texte = stockage.lire(CLE);
+  let texte = null;
+  try {
+    texte = stockage.lire(CLE);
+  } catch {
+    texte = null;
+  }
   if (texte !== null && texte !== undefined) {
     const etat = deserialiser(texte);
     if (etat) {
-      // Commande en cours recréée : on garde quand même une copie exacte de l'ancienne sauvegarde.
-      if (etat.commandeRecreee) copieSecours(stockage, texte);
-      return { etat, origine: etat.commandeRecreee ? "v2-commande-recreee" : "v2" };
+      if (!etat.commandeRecreee) return { etat, origine: "v2" };
+      // Commande en cours recréée : copie exacte de l'ancienne sauvegarde d'abord ; si impossible, ne pas l'écraser.
+      const copie = copieSecours(stockage, texte);
+      return { etat, origine: "v2-commande-recreee", lectureSeule: !copie };
     }
-    copieSecours(stockage, texte); // jamais perdue : copie avant tout nouvel enregistrement
+    const copie = copieSecours(stockage, texte); // jamais perdue : copie avant tout nouvel enregistrement
+    if (!copie) return { etat: nouvellePartie(), origine: "secours", lectureSeule: true };
   }
-  const ancienne = stockage.lire(CLE_V1);
-  if (ancienne) {
-    const etat = migrerV1(ancienne, stockage.lire(CLE_SON_V1));
-    if (etat) return { etat, origine: "v1" };
-  }
+  try {
+    const ancienne = stockage.lire(CLE_V1);
+    if (ancienne) {
+      const etat = migrerV1(ancienne, stockage.lire(CLE_SON_V1));
+      if (etat) return { etat, origine: "v1" };
+    }
+  } catch { /* ancienne sauvegarde illisible : partie neuve, l'ancienne clé reste intacte */ }
   return { etat: nouvellePartie(), origine: texte ? "secours" : "neuve" };
 }
 
 export function enregistrer(stockage, etat) {
-  stockage.ecrire(CLE, serialiser(etat));
+  try {
+    return stockage.ecrire(CLE, serialiser(etat)) !== false;
+  } catch {
+    return false;
+  }
 }

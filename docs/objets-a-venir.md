@@ -1,7 +1,7 @@
 # Objets à venir (repris du prototype CodePen de Jack)
 
-Ces cinq objets existaient dans l'extension « 100 commandes » du prototype. Ils ne sont pas encore
-dans le catalogue de la V1 : il leur faut un dessin détaillé du niveau des 10 objets pilotes.
+Ces objets existaient dans l'extension « 100 commandes » du prototype. 0.2.0 : le **sac à dos** est entré au catalogue (redessiné). Les quatre autres (gant, bonnet,
+chausson, trousse) ne sont pas encore dans le catalogue : il leur faut un dessin détaillé du niveau des 10 objets pilotes.
 Pour les ajouter : recopier la fiche dans `src/domain/objets.js` (ajouter `matiere`, `valeur`, `debloque`,
 `histoire`), puis un dessin dans `src/presentation/rendu/objets.js`.
 

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2b1d14">
+  <meta name="a-neuf-version" content="__VERSION__">
   <meta name="description" content="À neuf ! — l’atelier de restauration : nettoie, livre, améliore ton matériel.">
   <title>À neuf ! — L’atelier</title>
   <link rel="manifest" href="manifest.webmanifest">
@@ -159,6 +160,12 @@
 <script>
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    // Nouvelle version installée : on recharge seulement si le joueur est encore sur l'écran titre.
+    let dejaControle = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (dejaControle && document.getElementById("app")?.dataset.vue === "titre") location.reload();
+      dejaControle = true;
+    });
   }
 </script>
 </body>

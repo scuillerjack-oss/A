@@ -88,7 +88,7 @@ export class Scene {
     this.dernierTemps = temps;
     const ctx = this.ctx;
     ctx.setTransform(this.canvas.width / W, 0, 0, this.canvas.height / H, 0, 0);
-    ctx.drawImage(fondObjet(this.surface.id), 0, 0, W, H);
+    ctx.drawImage(fondObjet(this.surface.id, this.o.decor?.() ?? []), 0, 0, W, H);
     this.couche.dessiner(ctx);
 
     let encore = false;

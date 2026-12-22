@@ -17,6 +17,7 @@ export const MATIERES = {
   bois:      { nom: "Bois",      frottement: .85, eau: 1,    fragile: false, tenacite: .15, salete: "boue",     etapes: OUTILS },
   metal:     { nom: "Métal",     frottement: 1,   eau: .6,   fragile: false, tenacite: .45, salete: "rouille",  etapes: OUTILS },
   plastique: { nom: "Plastique", frottement: 1.15, eau: .7,  fragile: false, tenacite: 0,   salete: "graisse",  etapes: SANS_ASPIRER },
+  ceramique: { nom: "Céramique", frottement: 1.1, eau: .75, fragile: false, tenacite: .1, salete: "calcaire", etapes: SANS_ASPIRER },
   verre:     { nom: "Verre",     frottement: 1.2, eau: .8,   fragile: false, tenacite: .1,  salete: "calcaire", etapes: SANS_ASPIRER }
 };
 
