@@ -6,7 +6,8 @@
 //  - etapes : ordre conseillé par défaut (les textiles ne s'aspirent pas, comme chez Jack).
 import { OUTILS } from "./outils.js";
 
-const SANS_ASPIRER = OUTILS.filter(o => o !== "aspirer");
+// 0.6.0 (retour bêta) : TOUS les objets s'aspirent (poussière, miettes, poils, sable…) : chaque outil garde son sens.
+const SANS_ASPIRER = OUTILS;
 
 export const MATIERES = {
   tissu:     { nom: "Tissu",     frottement: .95, eau: 1.05, fragile: true,  tenacite: 0,   salete: "boue",     etapes: SANS_ASPIRER },

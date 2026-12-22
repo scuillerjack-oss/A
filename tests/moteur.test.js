@@ -92,9 +92,11 @@ test("hors de l'ordre conseillé, la prime d'ordre est perdue (règle du prototy
   assert.equal(s.ordre, false);
 });
 
-test("les textiles ne demandent pas d'aspiration, le paillasson si", () => {
-  assert.ok(!proprietes(OBJETS.coussin).etapes.includes("aspirer"));
-  assert.ok(proprietes(OBJETS.paillasson).etapes.includes("aspirer"));
+test("tous les objets s'aspirent (0.6.0, retour bêta) et ont de la poussière au départ", () => {
+  for (const id of IDS_OBJETS) {
+    assert.ok(proprietes(OBJETS[id]).etapes.includes("aspirer"), id);
+    assert.ok(creerSurface(id, 3).poussiereInitiale > 0, id);
+  }
 });
 
 test("ajouter un objet = ajouter une fiche : aucune règle à modifier", async () => {

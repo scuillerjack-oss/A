@@ -62,15 +62,15 @@ test("magasin : 3 paliers par outil, prix croissants, pas de double achat, réé
   }
   const etat = nouvellePartie();
   assert.equal(acheterOuEquiper(etat, "frotter", 1).raison, "solde");
-  etat.solde = 100;
+  etat.solde = 200;
   assert.ok(acheterOuEquiper(etat, "frotter", 1).achat);
-  assert.equal(etat.solde, 100 - MATERIEL.frotter[1].prix);
+  assert.equal(etat.solde, 200 - MATERIEL.frotter[1].prix);
   assert.equal(acheterOuEquiper(etat, "frotter", 1).raison, "deja-equipe");
   const r = acheterOuEquiper(etat, "frotter", 0);
   assert.ok(r.ok && !r.achat);
   const r2 = acheterOuEquiper(etat, "frotter", 1);
   assert.ok(r2.ok && !r2.achat, "rééquiper ne recoûte rien");
-  assert.equal(etat.solde, 100 - MATERIEL.frotter[1].prix);
+  assert.equal(etat.solde, 200 - MATERIEL.frotter[1].prix);
   assert.deepEqual(etat.possedes.frotter, [0, 1]);
   assert.ok(etatArticle(etat, "frotter", 1).equipe);
 });
@@ -90,7 +90,7 @@ test("économie : le premier achat Pro arrive vite, tout l'Expert demande une vr
     if (OUTILS.every(o => etat.possedes[o].includes(2))) toutExpert = n + 1;
     commandeSuivante(etat);
   }
-  assert.ok(premierAchat <= 3, `premier achat après ${premierAchat} commandes`);
+  assert.ok(premierAchat >= 3 && premierAchat <= 8, `premier achat Pro après ${premierAchat} commandes (visé : 6-8)`);
   assert.ok(toutExpert >= 15 && toutExpert <= 60, `tout l'expert après ${toutExpert} commandes`);
 });
 

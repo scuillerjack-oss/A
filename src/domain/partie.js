@@ -1,7 +1,7 @@
 // État d'une partie et règles de progression : commandes, livraison, pièces, magasin, collection.
 import { OUTILS, MATERIEL, article } from "./outils.js";
 import { commande, graineObjet, prixDe } from "./commandes.js";
-import { creerSurface, mesurer } from "./surface.js";
+import { creerSurface, mesurer, rendreTenace } from "./surface.js";
 import { OBJETS } from "./objets.js";
 import { amelioration, bonusAtelier } from "./atelier.js";
 
@@ -12,6 +12,7 @@ export function creerObjets(numero, collection = null) {
   return c.objets.map((id, index) => {
     const s = creerSurface(id, graineObjet(numero, index), !c.guidee);
     s.rare = c.rare === id;
+    if (c.tenace && c.tenace.index === index) rendreTenace(s, c.tenace.palier);
     return s;
   });
 }
@@ -26,7 +27,7 @@ export function nouvellePartie() {
     atelier: [],
     tutoriel: { fini: false },
     reglages: { ...REGLAGES_DEFAUT },
-    stats: { livrees: 0, acceptees: 0, pieces: 0 },
+    stats: { livrees: 0, acceptees: 0, pieces: 0, reportees: 0 },
     bilan: null
   };
 }
@@ -102,6 +103,28 @@ export function commandeSuivante(etat) {
   etat.actif = 0;
   etat.livree = false;
   return true;
+}
+
+// Reporter une commande à crasse incrustée (0.6.0) : sans pénalité, on passe à la suivante. Jamais de blocage sans issue.
+export function peutReporter(etat) {
+  return !etat.livree && Boolean(commandeEnCours(etat).tenace);
+}
+export function reporterCommande(etat) {
+  if (!peutReporter(etat)) return false;
+  etat.numero++;
+  etat.objets = creerObjets(etat.numero, etat.collection);
+  etat.actif = 0;
+  etat.stats.reportees = (etat.stats.reportees ?? 0) + 1;
+  return true;
+}
+
+// Matériel requis par la commande en cours et absent de l'équipement possédé (null si rien ne manque).
+export function materielManquant(etat) {
+  const t = commandeEnCours(etat).tenace;
+  if (!t) return null;
+  const meilleur = Math.max(...etat.possedes[t.outil]);
+  if (meilleur >= t.palier) return null;
+  return { outil: t.outil, palier: t.palier, article: MATERIEL[t.outil][t.palier] };
 }
 
 // Magasin : pas de double achat, rééquipement libre du matériel possédé.

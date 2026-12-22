@@ -40,7 +40,7 @@ test("aller-retour après livraison, achats et collection", () => {
   const etat = nouvellePartie();
   nettoyer(etat.objets[0]);
   livrer(etat);
-  etat.solde += 30;
+  etat.solde += 150;
   assert.ok(acheterOuEquiper(etat, "aspirer", 1).ok);
   enregistrer(st, etat);
   const { etat: relu } = charger(st);
@@ -170,4 +170,16 @@ test("silhouette retouchée par une mise à jour : commande recréée, partie in
   } finally {
     OBJETS[id].silhouette = ancienne;
   }
+});
+
+test("0.6.0 : une commande en cours d'avant l'aspiration des tissus se recharge proprement (aspiration déjà faite)", () => {
+  const etat = nouvellePartie();
+  etat.numero = 1; etat.tutoriel.fini = true;
+  etat.objets = creerObjets(1); // coussin
+  etat.objets[0].cellules.forEach(c => { c.poussiere = 0; }); // ancienne partie : aucune poussière enregistrée
+  const st = stockageMemoire();
+  enregistrer(st, etat);
+  const { etat: relu, origine } = charger(st);
+  assert.equal(origine, "v2");
+  assert.ok(mesurer(relu.objets[0]).etapes.aspirer, "l'étape Aspirer ne bloque pas une partie reprise");
 });

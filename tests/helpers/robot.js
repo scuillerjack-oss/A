@@ -2,6 +2,8 @@
 import { preparerTrait, prolonger, tampon, mesurer } from "../../src/domain/surface.js";
 import { article } from "../../src/domain/outils.js";
 
+export const compteur = { lignes: 0 };
+
 export function balayer(surface, outil, art, passes = 1) {
   const { x0, y0, x1, y1 } = surface.silhouette.boite;
   const pas = Math.max(6, art.rayon * .7);
@@ -11,6 +13,7 @@ export function balayer(surface, outil, art, passes = 1) {
       const a = { x: sens ? x1 : x0, y }, b = { x: sens ? x0 : x1, y };
       tampon(trait, a.x, a.y);
       prolonger(trait, a, b);
+      compteur.lignes++;
     }
   }
 }

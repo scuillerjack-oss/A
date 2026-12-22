@@ -25,7 +25,7 @@ export const OBJETS = {
     frottement: .95, eau: 1.05,
     histoire: "Un coussin brodé qui a connu trop de soirées chocolat chaud.",
     silhouette: "M101 57 Q120 67 200 65 Q280 67 299 57 Q321 70 308 95 Q322 150 310 206 Q321 230 301 243 Q273 231 201 235 Q122 231 100 243 Q81 230 91 206 Q77 150 91 96 Q79 71 101 57 Z",
-    poussiere: [], taches: [[134,108,29,.94],[253,170,31,.91]]
+    poussiere: [[160,190,30,.8],[250,100,26,.75]], taches: [[134,108,29,.94],[253,170,31,.91]]
   },
   tapis: {
     nom: "Tapis", matiere: "laine", teinte: "#547775", valeur: 18, debloque: 2,
@@ -40,7 +40,7 @@ export const OBJETS = {
     frottement: .95, eau: 1.05,
     histoire: "Le compagnon de toutes les nuits de Jules. À rendre avant ce soir !",
     silhouette: "M169 38 Q156 12 143 26 Q138 33 151 56 Q141 85 168 104 L102 128 Q82 134 88 154 Q93 169 135 157 L99 221 Q89 239 107 249 L178 227 Q199 219 221 227 L293 249 Q312 240 302 220 L265 157 Q308 169 313 151 Q318 135 299 127 L231 104 Q257 85 249 56 Q263 31 252 25 Q240 17 229 39 Q200 25 169 38 Z",
-    poussiere: [], taches: [[109,145,20,.78],[116,222,25,.86],[286,225,24,.87]]
+    poussiere: [[200,180,30,.8],[130,150,18,.7]], taches: [[109,145,20,.78],[116,222,25,.86],[286,225,24,.87]]
   },
   peluche: {
     nom: "Ourson", matiere: "peluche", teinte: "#bc8b68", valeur: 17, debloque: 5,
@@ -54,7 +54,7 @@ export const OBJETS = {
     nom: "Canard de bain", matiere: "plastique", teinte: "#f2c230", valeur: 13, debloque: 3,
     histoire: "Le roi de la baignoire, retrouvé tout au fond du jardin.",
     silhouette: "M60 120 Q64 102 96 100 L118 98 Q122 60 166 56 Q214 56 218 104 Q216 130 200 146 Q240 150 290 146 Q320 140 340 118 Q356 112 356 132 Q360 176 340 212 Q316 254 236 256 H170 Q96 254 82 214 Q74 180 104 156 Q116 150 124 146 Q114 138 112 128 L96 132 Q64 134 60 120 Z",
-    poussiere: [],
+    poussiere: [[250,190,30,.8],[170,90,20,.7]],
     taches: [[160,96,22,.85],[230,205,36,.95],[318,168,22,.86],[120,206,24,.8]]
   },
   theiere: {
@@ -82,7 +82,7 @@ export const OBJETS = {
     nom: "Carafe en verre", matiere: "verre", teinte: "#9fd3d6", valeur: 16, debloque: 12,
     histoire: "La carafe des grands repas, voilée de calcaire.",
     silhouette: "M176 34 H224 Q230 34 230 42 V58 Q230 66 222 70 L222 96 Q222 112 244 124 Q300 158 300 206 Q300 262 240 266 H160 Q100 262 100 206 Q100 158 156 124 Q178 112 178 96 L178 70 Q170 66 170 58 V42 Q170 34 176 34 Z",
-    poussiere: [],
+    poussiere: [[200,170,30,.75],[200,60,10,.7]],
     taches: [[200,206,36,.9],[148,182,24,.86],[200,92,12,.8],[258,226,22,.85]]
   }
 };
@@ -102,7 +102,7 @@ Object.assign(OBJETS, {
     nom: "Valise rétro", matiere: "plastique", teinte: "#7fc4b8", valeur: 18, debloque: 16,
     histoire: "La valise des vacances de 1985, retrouvée dans une cave humide.",
     silhouette: "M90 86 H310 Q330 86 330 106 V246 Q330 262 314 262 H86 Q70 262 70 246 V106 Q70 86 90 86 Z M170 86 V62 Q170 50 182 50 H218 Q230 50 230 62 V86 H218 V64 H182 V86 Z",
-    poussiere: [],
+    poussiere: [[200,200,34,.8],[120,120,24,.75]],
     taches: [[140, 150, 30, .9], [252, 212, 30, .92], [290, 122, 22, .85], [118, 228, 20, .8]]
   },
   sac: {
@@ -124,7 +124,7 @@ Object.assign(OBJETS, {
     nom: "Vase en céramique", matiere: "ceramique", teinte: "#2f6f9a", valeur: 17, debloque: 22,
     histoire: "Un vase émaillé de grand-tante, terni par des années sur la cheminée.",
     silhouette: "M170 40 H230 Q238 40 236 50 L230 70 Q228 84 246 96 Q300 130 296 190 Q292 240 248 262 H152 Q108 240 104 190 Q100 130 154 96 Q172 84 170 70 L164 50 Q162 40 170 40 Z",
-    poussiere: [],
+    poussiere: [[200,140,30,.78],[200,230,22,.72]],
     taches: [[200, 172, 34, .9], [158, 222, 24, .85], [242, 122, 22, .85]]
   }
 });
@@ -141,10 +141,10 @@ Object.assign(OBJETS, {
   },
   bonnet: {
     nom: "Bonnet en laine", matiere: "laine", teinte: "#a55578", valeur: 14, debloque: 26,
-    frottement: .91, eau: 1.15, etapes: ["produit", "frotter", "rincer", "secher"],
+    frottement: .91, eau: 1.15,
     histoire: "Le bonnet tricoté main de Romane, tombé dans une flaque de chocolat.",
     silhouette: "M98 214 Q88 209 94 189 L101 175 Q100 73 174 61 Q165 33 190 27 Q218 21 222 55 Q297 62 301 173 L312 192 Q317 213 300 224 Q195 244 98 214 Z",
-    poussiere: [],
+    poussiere: [[200,120,30,.8],[150,190,22,.72]],
     taches: [[148, 148, 30, .89], [254, 190, 33, .88]]
   },
   chausson: {

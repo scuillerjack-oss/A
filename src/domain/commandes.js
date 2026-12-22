@@ -48,8 +48,38 @@ function avecRare(c) {
   return { ...c, rare, prix: c.prix + OBJETS[rare].valeur };
 }
 
+// Crasse incrustée (0.6.0, retour de Jack), pilotée par UN paramètre : le niveau de difficulté.
+//  - niveau 0 : jamais de crasse incrustée ; niveau 1 : la Brosse pro peut être requise ; niveau 2 : l'Expert aussi.
+//  - 0.6.0 : le niveau dérive du numéro de commande (niveauDifficulte) ; en 0.7.0 il viendra du niveau d'atelier
+//    (le joueur choisit quand agrandir, donc quand ça se durcit).
+// Jamais dans les commandes guidées. La première commande de chaque niveau en contient une (le joueur découvre la règle),
+// ensuite environ 1 commande sur 4.
+export const TENACES = { pro: 9, expert: 21, chance: .25, outil: "frotter" };
+
+export function niveauDifficulte(numero) {
+  return numero >= TENACES.expert ? 2 : numero >= TENACES.pro ? 1 : 0;
+}
+
+export function tenacePour(numero, objets, niveau = niveauDifficulte(numero), premiere = numero === TENACES.pro || numero === TENACES.expert) {
+  if (!niveau || numero < GUIDEES.length) return null;
+  const rand = hasard(numero * 541 + 77);
+  const tirage = rand();
+  let palier = 0;
+  if (premiere) palier = niveau;
+  else if (tirage < TENACES.chance) palier = niveau >= 2 && rand() < .5 ? 2 : 1;
+  if (!palier) return null;
+  const index = Math.floor(rand() * objets.length);
+  return { outil: TENACES.outil, palier, objet: objets[index], index };
+}
+
+function avecTenace(c) {
+  if (c.guidee) return c;
+  const tenace = tenacePour(c.numero, c.objets);
+  return tenace ? { ...c, tenace } : c;
+}
+
 export function commande(numero, collection = null) {
-  return avecRare(commandeSansRare(numero, collection));
+  return avecTenace(avecRare(commandeSansRare(numero, collection)));
 }
 
 function commandeSansRare(numero, collection) {

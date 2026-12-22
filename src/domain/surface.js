@@ -13,11 +13,18 @@ export const MAILLE = 5;
 export const COLS = W / MAILLE;
 export const RANGS = H / MAILLE;
 export const PAS = 4; // distance entre deux « tampons » d'un même trait
+// 0.6.0 : quantité retirée par tampon. Avant, un seul passage suffisait quel que soit le matériel (la puissance ne se
+// sentait pas) ; désormais la crasse épaisse demande plusieurs passages au matériel de base, moins au Pro, un à l'Expert.
+export let INTENSITE = .2;
+export const reglerIntensite = v => (INTENSITE = v);
 
 // Intensité de la crasse de fond (0.5.0), réglable par fiche (champ `crasse`).
-export const CRASSE = .44;
+export const CRASSE = .62;
 
-export const SEUILS = { poussiere: .08, couverture: .62, taches: .08, mousse: .07, eau: .08 };
+// 0.6.0 (audit de cohérence) : seuils resserrés ; « 100 % » n'est plus forcé quand les étapes sont validées.
+export const SEUILS = { poussiere: .05, couverture: .62, taches: .05, mousse: .05, eau: .06 };
+// En dessous de ce reste de taches, l'objet est considéré impeccable (au-dessus : « quelques taches oubliées »).
+export const SEUIL_IMPECCABLE = .015;
 
 // graine : identique pour une même commande => salissures reproductibles.
 // varier : faux pour les commandes guidées (foyers exacts de la fiche).
@@ -67,12 +74,14 @@ export function creerSurface(id, graine, varier = true) {
       const marbrure = bruit(x / 6.5 - 9, y / 6.5 + 4);
       const trainee = Math.max(0, Math.sin((x * .55 + y) / 9 + 6 * bruit(x / 40, y / 40))) ** 6;
       const crasse = (definition.crasse ?? CRASSE) * Math.min(1.25, (.3 + .85 * plaques) * (.55 + .7 * marbrure) + .35 * trainee * plaques);
-      const film = definition.poussiere.length ? (definition.crasse ?? CRASSE) * .7 * (.4 + .8 * bruit(x / 17 - 7, y / 17 + 3)) : 0;
+      const film = (definition.crasse ?? CRASSE) * .55 * (.4 + .8 * bruit(x / 17 - 7, y / 17 + 3));
       const poussiere = Math.max(film, concentration(grains, x, y, grainBruit, 3.7));
-      const tache = Math.min(1, Math.max(crasse, concentration(marques, x, y, tacheBruit * (.85 + .3 * bruit(x / 9, y / 9)), 11.3) * 1.25));
+      const foyer = Math.min(1, concentration(marques, x, y, tacheBruit * (.85 + .3 * bruit(x / 9, y / 9)), 11.3) * 1.4);
+      const tache = Math.max(crasse, foyer);
       const c = {
         i: cellules.length, col, ligne, x, y,
-        poussiere, tache, initiale: tache, poussiereDepart: poussiere,
+        poussiere, tache, initiale: tache, poussiereDepart: poussiere, foyer,
+        incruste: 0, // part de tache qu'un matériel trop faible ne peut pas retirer (voir rendreTenace)
         mousse: 0, eau: 0, couverture: 0, boost: 1,
         dx: (rand() - .5) * MAILLE, dy: (rand() - .5) * MAILLE, grain: rand()
       };
@@ -86,8 +95,24 @@ export function creerSurface(id, graine, varier = true) {
   return {
     id, definition, props, silhouette, graine, varier, grille, cellules,
     poussiereInitiale, tachesInitiales,
-    ordre: true, essuye: false, seche: false
+    ordre: true, essuye: false, seche: false,
+    tenace: 0 // palier minimal de brosse pour finir les foyers incrustés (0 = aucun)
   };
+}
+
+// Crasse incrustée (0.6.0) : toute la saleté de l'objet ne descend pas sous PLANCHER_INCRUSTE × sa valeur de départ
+// tant que la brosse est d'un palier inférieur à `palier` : le matériel de base plafonne vers 60-70 % de propreté.
+export const PLANCHER_INCRUSTE = .55;
+export function rendreTenace(surface, palier) {
+  surface.tenace = palier;
+  for (const c of surface.cellules) c.incruste = c.tache * PLANCHER_INCRUSTE;
+  return surface;
+}
+
+// Le joueur est-il bloqué par une crasse incrustée avec ce palier de brosse ? (pour le message explicatif)
+export function bloqueParIncrustation(surface, palierBrosse) {
+  if (!surface.tenace || palierBrosse >= surface.tenace) return false;
+  return surface.cellules.some(c => c.incruste > 0 && c.tache > .02 && c.tache <= c.incruste + .01);
 }
 
 // Prépare un trait : retient l'outil, le matériel et si l'ordre conseillé est respecté.
@@ -123,7 +148,7 @@ export function tampon(trait, x, y, modifiees) {
       if (carre >= r * r) continue;
 
       const bord = 1 - Math.sqrt(carre) / r;
-      const dose = article.force * Math.min(1, bord * 1.7);
+      const dose = article.force * Math.min(1, bord * 1.7) * INTENSITE;
       let gain = 0;
 
       switch (outil) {
@@ -142,17 +167,24 @@ export function tampon(trait, x, y, modifiees) {
           const multiplicateur = 1 + (c.boost - 1) * mousse;
           const tenacite = 1 - props.tenacite * (1 - mousse);
           const force = dose * props.frottement * (props.fragile ? article.fragile : 1) * tenacite;
-          gain = Math.min(c.tache, force * multiplicateur);
+          // crasse incrustée : une brosse trop faible ne descend pas sous le plancher
+          const plancher = surface.tenace > (article.palier ?? 0) ? c.incruste : 0;
+          gain = Math.max(0, Math.min(c.tache - plancher, force * multiplicateur));
           c.tache -= gain;
           break;
         }
-        case "rincer":
+        case "rincer": {
           gain = Math.min(c.mousse, dose);
           c.mousse -= gain;
-          c.eau = limite(c.eau + gain * article.mouille * props.eau);
+          // 0.6.0 (audit) : c'est un jet d'eau : il mouille aussi là où il n'y a plus de mousse (un peu)
+          const jet = dose * .25 * article.mouille * props.eau;
+          const avant = c.eau;
+          c.eau = limite(Math.max(c.eau, Math.min(.5, c.eau + jet)) + gain * article.mouille * props.eau);
+          if (c.eau > avant) modifiees?.add(c);
           if (gain > 0) surface.essuye = true;
           if (c.mousse < .001) c.boost = 1;
           break;
+        }
         case "secher":
           gain = Math.min(c.eau, dose);
           c.eau -= gain;
@@ -219,13 +251,15 @@ export function mesurer(surface) {
     secher: surface.seche && eau <= SEUILS.eau
   };
 
-  const proprete = Math.round(limite(1 - .35 * poussiere - .65 * taches) * 100);
+  const proprete = Math.floor(limite(1 - .35 * poussiere - .65 * taches) * 100 + .5 - 1e-9);
   const note = Math.max(0, Math.round(100 - 30 * poussiere - 55 * taches - 20 * mousse - 22 * eau));
   const problemes = [];
   if (poussiere > SEUILS.poussiere) problemes.push("Poussière ou débris encore visibles");
   if (taches > SEUILS.taches) {
     const coin = coins.indexOf(Math.max(...coins));
     problemes.push(`Taches en ${coin < 2 ? "haut" : "bas"} à ${coin % 2 ? "droite" : "gauche"}`);
+  } else if (taches > SEUIL_IMPECCABLE) {
+    problemes.push("Quelques taches oubliées");
   }
   if (mousse > SEUILS.mousse) problemes.push("Résidus de produit");
   if (eau > SEUILS.eau) problemes.push("Encore humide");
@@ -235,8 +269,8 @@ export function mesurer(surface) {
   return {
     etapes, proprete, note, problemes, fini,
     niveaux: { poussiere, taches, mousse, eau, couverture },
-    // « 100 % » affiché seulement quand l'objet est réellement prêt à livrer.
-    pourcentage: fini ? 100 : Math.min(99, proprete),
+    // Pourcentage = saleté réellement retirée (0.6.0) : il ne saute plus à 100 % au séchage.
+    pourcentage: proprete,
     admissible: note >= 82 && eau <= SEUILS.eau && mousse <= SEUILS.mousse && !foyerOublie
   };
 }
