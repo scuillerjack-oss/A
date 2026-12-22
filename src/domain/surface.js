@@ -6,6 +6,7 @@ import { limite, hasard, bruit2D } from "./util.js";
 import { forme } from "./geometrie.js";
 import { fiche as ficheObjet } from "./objets.js";
 import { proprietes } from "./matieres.js";
+import { ficheAuNiveau, niveauValide } from "./salissures-niveaux.js";
 
 export const W = 400;
 export const H = 300;
@@ -28,8 +29,9 @@ export const SEUIL_IMPECCABLE = .015;
 
 // graine : identique pour une même commande => salissures reproductibles.
 // varier : faux pour les commandes guidées (foyers exacts de la fiche).
-export function creerSurface(id, graine, varier = true) {
-  const definition = ficheObjet(id);
+// niveau (0.8.0) : version plus sale de l'objet, 1 à 5 (salissures-niveaux.js) ; 1 ou absent = fiche d'origine.
+export function creerSurface(id, graine, varier = true, niveau = 1) {
+  const definition = niveau > 1 ? ficheAuNiveau(id, niveau) : ficheObjet(id);
   const props = proprietes(definition);
   const silhouette = forme(definition.silhouette);
   const rand = hasard(graine);
@@ -93,7 +95,7 @@ export function creerSurface(id, graine, varier = true) {
   }
 
   return {
-    id, definition, props, silhouette, graine, varier, grille, cellules,
+    id, definition, props, silhouette, graine, varier, niveau: niveauValide(niveau), grille, cellules,
     poussiereInitiale, tachesInitiales,
     ordre: true, essuye: false, seche: false,
     tenace: 0 // palier minimal de brosse pour finir les foyers incrustés (0 = aucun)

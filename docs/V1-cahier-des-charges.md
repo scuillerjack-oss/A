@@ -194,6 +194,47 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
   résolution avec grain, mouchetures et coulures (fini le voile gris flou). Même intensité maximale : nettoyage
   toujours aussi rapide (tests).
 
+## Réalisé — 0.8.0 (équipe OBJETS : lot 2 + versions plus sales par niveau, décision de Jack du 22/12)
+Branche `mission/objets-lot2`, partie de `mission/v0.6.0`. Tout est dans de NOUVEAUX fichiers, branchés par une ligne,
+pour ne pas gêner l'équipe 0.6.0 / 0.7.0.
+- **15 nouveaux objets (26 à 40)** — `src/domain/objets-lot2.js` (fiches) + `src/presentation/rendu/objets-lot2.js`
+  (un dessin dédié chacun). Champ nouveau `niveauAtelier` (1 cabane → 5 grande enseigne), 3 objets par niveau, plus
+  chers à chaque niveau. En attendant les niveaux d'atelier (0.7.0), `debloque` les fait entrer aux commandes 44 à 72.
+  | Niveau | Objets (matière, valeur) |
+  |---|---|
+  | 1 cabane | poêle en fonte (métal, 17), ballon en cuir lacé (cuir, 16), tirelire cochon (céramique, 17) |
+  | 2 | panier en osier (fibre, 21), lanterne tempête (métal, 22), casque de moto rétro (plastique, 23) |
+  | 3 | selle de cheval (cuir, 28), poupée ancienne (tissu, 27), gramophone (métal, 30) |
+  | 4 | malle de voyage (bois, 34), vitrail (verre, 36), trophée en argent (métal, 38) |
+  | 5 grande enseigne | tapis persan (laine, 46), jukebox (plastique, 48), pendule Napoléon III (bois, 50) |
+  Identifiants (dans les sauvegardes, ne jamais renommer) : `poele`, `ballon`, `tirelire`, `panier`, `lanterne`,
+  `casque`, `selle`, `poupee`, `gramophone`, `malle`, `vitrail`, `trophee`, `persan`, `jukebox`, `horloge`.
+  Éditions dorées : fonctionnent telles quelles.
+- **Versions plus sales de TOUS les objets, niveaux 1 à 5** — `src/domain/salissures-niveaux.js`, uniquement des données :
+  `NIVEAUX_SALISSURE` (foyers en plus, plus larges, plus denses, crasse de fond plus épaisse, brosse moins efficace,
+  ténacité sans produit, matériel conseillé 0-0-1-1-2), `CRASSE_PAR_MATIERE` / `CRASSE_PAR_OBJET` (boue séchée, graisse,
+  rouille, calcaire, moisissure, suie, vert-de-gris, goudron), `FOYERS_SUP` (4 foyers placés à la main pour chacun des
+  35 objets ; un objet absent — objets 21 à 25 de la 0.6.0 — en reçoit d'office). Couleurs des nouvelles crasses :
+  `src/presentation/rendu/salissures-lot2.js`.
+  **Branchement pour la 0.7.0** : `creerSurface(id, graine, varier, niveau)` — niveau 1 ou absent = objet d'origine
+  À L'IDENTIQUE (test) ; il suffit de passer le niveau d'atelier depuis `creerObjets`. Rien n'est encore branché dans
+  les commandes (choix laissé à l'équipe 0.7.0, qui règle la difficulté). Aussi : `ficheAuNiveau`, `materielConseille`,
+  `objetsDuNiveau(niveau)` (objets commandables à un niveau d'atelier).
+- **Tests** (`tests/lot2.test.js`, 8 tests ; robot « jusqu'à 100 % » `tests/helpers/robot-a100.js`) : 15 objets avec
+  dessin et niveau, silhouettes dans le cadre, 100 % au matériel de base ; chaque objet × chaque niveau à 100 % avec le
+  matériel conseillé ET avec le matériel de base (< 60 balayages) ; niveau n+1 toujours plus sale que n ; données
+  complètes ; foyers dans les silhouettes. Les tests existants couvrent aussi les nouveaux objets (recoins atteignables
+  par chaque outil, 100 % au matériel de base). Deux tests de `partie.test.js` adaptés au catalogue plus grand
+  (borne des 40 commandes → dernier déblocage ; joueur « déjà loin » équipé Expert).
+- **Captures** : `docs/assets/objets-lot2-propres.jpg`, `objets-lot2-salis.jpg`, `objets-niveaux-1-a-5.jpg`
+  (tapis, théière, poupée, trophée, persan du niveau 1 au niveau 5). Aperçu : `tools/apercu-objets.html?lot=2`,
+  `?niveau=3`, `?niveaux=tapis,theiere&col=5`.
+- **Parcours réel** : `tools/parcours-lot2.py` (sauvegarde de test `tools/sauvegarde-essai.mjs`) ouvre la commande de
+  chaque nouvel objet, le nettoie au doigt jusqu'à 100 %, livre une commande complète, portrait et paysage.
+  ⚠ `tools/parcours.py` échoue AVANT nos changements sur `mission/v0.6.0` (achat de la Buse panoramique : il attend
+  26 pièces, le prix 0.6.0 est 110) : à corriger par l'équipe 0.6.0.
+- Reste : brancher le niveau d'atelier (0.7.0) ; régler l'économie avec les nouvelles valeurs (simulation à refaire).
+
 ## GO / NO GO avant publication (checklist du plan de Jack)
 | Condition | État au 22/12 (0.4.0) |
 |---|---|

@@ -5,12 +5,14 @@
 import { COLS, RANGS, MAILLE, W, H } from "../../domain/surface.js";
 import { bruit2D, hasard } from "../../domain/util.js";
 import { toile, ellipse } from "./peinture.js";
+import { COULEURS_SALETE_LOT2 } from "./salissures-lot2.js";
 
 export const COULEURS_SALETE = {
   boue:     { tache: [96, 60, 32],   sombre: [58, 34, 18],  poussiere: [72, 52, 36] },
   graisse:  { tache: [56, 44, 34],   sombre: [24, 18, 14],  poussiere: [66, 60, 54] },
   rouille:  { tache: [150, 70, 26],  sombre: [70, 34, 16],  poussiere: [84, 64, 48] },
-  calcaire: { tache: [238, 240, 230], sombre: [196, 200, 188], poussiere: [150, 150, 140] }
+  calcaire: { tache: [238, 240, 230], sombre: [196, 200, 188], poussiere: [150, 150, 140] },
+  ...COULEURS_SALETE_LOT2 // 0.8.0 : boue séchée, moisissure, suie, vert-de-gris, goudron
 };
 
 const texturesSalete = new Map();

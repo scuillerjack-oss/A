@@ -6,6 +6,7 @@ import {
   W, H, ellipse, trait, courbe, remplir, lineaire, radial, rgba, nuance, ombreInterne, ombrePortee,
   grain, tissage, grainCuir, fibres, brosse, veinesBois, motif, eclairage, reflet, couture
 } from "./peinture.js";
+import { DESSINS_LOT2 } from "./objets-lot2.js";
 
 const chemins = new Map();
 export function cheminObjet(id) {
@@ -807,7 +808,7 @@ function generique(g, chemin, fiche) {
   finition(g, chemin, { volume: 16 });
 }
 
-const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe };
+const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe, ...DESSINS_LOT2 };
 
 export function aUnDessinDedie(id) {
   return Boolean(DESSINS[id]);
