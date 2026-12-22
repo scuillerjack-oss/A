@@ -15,7 +15,7 @@ export const MATIERES = {
   fibre:     { nom: "Fibre",     frottement: 1,   eau: .9,   fragile: false, tenacite: 0,   salete: "boue",     etapes: OUTILS },
   laine:     { nom: "Laine",     frottement: .78, eau: 1.18, fragile: false, tenacite: 0,   salete: "boue",     etapes: OUTILS },
   cuir:      { nom: "Cuir",      frottement: .85, eau: 1.2,  fragile: false, tenacite: .2,  salete: "graisse",  etapes: OUTILS },
-  bois:      { nom: "Bois",      frottement: .85, eau: 1,    fragile: false, tenacite: .15, salete: "boue",     etapes: OUTILS },
+  bois:      { nom: "Bois",      frottement: .85, eau: 1,    fragile: false, tenacite: .15, salete: "moisi",     etapes: OUTILS },
   metal:     { nom: "Métal",     frottement: 1,   eau: .6,   fragile: false, tenacite: .45, salete: "rouille",  etapes: OUTILS },
   plastique: { nom: "Plastique", frottement: 1.15, eau: .7,  fragile: false, tenacite: 0,   salete: "graisse",  etapes: SANS_ASPIRER },
   ceramique: { nom: "Céramique", frottement: 1.1, eau: .75, fragile: false, tenacite: .1, salete: "calcaire", etapes: SANS_ASPIRER },

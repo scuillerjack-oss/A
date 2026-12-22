@@ -33,6 +33,8 @@
       <span class="logo petit" aria-hidden="true">À neuf<span>&nbsp;!</span></span>
       <div class="barre-droite">
         <div class="bourse" aria-live="polite"><span class="piece" aria-hidden="true"></span><strong id="solde">0</strong><span class="sr"> pièces</span></div>
+        <button id="ouvrir-missions" type="button" class="bouton rond" aria-label="Missions du jour">📋<i id="pastille-missions" class="pastille-notif" hidden></i></button>
+        <button id="ouvrir-rue" type="button" class="bouton rond" aria-label="Agrandir l’atelier">🏠</button>
         <button id="ouvrir-reglages" type="button" class="bouton rond" aria-label="Réglages">⚙</button>
       </div>
     </header>
@@ -56,6 +58,13 @@
           </canvas>
           <span class="etiquette" id="nom-objet"></span>
           <div id="toast" class="toast" role="status" hidden></div>
+          <div id="alerte" class="alerte" role="alert" hidden>
+            <p id="alerte-texte"></p>
+            <div class="alerte-actions">
+              <button id="alerte-reporter" type="button" class="bouton petit">Reporter la commande</button>
+              <button id="alerte-magasin" type="button" class="bouton primaire petit">Magasin</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -88,6 +97,7 @@
       <ul id="bilan-liste" class="liste"></ul>
       <p id="recompense" class="recompense"></p>
       <div id="emplacement-pub" class="emplacement-pub" data-mode="test" hidden></div>
+      <!--BETA--><button id="doubler" type="button" class="bouton pub-recompense" hidden>▶ ×2 sur le gain de cette commande <small>(pub de test)</small></button><!--/BETA-->
       <div class="actions">
         <button id="bilan-magasin" type="button" class="bouton">Magasin</button>
         <button id="suivante" type="button" class="bouton primaire">Commande suivante</button>
@@ -120,6 +130,23 @@
     </div>
   </section>
 
+  <!-- ===== La rue : agrandir l'atelier (0.7.0) ===== -->
+  <section id="rue" class="ecran ecran-carte" hidden aria-labelledby="titre-rue">
+    <div class="carte large">
+      <div class="entete-carte">
+        <div><p class="surtitre" id="rue-niveau"></p><h2 id="titre-rue" tabindex="-1">Ton atelier</h2></div>
+        <div class="bourse"><span class="piece" aria-hidden="true"></span><strong id="solde-rue">0</strong></div>
+      </div>
+      <canvas id="rue-canvas" class="rue-canvas" width="800" height="600" aria-label="Ton atelier vu depuis la rue"></canvas>
+      <p id="rue-texte" class="satisfaction"></p>
+      <div id="rue-suivant" class="carte-suivant"></div>
+      <div class="actions">
+        <button id="fermer-rue" type="button" class="bouton">Retour</button>
+        <button id="agrandir" type="button" class="bouton primaire">Agrandir</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== Tutoriel ===== -->
   <div id="bulle" class="bulle" role="dialog" aria-live="polite" hidden>
     <p id="bulle-texte"></p>
@@ -139,6 +166,18 @@
   </div>
 </dialog>
 
+<dialog id="missions" aria-labelledby="titre-missions">
+  <h2 id="titre-missions">Missions du jour</h2>
+  <p id="commande-du-jour" class="petit-texte"></p>
+  <ul id="liste-missions" class="liste"></ul>
+  <div class="actions"><button id="fermer-missions" type="button" class="bouton primaire">Fermer</button></div>
+</dialog>
+
+<!--BETA--><div id="pub-test" class="pub-test" hidden role="dialog" aria-label="Publicité (mode test)">
+  <div class="pub-test-cadre"><p class="surtitre">Publicité — mode test</p><p id="pub-test-texte">Ici s’affichera une publicité.</p>
+  <button id="pub-test-fermer" type="button" class="bouton primaire" disabled>Fermer (5)</button></div>
+</div><!--/BETA-->
+
 <dialog id="reglages" aria-labelledby="titre-reglages">
   <h2 id="titre-reglages">Réglages</h2>
   <label class="ligne-reglage"><span>Bruitages</span><input id="r-son" type="checkbox"></label>
@@ -152,6 +191,7 @@
       <option value="reduite">Réduite (téléphone modeste)</option>
     </select>
   </label>
+  <!--BETA--><div class="ligne-reglage"><span>Sans pub — 2,99 € <small>(mode test, aucun paiement)</small></span><button id="r-sans-pub" type="button" class="bouton petit">Activer</button></div><!--/BETA-->
   <p class="petit-texte">Ta progression est enregistrée sur cet appareil, sans compte ni serveur.</p>
   <p class="petit-texte">Idée et prototype : Jack — JS GAMES. Sons synthétisés en direct. <span id="version-reglages"></span></p>
   <div class="actions"><button id="fermer-reglages" type="button" class="bouton primaire">Fermer</button></div>

@@ -7,13 +7,19 @@ import { bruit2D, hasard } from "../../domain/util.js";
 import { toile, ellipse } from "./peinture.js";
 import { COULEURS_SALETE_LOT2 } from "./salissures-lot2.js";
 
+// 0.6.0 : saleté franchement crasseuse et propre à chaque matière (boue séchée craquelée, graisse/café/vin,
+// rouille piquée, calcaire et traces de doigts, moisissure sur le bois) ; voir textureSalete().
 export const COULEURS_SALETE = {
-  boue:     { tache: [96, 60, 32],   sombre: [58, 34, 18],  poussiere: [72, 52, 36] },
-  graisse:  { tache: [56, 44, 34],   sombre: [24, 18, 14],  poussiere: [66, 60, 54] },
-  rouille:  { tache: [150, 70, 26],  sombre: [70, 34, 16],  poussiere: [84, 64, 48] },
-  calcaire: { tache: [238, 240, 230], sombre: [196, 200, 188], poussiere: [150, 150, 140] },
-  ...COULEURS_SALETE_LOT2 // 0.8.0 : boue séchée, moisissure, suie, vert-de-gris, goudron
+  boue:     { tache: [128, 92, 56],  sombre: [52, 32, 16],  poussiere: [92, 84, 74] },
+  graisse:  { tache: [70, 50, 34],   sombre: [20, 14, 10],  poussiere: [80, 76, 70] },
+  rouille:  { tache: [168, 82, 30],  sombre: [74, 34, 14],  poussiere: [96, 80, 64] },
+  calcaire: { tache: [242, 244, 236], sombre: [190, 196, 184], poussiere: [160, 160, 150] },
+  moisi:    { tache: [92, 82, 52],   sombre: [36, 34, 20],  poussiere: [96, 92, 80] },
+  ...COULEURS_SALETE_LOT2 // 0.8.0 : boue séchée, suie, vert-de-gris, goudron
 };
+
+// Matières textiles : poussière « feutrée » (voile plus dense).
+const TEXTILES = ["tissu", "peluche", "laine", "fibre"];
 
 const texturesSalete = new Map();
 // Texture de la saleté (0.5.1 : plus organique, moins « voile gris flou ») : plaques, grain fin, mouchetures sombres
@@ -43,7 +49,7 @@ function textureSalete(type) {
     g.fillStyle = `rgba(${sombre[0] * .6},${sombre[1] * .6},${sombre[2] * .6},${.25 + rand() * .45})`;
     g.beginPath(); g.ellipse(x, y, r, r * (.5 + rand() * .5), rand() * 3, 0, Math.PI * 2); g.fill();
   }
-  // traînées (coulures, traces d'essuyage ratées)
+  // traînées (coulures)
   g.lineCap = "round";
   for (let k = 0; k < 40; k++) {
     let x = rand() * w, y = rand() * h;
@@ -53,7 +59,92 @@ function textureSalete(type) {
     for (let s = 0; s < 6; s++) { x += 6 + rand() * 10; y += (rand() - .3) * 6; g.lineTo(x, y); }
     g.stroke();
   }
+  const anneau = (x, y, r, couleur, epaisseur) => {
+    g.strokeStyle = couleur; g.lineWidth = epaisseur;
+    g.beginPath(); g.ellipse(x, y, r, r * (.85 + rand() * .3), rand() * 3, 0, Math.PI * 2); g.stroke();
+  };
+  const empreinte = (x, y) => { // trace de doigt : arcs concentriques
+    g.save(); g.translate(x, y); g.rotate(rand() * Math.PI);
+    for (let r = 2; r < 11; r += 1.6) {
+      g.strokeStyle = `rgba(${sombre[0] * .5},${sombre[1] * .5},${sombre[2] * .5},.22)`; g.lineWidth = .7;
+      g.beginPath(); g.ellipse(0, 0, r * .75, r, 0, Math.PI * .1, Math.PI * 1.9); g.stroke();
+    }
+    g.restore();
+  };
+  if (type === "boue") {
+    // boue séchée : réseau de craquelures sombres bordées de clair
+    for (let k = 0; k < 70; k++) {
+      let x = rand() * w, y = rand() * h, a = rand() * Math.PI * 2;
+      const pts = [[x, y]];
+      for (let s = 0; s < 5; s++) { a += (rand() - .5) * 1.4; x += Math.cos(a) * (6 + rand() * 9); y += Math.sin(a) * (6 + rand() * 9); pts.push([x, y]); }
+      for (const [dx, couleur, l] of [[.8, "rgba(235,210,170,.35)", 1.2], [0, `rgba(${sombre[0] * .5},${sombre[1] * .5},${sombre[2] * .5},.75)`, 1.1]]) {
+        g.strokeStyle = couleur; g.lineWidth = l;
+        g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px + dx, py + dx) : g.moveTo(px + dx, py + dx))); g.stroke();
+      }
+    }
+    for (let k = 0; k < 120; k++) { // croûtes claires
+      g.fillStyle = `rgba(200,170,120,${.15 + rand() * .2})`;
+      g.beginPath(); g.ellipse(rand() * w, rand() * h, 1 + rand() * 3, .8 + rand() * 2, rand() * 3, 0, Math.PI * 2); g.fill();
+    }
+  } else if (type === "graisse") {
+    // auréoles de café et de vin, taches de graisse luisantes, traces de doigts
+    for (let k = 0; k < 16; k++) anneau(rand() * w, rand() * h, 8 + rand() * 18, `rgba(70,40,18,${.35 + rand() * .3})`, 1.5 + rand() * 2);
+    for (let k = 0; k < 8; k++) anneau(rand() * w, rand() * h, 7 + rand() * 14, `rgba(110,24,40,${.35 + rand() * .25})`, 2 + rand() * 2);
+    for (let k = 0; k < 60; k++) {
+      g.fillStyle = `rgba(255,240,210,${.05 + rand() * .08})`;
+      g.beginPath(); g.ellipse(rand() * w, rand() * h, 2 + rand() * 5, 1 + rand() * 2, rand() * 3, 0, Math.PI * 2); g.fill();
+    }
+    for (let k = 0; k < 18; k++) empreinte(rand() * w, rand() * h);
+  } else if (type === "rouille") {
+    // piqûres sombres et écailles orangées
+    for (let k = 0; k < 500; k++) {
+      g.fillStyle = rand() < .6 ? `rgba(60,24,8,${.4 + rand() * .4})` : `rgba(220,120,50,${.3 + rand() * .3})`;
+      g.beginPath(); g.ellipse(rand() * w, rand() * h, .6 + rand() * 2.2, .5 + rand() * 1.6, rand() * 3, 0, Math.PI * 2); g.fill();
+    }
+    for (let k = 0; k < 10; k++) empreinte(rand() * w, rand() * h);
+  } else if (type === "calcaire") {
+    // traces de gouttes séchées (auréoles blanches) et traces de doigts
+    for (let k = 0; k < 60; k++) anneau(rand() * w, rand() * h, 2 + rand() * 7, `rgba(255,255,250,${.5 + rand() * .4})`, .8 + rand());
+    for (let k = 0; k < 14; k++) empreinte(rand() * w, rand() * h);
+  } else if (type === "moisi") {
+    // moisissure : grappes de points gris-vert duveteux
+    for (let k = 0; k < 40; k++) {
+      const cx = rand() * w, cy = rand() * h;
+      for (let p = 0; p < 30; p++) {
+        const a = rand() * Math.PI * 2, r = rand() * 12;
+        g.fillStyle = `rgba(${110 + rand() * 40},${130 + rand() * 30},${90 + rand() * 20},${.25 + rand() * .35})`;
+        g.beginPath(); g.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, .6 + rand() * 1.8, 0, Math.PI * 2); g.fill();
+      }
+    }
+  }
   texturesSalete.set(type, c);
+  return c;
+}
+
+// Deux toiles d'araignée dans les coins hauts de l'objet (rayons + spirale), dessinées une fois.
+function dessinerToiles(surface) {
+  const c = toile(W, H);
+  const g = c.getContext("2d");
+  const { x0, y0, x1 } = surface.silhouette.boite;
+  const rand = hasard(surface.id.length * 13 + 5);
+  for (const [cx, cy, sens] of [[x0 + 6, y0 + 6, 1], [x1 - 6, y0 + 6, -1]]) {
+    const R = 38 + rand() * 18;
+    const rayons = [];
+    for (let k = 0; k <= 7; k++) rayons.push(((k / 7) * Math.PI / 2) * sens + (sens < 0 ? Math.PI : 0));
+    g.strokeStyle = "rgba(250,250,246,.95)";
+    g.lineWidth = .9;
+    for (const a of rayons) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.stroke(); }
+    g.lineWidth = .7;
+    for (let r = 7; r < R; r += 5 + rand() * 2) {
+      g.beginPath();
+      rayons.forEach((a, k) => {
+        const rr = r * (.9 + rand() * .15);
+        const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+        k ? g.quadraticCurveTo((x + cx) / 2 + (x - cx) * .45, (y + cy) / 2 + (y - cy) * .45, x, y) : g.moveTo(x, y);
+      });
+      g.stroke();
+    }
+  }
   return c;
 }
 
@@ -65,6 +156,7 @@ export class CoucheSalete {
     this.chemin = chemin;
     this.qualite = qualite;
     this.couleurs = COULEURS_SALETE[surface.props.salete] ?? COULEURS_SALETE.boue;
+    this.densiteVoile = TEXTILES.includes(surface.definition.matiere) ? 190 : 120;
     this.texture = textureSalete(surface.props.salete in COULEURS_SALETE ? surface.props.salete : "boue");
     this.cartes = {};
     for (const nom of ["tache", "eau", "voile", "mousse"]) {
@@ -78,6 +170,14 @@ export class CoucheSalete {
     this.gc = this.calque.getContext("2d");
     this.gc.scale(DENSITE_CALQUE, DENSITE_CALQUE);
     this.zone = null;
+    // Toiles d'araignée sur les vieux objets (fiche `toiles: true`) : elles partent avec la poussière (aspirateur).
+    if (surface.definition.toiles) {
+      const c = toile(COLS, RANGS);
+      const gx = c.getContext("2d");
+      this.cartes.toile = { c, g: gx, img: gx.createImageData(COLS, RANGS) };
+      this.toiles = dessinerToiles(surface);
+      this.tamponToile = toile(W, H);
+    }
     // Pixels des cartes juste HORS de l'objet : ils recopient leurs voisins. Sans ça, le lissage de l'agrandissement
     // fondait la mousse/l'eau vers la transparence au bord, et les coins semblaient impossibles à couvrir
     // (retour bêta 0.4 : coin du paillasson).
@@ -126,7 +226,12 @@ export class CoucheSalete {
     const v = this.cartes.voile.img.data;
     const [pr, pg, pb] = this.couleurs.poussiere;
     v[i] = pr; v[i + 1] = pg; v[i + 2] = pb;
-    v[i + 3] = Math.min(255, c.poussiere * 95);
+    v[i + 3] = Math.min(255, c.poussiere * this.densiteVoile);
+    if (this.cartes.toile) {
+      const t2 = this.cartes.toile.img.data;
+      t2[i] = t2[i + 1] = t2[i + 2] = 255;
+      t2[i + 3] = Math.min(255, c.poussiere * 900);
+    }
     const m = this.cartes.mousse.img.data;
     m[i] = 246; m[i + 1] = 250; m[i + 2] = 252;
     m[i + 3] = Math.min(150, c.mousse * 160);
@@ -205,7 +310,8 @@ export class CoucheSalete {
     if (!this.cartesSales) return;
     this.cartesSales = false;
     this.etendreBords();
-    for (const nom of ["tache", "eau", "voile", "mousse"]) {
+    for (const nom of ["tache", "eau", "voile", "mousse", "toile"]) {
+      if (!this.cartes[nom]) continue;
       const { g, img } = this.cartes[nom];
       g.putImageData(img, 0, 0);
     }
@@ -221,6 +327,17 @@ export class CoucheSalete {
     ctx.imageSmoothingQuality = "high";
     // voile de poussière
     ctx.drawImage(this.cartes.voile.c, 0, 0, W, H);
+    // toiles d'araignée, masquées par la poussière restante
+    if (this.toiles) {
+      const gt2 = this.tamponToile.getContext("2d");
+      gt2.globalCompositeOperation = "copy";
+      gt2.drawImage(this.toiles, 0, 0, W, H);
+      gt2.globalCompositeOperation = "destination-in";
+      gt2.imageSmoothingEnabled = true;
+      gt2.drawImage(this.cartes.toile.c, 0, 0, W, H);
+      gt2.globalCompositeOperation = "source-over";
+      ctx.drawImage(this.tamponToile, 0, 0, W, H);
+    }
     // taches texturées
     const gt = this.gt;
     gt.globalCompositeOperation = "copy";

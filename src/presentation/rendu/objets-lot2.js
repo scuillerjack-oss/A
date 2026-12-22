@@ -212,52 +212,43 @@ function lanterne(g, chemin) {
   dansForme(g, chemin, () => { reflet(g, 160, 150, 6, 36, .7, .1); reflet(g, 150, 236, 4, 14, .4); });
 }
 
-// ------------------------------------------------------------------ 31. Casque de moto rétro (bol)
-function casque(g, chemin) {
+// ------------------------------------------------------------------ 31. Téléphone à cadran (bakélite)
+function telephone(g, chemin) {
+  // cordon torsadé hors surface nettoyable
+  for (let k = 0; k < 14; k++) ellipse(g, 330 + k * 4, 250 + Math.sin(k) * 2, 3, 5, "#5a0e0e");
   dansForme(g, chemin, () => {
-    g.fillStyle = radial(g, 180, 90, 10, 210, 150, 200, ["#fffaf0", "#e8e1cf", "#a49c88"]);
+    const bakelite = (y0, y1) => lineaire(g, 0, y0, 0, y1, ["#e0504a", "#a32020", "#5e0c0c"]);
+    g.fillStyle = radial(g, 170, 150, 10, 200, 190, 170, ["#d8443c", "#a32020", "#5a0b0b"]);
     g.fillRect(0, 0, W, H);
-    // double bande de course
-    for (const [d, c] of [["M150 62 Q230 34 296 76 Q342 108 346 170", "#c0392b"], ["M138 70 Q226 40 290 88 Q332 118 334 176", "#1d3e6e"]]) {
-      courbe(g, d, c, 14);
+    // combiné posé sur la fourche
+    remplir(g, "M66 120 Q56 96 72 82 Q90 70 112 80 Q130 90 140 98 H260 Q270 90 288 80 Q310 70 328 82 Q344 96 334 120 Q320 150 300 152 Q290 128 262 120 H138 Q110 128 100 152 Q80 150 66 120 Z", bakelite(70, 152));
+    courbe(g, "M80 86 Q100 76 124 88 Q134 94 142 100 H258 Q266 94 276 88 Q300 76 320 86", "rgba(255,210,200,.45)", 2.2);
+    for (const x of [92, 308]) {
+      ellipse(g, x, 128, 22, 10, "rgba(40,4,4,.55)");
+      for (let k = 0; k < 7; k++) ellipse(g, x - 12 + (k % 4) * 8, 125 + Math.floor(k / 4) * 6, 1.6, 1.6, "#2a0404");
     }
-    courbe(g, "M150 62 Q230 34 296 76 Q342 108 346 170", "rgba(255,255,255,.25)", 2);
-    // petite visière à pression, à l'avant
-    remplir(g, "M300 150 Q336 150 348 170 Q340 186 316 184 Q306 170 300 150 Z", lineaire(g, 0, 150, 0, 186, ["#4a3a2a", "#1e160e"]));
-    ellipse(g, 306, 160, 3, 3, laitonV(g, 303, 309));
-    // sangle de lunettes en cuir autour du bol, lunettes posées à l'avant
-    courbe(g, "M72 176 Q190 150 312 136", "#5a3a22", 16);
-    couture(g, "M74 170 Q190 144 310 130", "rgba(240,210,170,.6)", .8, [2, 2]);
-    couture(g, "M74 182 Q190 156 314 142", "rgba(240,210,170,.6)", .8, [2, 2]);
-    for (const x of [246, 282]) {
-      const y = 140 - (x - 246) * .12;
-      ellipse(g, x, y, 17, 14, laitonV(g, x - 17, x + 17));
-      ellipse(g, x, y, 13, 10.5, radial(g, x - 4, y - 4, 1, x, y, 13, ["#d8eef0", "#5a8aa0", "#1d3a4c"]));
-      reflet(g, x - 5, y - 4, 5, 3, .85, -.4);
+    // fourche
+    for (const x of [150, 250]) remplir(g, `M${x - 10} 120 h20 l-4 22 h-12 Z`, bakelite(120, 142));
+    // corps : arête avant
+    courbe(g, "M100 160 Q200 150 300 160", "rgba(255,200,190,.3)", 2);
+    courbe(g, "M88 236 H312", "rgba(30,0,0,.35)", 3);
+    // cadran : disque nickelé, trous, centre ivoire
+    ellipse(g, 200, 198, 50, 46, "rgba(30,0,0,.45)");
+    ellipse(g, 200, 196, 48, 44, lineaire(g, 152, 152, 248, 240, ["#ffffff", "#b8bec4", "#eef0f2", "#7a8288"]));
+    for (let k = 0; k < 10; k++) {
+      const a = -Math.PI * .35 + k * Math.PI * 1.5 / 9;
+      const x = 200 + Math.cos(a) * 32, y = 196 + Math.sin(a) * 29;
+      ellipse(g, x, y, 7, 6.5, "#3a0a0a");
+      ellipse(g, x - 1, y - 1, 5, 4.5, radial(g, x - 2, y - 2, 1, x, y, 6, ["#f6eedc", "#d8cbb0"]));
+      g.save(); g.font = "700 6px Georgia, serif"; g.fillStyle = "#3a0a0a"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(String((k + 1) % 10), x - 1, y - 1); g.restore();
     }
-    trait(g, [[262, 138], [266, 136]], "#8a6418", 3);
-    // oreillette rembourrée
-    ellipse(g, 168, 214, 30, 22, radial(g, 160, 206, 3, 168, 214, 30, ["#6a5a48", "#3a2e24"]));
-    for (let k = 0; k < 3; k++) ellipse(g, 168, 214, 22 - k * 7, 15 - k * 5, `rgba(255,240,220,${.06 + k * .03})`);
-    // jugulaire et pression
-    remplir(g, "M120 246 Q170 236 230 240 L232 252 Q170 250 122 258 Z", "#5a3a22");
-    couture(g, "M124 250 Q170 242 228 246", "rgba(240,210,170,.6)", .8, [2, 2]);
-    ellipse(g, 122, 222, 7, 7, laitonV(g, 115, 129));
-    // bord de mousse et liseré
-    courbe(g, "M74 226 Q84 254 120 258 H270 Q296 248 300 214", "#3a3028", 7);
-    // aérations
-    for (const [x, y] of [[110, 120], [124, 104], [140, 92]]) { ellipse(g, x, y, 3, 2.2, "#4a4038"); ellipse(g, x - .5, y - .6, 1, .8, "#fff"); }
-    // autocollant
-    g.save();
-    g.translate(236, 206); g.rotate(-.12);
-    ellipse(g, 0, 0, 24, 15, "#1d3e6e");
-    ellipse(g, 0, 0, 20, 11, "#f4ead0");
-    g.fillStyle = "#c0392b"; g.font = "900 10px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText("CORSE", 0, 1);
-    g.restore();
+    ellipse(g, 200, 196, 15, 14, radial(g, 196, 192, 1, 200, 196, 15, ["#fffaf0", "#e6dcc4"]));
+    g.save(); g.font = "700 6px Georgia, serif"; g.fillStyle = "#3a0a0a"; g.textAlign = "center"; g.fillText("ODÉON 14", 200, 198); g.restore();
+    courbe(g, "M232 226 q10 -6 12 -16", "#5a6268", 3); // butée du cadran
   });
-  finition(g, chemin, { volume: 22, liseré: .6, grainForce: .05 });
-  dansForme(g, chemin, () => { reflet(g, 170, 90, 50, 14, .7, -.35); reflet(g, 110, 190, 6, 26, .3, .2); });
+  finition(g, chemin, { volume: 18, liseré: .55, grainForce: .05 });
+  dansForme(g, chemin, () => { reflet(g, 120, 96, 30, 6, .6, -.25); reflet(g, 130, 200, 6, 30, .3, .25); reflet(g, 186, 178, 10, 5, .7, -.4); });
 }
 
 // ------------------------------------------------------------------ 32. Selle de cheval
@@ -605,4 +596,4 @@ function horloge(g, chemin) {
   dansForme(g, chemin, () => { reflet(g, 186, 134, 10, 6, .6, -.5); reflet(g, 140, 120, 6, 24, .25, .5); });
 }
 
-export const DESSINS_LOT2 = { poele, ballon, tirelire, panier, lanterne, casque, selle, poupee, gramophone, malle, vitrail, trophee, persan, jukebox, horloge };
+export const DESSINS_LOT2 = { poele, ballon, tirelire, panier, lanterne, telephone, selle, poupee, gramophone, malle, vitrail, trophee, persan, jukebox, horloge };

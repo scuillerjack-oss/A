@@ -1,31 +1,33 @@
 // Versions plus sales des objets, par niveau de difficulté 1 à 5 (0.8.0, lot 2).
 // TOUT EST EN DONNÉES : le moteur lit ces tables, aucune règle n'est écrite en dur pour un objet.
-// Usage : creerSurface(id, graine, varier, niveau) — niveau 1 (ou absent) = l'objet tel qu'il est aujourd'hui,
-// à l'identique ; 2 à 5 = foyers supplémentaires, plus larges et plus denses, crasse de fond plus épaisse, type de
-// crasse plus dur selon la matière (boue séchée, graisse, rouille, calcaire, moisissure, suie, vert-de-gris, goudron).
-// Pensé pour le niveau d'atelier de la 0.7.0 (cabane = 1 … grande enseigne = 5) : passer ce niveau à creerSurface.
+// Branchement (0.7.0) : ce fichier ENREGISTRE ses versions comme variantes (variantes-salissure.js) ; creerSurface(id,
+// graine, varier, { niveau }) les utilise avec le niveau de boutique. Niveau 1 = l'objet tel qu'il est, à l'identique ;
+// 2 à 5 = foyers supplémentaires, plus larges et plus denses, crasse de fond plus épaisse (même progression que
+// CRASSE_PAR_NIVEAU de surface.js), type de crasse plus dur selon la matière (boue séchée, graisse, rouille, calcaire,
+// moisissure, suie, vert-de-gris, goudron), brosse un peu moins efficace et plus tenace sans produit.
 import { OBJETS, fiche as ficheObjet } from "./objets.js";
 import { MATIERES } from "./matieres.js";
+import { enregistrerVariantes } from "./variantes-salissure.js";
 
 export const NIVEAU_MAX = 5;
 
 // Réglages par niveau :
-//  - foyers : nombre de foyers supplémentaires pris dans FOYERS_SUP (alternés tache / poussière) ;
-//  - rayon, intensite : agrandissement et densité de TOUS les foyers (intensité plafonnée à 1) ;
-//  - crasse : multiplicateur de la crasse de fond (plafonnée à CRASSE_MAX) ;
+//  - foyers : nombre de foyers de taches supplémentaires pris dans FOYERS_SUP ;
+//  - rayon, intensite : agrandissement et densité des foyers de taches (intensité plafonnée à 1) ;
+//  - crasse : multiplicateur de la crasse de fond (= CRASSE_PAR_NIVEAU de surface.js, plafonnée à CRASSE_MAX) ;
 //  - frottement : la crasse résiste davantage à la brosse ;
 //  - tenacite : part d'efficacité perdue par la brosse SANS produit, ajoutée à celle de la matière ;
 //  - materiel : palier de matériel conseillé (0 standard, 1 pro, 2 expert) pour finir à 100 % en un temps raisonnable.
 export const NIVEAUX_SALISSURE = {
   1: { foyers: 0, rayon: 1,    intensite: 1,    crasse: 1,    frottement: 1,   tenacite: 0,   materiel: 0 },
-  2: { foyers: 1, rayon: 1.06, intensite: 1.04, crasse: 1.08, frottement: .97, tenacite: .05, materiel: 0 },
-  3: { foyers: 2, rayon: 1.12, intensite: 1.08, crasse: 1.16, frottement: .94, tenacite: .1,  materiel: 1 },
-  4: { foyers: 3, rayon: 1.18, intensite: 1.12, crasse: 1.24, frottement: .9,  tenacite: .15, materiel: 1 },
-  5: { foyers: 4, rayon: 1.25, intensite: 1.16, crasse: 1.3,  frottement: .86, tenacite: .2,  materiel: 2 }
+  2: { foyers: 1, rayon: 1.06, intensite: 1.04, crasse: 1.12, frottement: 1,   tenacite: .05, materiel: 0 },
+  3: { foyers: 2, rayon: 1.12, intensite: 1.08, crasse: 1.24, frottement: 1,   tenacite: .1,  materiel: 1 },
+  4: { foyers: 3, rayon: 1.18, intensite: 1.12, crasse: 1.36, frottement: 1,   tenacite: .15, materiel: 1 },
+  5: { foyers: 4, rayon: 1.25, intensite: 1.16, crasse: 1.5,  frottement: 1,   tenacite: .2,  materiel: 2 }
 };
 
 export const CRASSE_BASE = .62; // = CRASSE de surface.js (crasse de fond d'un objet sans réglage)
-export const CRASSE_MAX = .8;
+export const CRASSE_MAX = .95;
 export const TENACITE_MAX = .7;
 
 // Types de crasse : ténacité supplémentaire (sans produit). La couleur est dans src/presentation/rendu/salissures-lot2.js.
@@ -35,7 +37,7 @@ export const TYPES_CRASSE = {
   calcaire:       { nom: "Calcaire",      tenacite: .08 },
   rouille:        { nom: "Rouille",       tenacite: .1 },
   "boue-sechee":  { nom: "Boue séchée",   tenacite: .08 },
-  moisissure:     { nom: "Moisissure",    tenacite: .1 },
+  moisi:          { nom: "Moisissure",    tenacite: .1 }, // type de la 0.7.0 (texture dédiée)
   suie:           { nom: "Suie",          tenacite: .06 },
   "vert-de-gris": { nom: "Vert-de-gris",  tenacite: .12 },
   goudron:        { nom: "Goudron",       tenacite: .15 }
@@ -43,16 +45,16 @@ export const TYPES_CRASSE = {
 
 // Type de crasse aux niveaux 2, 3, 4, 5 selon la matière (niveau 1 : celui de la fiche, inchangé).
 export const CRASSE_PAR_MATIERE = {
-  tissu:     ["boue", "boue-sechee", "moisissure", "moisissure"],
-  peluche:   ["boue", "boue-sechee", "moisissure", "moisissure"],
-  fibre:     ["boue-sechee", "boue-sechee", "moisissure", "goudron"],
-  laine:     ["boue", "boue-sechee", "moisissure", "suie"],
-  cuir:      ["graisse", "boue-sechee", "moisissure", "goudron"],
-  bois:      ["graisse", "moisissure", "suie", "goudron"],
+  tissu:     ["boue", "boue-sechee", "moisi", "moisi"],
+  peluche:   ["boue", "boue-sechee", "moisi", "moisi"],
+  fibre:     ["boue-sechee", "boue-sechee", "moisi", "goudron"],
+  laine:     ["boue", "boue-sechee", "moisi", "suie"],
+  cuir:      ["graisse", "boue-sechee", "moisi", "goudron"],
+  bois:      ["graisse", "moisi", "suie", "goudron"],
   metal:     ["graisse", "rouille", "suie", "goudron"],
-  plastique: ["graisse", "boue-sechee", "moisissure", "goudron"],
-  ceramique: ["calcaire", "moisissure", "calcaire", "suie"],
-  verre:     ["calcaire", "suie", "calcaire", "moisissure"]
+  plastique: ["graisse", "boue-sechee", "moisi", "goudron"],
+  ceramique: ["calcaire", "moisi", "calcaire", "suie"],
+  verre:     ["calcaire", "suie", "calcaire", "moisi"]
 };
 
 // Exceptions par objet (cuivre et laiton verdissent, l'argent noircit, l'osier moisit…).
@@ -66,13 +68,13 @@ export const CRASSE_PAR_OBJET = {
   poele:      ["graisse", "rouille", "suie", "goudron"],
   basket:     ["boue-sechee", "boue-sechee", "goudron", "goudron"],
   casque:     ["boue-sechee", "graisse", "goudron", "goudron"],
-  horloge:    ["suie", "suie", "moisissure", "goudron"],
-  vitrail:    ["suie", "suie", "calcaire", "moisissure"]
+  horloge:    ["suie", "suie", "moisi", "goudron"],
+  vitrail:    ["suie", "suie", "calcaire", "moisi"]
 };
 
 // Foyers supplémentaires de chaque objet [x, y, rayon, intensité], ajoutés un par un du niveau 2 au niveau 5.
 // Placés loin des foyers d'origine, avec une marge dans la silhouette (vérifié par les tests).
-// Un objet absent de cette table (objets 21 à 25 de la 0.6.0, futurs objets) en reçoit d'office : voir foyersSup().
+// Un objet absent de cette table (futurs objets) en reçoit d'office : voir foyersSup().
 export const FOYERS_SUP = {
   paillasson: [[320, 84, 25, .9], [80, 212, 25, .86], [216, 216, 25, .92], [204, 156, 25, .88]],
   coussin: [[300, 228, 24, .9], [100, 228, 24, .86], [216, 224, 24, .92], [196, 136, 24, .88]],
@@ -94,12 +96,17 @@ export const FOYERS_SUP = {
   chausson: [[180, 92, 22, .9], [224, 224, 22, .86], [240, 88, 22, .92], [204, 144, 22, .88]],
   guitare: [[380, 152, 19, .9], [156, 108, 19, .86], [52, 148, 19, .92], [156, 156, 19, .88]],
   lampe: [[156, 116, 14, .9], [244, 116, 14, .86], [200, 224, 14, .92], [200, 144, 14, .88]],
+  trousse: [[208, 212, 22, .9], [292, 108, 22, .86], [144, 212, 22, .92], [116, 112, 22, .88]],
+  jante: [[232, 252, 16, .9], [256, 60, 16, .86], [240, 196, 16, .92], [148, 128, 16, .88]],
+  casque: [[108, 204, 24, .9], [180, 188, 24, .86], [180, 64, 24, .92], [236, 160, 24, .88]],
+  tableau: [[60, 248, 30, .9], [336, 248, 30, .86], [60, 156, 30, .92], [336, 152, 30, .88]],
+  fauteuil: [[268, 72, 21, .9], [140, 64, 21, .86], [224, 52, 21, .92], [180, 52, 21, .88]],
   poele: [[232, 92, 23, .9], [260, 156, 23, .86], [152, 244, 23, .92], [172, 60, 23, .88]],
   ballon: [[228, 52, 25, .9], [100, 140, 25, .86], [296, 116, 25, .92], [188, 248, 25, .88]],
   tirelire: [[288, 108, 24, .9], [204, 236, 24, .86], [128, 104, 24, .92], [264, 252, 24, .88]],
   panier: [[80, 156, 22, .9], [320, 164, 22, .86], [200, 252, 22, .92], [176, 140, 22, .88]],
   lanterne: [[268, 256, 20, .9], [136, 172, 20, .86], [152, 116, 20, .92], [248, 116, 20, .88]],
-  casque: [[84, 160, 27, .9], [276, 76, 27, .86], [232, 152, 27, .92], [136, 80, 27, .88]],
+  telephone: [[324, 96, 24, .9], [272, 152, 24, .86], [136, 164, 24, .92], [236, 244, 24, .88]],
   selle: [[168, 216, 19, .9], [292, 208, 19, .86], [72, 84, 19, .92], [256, 148, 19, .88]],
   poupee: [[308, 256, 22, .9], [268, 152, 22, .86], [136, 140, 22, .92], [284, 208, 22, .88]],
   gramophone: [[224, 252, 19, .9], [256, 96, 19, .86], [176, 180, 19, .92], [284, 148, 19, .88]],
@@ -150,8 +157,10 @@ export function ficheAuNiveau(id, niveau = 1) {
   const derivee = {
     ...f,
     niveau: n,
-    taches: [...f.taches.map(grossir), ...sup.filter((_, k) => k % 2 === 0)],
-    poussiere: [...f.poussiere.map(grossir), ...sup.filter((_, k) => k % 2 === 1)],
+    // les foyers en plus sont des taches (la poussière, elle, s'épaissit déjà avec la crasse de fond) : l'étape
+    // « Aspirer » validée laisse ainsi toujours un objet à 100 % de dépoussiérage, comme au niveau 1
+    taches: [...f.taches.map(grossir), ...sup],
+    poussiere: f.poussiere,
     crasse: Math.min(CRASSE_MAX, (f.crasse ?? CRASSE_BASE) * reglage.crasse),
     salete: type,
     frottement: (f.frottement ?? m.frottement) * reglage.frottement,
@@ -164,5 +173,17 @@ export function ficheAuNiveau(id, niveau = 1) {
 // Palier de matériel conseillé à ce niveau (0 standard, 1 pro, 2 expert).
 export const materielConseille = niveau => NIVEAUX_SALISSURE[niveauValide(niveau)].materiel;
 
-// Objets commandables à ce niveau d'atelier (les objets sans `niveauAtelier` sont ceux de la cabane).
-export const objetsDuNiveau = niveau => Object.keys(OBJETS).filter(id => (OBJETS[id].niveauAtelier ?? 1) <= niveauValide(niveau));
+// Objets commandables à ce niveau de boutique (champ `atelierMin` de la 0.7.0 ; absent = dès la cabane).
+export const objetsDuNiveau = niveau => Object.keys(OBJETS).filter(id => (OBJETS[id].atelierMin ?? 1) <= niveauValide(niveau));
+
+// Variante (format de variantes-salissure.js, étendu en 0.8.0 : salete, tenacite, frottement) d'un objet à un niveau.
+export function varianteDe(id, niveau) {
+  const f = ficheAuNiveau(id, niveau);
+  return { crasse: f.crasse, poussiere: f.poussiere, taches: f.taches, salete: f.salete, tenacite: f.tenacite, frottement: f.frottement };
+}
+
+// Enregistre les niveaux 2 à 5 de tous les objets du catalogue (appelé au chargement ; rappelable pour un objet ajouté).
+export function enregistrerVersionsSales(ids = Object.keys(OBJETS)) {
+  enregistrerVariantes(Object.fromEntries(ids.map(id => [id, Object.fromEntries([2, 3, 4, 5].map(n => [n, varianteDe(id, n)]))])));
+}
+enregistrerVersionsSales();

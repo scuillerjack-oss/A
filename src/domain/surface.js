@@ -6,7 +6,8 @@ import { limite, hasard, bruit2D } from "./util.js";
 import { forme } from "./geometrie.js";
 import { fiche as ficheObjet } from "./objets.js";
 import { proprietes } from "./matieres.js";
-import { ficheAuNiveau, niveauValide } from "./salissures-niveaux.js";
+import { variante } from "./variantes-salissure.js";
+import "./salissures-niveaux.js"; // 0.8.0 : enregistre les versions plus sales de tous les objets (variantes)
 
 export const W = 400;
 export const H = 300;
@@ -29,9 +30,24 @@ export const SEUIL_IMPECCABLE = .015;
 
 // graine : identique pour une même commande => salissures reproductibles.
 // varier : faux pour les commandes guidées (foyers exacts de la fiche).
-// niveau (0.8.0) : version plus sale de l'objet, 1 à 5 (salissures-niveaux.js) ; 1 ou absent = fiche d'origine.
-export function creerSurface(id, graine, varier = true, niveau = 1) {
-  const definition = niveau > 1 ? ficheAuNiveau(id, niveau) : ficheObjet(id);
+// options (0.7.0) : { niveau } = niveau de boutique (1 à 5) : crasse plus épaisse à chaque niveau, ou variante
+// de salissure enregistrée pour cet objet (src/domain/variantes-salissure.js).
+export const CRASSE_PAR_NIVEAU = [1, 1, 1.12, 1.24, 1.36, 1.5];
+export function creerSurface(id, graine, varier = true, options = {}) {
+  const fiche = ficheObjet(id);
+  const niveau = options.niveau ?? 1;
+  const v = variante(id, niveau);
+  const facteur = CRASSE_PAR_NIVEAU[niveau] ?? 1;
+  const definition = {
+    ...fiche,
+    poussiere: v?.poussiere ?? fiche.poussiere,
+    taches: v?.taches ?? fiche.taches,
+    crasse: v?.crasse ?? (fiche.crasse ?? CRASSE) * facteur,
+    // 0.8.0 : une variante peut aussi durcir la crasse (type, ténacité sans produit, résistance à la brosse)
+    ...(v?.salete ? { salete: v.salete } : {}),
+    ...(v?.tenacite != null ? { tenacite: v.tenacite } : {}),
+    ...(v?.frottement != null ? { frottement: v.frottement } : {})
+  };
   const props = proprietes(definition);
   const silhouette = forme(definition.silhouette);
   const rand = hasard(graine);
@@ -79,7 +95,7 @@ export function creerSurface(id, graine, varier = true, niveau = 1) {
       const film = (definition.crasse ?? CRASSE) * .55 * (.4 + .8 * bruit(x / 17 - 7, y / 17 + 3));
       const poussiere = Math.max(film, concentration(grains, x, y, grainBruit, 3.7));
       const foyer = Math.min(1, concentration(marques, x, y, tacheBruit * (.85 + .3 * bruit(x / 9, y / 9)), 11.3) * 1.4);
-      const tache = Math.max(crasse, foyer);
+      const tache = Math.min(1, Math.max(crasse, foyer));
       const c = {
         i: cellules.length, col, ligne, x, y,
         poussiere, tache, initiale: tache, poussiereDepart: poussiere, foyer,
@@ -95,7 +111,7 @@ export function creerSurface(id, graine, varier = true, niveau = 1) {
   }
 
   return {
-    id, definition, props, silhouette, graine, varier, niveau: niveauValide(niveau), grille, cellules,
+    id, definition, props, silhouette, graine, varier, niveau, grille, cellules,
     poussiereInitiale, tachesInitiales,
     ordre: true, essuye: false, seche: false,
     tenace: 0 // palier minimal de brosse pour finir les foyers incrustés (0 = aucun)

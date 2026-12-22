@@ -2,6 +2,7 @@
 // Une même commande (même numéro) donne toujours les mêmes objets et les mêmes salissures.
 import { hasard } from "./util.js";
 import { OBJETS, IDS_OBJETS } from "./objets.js";
+import { infosNiveau } from "./boutique.js";
 
 export const GUIDEES = [
   { client: "Mila", objets: ["paillasson"], prix: 14, tutoriel: true },
@@ -17,13 +18,14 @@ export const GUIDEES = [
 const CLIENTS = ["Sam", "Nina", "Robin", "Léa", "Amir", "Zoé", "Lou", "Sacha", "Nora", "Yanis",
   "Romane", "Éli", "Maël", "Iris", "Jade", "Hugo", "Camille", "Tom", "Anaïs", "Malo"];
 
-export function disponibles(numero) {
-  return IDS_OBJETS.filter(id => OBJETS[id].debloque <= numero);
+// atelierMin (0.7.0, facultatif dans la fiche) : niveau de boutique minimal pour recevoir cet objet.
+export function disponibles(numero, boutique = 1) {
+  return Object.keys(OBJETS).filter(id => OBJETS[id].debloque <= numero && (OBJETS[id].atelierMin ?? 1) <= boutique);
 }
 
 // Objets qui deviennent disponibles exactement à cette commande.
-export function nouveautes(numero) {
-  return IDS_OBJETS.filter(id => OBJETS[id].debloque === numero);
+export function nouveautes(numero, boutique = 1) {
+  return Object.keys(OBJETS).filter(id => OBJETS[id].debloque === numero && (OBJETS[id].atelierMin ?? 1) <= boutique);
 }
 
 export function tailleCommande(numero, rand) {
@@ -48,10 +50,10 @@ function avecRare(c) {
   return { ...c, rare, prix: c.prix + OBJETS[rare].valeur };
 }
 
-// Crasse incrustée (0.6.0, retour de Jack), pilotée par UN paramètre : le niveau de difficulté.
-//  - niveau 0 : jamais de crasse incrustée ; niveau 1 : la Brosse pro peut être requise ; niveau 2 : l'Expert aussi.
-//  - 0.6.0 : le niveau dérive du numéro de commande (niveauDifficulte) ; en 0.7.0 il viendra du niveau d'atelier
-//    (le joueur choisit quand agrandir, donc quand ça se durcit).
+// Crasse incrustée, pilotée par UN paramètre : le niveau de difficulté (0 : jamais ; 1 : Brosse pro ; 2 : Expert aussi).
+//  - 0.6.0 : il dérivait du numéro de commande (niveauDifficulte, gardé pour référence) ;
+//  - 0.7.0 : il vient du NIVEAU DE BOUTIQUE (boutique.js) : le joueur choisit quand agrandir, donc quand ça se durcit.
+//    La décision est prise à la création de chaque commande (partie.js) et enregistrée.
 // Jamais dans les commandes guidées. La première commande de chaque niveau en contient une (le joueur découvre la règle),
 // ensuite environ 1 commande sur 4.
 export const TENACES = { pro: 9, expert: 21, chance: .25, outil: "frotter" };
@@ -72,21 +74,23 @@ export function tenacePour(numero, objets, niveau = niveauDifficulte(numero), pr
   return { outil: TENACES.outil, palier, objet: objets[index], index };
 }
 
-function avecTenace(c) {
-  if (c.guidee) return c;
-  const tenace = tenacePour(c.numero, c.objets);
-  return tenace ? { ...c, tenace } : c;
+// options (0.7.0) : { boutique, tenace } — niveau de boutique au moment de la commande (valeur, taille) et crasse
+// incrustée DÉCIDÉE à la création de la commande (partie.js, enregistrée dans la sauvegarde).
+export function commande(numero, collection = null, options = {}) {
+  const boutique = options.boutique ?? 1;
+  let c = avecRare(commandeSansRare(numero, collection, boutique));
+  const valeur = infosNiveau(boutique).valeur;
+  if (!c.guidee && valeur !== 1) c = { ...c, prix: Math.round(c.prix * valeur), boutique };
+  const t = options.tenace;
+  if (!c.guidee && t && t.numero === numero && c.objets[t.index] === t.objet) c = { ...c, tenace: t };
+  return c;
 }
 
-export function commande(numero, collection = null) {
-  return avecTenace(avecRare(commandeSansRare(numero, collection)));
-}
-
-function commandeSansRare(numero, collection) {
+function commandeSansRare(numero, collection, boutique = 1) {
   if (numero < GUIDEES.length) return { numero, guidee: true, ...GUIDEES[numero] };
-  const c = commandeDeBase(numero);
+  const c = commandeDeBase(numero, boutique);
   if (!collection) return c;
-  const jamaisVus = disponibles(numero)
+  const jamaisVus = disponibles(numero, boutique)
     .filter(id => !Object.hasOwn(collection, id))
     .sort((a, b) => OBJETS[a].debloque - OBJETS[b].debloque);
   if (!jamaisVus.length || c.objets.some(id => jamaisVus.includes(id))) return c;
@@ -96,13 +100,13 @@ function commandeSansRare(numero, collection) {
 
 export const prixDe = (objets, numero) => objets.reduce((s, id) => s + OBJETS[id].valeur, 0) + Math.floor(numero / 10) * 2;
 
-function commandeDeBase(numero) {
+function commandeDeBase(numero, boutique = 1) {
   const rand = hasard(numero * 607 + 41);
-  const candidats = disponibles(numero);
-  const taille = Math.min(candidats.length, tailleCommande(numero, rand));
+  const candidats = disponibles(numero, boutique);
+  const taille = Math.min(candidats.length, tailleCommande(numero, rand) + (infosNiveau(boutique).objetsEnPlus ?? 0));
   const objets = [];
   // Un objet tout juste débloqué est la vedette de sa première commande.
-  for (const id of nouveautes(numero)) if (objets.length < taille) objets.push(id);
+  for (const id of nouveautes(numero, boutique)) if (objets.length < taille) objets.push(id);
   const reste = candidats.filter(id => !objets.includes(id));
   while (objets.length < taille) objets.push(reste.splice(Math.floor(rand() * reste.length), 1)[0]);
 

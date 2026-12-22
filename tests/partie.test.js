@@ -23,15 +23,18 @@ test("les commandes générées sont reproductibles, sans doublon et n'utilisent
     assert.ok(c.objets.every(id => OBJETS[id].debloque <= n));
     assert.ok(c.prix > 0);
   }
-  assert.equal(disponibles(500).length, IDS_OBJETS.length);
+  // 0.8.0 : les objets à `atelierMin` > 1 n'arrivent qu'avec une boutique assez grande
+  assert.equal(disponibles(500, 5).length, IDS_OBJETS.length);
+  assert.ok(disponibles(500, 1).every(id => (OBJETS[id].atelierMin ?? 1) === 1));
 });
 
-// 0.8.0 : avec les objets 26 à 40 (débloqués jusqu'à la commande 72), la borne suit le dernier déblocage.
-test("chaque objet du catalogue apparaît au plus tard à la commande de son déblocage", () => {
-  const vus = new Set();
-  const fin = Math.max(...IDS_OBJETS.map(id => OBJETS[id].debloque)) + 1;
-  for (let n = 0; n < fin; n++) commande(n).objets.forEach(id => vus.add(id));
-  assert.deepEqual([...vus].sort(), [...IDS_OBJETS].sort());
+test("chaque objet du catalogue apparaît dans les 50 premières commandes (56 pour la grande enseigne)", () => {
+  const cabane = new Set();
+  for (let n = 0; n < 50; n++) commande(n).objets.forEach(id => cabane.add(id));
+  assert.deepEqual([...cabane].sort(), IDS_OBJETS.filter(id => (OBJETS[id].atelierMin ?? 1) === 1).sort());
+  const enseigne = new Set();
+  for (let n = 0; n < 56; n++) commande(n, null, { boutique: 5 }).objets.forEach(id => enseigne.add(id));
+  assert.deepEqual([...enseigne].sort(), [...IDS_OBJETS].sort());
 });
 
 test("commande nettoyée à fond : acceptée, payée, collection mise à jour, puis commande suivante", () => {
@@ -126,9 +129,9 @@ test("découverte : un joueur déjà loin rencontre chaque nouvel objet jamais r
   for (const o of Object.keys(etat.equipes)) { etat.possedes[o] = [0, 1, 2]; etat.equipes[o] = 2; }
   for (const id of anciens) etat.collection[id] = { restaurations: 2, meilleure: 95 };
   etat.objets = creerObjets(60, etat.collection);
+  for (const o of OUTILS) { etat.possedes[o] = [0, 1, 2]; etat.equipes[o] = 2; } // crasse incrustée possible à ce stade
   const decouverts = [];
-  // 0.8.0 : avec 15 objets de plus jamais restaurés, il faut plus de commandes pour tous les rencontrer.
-  for (let k = 0; k < 30; k++) {
+  for (let k = 0; k < 16; k++) {
     const c = commande(etat.numero, etat.collection);
     assert.deepEqual(c, commande(etat.numero, etat.collection), "reproductible");
     assert.deepEqual(etat.objets.map(s => s.id), c.objets);
@@ -154,13 +157,14 @@ test("sauvegarde d'avant la découverte (commande 38, tapis + doudou) : en-tête
   for (const id of ["paillasson", "coussin", "tapis", "doudou", "peluche", "canard", "theiere", "botte", "coffret", "carafe"]) {
     etat.collection[id] = { restaurations: 1, meilleure: 90 };
   }
-  const avecVedette = commande(38, etat.collection);
-  assert.ok(avecVedette.decouverte, "la règle de découverte proposerait un nouvel objet");
-  etat.objets = ["tapis", "doudou"].map((id, i) => creerSurface(id, graineObjet(38, i), true));
+  let n = 38;
+  while (!commande(n, etat.collection).decouverte) n++;
+  etat.numero = n;
+  etat.objets = ["tapis", "doudou"].map((id, i) => creerSurface(id, graineObjet(n, i), true));
   const c = commandeEnCours(etat);
   assert.deepEqual(c.objets, ["tapis", "doudou"]);
   assert.equal(c.decouverte, undefined, "pas de « nouvel objet ! » à tort");
-  assert.equal(c.prix, prixDe(["tapis", "doudou"], 38));
+  assert.equal(c.prix, prixDe(["tapis", "doudou"], n));
   etat.objets.forEach(s => nettoyer(s));
   assert.ok(livrer(etat).pieces >= c.prix);
 });

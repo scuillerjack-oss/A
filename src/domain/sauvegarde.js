@@ -73,7 +73,9 @@ export function serialiser(etat) {
     v: 2,
     numero: etat.numero, solde: etat.solde, actif: etat.actif, livree: etat.livree,
     possedes: etat.possedes, equipes: etat.equipes,
-    collection: etat.collection, atelier: etat.atelier, tutoriel: etat.tutoriel, reglages: etat.reglages,
+    collection: etat.collection, atelier: etat.atelier, tutoriel: etat.tutoriel,
+    boutique: etat.boutique, boutiqueCommande: etat.boutiqueCommande, tenace: etat.tenace, niveauTenaceVu: etat.niveauTenaceVu,
+    journal: etat.journal, pub: etat.pub, sansPub: etat.sansPub, refusPub: etat.refusPub, reglages: etat.reglages,
     stats: etat.stats, bilan: etat.bilan,
     objets: etat.objets.map(s => ({
       id: s.id, ordre: s.ordre, essuye: s.essuye, seche: s.seche,
@@ -96,14 +98,14 @@ function materielValide(possedes, equipes) {
 }
 
 // Reconstruit les objets de la commande en cours et y recopie l'état des cellules ; null si impossible.
-function restaurerCommande(data, collection) {
+function restaurerCommande(data, collection, options = {}) {
   if (!Array.isArray(data.objets) || !data.objets.length) return null;
-  const attendus = creerObjets(data.numero, collection);
+  const attendus = creerObjets(data.numero, collection, options);
   const memes = attendus.length === data.objets.length && attendus.every((s, i) => s.id === data.objets[i]?.id);
   // Commande d'origine (ids enregistrés) si le catalogue a changé mais que ses objets existent encore.
   const objets = memes ? attendus
     : data.objets.every(o => typeof o?.id === "string" && Object.hasOwn(OBJETS, o.id))
-      ? data.objets.map((o, i) => creerSurface(o.id, graineObjet(data.numero, i), !commande(data.numero).guidee))
+      ? data.objets.map((o, i) => creerSurface(o.id, graineObjet(data.numero, i), !commande(data.numero).guidee, { niveau: options.boutique ?? 1 }))
         .map(s => Object.assign(s, { rare: false }))
       : null;
   if (!objets) return null;
@@ -150,6 +152,15 @@ function statsValides(s, base) {
   return d;
 }
 
+function journalValide(j) {
+  if (!j || typeof j !== "object" || typeof j.jour !== "string" || !Array.isArray(j.missions)) return null;
+  const missions = j.missions.filter(m => m && typeof m.id === "string" && typeof m.texte === "string" &&
+    estEntier(m.cible) && estEntier(m.progression) && estEntier(m.recompense) && typeof m.reclamee === "boolean")
+    .map(m => ({ id: m.id, type: String(m.type), matiere: typeof m.matiere === "string" ? m.matiere : null, texte: m.texte,
+      cible: m.cible, progression: Math.min(m.cible, m.progression), recompense: m.recompense, reclamee: m.reclamee }));
+  return { jour: j.jour, commandeDuJourFaite: j.commandeDuJourFaite === true, piecesPub: estEntier(j.piecesPub) ? j.piecesPub : 0, missions };
+}
+
 function bilanValide(b) {
   if (!b || typeof b !== "object" || !estEntier(b.numero) || typeof b.client !== "string" ||
       !Number.isFinite(b.satisfaction) || typeof b.accepte !== "boolean" || !estEntier(b.etoiles) || b.etoiles > 3 ||
@@ -159,7 +170,8 @@ function bilanValide(b) {
       problemes: Array.isArray(o.problemes) ? o.problemes.filter(p => typeof p === "string") : [] }));
   const entier = v => (estEntier(v) ? v : 0);
   return { numero: b.numero, client: b.client, satisfaction: b.satisfaction, accepte: b.accepte, etoiles: b.etoiles,
-    pieces: b.pieces, prime: entier(b.prime), pourboire: entier(b.pourboire), bonusPieces: entier(b.bonusPieces), objets };
+    pieces: b.pieces, prime: entier(b.prime), pourboire: entier(b.pourboire), bonusPieces: entier(b.bonusPieces),
+    bonusJour: entier(b.bonusJour), double: b.double === true, objets };
 }
 
 export function deserialiser(texte) {
@@ -190,13 +202,20 @@ function deserialiserBrut(texte) {
       }
     }
   }
+  const niveau = v => (Number.isInteger(v) && v >= 1 && v <= 5 ? v : 1);
+  const boutique = niveau(data.boutique);
+  const boutiqueCommande = Math.min(boutique, niveau(data.boutiqueCommande));
+  const t = data.tenace;
+  const tenace = t && t.numero === data.numero && Number.isInteger(t.index) && Number.isInteger(t.palier) && t.palier >= 1 && t.palier <= 2 &&
+    typeof t.objet === "string" && Object.hasOwn(OBJETS, t.objet) && t.outil === "frotter" ? { ...t } : null;
+  const options = { boutique: boutiqueCommande, tenace };
   let restauree = null;
   try {
-    restauree = restaurerCommande(data, collection);
+    restauree = restaurerCommande(data, collection, options);
   } catch {
     restauree = null; // données de cellules inattendues : commande recréée
   }
-  const objets = restauree ?? creerObjets(data.numero, collection);
+  const objets = restauree ?? creerObjets(data.numero, collection, options);
   const actif = restauree && Number.isInteger(data.actif) && objets[data.actif] ? data.actif : 0;
 
   const base = nouvellePartie();
@@ -206,6 +225,12 @@ function deserialiserBrut(texte) {
     possedes: data.possedes, equipes: data.equipes, objets, collection,
     commandeRecreee: !restauree,
     atelier: atelierValide(data.atelier) ? [...data.atelier] : [],
+    boutique, boutiqueCommande, tenace,
+    niveauTenaceVu: Number.isInteger(data.niveauTenaceVu) && data.niveauTenaceVu >= 0 && data.niveauTenaceVu <= 2 ? data.niveauTenaceVu : 0,
+    journal: journalValide(data.journal),
+    pub: { derniereMs: Number.isFinite(data.pub?.derniereMs) ? data.pub.derniereMs : 0 },
+    sansPub: data.sansPub === true,
+    refusPub: data.refusPub === true,
     tutoriel: { fini: data.tutoriel?.fini === true },
     reglages: reglagesValides(data.reglages),
     stats: statsValides(data.stats, base.stats),

@@ -10,9 +10,10 @@ OUT = sys.argv[2] if len(sys.argv) > 2 else "/tmp/parcours-lot2"
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(OUT, exist_ok=True)
 erreurs = []
-# commande où chaque objet du lot 2 est la vedette (son numéro de déblocage)
-COMMANDES = {"poele": 44, "ballon": 46, "tirelire": 48, "panier": 50, "lanterne": 52, "casque": 54, "selle": 56,
-             "poupee": 58, "gramophone": 60, "malle": 62, "vitrail": 64, "trophee": 66, "persan": 68, "jukebox": 70, "horloge": 72}
+# commande où chaque objet du lot 2 est la vedette (son numéro de déblocage) et niveau de boutique (atelierMin)
+COMMANDES = {"poele": (44, 1), "ballon": (46, 1), "tirelire": (48, 1), "panier": (25, 2), "lanterne": (27, 2), "telephone": (29, 2),
+             "selle": (31, 3), "poupee": (33, 3), "gramophone": (35, 3), "malle": (37, 4), "vitrail": (39, 4), "trophee": (41, 4),
+             "persan": (50, 5), "jukebox": (52, 5), "horloge": (54, 5)}
 CHOIX = sys.argv[3].split(",") if len(sys.argv) > 3 else list(COMMANDES)
 
 def ok(cond, msg):
@@ -52,8 +53,8 @@ def nettoyer_objet(page, doigt):
     page.wait_for_timeout(400)
     return page.evaluate("__aNeuf.mesure()")["fini"]
 
-def ouvrir(p, largeur, hauteur, numero):
-    sauvegarde = subprocess.run(["node", os.path.join(RACINE, "tools", "sauvegarde-essai.mjs"), str(numero)], capture_output=True, text=True, check=True).stdout
+def ouvrir(p, largeur, hauteur, numero, boutique):
+    sauvegarde = subprocess.run(["node", os.path.join(RACINE, "tools", "sauvegarde-essai.mjs"), str(numero), str(boutique)], capture_output=True, text=True, check=True).stdout
     b = p.chromium.launch()
     ctx = b.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2.625, is_mobile=True, has_touch=True)
     ctx.add_init_script(f"if (!sessionStorage.getItem('essai')) {{ localStorage.setItem('a-neuf-sauvegarde-v2', {json.dumps(sauvegarde)}); sessionStorage.setItem('essai', '1'); }}")
@@ -66,9 +67,10 @@ def ouvrir(p, largeur, hauteur, numero):
 def parcours(p, largeur, hauteur, nom, ids, livrer_id):
     print(f"\n=== {nom} {largeur}×{hauteur} ===", flush=True)
     for id_ in ids:
-        b, page = ouvrir(p, largeur, hauteur, COMMANDES[id_])
+        numero, boutique = COMMANDES[id_]
+        b, page = ouvrir(p, largeur, hauteur, numero, boutique)
         e = page.evaluate("__aNeuf.etat()")
-        ok(page.evaluate("__aNeuf.vue()") == "jeu" and e["objets"][0]["id"] == id_, f"{id_} : commande {COMMANDES[id_] + 1} ouverte, objet sur l'établi")
+        ok(page.evaluate("__aNeuf.vue()") == "jeu" and e["objets"][0]["id"] == id_, f"{id_} : commande {numero + 1} ouverte, objet sur l'établi")
         page.screenshot(path=f"{OUT}/{nom}-{id_}-sale.png")
         doigt = Doigt(page)
         fini = nettoyer_objet(page, doigt)
@@ -84,7 +86,7 @@ def parcours(p, largeur, hauteur, nom, ids, livrer_id):
             page.wait_for_timeout(400)
             page.click("#livrer"); page.wait_for_timeout(1800)
             e = page.evaluate("__aNeuf.etat()")
-            ok(page.evaluate("__aNeuf.vue()") == "bilan" and e["bilan"]["accepte"], f"commande {COMMANDES[id_] + 1} livrée et acceptée ({e['bilan']['pieces']} pièces)")
+            ok(page.evaluate("__aNeuf.vue()") == "bilan" and e["bilan"]["accepte"], f"commande {numero + 1} livrée et acceptée ({e['bilan']['pieces']} pièces)")
             page.screenshot(path=f"{OUT}/{nom}-{id_}-bilan.png")
             page.click("#bulle-ok") if page.is_visible("#bulle-ok") else None
             page.click("#ouvrir-collection") if page.is_visible("#ouvrir-collection") else None

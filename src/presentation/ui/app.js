@@ -6,8 +6,16 @@ import { commande, graineObjet } from "../../domain/commandes.js";
 import { creerSurface, mesurer, etapeSuivante } from "../../domain/surface.js";
 import {
   evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle, objetActif, articleEquipe, commandeEnCours,
-  nouvellePartie, acheterAmelioration
+  nouvellePartie, acheterAmelioration, reporterCommande, peutReporter, materielManquant,
+  doublerGain, bonusPiecesPub, optionsCommande
 } from "../../domain/partie.js";
+import { agrandir, prochainNiveau, infosNiveau, NIVEAU_MAX } from "../../domain/boutique.js";
+import { actualiserJournal, reclamerMission, jourDe } from "../../domain/journalier.js";
+import { PUB, peutAfficherPubImposee, peutDoublerGain, peutBonusPieces } from "../../domain/pub.js";
+import { dessinerRue, dessinerPouf } from "../rendu/rue.js";
+import { bloqueParIncrustation } from "../../domain/surface.js";
+import { creerObjets as creerObjetsDomaine } from "../../domain/partie.js";
+const creerObjetsPour = n => creerObjetsDomaine(n, etat.collection);
 import { AMELIORATIONS, bonusAtelier } from "../../domain/atelier.js";
 import { charger, enregistrer } from "../../domain/sauvegarde.js";
 import { Audio, vibrer } from "../audio.js";
@@ -74,6 +82,13 @@ const scene = new Scene($("surface"), {
   onProgres: m => afficherMesure(m),
   onEtape: (etape, m) => etapeValidee(etape, m),
   onFinGeste: trait => {
+    const bloque = trait.outil === "frotter" && bloqueParIncrustation(trait.surface, etat.equipes.frotter);
+    if (bloque) {
+      afficherIncrustation(true);
+      $("indice").textContent = "Crasse incrustée : ta brosse n’en vient pas à bout. Il faut un matériel plus puissant.";
+      sauver();
+      return;
+    }
     const fini = etat.objets.every(o => mesurer(o).fini);
     if (fini && !etat.livree) {
       $("indice").textContent = "Tout est à neuf ! Appuie sur « Livrer » pour rendre la commande.";
@@ -112,7 +127,7 @@ function toast(texte) {
 }
 
 function majSolde(gain = false) {
-  for (const id of ["solde", "solde-magasin"]) $(id).textContent = etat.solde;
+  for (const id of ["solde", "solde-magasin", "solde-rue"]) $(id).textContent = etat.solde;
   if (gain) {
     document.querySelectorAll(".bourse").forEach(b => { b.classList.remove("gain"); void b.offsetWidth; b.classList.add("gain"); });
   }
@@ -123,12 +138,14 @@ function changerVue(nouvelle) {
   audio.arreter();
   vue = nouvelle;
   $("app").dataset.vue = nouvelle;
-  for (const id of ["titre", "jeu", "bilan", "magasin", "collection"]) $(id).hidden = id !== nouvelle;
+  for (const id of ["titre", "jeu", "bilan", "magasin", "collection", "rue"]) $(id).hidden = id !== nouvelle;
   majSolde();
   if (nouvelle === "jeu") afficherJeu();
   else if (nouvelle === "bilan") afficherBilan();
   else if (nouvelle === "magasin") afficherMagasin();
   else if (nouvelle === "collection") afficherCollection();
+  else if (nouvelle === "rue") afficherRue();
+  majPastilleMissions();
   window.scrollTo(0, 0);
   majTuto();
 }
@@ -136,7 +153,11 @@ function changerVue(nouvelle) {
 // ---------- Atelier ----------
 function afficherJeu() {
   const c = commandeEnCours(etat);
-  $("numero").textContent = `Commande ${etat.numero + 1}${c.guidee ? " · guidée" : ""}${c.decouverte ? " · nouvel objet !" : ""}${c.rare ? " · édition dorée ✦" : ""}`;
+  $("numero").textContent = `Commande ${etat.numero + 1}${c.guidee ? " · guidée" : ""}${c.decouverte ? " · nouvel objet !" : ""}${c.rare ? " · édition dorée ✦" : ""}${c.tenace ? " · ⚠ tache incrustée" : ""}`;
+  $("alerte").hidden = true;
+  if (c.tenace && etat.equipes[c.tenace.outil] < c.tenace.palier) {
+    setTimeout(() => vue === "jeu" && toast(`${c.client} : « Attention, ${OBJETS[c.tenace.objet].nom.toLowerCase()} très incrusté ! »`), 500);
+  }
   $("client").textContent = c.client;
   const onglets = $("objets");
   onglets.hidden = etat.objets.length < 2;
@@ -250,6 +271,32 @@ function etapeValidee(etape, m) {
   sauver();
 }
 
+// ---------- Crasse incrustée : message explicatif, jamais de blocage sans issue (0.6.0) ----------
+function afficherIncrustation(montrer) {
+  const c = commandeEnCours(etat);
+  if (!montrer || !c.tenace) { $("alerte").hidden = true; return; }
+  const requis = MATERIEL[c.tenace.outil][c.tenace.palier];
+  const actuel = articleEquipe(etat, c.tenace.outil);
+  const possede = Math.max(...etat.possedes[c.tenace.outil]) >= c.tenace.palier;
+  const manque = requis.prix - etat.solde;
+  let texte = `Cette crasse est trop incrustée pour ta ${actuel.nom}. Il te faut au moins : ${requis.nom} (${["", "Pro", "Expert"][c.tenace.palier]}).`;
+  if (possede) texte += " Tu l’as déjà : équipe-la au magasin.";
+  else if (manque <= 0) texte += ` Elle coûte ${requis.prix} pièces au magasin.`;
+  else texte += ` Il te manque ${manque} pièces : tu peux reporter cette commande sans pénalité et y revenir plus tard.`;
+  $("alerte-texte").textContent = texte;
+  $("alerte-reporter").hidden = !peutReporter(etat);
+  $("alerte").hidden = false;
+}
+$("alerte-magasin").addEventListener("click", () => { audio.jouer("clic"); $("alerte").hidden = true; ouvrirMagasin(); });
+$("alerte-reporter").addEventListener("click", () => {
+  if (!reporterCommande(etat)) return;
+  audio.jouer("clic");
+  selection = premiereEtape();
+  sauver();
+  toast("Commande reportée, sans pénalité.");
+  changerVue("jeu");
+});
+
 // ---------- Livraison ----------
 $("livrer").addEventListener("click", () => {
   if (etat.livree) return;
@@ -286,6 +333,14 @@ function effectuerLivraison() {
   sauver();
   objetBilan = 0;
   changerVue("bilan");
+  if (ev.bonusJour) setTimeout(() => toast(`Commande du jour : +${ev.bonusJour} pièces !`), 900);
+  // Pub imposée (rythme décidé par Jack) : en bêta, emplacement de TEST uniquement ; rien de réel n'est branché.
+  if (OUTILS_BETA && peutAfficherPubImposee({ moment: "bilan", commandesLivrees: etat.stats.livrees, enGeste: false,
+    tutoriel: !etat.tutoriel.fini, refus: etat.refusPub, sansPub: etat.sansPub, tempsDepuisDerniereMs: Date.now() - (etat.pub.derniereMs || 0) })) {
+    setTimeout(() => montrerPubTest("Publicité imposée (une toutes les 3 commandes dès la 5e)", 5, () => {}), 1500);
+    etat.pub.derniereMs = Date.now();
+    sauver();
+  }
   if (ev.accepte) {
     audio.jouer("succes");
     setTimeout(() => { audio.jouer("piece"); majSolde(true); }, 600);
@@ -341,8 +396,10 @@ function afficherBilan() {
     return bt;
   }));
   preparerComparaison();
-  const suivante = commande(etat.numero + 1, etat.collection);
+  const suivante = commande(etat.numero + 1, etat.collection, { boutique: etat.boutique });
   $("suivante").textContent = `Commande suivante · ${suivante.client}`;
+  const bDoubler = $("doubler");
+  if (bDoubler) bDoubler.hidden = !(OUTILS_BETA && peutDoublerGain({ accepte: b.accepte, dejaDouble: b.double, tutoriel: !etat.tutoriel.fini, refus: false }));
 }
 
 let imagesComparaison = null;
@@ -401,6 +458,146 @@ function dessinerComparaison() {
   zone.addEventListener("pointercancel", fin);
 })();
 
+// ---------- Pubs de TEST (bêta seulement) : aucun SDK, aucun revenu, juste le rythme et l'emplacement ----------
+function montrerPubTest(texte, secondes, ensuite) {
+  const fond = $("pub-test");
+  if (!fond) { ensuite(); return; }
+  $("pub-test-texte").textContent = texte;
+  const b = $("pub-test-fermer");
+  let reste = secondes;
+  b.disabled = true;
+  b.textContent = `Fermer (${reste})`;
+  fond.hidden = false;
+  const minuterie = setInterval(() => {
+    reste--;
+    if (reste > 0) { b.textContent = `Fermer (${reste})`; return; }
+    clearInterval(minuterie);
+    b.disabled = false;
+    b.textContent = "Fermer";
+  }, 1000);
+  b.onclick = () => { fond.hidden = true; ensuite(); };
+}
+$("doubler")?.addEventListener("click", () => {
+  montrerPubTest("Pub récompensée : ×2 sur le gain de cette commande", 3, () => {
+    const gain = doublerGain(etat);
+    if (gain) { sauver(); majSolde(true); audio.jouer("piece"); toast(`+${gain} pièces !`); $("doubler").hidden = true; }
+  });
+});
+$("r-sans-pub")?.addEventListener("click", () => {
+  etat.sansPub = !etat.sansPub;
+  $("r-sans-pub").textContent = etat.sansPub ? "Désactiver (test)" : "Activer";
+  sauver();
+  toast(etat.sansPub ? "« Sans pub » activé (mode test, aucun paiement)" : "« Sans pub » désactivé");
+});
+
+// ---------- La rue : agrandir l'atelier (0.7.0) ----------
+let animationRue = 0;
+let poufDebut = 0;
+let niveauAffiche = 1;
+function majTextesRue() {
+  const n = infosNiveau(etat.boutique);
+  $("rue-niveau").textContent = `Niveau ${n.niveau} / ${NIVEAU_MAX}`;
+  $("titre-rue").textContent = n.nom;
+  $("rue-texte").textContent = n.texte;
+  const suivant = prochainNiveau(etat);
+  const zone = $("rue-suivant");
+  zone.replaceChildren();
+  if (!suivant) {
+    zone.textContent = "Ton atelier est au maximum. Bravo !";
+    $("agrandir").hidden = true;
+  } else {
+    const t = document.createElement("strong");
+    t.textContent = `Prochain niveau : ${suivant.nom} — ${suivant.prix} pièces`;
+    const e = document.createElement("span");
+    e.textContent = `Commandes payées ×${String(suivant.valeur).replace(".", ",")}${suivant.objetsEnPlus ? ", plus d’objets par commande" : ""}. ${suivant.texte}`;
+    zone.append(t, e);
+    if (suivant.difficulte > infosNiveau(etat.boutique).difficulte) {
+      const a = document.createElement("span");
+      a.className = "alerte-outil";
+      a.textContent = suivant.difficulte === 1
+        ? "Les clients apporteront des crasses incrustées : il te faudra une Brosse textile (Pro)."
+        : "Crasses très incrustées : il te faudra une Brosse rotative (Expert).";
+      zone.append(a);
+    }
+    $("agrandir").hidden = false;
+    const manque = suivant.prix - etat.solde;
+    $("agrandir").disabled = manque > 0;
+    $("agrandir").textContent = manque > 0 ? `Il manque ${manque} pièces` : `Agrandir (${suivant.prix})`;
+  }
+  majSolde();
+}
+
+function afficherRue() {
+  niveauAffiche = etat.boutique;
+  poufDebut = 0;
+  majTextesRue();
+  // dézoom : on part de la porte de l'atelier et on recule jusqu'à voir la rue
+  const debut = performance.now();
+  cancelAnimationFrame(animationRue);
+  const cv = $("rue-canvas");
+  const g = cv.getContext("2d");
+  const boucle = t => {
+    if (vue !== "rue") return;
+    const k = Math.min(1, (t - debut) / 1000);
+    const z = 1 + 2.2 * Math.pow(1 - k, 3);
+    g.setTransform(2 * z, 0, 0, 2 * z, 400 - 2 * z * 200, 300 - 2 * z * 200 * .95);
+    dessinerRue(g, niveauAffiche, t);
+    if (poufDebut) {
+      const p = (t - poufDebut) / 800;
+      if (p >= .4 && niveauAffiche !== etat.boutique) niveauAffiche = etat.boutique;
+      if (p < 1) dessinerPouf(g, p); else poufDebut = 0;
+    }
+    animationRue = requestAnimationFrame(boucle);
+  };
+  animationRue = requestAnimationFrame(boucle);
+}
+$("ouvrir-rue").addEventListener("click", () => { audio.jouer("clic"); retourDepuis = vue; changerVue("rue"); });
+$("fermer-rue").addEventListener("click", () => { audio.jouer("clic"); changerVue(retourDepuis === "bilan" ? "bilan" : "jeu"); });
+$("agrandir").addEventListener("click", () => {
+  const r = agrandir(etat);
+  if (!r.ok) return;
+  sauver();
+  audio.jouer("succes");
+  vibrer(etat.reglages.vibration, [20, 40, 20]);
+  poufDebut = performance.now(); // le bâtiment change à mi-éclat (boucle d'animation)
+  setTimeout(majTextesRue, 350);
+  toast(`${r.niveau.nom} ! Effet dès la prochaine commande.`);
+});
+
+// ---------- Missions du jour (0.7.0) ----------
+function majPastilleMissions() {
+  const j = actualiserJournal(etat, jourDe());
+  $("pastille-missions").hidden = !j.missions.some(m => !m.reclamee && m.progression >= m.cible);
+}
+function afficherMissions() {
+  const j = actualiserJournal(etat, jourDe());
+  $("commande-du-jour").textContent = j.commandeDuJourFaite
+    ? "Commande du jour : bonus déjà gagné aujourd’hui. Reviens demain !"
+    : "Commande du jour : +50 % de pièces sur ta prochaine commande réussie !";
+  $("liste-missions").replaceChildren(...j.missions.map(m => {
+    const li = document.createElement("li");
+    li.className = "mission";
+    const t = document.createElement("span");
+    t.textContent = `${m.texte} (${m.progression}/${m.cible}) — ${m.recompense} pièces`;
+    const action = bouton(m.reclamee ? "Reçu ✓" : "Réclamer", () => {
+      const r = reclamerMission(etat, m.id);
+      if (!r.ok) return;
+      sauver(); majSolde(true); audio.jouer("piece");
+      afficherMissions(); majPastilleMissions();
+    }, "bouton petit");
+    action.disabled = m.reclamee || m.progression < m.cible;
+    const barre = document.createElement("i");
+    barre.className = "barre-mission";
+    const rempli = document.createElement("b");
+    rempli.style.width = `${Math.round(m.progression / m.cible * 100)}%`;
+    barre.append(rempli);
+    li.append(t, action, barre);
+    return li;
+  }));
+}
+$("ouvrir-missions").addEventListener("click", () => { audio.jouer("clic"); afficherMissions(); $("missions").showModal(); });
+$("fermer-missions").addEventListener("click", () => $("missions").close());
+
 // ---------- Magasin ----------
 function ouvrirMagasin() {
   retourDepuis = vue;
@@ -426,7 +623,7 @@ function stat(nom, valeur) {
 
 function afficherMagasin() {
   majSolde();
-  $("articles").replaceChildren(...OUTILS.map(outil => {
+  const famillesHtml = OUTILS.map(outil => {
     const famille = document.createElement("section");
     famille.className = "famille";
     const h3 = document.createElement("h3");
@@ -467,7 +664,20 @@ function afficherMagasin() {
     });
     famille.append(h3, paliers);
     return famille;
-  }), sectionAtelier());
+  });
+  const extras = [];
+  // Pub récompensée « pièces » (bêta, test) : surtout utile quand il manque un peu de pièces pour un outil.
+  const j = actualiserJournal(etat, jourDe());
+  const manqueUnPeu = OUTILS.some(o => MATERIEL[o].some((a, i) => !etat.possedes[o].includes(i) && a.prix > etat.solde && a.prix - etat.solde <= 120));
+  if (OUTILS_BETA && manqueUnPeu && peutBonusPieces({ utilisesAujourdhui: j.piecesPub })) {
+    const b = bouton(`▶ +${PUB.piecesRecompense} pièces (pub de test, ${PUB.piecesParJour - j.piecesPub} restantes aujourd’hui)`, () => {
+      montrerPubTest("Pub récompensée : pièces", 3, () => {
+        if (bonusPiecesPub(etat, jourDe())) { sauver(); majSolde(true); audio.jouer("piece"); afficherMagasin(); }
+      });
+    }, "bouton pub-recompense");
+    extras.push(b);
+  }
+  $("articles").replaceChildren(...extras, ...famillesHtml, sectionAtelier());
 }
 
 function sectionAtelier() {
@@ -719,5 +929,8 @@ window.__aNeuf = {
   mesure: () => { const m = mesurer(objetActif(etat)); return { pourcentage: m.pourcentage, fini: m.fini, etapes: m.etapes, suivante: etapeSuivante(objetActif(etat), m) }; },
   boite: () => objetActif(etat).silhouette.boite,
   tuto: () => etapeTutoCourante?.texte ?? null,
+  // bêta/tests seulement : aller directement à une commande (absent du build Google Play)
+  allerA: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.livree = false; etat.tutoriel.fini = true;
+    etat.objets = creerObjetsPour(n); etat.actif = 0; selection = premiereEtape(); changerVue("jeu"); },
   fps: () => scene.dernierFps ?? null
 };

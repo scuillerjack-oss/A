@@ -93,37 +93,38 @@ export function dessinerOutil(g, outil, palier, x, y, echelle = 1, angle = 0) {
   g.restore();
 }
 
-// Jet du nettoyeur haute pression (prototype de Jack, enrichi en 0.5.0 : éventail d'eau et éclaboussures).
-export function dessinerJet(g, cible, temps, palier = 1) {
-  const ox = cible.x - 42, oy = cible.y + 35;
-  const largeur = 5 + palier * 2;
+// Jet du nettoyeur haute pression (0.6.0) : part de la buse du pistolet (au doigt) vers le point d'impact,
+// plus large et plus dense au palier supérieur ; éventail d'éclaboussures à l'impact.
+export function dessinerJet(g, origine, cible, temps, palier = 0) {
+  const dx = cible.x - origine.x, dy = cible.y - origine.y;
+  const n = Math.hypot(dx, dy) || 1;
+  const nx = -dy / n, ny = dx / n;
+  const largeur = 4 + palier * 3;
   g.save();
-  g.globalAlpha = .55;
+  g.fillStyle = "rgba(205,242,255,.5)";
   g.beginPath();
-  g.moveTo(ox, oy);
-  const nx = -(cible.y - oy), ny = cible.x - ox, n = Math.hypot(nx, ny) || 1;
-  g.lineTo(cible.x + nx / n * largeur, cible.y + ny / n * largeur);
-  g.lineTo(cible.x - nx / n * largeur, cible.y - ny / n * largeur);
+  g.moveTo(origine.x + nx * 1.2, origine.y + ny * 1.2);
+  g.lineTo(cible.x + nx * largeur, cible.y + ny * largeur);
+  g.lineTo(cible.x - nx * largeur, cible.y - ny * largeur);
+  g.lineTo(origine.x - nx * 1.2, origine.y - ny * 1.2);
   g.closePath();
-  g.fillStyle = "rgba(210,244,255,.55)";
   g.fill();
-  g.restore();
-  for (let i = 0; i < 10; i++) {
+  const filet = g.createLinearGradient(origine.x, origine.y, cible.x, cible.y);
+  filet.addColorStop(0, "rgba(250,255,255,.95)");
+  filet.addColorStop(1, "rgba(200,240,255,.45)");
+  trait(g, [[origine.x, origine.y], [cible.x, cible.y]], filet, 1.6 + palier * .6);
+  for (let i = 0; i < 14 + palier * 6; i++) {
+    const avance = (temps / (120 + i * 5) + i * .38197) % 1;
+    const ecart = Math.sin(i * 6.37) * avance * largeur;
+    ellipse(g, origine.x + dx * avance + nx * ecart, origine.y + dy * avance + ny * ecart, 1.1, .7, "rgba(240,252,255,.9)");
+  }
+  for (let i = 0; i < 10 + palier * 4; i++) {
     const avance = (temps / 160 + i / 10) % 1;
     const a = i * 2.39996;
-    const r = 4 + avance * (16 + palier * 4);
+    const r = 4 + avance * (14 + palier * 6);
     ellipse(g, cible.x + Math.cos(a) * r, cible.y + Math.sin(a) * r * .6, 1.6 - avance, 1.2 - avance * .6, `rgba(225,248,255,${.9 * (1 - avance)})`);
   }
-  const filet = g.createLinearGradient(ox, oy, cible.x, cible.y);
-  filet.addColorStop(0, "#f7fffff2");
-  filet.addColorStop(.55, "#a9eaffdc");
-  filet.addColorStop(1, "#e8fcff35");
-  trait(g, [[ox, oy], [cible.x, cible.y]], filet, 2.7);
-  for (let i = 0; i < 22; i++) {
-    const avance = (temps / (130 + i * 4) + i * .38197) % 1;
-    const ecart = Math.sin(i * 6.37) * avance * 7;
-    ellipse(g, ox + (cible.x - ox) * avance + ecart, oy + (cible.y - oy) * avance + ecart * .65, 1.2, .65, "#f1fdffe3");
-  }
+  g.restore();
 }
 
 // Petite image d'outil (bouton, magasin) dans un canvas.

@@ -8,8 +8,9 @@ import { forme } from "../src/domain/geometrie.js";
 import { creerSurface, W, H } from "../src/domain/surface.js";
 import {
   NIVEAUX_SALISSURE, NIVEAU_MAX, TYPES_CRASSE, CRASSE_PAR_MATIERE, CRASSE_PAR_OBJET, FOYERS_SUP, CRASSE_MAX,
-  ficheAuNiveau, foyersSup, typeCrasse, materielConseille, objetsDuNiveau, niveauValide
+  ficheAuNiveau, foyersSup, typeCrasse, materielConseille, objetsDuNiveau, niveauValide, enregistrerVersionsSales
 } from "../src/domain/salissures-niveaux.js";
+import { VARIANTES_SALISSURE, variante } from "../src/domain/variantes-salissure.js";
 import { COULEURS_SALETE_LOT2 } from "../src/presentation/rendu/salissures-lot2.js";
 import { aUnDessinDedie } from "../src/presentation/rendu/objets.js";
 import { nettoyerA100 } from "./helpers/robot-a100.js";
@@ -23,22 +24,22 @@ test("lot 2 : 15 objets (26 à 40) au catalogue, chacun avec son dessin dédié 
     const f = OBJETS[id];
     assert.ok(f, `${id} absent du catalogue`);
     assert.ok(MATIERES[f.matiere], id);
-    assert.ok(Number.isInteger(f.niveauAtelier) && f.niveauAtelier >= 1 && f.niveauAtelier <= 5, id);
+    assert.ok(Number.isInteger(f.atelierMin) && f.atelierMin >= 1 && f.atelierMin <= 5, id);
     assert.ok(aUnDessinDedie(id), `${id} sans dessin dédié`);
     assert.ok(f.histoire && f.nom, id);
   }
   // les 20 premiers gardent leur ordre et leurs identifiants (sauvegardes)
   assert.deepEqual(IDS_OBJETS.slice(0, 5), ["paillasson", "coussin", "tapis", "doudou", "peluche"]);
   // chaque niveau d'atelier reçoit 3 objets, plus chers que ceux du niveau précédent
-  for (const n of NIVEAUX) assert.equal(LOT2.filter(id => OBJETS[id].niveauAtelier === n).length, 3, `niveau ${n}`);
+  for (const n of NIVEAUX) assert.equal(LOT2.filter(id => OBJETS[id].atelierMin === n).length, 3, `niveau ${n}`);
   for (let n = 2; n <= 5; n++) {
-    const min = Math.min(...LOT2.filter(id => OBJETS[id].niveauAtelier === n).map(id => OBJETS[id].valeur));
-    const max = Math.max(...LOT2.filter(id => OBJETS[id].niveauAtelier === n - 1).map(id => OBJETS[id].valeur));
+    const min = Math.min(...LOT2.filter(id => OBJETS[id].atelierMin === n).map(id => OBJETS[id].valeur));
+    const max = Math.max(...LOT2.filter(id => OBJETS[id].atelierMin === n - 1).map(id => OBJETS[id].valeur));
     assert.ok(min > max, `les objets du niveau ${n} valent plus que ceux du niveau ${n - 1}`);
   }
   // variété : au moins 8 familles de matières dans le lot
   assert.ok(new Set(LOT2.map(id => OBJETS[id].matiere)).size >= 8);
-  assert.deepEqual(objetsDuNiveau(1).filter(id => LOT2.includes(id)).sort(), LOT2.filter(id => OBJETS[id].niveauAtelier === 1).sort());
+  assert.deepEqual(objetsDuNiveau(1).filter(id => LOT2.includes(id)).sort(), LOT2.filter(id => OBJETS[id].atelierMin === 1).sort());
   assert.equal(objetsDuNiveau(5).length, IDS_OBJETS.length);
 });
 
@@ -63,16 +64,18 @@ test("lot 2 : chaque objet se nettoie à 100 % avec le matériel de départ", ()
 test("niveaux : le niveau 1 est l'objet d'origine, à l'identique (aucun changement pour les parties en cours)", () => {
   for (const id of IDS_OBJETS) {
     assert.equal(ficheAuNiveau(id, 1), OBJETS[id]);
-    const a = creerSurface(id, 321, true), b = creerSurface(id, 321, true, 1);
+    const a = creerSurface(id, 321, true), b = creerSurface(id, 321, true, { niveau: 1 });
     assert.deepEqual(a.cellules.map(c => [c.tache, c.poussiere]), b.cellules.map(c => [c.tache, c.poussiere]));
   }
+  // les versions plus sales passent par le mécanisme de variantes de la 0.7.0
+  for (const id of IDS_OBJETS) for (const n of [2, 3, 4, 5]) assert.ok(variante(id, n)?.salete, `${id} niveau ${n} : variante non enregistrée`);
   assert.equal(niveauValide(0), 1);
   assert.equal(niveauValide(9), NIVEAU_MAX);
   assert.equal(niveauValide("3"), 3);
 });
 
 test("niveaux : données complètes et valides pour chaque matière et chaque objet", () => {
-  const typesConnus = new Set(["boue", "graisse", "rouille", "calcaire", ...Object.keys(COULEURS_SALETE_LOT2)]);
+  const typesConnus = new Set(["boue", "graisse", "rouille", "calcaire", "moisi", ...Object.keys(COULEURS_SALETE_LOT2)]);
   for (const t of Object.keys(TYPES_CRASSE)) assert.ok(typesConnus.has(t), `${t} sans couleur`);
   for (const m of Object.keys(MATIERES)) {
     assert.equal(CRASSE_PAR_MATIERE[m]?.length, 4, m);
@@ -101,7 +104,7 @@ test("niveaux : chaque niveau est plus sale que le précédent (plus de foyers, 
   for (const id of IDS_OBJETS) {
     let avant = null;
     for (const n of NIVEAUX) {
-      const s = creerSurface(id, 55, true, n);
+      const s = creerSurface(id, 55, true, { niveau: n });
       const sale = s.tachesInitiales + s.poussiereInitiale;
       const f = ficheAuNiveau(id, n);
       if (avant) {
@@ -118,7 +121,7 @@ test("niveaux : chaque objet, à chaque niveau, se nettoie à 100 % avec le mat�
   assert.deepEqual(NIVEAUX.map(materielConseille), [0, 0, 1, 1, 2]);
   for (const id of IDS_OBJETS) for (const n of NIVEAUX) {
     for (const palier of new Set([materielConseille(n), 0])) {
-      const { mesure, gestes } = nettoyerA100(creerSurface(id, 17 + n, true, n), palier);
+      const { mesure, gestes } = nettoyerA100(creerSurface(id, 17 + n, true, { niveau: n }), palier);
       assert.ok(mesure.fini && mesure.admissible, `${id} niveau ${n} palier ${palier} : ${mesure.problemes}`);
       assert.equal(mesure.pourcentage, 100, `${id} niveau ${n} palier ${palier}`);
       assert.ok(gestes < 60, `${id} niveau ${n} palier ${palier} trop long : ${gestes}`);
@@ -130,11 +133,13 @@ test("niveaux : un futur objet sans entrée dans FOYERS_SUP (objets 21 à 25…)
   OBJETS.objet_essai = { nom: "Essai", matiere: "bois", teinte: "#000", valeur: 1, debloque: 999,
     silhouette: "M90 70 H310 V230 H90 Z", poussiere: [[150, 120, 30, .8]], taches: [[250, 180, 30, .9]] };
   try {
+    enregistrerVersionsSales(["objet_essai"]);
     assert.equal(foyersSup("objet_essai").length, 4);
-    const s = creerSurface("objet_essai", 3, true, 5);
-    assert.ok(s.tachesInitiales > creerSurface("objet_essai", 3, true, 1).tachesInitiales);
+    const s = creerSurface("objet_essai", 3, true, { niveau: 5 });
+    assert.ok(s.tachesInitiales > creerSurface("objet_essai", 3, true, { niveau: 1 }).tachesInitiales);
     assert.equal(nettoyerA100(s, 2).mesure.pourcentage, 100);
   } finally {
     delete OBJETS.objet_essai;
+    delete VARIANTES_SALISSURE.objet_essai;
   }
 });

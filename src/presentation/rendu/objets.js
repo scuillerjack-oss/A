@@ -775,6 +775,164 @@ function lampe(g, chemin) {
   dansForme(g, chemin, () => { reflet(g, 194, 190, 3, 40, .7); reflet(g, 160, 246, 16, 3, .5); });
 }
 
+
+// ------------------------------------------------------------------ Trousse d'écolier (0.6.0, silhouette de Jack)
+function trousse(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = lineaire(g, 60, 95, 340, 222, ["#86b8a0", "#60917a", "#3d6b56"]);
+    g.fillRect(0, 0, W, H);
+    motif(g, tissage(2, "rgba(255,255,255,.1)", "rgba(0,40,20,.14)"), { alpha: 1 });
+    // fermeture éclair et tirette (prototype)
+    trait(g, [[73, 127], [171, 119], [282, 113], [317, 131]], "#324c46", 8);
+    for (let k = 0; k < 60; k++) {
+      const t = k / 60, x = 73 + (317 - 73) * t, y = 127 - Math.sin(t * Math.PI) * 10 + (t > .85 ? (t - .85) * 120 : 0);
+      trait(g, [[x, y - 3], [x, y + 3]], "#d9dccf", 1.1);
+    }
+    remplir(g, "M277 112 L297 140 L289 146 L270 118 Z", lineaire(g, 270, 112, 297, 146, ["#f1f3f0", "#8c958f"]));
+    ellipse(g, 292, 144, 5, 5, "#e2b955");
+    // étiquette au nom et écussons
+    remplir(g, "M173 166 H225 V189 H173 Z", "#f4ecd8");
+    trait(g, [[183, 176], [214, 176]], "#5c6354", 1.6);
+    trait(g, [[183, 182], [205, 182]], "#5c6354", 1.2);
+    g.save(); g.translate(110, 172);
+    ellipse(g, 0, 0, 16, 16, "#f2c230");
+    for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.5708; trait(g, [[0, 0], [Math.cos(a) * 11, Math.sin(a) * 11]], "#e07a2a", 2.5); }
+    g.restore();
+    g.save(); g.translate(285, 186); g.rotate(-.2);
+    remplir(g, "M-14 -9 L14 -9 L10 9 L-10 9 Z", "#3a78b0");
+    g.fillStyle = "#fff"; g.font = "700 9px system-ui"; g.textAlign = "center"; g.fillText("CM1", 0, 3);
+    g.restore();
+    couture(g, "M70 200 Q190 214 330 172", "rgba(230,245,235,.55)", 1, [3, 2.5]);
+  });
+  finition(g, chemin, { volume: 18, liseré: .3 });
+}
+
+// ------------------------------------------------------------------ Jante chromée (0.6.0)
+function jante(g, chemin) {
+  dansForme(g, chemin, () => {
+    // chrome : reflets en bandes concentriques
+    g.fillStyle = radial(g, 185, 130, 4, 200, 150, 125, [[0, "#ffffff"], [.18, "#9aa6ad"], [.32, "#f4f7f8"], [.55, "#6f7b82"], [.7, "#e6ecef"], [.86, "#5d6870"], [1, "#d6dde1"]]);
+    g.fillRect(0, 0, W, H);
+    motif(g, brosse(), { alpha: .4 });
+    // pneu ? non : bord de jante biseauté
+    g.strokeStyle = "rgba(40,50,56,.55)"; g.lineWidth = 3;
+    g.beginPath(); g.arc(200, 150, 112, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(200, 150, 108, Math.PI * 1.05, Math.PI * 1.75); g.stroke();
+    g.strokeStyle = "rgba(40,50,56,.45)"; g.lineWidth = 2;
+    g.beginPath(); g.arc(200, 150, 94, 0, Math.PI * 2); g.stroke();
+    // moyeu, écrous et logo
+    ellipse(g, 200, 150, 30, 30, radial(g, 192, 142, 2, 200, 150, 30, ["#ffffff", "#aeb8be", "#5d6870"]));
+    for (let k = 0; k < 5; k++) {
+      const a = k * 1.2566 - 1.5708, x = 200 + Math.cos(a) * 19, y = 150 + Math.sin(a) * 19;
+      ellipse(g, x, y, 4.2, 4.2, "#3e474d");
+      ellipse(g, x - .8, y - .8, 2, 2, "#e6ecef");
+    }
+    ellipse(g, 200, 150, 9, 9, "#2e3a44");
+    g.fillStyle = "#e6ecef"; g.font = "700 8px Georgia"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("JS", 200, 150.5);
+    // arêtes des rayons
+    for (let k = 0; k < 5; k++) {
+      const a = (k * 72 - 90) * Math.PI / 180;
+      trait(g, [[200 + Math.cos(a) * 32, 150 + Math.sin(a) * 32], [200 + Math.cos(a) * 92, 150 + Math.sin(a) * 92]], "rgba(255,255,255,.75)", 1.4);
+    }
+  });
+  // intérieur des trous : ombre du tambour de frein
+  ombreInterne(g, chemin, "rgba(0,0,0,.6)", 8, 0, 0);
+  finition(g, chemin, { volume: 10, liseré: .7, grainForce: .04 });
+}
+
+// ------------------------------------------------------------------ Casque de moto (0.6.0, plastique laqué)
+function casque(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = radial(g, 220, 90, 10, 220, 150, 200, ["#ff7a66", "#c0392b", "#7d1d14", "#4a0f0a"]);
+    g.fillRect(0, 0, W, H);
+    // bandes décoratives
+    courbe(g, "M140 70 Q230 40 320 110", "#f4ecd8", 9);
+    courbe(g, "M150 84 Q232 56 314 122", "#1d1d1d", 3);
+    // visière fumée
+    remplir(g, "M104 196 Q100 150 128 118 Q150 100 196 104 Q222 108 228 132 L232 178 Q230 196 208 200 L120 212 Q106 212 104 196 Z",
+      lineaire(g, 100, 100, 230, 210, ["#4a5a66", "#1b232a", "#0a0f13"]));
+    reflet(g, 150, 130, 28, 7, .55, -.4);
+    reflet(g, 180, 178, 18, 4, .25, -.2);
+    courbe(g, "M104 196 Q100 150 128 118 Q150 100 196 104 Q222 108 228 132 L232 178 Q230 196 208 200 L120 212 Q106 212 104 196 Z", "#0d0d0d", 3);
+    // aérations et mentonnière
+    for (const x of [262, 276, 290]) remplir(g, `M${x} 70 h8 l2 16 h-12 Z`, "#1d1d1d");
+    remplir(g, "M210 236 L236 248 L300 240 Q326 232 334 206 Q300 226 236 226 Z", "#1d1d1d");
+    ellipse(g, 306, 180, 9, 9, "#2a2a2a");
+    ellipse(g, 304, 178, 3, 3, "#bdbdbd");
+  });
+  finition(g, chemin, { volume: 20, liseré: .6, grainForce: .04 });
+  dansForme(g, chemin, () => { reflet(g, 250, 70, 42, 10, .8, .3); reflet(g, 318, 150, 8, 30, .45, .2); });
+}
+
+// ------------------------------------------------------------------ Tableau ancien (0.6.0, cadre doré + paysage)
+function tableau(g, chemin) {
+  dansForme(g, chemin, () => {
+    // cadre doré mouluré
+    g.fillStyle = lineaire(g, 50, 40, 350, 260, ["#fbe7a6", "#c99a32", "#7a5612", "#e7c46a", "#8f6a1c"]);
+    g.fillRect(0, 0, W, H);
+    for (let k = 0; k < 4; k++) {
+      g.strokeStyle = k % 2 ? "rgba(255,240,190,.6)" : "rgba(90,60,10,.6)";
+      g.lineWidth = 2;
+      g.strokeRect(56 + k * 5, 46 + k * 5, 288 - k * 10, 208 - k * 10);
+    }
+    for (const [x, y] of [[60, 50], [340, 50], [60, 250], [340, 250]]) {
+      ellipse(g, x, y, 9, 9, radial(g, x - 3, y - 3, 1, x, y, 9, ["#fff6d0", "#b8862a"]));
+    }
+    // toile peinte : ciel, collines, arbres, soleil, rivière
+    g.save();
+    g.beginPath(); g.rect(80, 70, 240, 160); g.clip();
+    g.fillStyle = lineaire(g, 0, 70, 0, 170, ["#6aa8d8", "#bfe0ef", "#fbe2b8"]);
+    g.fillRect(80, 70, 240, 160);
+    ellipse(g, 270, 110, 16, 16, "#ffd86b");
+    remplir(g, "M80 170 Q130 130 180 160 Q230 120 320 150 V230 H80 Z", "#6f9a4e");
+    remplir(g, "M80 190 Q150 165 220 190 Q270 175 320 185 V230 H80 Z", "#4f7d3a");
+    remplir(g, "M150 230 Q180 200 200 190 Q215 200 250 230 Z", "#7fb6d8");
+    for (const [x, y, r] of [[110, 170, 12], [128, 160, 15], [290, 160, 13]]) {
+      trait(g, [[x, y + r], [x, y + r + 12]], "#5a3a1c", 3);
+      ellipse(g, x, y, r * .8, r, "#3d6b2e");
+    }
+    for (let k = 0; k < 30; k++) trait(g, [[85 + k * 8, 72], [88 + k * 8, 228]], "rgba(255,255,255,.04)", 2); // trame de toile
+    g.restore();
+    g.strokeStyle = "rgba(60,40,10,.7)"; g.lineWidth = 2; g.strokeRect(80, 70, 240, 160);
+    // cartouche
+    remplir(g, "M176 238 H224 V250 H176 Z", "#e7c46a");
+    g.fillStyle = "#5a3e0c"; g.font = "700 7px Georgia"; g.textAlign = "center"; g.fillText("PAYSAGE", 200, 247);
+  });
+  finition(g, chemin, { volume: 10, liseré: .5 });
+}
+
+// ------------------------------------------------------------------ Fauteuil en rotin (0.6.0, fibre tressée)
+function fauteuil(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = lineaire(g, 96, 30, 304, 250, ["#e2c08e", "#c9a06a", "#8f6a3a"]);
+    g.fillRect(0, 0, W, H);
+    // tressage du dossier en éventail
+    for (let a = -1.25; a <= 1.25; a += .09) {
+      trait(g, [[200, 200], [200 + Math.sin(a) * 160, 200 - Math.cos(a) * 160]], "rgba(120,80,40,.45)", 2.2);
+      trait(g, [[201, 200], [201 + Math.sin(a) * 160, 200 - Math.cos(a) * 160]], "rgba(255,235,200,.25)", .8);
+    }
+    for (let r = 40; r < 170; r += 11) {
+      g.strokeStyle = "rgba(110,72,36,.5)"; g.lineWidth = 2.6;
+      g.beginPath(); g.arc(200, 200, r, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+      g.strokeStyle = "rgba(255,235,200,.22)"; g.lineWidth = 1;
+      g.beginPath(); g.arc(200, 199, r, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+    }
+    // bordure enroulée du dossier
+    courbe(g, "M124 186 Q100 180 96 150 Q92 80 140 52 Q200 22 260 52 Q308 80 304 150 Q300 180 276 186", "#9a6a34", 9);
+    courbe(g, "M124 186 Q100 180 96 150 Q92 80 140 52 Q200 22 260 52 Q308 80 304 150 Q300 180 276 186", "rgba(255,235,200,.4)", 2, [4, 3]);
+    // coussin d'assise
+    remplir(g, "M128 178 Q200 166 272 178 Q280 192 270 200 Q200 208 130 200 Q120 192 128 178 Z", lineaire(g, 0, 166, 0, 208, ["#f4ecd8", "#cdbf9e"]));
+    couture(g, "M134 184 Q200 174 266 184", "rgba(120,100,70,.5)", .9, [2.5, 2.5]);
+    // pieds
+    for (const [a, b] of [[120, 138], [262, 280]]) {
+      remplir(g, `M${a} 200 H${b} V250 H${a} Z`, lineaire(g, a, 0, b, 0, ["#7a5226", "#c9a06a", "#7a5226"]));
+      for (let y = 206; y < 250; y += 8) trait(g, [[a, y], [b, y + 3]], "rgba(70,45,20,.5)", 1.4);
+    }
+  });
+  finition(g, chemin, { volume: 12, liseré: .3, grainForce: .16 });
+}
+
 function hasardLocal(graine) {
   let n = graine >>> 0;
   return () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296);
@@ -808,7 +966,7 @@ function generique(g, chemin, fiche) {
   finition(g, chemin, { volume: 16 });
 }
 
-const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe, ...DESSINS_LOT2 };
+const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe, trousse, jante, casque, tableau, fauteuil, ...DESSINS_LOT2 };
 
 export function aUnDessinDedie(id) {
   return Boolean(DESSINS[id]);
