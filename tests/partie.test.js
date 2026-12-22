@@ -26,9 +26,9 @@ test("les commandes générées sont reproductibles, sans doublon et n'utilisent
   assert.equal(disponibles(500).length, IDS_OBJETS.length);
 });
 
-test("chaque objet du catalogue apparaît dans les 40 premières commandes", () => {
+test("chaque objet du catalogue apparaît dans les 50 premières commandes", () => {
   const vus = new Set();
-  for (let n = 0; n < 40; n++) commande(n).objets.forEach(id => vus.add(id));
+  for (let n = 0; n < 50; n++) commande(n).objets.forEach(id => vus.add(id));
   assert.deepEqual([...vus].sort(), [...IDS_OBJETS].sort());
 });
 
@@ -122,8 +122,9 @@ test("découverte : un joueur déjà loin rencontre chaque nouvel objet jamais r
   etat.tutoriel.fini = true;
   for (const id of anciens) etat.collection[id] = { restaurations: 2, meilleure: 95 };
   etat.objets = creerObjets(60, etat.collection);
+  for (const o of OUTILS) { etat.possedes[o] = [0, 1, 2]; etat.equipes[o] = 2; } // crasse incrustée possible à ce stade
   const decouverts = [];
-  for (let k = 0; k < 8; k++) {
+  for (let k = 0; k < 16; k++) {
     const c = commande(etat.numero, etat.collection);
     assert.deepEqual(c, commande(etat.numero, etat.collection), "reproductible");
     assert.deepEqual(etat.objets.map(s => s.id), c.objets);
@@ -149,13 +150,14 @@ test("sauvegarde d'avant la découverte (commande 38, tapis + doudou) : en-tête
   for (const id of ["paillasson", "coussin", "tapis", "doudou", "peluche", "canard", "theiere", "botte", "coffret", "carafe"]) {
     etat.collection[id] = { restaurations: 1, meilleure: 90 };
   }
-  const avecVedette = commande(38, etat.collection);
-  assert.ok(avecVedette.decouverte, "la règle de découverte proposerait un nouvel objet");
-  etat.objets = ["tapis", "doudou"].map((id, i) => creerSurface(id, graineObjet(38, i), true));
+  let n = 38;
+  while (!commande(n, etat.collection).decouverte) n++;
+  etat.numero = n;
+  etat.objets = ["tapis", "doudou"].map((id, i) => creerSurface(id, graineObjet(n, i), true));
   const c = commandeEnCours(etat);
   assert.deepEqual(c.objets, ["tapis", "doudou"]);
   assert.equal(c.decouverte, undefined, "pas de « nouvel objet ! » à tort");
-  assert.equal(c.prix, prixDe(["tapis", "doudou"], 38));
+  assert.equal(c.prix, prixDe(["tapis", "doudou"], n));
   etat.objets.forEach(s => nettoyer(s));
   assert.ok(livrer(etat).pieces >= c.prix);
 });

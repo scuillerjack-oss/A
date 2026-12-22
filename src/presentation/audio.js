@@ -73,7 +73,8 @@ export class Audio {
     if (this.boucle?.cle === cle) return;
     this.arreter();
     const a = this.ctx;
-    const p = this.profil(outil, palier);
+    const p = { ...this.profil(outil, palier) };
+    p.volume *= 1 + palier * .18; // le matériel Pro/Expert s'entend plus puissant
     const t = a.currentTime;
     const sortie = a.createGain();
     const texture = a.createGain();
