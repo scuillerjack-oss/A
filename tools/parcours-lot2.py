@@ -40,7 +40,7 @@ def balayer(page, doigt, pas=14):
         y += pas; sens ^= 1
 
 def nettoyer_objet(page, doigt):
-    for _ in range(14):
+    for _ in range(20):
         m = page.evaluate("__aNeuf.mesure()")
         if m["fini"] and m["pourcentage"] == 100: return True
         etape = m["suivante"] or ("frotter" if m["pourcentage"] < 100 else None)
@@ -49,8 +49,8 @@ def nettoyer_objet(page, doigt):
         for _ in range(6):
             balayer(page, doigt, 14); page.wait_for_timeout(120)
             if page.evaluate("__aNeuf.mesure()")["etapes"][etape]: break
-    m = page.evaluate("__aNeuf.mesure()")
-    return m["fini"]
+    page.wait_for_timeout(400)
+    return page.evaluate("__aNeuf.mesure()")["fini"]
 
 def ouvrir(p, largeur, hauteur, numero):
     sauvegarde = subprocess.run(["node", os.path.join(RACINE, "tools", "sauvegarde-essai.mjs"), str(numero)], capture_output=True, text=True, check=True).stdout
@@ -73,7 +73,7 @@ def parcours(p, largeur, hauteur, nom, ids, livrer_id):
         doigt = Doigt(page)
         fini = nettoyer_objet(page, doigt)
         m = page.evaluate("__aNeuf.mesure()")
-        ok(fini and m["pourcentage"] == 100, f"{id_} nettoyé au doigt jusqu'à 100 % ({m['pourcentage']} %)")
+        ok(fini and m["pourcentage"] == 100, f"{id_} nettoyé au doigt jusqu'à 100 % ({m['pourcentage']} %)" + ("" if fini else f" — étapes : {m['etapes']}"))
         page.wait_for_timeout(500)
         page.screenshot(path=f"{OUT}/{nom}-{id_}-propre.png")
         if id_ == livrer_id:
