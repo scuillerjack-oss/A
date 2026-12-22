@@ -11,14 +11,24 @@ import {
 } from "../../domain/partie.js";
 import { agrandir, prochainNiveau, infosNiveau, NIVEAU_MAX } from "../../domain/boutique.js";
 import { actualiserJournal, reclamerMission, jourDe } from "../../domain/journalier.js";
-import { PUB, peutAfficherPubImposee, peutDoublerGain, peutBonusPieces, peutAfficherMaintenant } from "../../domain/pub.js";
-import { dessinerRue, dessinerPouf } from "../rendu/rue.js";
+import { PUB, peutAfficherPubImposee, peutDoublerGain, peutBonusPieces, peutAfficherMaintenant, pubPersonnalisee,
+  doitDemanderConsentement, repondreConsentement } from "../../domain/pub.js";
+import { dessinerRue, dessinerPouf, dessinerDecorations } from "../rendu/rue.js";
+import { DECORATIONS, etatDecoration, acheterDecoration } from "../../domain/decorations.js";
+import {
+  t, definirLangue, langue, langueEffective, nomObjet, histoireObjet, nomMatiere, nomEtape, aideEtape, nomArticle,
+  effetArticle, nomPalier, nomNiveau, texteNiveau, nomAmelioration, effetAmelioration, nomDecoration, texteMission,
+  traduireProbleme
+} from "../../domain/i18n.js";
+import { Musique } from "../musique.js";
 import { bloqueParIncrustation } from "../../domain/surface.js";
 import { creerObjets as creerObjetsDomaine } from "../../domain/partie.js";
 const creerObjetsPour = n => creerObjetsDomaine(n, etat.collection);
 import { AMELIORATIONS, bonusAtelier } from "../../domain/atelier.js";
 import { charger, enregistrer } from "../../domain/sauvegarde.js";
 import { Audio, vibrer } from "../audio.js";
+// langue : choix des réglages, sinon celle du téléphone (français si français, anglais sinon)
+const languesTelephone = () => (navigator.languages?.length ? [...navigator.languages] : [navigator.language]);
 import { Scene } from "./scene.js";
 import { fondObjet, objetSeul } from "../rendu/etabli.js";
 import { cheminObjet } from "../rendu/objets.js";
@@ -48,13 +58,37 @@ function sauver() {
   if (chargement.lectureSeule) return;
   if (!enregistrer(stockage, etat) && !alerteStockage) {
     alerteStockage = true;
-    setTimeout(() => toast("Stockage du téléphone plein : progression non enregistrée"), 400);
+    setTimeout(() => toast(t("jeu.stockage.plein")), 400);
   }
 }
 if (chargement.origine !== "v2") sauver();
 
 const audio = new Audio();
 audio.regler({ actif: etat.reglages.son, volume: etat.reglages.volume });
+// Musique d'ambiance (0.9.0) : même contexte WebAudio que les bruitages, volume et interrupteur séparés.
+const musique = new Musique(() => audio.ctx);
+musique.regler({ actif: etat.reglages.musique, volume: etat.reglages.volumeMusique });
+function lancerMusique() {
+  if (!etat.reglages.musique || document.hidden) return;
+  audio.preparer(true);
+  musique.jouer(etat.boutique);
+}
+// Arrière-plan (appli réduite, écran éteint) : musique et sons coupés ; reprise au retour.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { scene.terminerGeste(); audio.arreter(); musique.suspendre(); }
+  else if (etat.reglages.musique) { audio.preparer(true); musique.reprendre(etat.boutique); }
+});
+
+// ---------- Traduction de la page (0.9.0) ----------
+function appliquerLangue() {
+  definirLangue(langueEffective(etat.reglages.langue, languesTelephone()));
+  document.documentElement.lang = langue();
+  for (const e of document.querySelectorAll("[data-i18n]")) e.textContent = t(e.dataset.i18n);
+  for (const e of document.querySelectorAll("[data-i18n-aria]")) e.setAttribute("aria-label", t(e.dataset.i18nAria));
+  const lien = document.querySelector('#consentement a[href^="privacy.html"]');
+  if (lien) lien.setAttribute("href", langue() === "en" ? "privacy.html#en" : "privacy.html");
+}
+appliquerLangue();
 
 let vue = "titre";
 let selection = premiereEtape();
@@ -78,22 +112,23 @@ const scene = new Scene($("surface"), {
   article: () => articleEquipe(etat, selection),
   peutJouer: () => vue === "jeu" && !etat.livree && !document.querySelector("dialog[open]") && !tutoBloque(),
   qualiteAuto: () => etat.reglages.qualite === "auto",
-  onQualiteReduite: () => toast("Qualité réduite pour plus de fluidité"),
+  onQualiteReduite: () => toast(t("jeu.qualite.reduite")),
   onProgres: m => afficherMesure(m),
   onEtape: (etape, m) => etapeValidee(etape, m),
   onFinGeste: trait => {
     const bloque = trait.outil === "frotter" && bloqueParIncrustation(trait.surface, etat.equipes.frotter);
     if (bloque) {
       afficherIncrustation(true);
-      $("indice").textContent = "Crasse incrustée : ta brosse n’en vient pas à bout. Il faut un matériel plus puissant.";
+      $("indice").textContent = t("jeu.bloque");
       sauver();
+      majTuto();
       return;
     }
     const fini = etat.objets.every(o => mesurer(o).fini);
     if (fini && !etat.livree) {
-      $("indice").textContent = "Tout est à neuf ! Appuie sur « Livrer » pour rendre la commande.";
+      $("indice").textContent = t("jeu.tout.fini");
     } else if (trait.travail <= .01 && !etat.livree) {
-      $("indice").textContent = `Rien à ${ETAPES[trait.outil].nom.toLowerCase()} ici : cherche une zone que cet outil peut traiter.`;
+      $("indice").textContent = t("jeu.rien", { outil: nomEtape(trait.outil) });
     }
     sauver();
     majTuto();
@@ -153,16 +188,17 @@ function changerVue(nouvelle) {
 // ---------- Atelier ----------
 function afficherJeu() {
   const c = commandeEnCours(etat);
-  $("numero").textContent = `Commande ${etat.numero + 1}${c.guidee ? " · guidée" : ""}${c.decouverte ? " · nouvel objet !" : ""}${c.rare ? " · édition dorée ✦" : ""}${c.tenace ? " · ⚠ tache incrustée" : ""}`;
+  $("numero").textContent = t("jeu.commande", { n: etat.numero + 1 }) + (c.guidee ? t("jeu.guidee") : "") +
+    (c.decouverte ? t("jeu.nouvel") : "") + (c.rare ? t("jeu.doree") : "") + (c.tenace ? t("jeu.incrustee") : "");
   $("alerte").hidden = true;
   if (c.tenace && etat.equipes[c.tenace.outil] < c.tenace.palier) {
-    setTimeout(() => vue === "jeu" && toast(`${c.client} : « Attention, ${OBJETS[c.tenace.objet].nom.toLowerCase()} très incrusté ! »`), 500);
+    setTimeout(() => vue === "jeu" && toast(t("jeu.attention", { client: c.client, objet: nomObjet(c.tenace.objet).toLowerCase() })), 500);
   }
   $("client").textContent = c.client;
   const onglets = $("objets");
   onglets.hidden = etat.objets.length < 2;
   onglets.replaceChildren(...etat.objets.map((s, i) => {
-    const b = bouton(OBJETS[s.id].nom, () => choisirObjet(i), "");
+    const b = bouton(nomObjet(s.id), () => choisirObjet(i), "");
     b.append(document.createElement("span"));
     return b;
   }));
@@ -176,7 +212,7 @@ function choisirObjet(index, enregistrerChoix = true) {
   const s = objetActif(etat);
   const f = OBJETS[s.id];
   const etiquette = $("nom-objet");
-  etiquette.textContent = `${s.rare ? "✦ Édition dorée · " : ""}${f.nom} · ${MATIERES[f.matiere].nom}`;
+  etiquette.textContent = `${s.rare ? t("jeu.etiquette.doree") : ""}${nomObjet(s.id)} · ${nomMatiere(f.matiere)}`;
   etiquette.style.animation = "none";
   void etiquette.offsetWidth;
   etiquette.style.animation = "";
@@ -187,7 +223,7 @@ function choisirObjet(index, enregistrerChoix = true) {
     p.className = "pastille";
     p.textContent = i + 1;
     const n = document.createElement("span");
-    n.textContent = ETAPES[outil].nom;
+    n.textContent = nomEtape(outil);
     li.append(p, n);
     return li;
   }));
@@ -204,7 +240,7 @@ function construireOutils() {
     const b = bouton("", () => choisirOutil(outil), "outil");
     b.dataset.outil = outil;
     const nom = document.createElement("span");
-    nom.textContent = ETAPES[outil].nom;
+    nom.textContent = nomEtape(outil);
     const pastille = document.createElement("i");
     pastille.className = "palier";
     b.append(vignetteOutil(outil, etat.equipes[outil], 44), nom, pastille);
@@ -218,14 +254,14 @@ function choisirOutil(outil, son = true) {
   const s = objetActif(etat);
   for (const b of $("outils").children) {
     const o = b.dataset.outil;
-    const art = articleEquipe(etat, o);
+    const nomArt = nomArticle(o, etat.equipes[o]);
     b.setAttribute("aria-pressed", String(o === outil));
-    b.setAttribute("aria-label", `${ETAPES[o].nom} : ${art.nom}`);
-    b.title = art.nom;
+    b.setAttribute("aria-label", `${nomEtape(o)} : ${nomArt}`);
+    b.title = nomArt;
     b.querySelector(".palier").style.background = COULEURS_PALIER[etat.equipes[o]];
     b.disabled = !s.props.etapes.includes(o);
   }
-  $("indice").textContent = ETAPES[outil].aide;
+  $("indice").textContent = aideEtape(outil);
   if (son) majTuto();
   scene.demander();
 }
@@ -248,7 +284,7 @@ function afficherMesure(m, tous = false) {
     b.setAttribute("aria-pressed", String(ici));
     if (!ici && !tous) return;
     const r = ici ? m : mesurer(etat.objets[i]);
-    b.lastElementChild.textContent = r.fini ? "✓ À neuf" : `${r.pourcentage} %`;
+    b.lastElementChild.textContent = r.fini ? t("jeu.aneuf") : `${r.pourcentage} %`;
   });
 }
 
@@ -261,12 +297,12 @@ function etapeValidee(etape, m) {
     audio.jouer("propre");
     vibrer(etat.reglages.vibration, [20, 40, 30]);
     const reste = etat.objets.findIndex(o => !mesurer(o).fini);
-    toast(reste >= 0 ? `${OBJETS[s.id].nom} à neuf ! Au suivant.` : "Tout est à neuf ! Tu peux livrer.");
+    toast(reste >= 0 ? t("jeu.objet.fini", { objet: nomObjet(s.id) }) : t("jeu.peut.livrer"));
     if (reste >= 0 && reste !== etat.actif) setTimeout(() => { if (vue === "jeu") choisirObjet(reste); }, 1300);
   } else {
-    toast(`✓ ${ETAPES[etape].nom} : terminé`);
+    toast(t("jeu.etape.ok", { etape: nomEtape(etape) }));
     const suivante = etapeSuivante(s, m);
-    if (suivante) $("indice").textContent = `Étape suivante : ${ETAPES[suivante].nom.toLowerCase()}. ${ETAPES[suivante].aide}`;
+    if (suivante) $("indice").textContent = t("jeu.etape.suivante", { etape: nomEtape(suivante).toLowerCase(), aide: aideEtape(suivante) });
   }
   sauver();
 }
@@ -276,21 +312,21 @@ function afficherIncrustation(montrer) {
   const c = commandeEnCours(etat);
   if (!montrer || !c.tenace) { $("alerte").hidden = true; return; }
   const requis = MATERIEL[c.tenace.outil][c.tenace.palier];
-  const actuel = articleEquipe(etat, c.tenace.outil);
   const possede = Math.max(...etat.possedes[c.tenace.outil]) >= c.tenace.palier;
   const manque = requis.prix - etat.solde;
-  let texte = `Cette crasse est trop incrustée pour ta ${actuel.nom}. Il te faut au moins : ${requis.nom} (${["", "Pro", "Expert"][c.tenace.palier]}).`;
-  if (possede) texte += " Tu l’as déjà : équipe-la au magasin.";
-  else if (manque <= 0) texte += ` Elle coûte ${requis.prix} pièces au magasin.`;
-  else texte += ` Il te manque ${manque} pièces : tu peux reporter cette commande sans pénalité et y revenir plus tard.`;
+  let texte = t("alerte.texte", { actuel: nomArticle(c.tenace.outil, etat.equipes[c.tenace.outil]).toLowerCase(),
+    requis: nomArticle(c.tenace.outil, c.tenace.palier), palier: nomPalier(c.tenace.palier) });
+  if (possede) texte += t("alerte.possede");
+  else if (manque <= 0) texte += t("alerte.prix", { prix: requis.prix });
+  else texte += t("alerte.manque", { manque });
   $("alerte-texte").textContent = texte;
   $("alerte-reporter").hidden = !peutReporter(etat);
-  if ($("alerte").hidden) { $("alerte").classList.remove("repliee"); $("alerte-replier").textContent = "Réduire"; }
+  if ($("alerte").hidden) { $("alerte").classList.remove("repliee"); $("alerte-replier").textContent = t("alerte.replier"); }
   $("alerte").hidden = false;
 }
 $("alerte-replier").addEventListener("click", () => {
   const replie = $("alerte").classList.toggle("repliee");
-  $("alerte-replier").textContent = replie ? "⚠ Crasse incrustée" : "Réduire";
+  $("alerte-replier").textContent = replie ? t("alerte.repliee") : t("alerte.replier");
   $("alerte-replier").setAttribute("aria-expanded", String(!replie));
 });
 $("alerte-magasin").addEventListener("click", () => { audio.jouer("clic"); $("alerte").hidden = true; ouvrirMagasin(); });
@@ -299,7 +335,7 @@ $("alerte-reporter").addEventListener("click", () => {
   audio.jouer("clic");
   selection = premiereEtape();
   sauver();
-  toast("Commande reportée, sans pénalité.");
+  toast(t("alerte.reportee"));
   changerVue("jeu");
 });
 
@@ -312,14 +348,14 @@ $("livrer").addEventListener("click", () => {
   const alertes = [];
   ev.objets.forEach((m, i) => {
     const s = etat.objets[i];
-    const textes = [...m.problemes];
+    const textes = m.problemes.map(traduireProbleme);
     if (!m.fini) {
       const restantes = s.props.etapes.filter(o => !m.etapes[o]);
-      textes.push(`étapes restantes : ${restantes.map(o => ETAPES[o].nom).join(", ")}`);
+      textes.push(t("livrer.restantes", { etapes: restantes.map(nomEtape).join(", ") }));
     }
-    if (textes.length) alertes.push([OBJETS[s.id].nom, textes.join(" · ")]);
+    if (textes.length) alertes.push([nomObjet(s.id), textes.join(" · ")]);
   });
-  if (!ev.accepte) alertes.push(["Attention", "en l’état, le client refusera : aucune pièce gagnée."]);
+  if (!ev.accepte) alertes.push([t("livrer.attention"), t("livrer.refus")]);
   if (!alertes.length) return effectuerLivraison();
   $("problemes").replaceChildren(...alertes.map(([titre, texte]) => {
     const li = document.createElement("li");
@@ -339,13 +375,13 @@ function effectuerLivraison() {
   sauver();
   objetBilan = 0;
   changerVue("bilan");
-  if (ev.bonusJour) setTimeout(() => toast(`Commande du jour : +${ev.bonusJour} pièces !`), 900);
+  if (ev.bonusJour) setTimeout(() => toast(t("bilan.jour", { n: ev.bonusJour })), 900);
   // Pub imposée (rythme décidé par Jack) : en bêta, emplacement de TEST uniquement ; rien de réel n'est branché.
   if (OUTILS_BETA && peutAfficherPubImposee({ moment: "bilan", commandesLivrees: etat.stats.livrees, enGeste: false,
     tutoriel: !etat.tutoriel.fini, refus: etat.refusPub, sansPub: etat.sansPub, tempsDepuisDerniereMs: Date.now() - (etat.pub.derniereMs || 0) })) {
     // affichée tout de suite, au bilan ; comptée (derniereMs) seulement si elle s'affiche vraiment
     if (peutAfficherMaintenant({ vue, enGeste: Boolean(scene.geste) })) {
-      montrerPubTest("Publicité imposée (une toutes les 3 commandes dès la 5e)", 5, () => {});
+      montrerPubTest(t("pub.imposee"), 5, () => {});
       etat.pub.derniereMs = Date.now();
       sauver();
     }
@@ -372,8 +408,8 @@ let animationReveal = 0;
 function afficherBilan() {
   const b = etat.bilan;
   if (!b) { changerVue("jeu"); return; }
-  $("bilan-numero").textContent = `Commande ${b.numero + 1} · ${b.client}`;
-  $("titre-bilan").textContent = b.accepte ? (b.etoiles === 3 ? "Travail d’orfèvre !" : "Commande acceptée") : "Commande refusée";
+  $("bilan-numero").textContent = t("bilan.numero", { n: b.numero + 1, client: b.client });
+  $("titre-bilan").textContent = b.accepte ? (b.etoiles === 3 ? t("bilan.orfevre") : t("bilan.acceptee")) : t("bilan.refusee");
   $("etoiles").replaceChildren(...[0, 1, 2].map(i => {
     const s = document.createElement("span");
     s.textContent = "★";
@@ -381,34 +417,36 @@ function afficherBilan() {
     s.style.animationDelay = `${.25 + i * .22}s`;
     return s;
   }));
-  $("etoiles").setAttribute("aria-label", `${b.etoiles} étoile${b.etoiles > 1 ? "s" : ""} sur 3`);
-  $("satisfaction").textContent = `Satisfaction de ${b.client} : ${b.satisfaction} %`;
+  $("etoiles").setAttribute("aria-label", t("bilan.etoiles", { n: b.etoiles }));
+  $("satisfaction").textContent = t("bilan.satisfaction", { client: b.client, pourcentage: b.satisfaction });
   $("bilan-liste").replaceChildren(...b.objets.map(o => {
     const li = document.createElement("li");
     const s = document.createElement("strong");
-    s.textContent = `${o.rare ? "✦ " : ""}${OBJETS[o.id].nom}${o.rare ? " (édition dorée, prime ×2)" : ""} · ${o.note}/100`;
-    li.append(s, o.problemes.join(" · ") || "Impeccable, aucun résidu.");
+    s.textContent = `${o.rare ? "✦ " : ""}${nomObjet(o.id)}${o.rare ? t("bilan.doree") : ""} · ${o.note}/100`;
+    li.append(s, o.problemes.map(traduireProbleme).join(" · ") || t("bilan.impeccable"));
     return li;
   }));
   const details = [];
-  if (b.prime) details.push(`${b.prime} de prime pour l’ordre conseillé`);
-  if (b.pourboire) details.push(`${b.pourboire} de pourboire`);
-  if (b.bonusPieces) details.push(`${b.bonusPieces} de bonus d’atelier`);
+  if (b.prime) details.push(t("bilan.prime", { n: b.prime }));
+  if (b.pourboire) details.push(t("bilan.pourboire", { n: b.pourboire }));
+  if (b.bonusPieces) details.push(t("bilan.bonus", { n: b.bonusPieces }));
   $("recompense").textContent = b.accepte
-    ? `+ ${b.pieces} pièces${details.length ? ` (dont ${details.join(" et ")})` : ""}`
-    : "Aucune pièce : nettoie chaque étape avant de livrer.";
+    ? t("bilan.gain", { n: b.pieces }) + (details.length ? t("bilan.dont", { details: details.join(t("bilan.et")) }) : "")
+    : t("bilan.aucune");
   const onglets = $("bilan-objets");
   onglets.hidden = etat.objets.length < 2;
   onglets.replaceChildren(...etat.objets.map((s, i) => {
-    const bt = bouton(OBJETS[s.id].nom, () => { objetBilan = i; preparerComparaison(); }, "");
+    const bt = bouton(nomObjet(s.id), () => { objetBilan = i; preparerComparaison(); }, "");
     bt.setAttribute("aria-pressed", String(i === objetBilan));
     return bt;
   }));
   preparerComparaison();
   const suivante = commande(etat.numero + 1, etat.collection, { boutique: etat.boutique });
-  $("suivante").textContent = `Commande suivante · ${suivante.client}`;
+  $("suivante").textContent = t("bilan.suivante.client", { client: suivante.client });
   const bDoubler = $("doubler");
-  if (bDoubler) bDoubler.hidden = !(OUTILS_BETA && peutDoublerGain({ accepte: b.accepte, dejaDouble: b.double, tutoriel: !etat.tutoriel.fini, refus: false }));
+  // pub récompensée : seulement PROPOSÉE (bouton) ; elle ne démarre que si le joueur appuie (demande explicite)
+  if (bDoubler) bDoubler.hidden = !(OUTILS_BETA && peutDoublerGain({ accepte: b.accepte, dejaDouble: b.double,
+    tutoriel: !etat.tutoriel.fini, refus: etat.refusPub, demandeParJoueur: true }));
 }
 
 let imagesComparaison = null;
@@ -471,32 +509,32 @@ function dessinerComparaison() {
 function montrerPubTest(texte, secondes, ensuite) {
   const fond = $("pub-test");
   if (!fond) { ensuite(); return; }
-  $("pub-test-texte").textContent = texte;
+  $("pub-test-texte").textContent = texte + (pubPersonnalisee({ refus: etat.refusPub, consentement: etat.consentementPub }) ? "" : t("pub.non.perso"));
   const b = $("pub-test-fermer");
   let reste = secondes;
   b.disabled = true;
-  b.textContent = `Fermer (${reste})`;
+  b.textContent = t("pub.fermer.dans", { n: reste });
   fond.hidden = false;
   const minuterie = setInterval(() => {
     reste--;
-    if (reste > 0) { b.textContent = `Fermer (${reste})`; return; }
+    if (reste > 0) { b.textContent = t("pub.fermer.dans", { n: reste }); return; }
     clearInterval(minuterie);
     b.disabled = false;
-    b.textContent = "Fermer";
+    b.textContent = t("pub.fermer");
   }, 1000);
   b.onclick = () => { fond.hidden = true; ensuite(); };
 }
 $("doubler")?.addEventListener("click", () => {
-  montrerPubTest("Pub récompensée : ×2 sur le gain de cette commande", 3, () => {
+  montrerPubTest(t("pub.doubler"), 3, () => {
     const gain = doublerGain(etat);
-    if (gain) { sauver(); majSolde(true); audio.jouer("piece"); toast(`+${gain} pièces !`); $("doubler").hidden = true; }
+    if (gain) { sauver(); majSolde(true); audio.jouer("piece"); toast(t("pub.gain", { n: gain })); $("doubler").hidden = true; }
   });
 });
 $("r-sans-pub")?.addEventListener("click", () => {
   etat.sansPub = !etat.sansPub;
-  $("r-sans-pub").textContent = etat.sansPub ? "Désactiver (test)" : "Activer";
+  $("r-sans-pub").textContent = etat.sansPub ? t("reglages.desactiver") : t("reglages.activer");
   sauver();
-  toast(etat.sansPub ? "« Sans pub » activé (mode test, aucun paiement)" : "« Sans pub » désactivé");
+  toast(etat.sansPub ? t("reglages.sans.pub.on") : t("reglages.sans.pub.off"));
 });
 
 // ---------- La rue : agrandir l'atelier (0.7.0) ----------
@@ -505,35 +543,74 @@ let poufDebut = 0;
 let niveauAffiche = 1;
 function majTextesRue() {
   const n = infosNiveau(etat.boutique);
-  $("rue-niveau").textContent = `Niveau ${n.niveau} / ${NIVEAU_MAX}`;
-  $("titre-rue").textContent = n.nom;
-  $("rue-texte").textContent = n.texte;
+  $("rue-niveau").textContent = t("rue.niveau", { n: n.niveau, max: NIVEAU_MAX });
+  $("titre-rue").textContent = nomNiveau(n.niveau);
+  $("rue-texte").textContent = texteNiveau(n.niveau);
   const suivant = prochainNiveau(etat);
   const zone = $("rue-suivant");
   zone.replaceChildren();
   if (!suivant) {
-    zone.textContent = "Ton atelier est au maximum. Bravo !";
+    zone.textContent = t("rue.max");
     $("agrandir").hidden = true;
   } else {
-    const t = document.createElement("strong");
-    t.textContent = `Prochain niveau : ${suivant.nom} — ${suivant.prix} pièces`;
+    const titre = document.createElement("strong");
+    titre.textContent = t("rue.prochain", { nom: nomNiveau(suivant.niveau), prix: suivant.prix });
     const e = document.createElement("span");
-    e.textContent = `Commandes payées ×${String(suivant.valeur).replace(".", ",")}${suivant.objetsEnPlus ? ", plus d’objets par commande" : ""}. ${suivant.texte}`;
-    zone.append(t, e);
+    const valeur = langue() === "fr" ? String(suivant.valeur).replace(".", ",") : String(suivant.valeur);
+    e.textContent = `${t("rue.paye", { valeur })}${suivant.objetsEnPlus ? t("rue.plus.objets") : ""}. ${texteNiveau(suivant.niveau)}`;
+    zone.append(titre, e);
     if (suivant.difficulte > infosNiveau(etat.boutique).difficulte) {
       const a = document.createElement("span");
       a.className = "alerte-outil";
       a.textContent = suivant.difficulte === 1
-        ? "Les clients apporteront des crasses incrustées : il te faudra une Brosse textile (Pro)."
-        : "Crasses très incrustées : il te faudra une Brosse rotative (Expert).";
+        ? t("rue.pro", { brosse: nomArticle("frotter", 1) })
+        : t("rue.expert", { brosse: nomArticle("frotter", 2) });
       zone.append(a);
     }
     $("agrandir").hidden = false;
     const manque = suivant.prix - etat.solde;
     $("agrandir").disabled = manque > 0;
-    $("agrandir").textContent = manque > 0 ? `Il manque ${manque} pièces` : `Agrandir (${suivant.prix})`;
+    $("agrandir").textContent = manque > 0 ? t("rue.manque", { n: manque }) : t("rue.agrandir.prix", { prix: suivant.prix });
   }
+  afficherDecorations();
   majSolde();
+}
+
+// Décorations de la rue (0.9.0) : le puits de pièces de fin de partie, purement décoratif.
+function afficherDecorations() {
+  const zone = $("rue-decorations");
+  const possedees = etat.decorations ?? [];
+  const h3 = document.createElement("h3");
+  h3.textContent = `${t("deco.titre")} · ${t("deco.compte", { n: possedees.length, total: DECORATIONS.length })}`;
+  const aide = document.createElement("p");
+  aide.className = "petit-texte";
+  aide.textContent = possedees.length === DECORATIONS.length ? t("deco.complete") : t("deco.aide");
+  const liste = document.createElement("div");
+  liste.className = "paliers";
+  for (const d of DECORATIONS) {
+    const e = etatDecoration(etat, d.id);
+    const carte = document.createElement("article");
+    carte.className = `article${e.possede ? " equipe" : ""}${e.debloquee ? "" : " verrou"}`;
+    const nom = document.createElement("span"); nom.className = "nom"; nom.textContent = nomDecoration(d.id);
+    const prix = document.createElement("span"); prix.className = "prix";
+    const p = document.createElement("span"); p.className = "piece"; prix.append(p, String(d.prix));
+    const texte = e.possede ? t("magasin.installe") : !e.debloquee ? t("deco.verrou", { niveau: nomNiveau(d.niveauMin) })
+      : e.manque > 0 ? t("magasin.manque", { n: e.manque }) : t("magasin.acheter");
+    const action = bouton(texte, () => {
+      const r = acheterDecoration(etat, d.id);
+      if (!r.ok) return;
+      sauver();
+      audio.jouer("achat");
+      vibrer(etat.reglages.vibration, [15, 30, 15]);
+      toast(r.complete ? t("deco.complete") : t("deco.installee", { nom: nomDecoration(d.id) }));
+      majTextesRue();
+    }, `bouton petit${e.abordable ? " primaire" : ""}`);
+    action.disabled = !e.abordable;
+    action.dataset.decoration = d.id;
+    carte.append(nom, prix, action);
+    liste.append(carte);
+  }
+  zone.replaceChildren(h3, aide, liste);
 }
 
 function afficherRue() {
@@ -551,6 +628,7 @@ function afficherRue() {
     const z = 1 + 2.2 * Math.pow(1 - k, 3);
     g.setTransform(2 * z, 0, 0, 2 * z, 400 - 2 * z * 200, 300 - 2 * z * 200 * .95);
     dessinerRue(g, niveauAffiche, t);
+    dessinerDecorations(g, etat.decorations, t);
     if (poufDebut) {
       const p = (t - poufDebut) / 800;
       if (p >= .4 && niveauAffiche !== etat.boutique) niveauAffiche = etat.boutique;
@@ -570,7 +648,8 @@ $("agrandir").addEventListener("click", () => {
   vibrer(etat.reglages.vibration, [20, 40, 20]);
   poufDebut = performance.now(); // le bâtiment change à mi-éclat (boucle d'animation)
   setTimeout(majTextesRue, 350);
-  toast(`${r.niveau.nom} ! Effet dès la prochaine commande.`);
+  toast(t("rue.agrandi", { nom: nomNiveau(r.niveau.niveau) }));
+  lancerMusique(); // l'ambiance suit le niveau de l'atelier
 });
 
 // ---------- Missions du jour (0.7.0) ----------
@@ -580,15 +659,13 @@ function majPastilleMissions() {
 }
 function afficherMissions() {
   const j = actualiserJournal(etat, jourDe());
-  $("commande-du-jour").textContent = j.commandeDuJourFaite
-    ? "Commande du jour : bonus déjà gagné aujourd’hui. Reviens demain !"
-    : "Commande du jour : +50 % de pièces sur ta prochaine commande réussie !";
+  $("commande-du-jour").textContent = j.commandeDuJourFaite ? t("missions.jour.fait") : t("missions.jour");
   $("liste-missions").replaceChildren(...j.missions.map(m => {
     const li = document.createElement("li");
     li.className = "mission";
-    const t = document.createElement("span");
-    t.textContent = `${m.texte} (${m.progression}/${m.cible}) — ${m.recompense} pièces`;
-    const action = bouton(m.reclamee ? "Reçu ✓" : "Réclamer", () => {
+    const ligne = document.createElement("span");
+    ligne.textContent = t("missions.ligne", { texte: texteMission(m), progression: m.progression, cible: m.cible, recompense: m.recompense });
+    const action = bouton(m.reclamee ? t("missions.recu") : t("missions.reclamer"), () => {
       const r = reclamerMission(etat, m.id);
       if (!r.ok) return;
       sauver(); majSolde(true); audio.jouer("piece");
@@ -600,7 +677,7 @@ function afficherMissions() {
     const rempli = document.createElement("b");
     rempli.style.width = `${Math.round(m.progression / m.cible * 100)}%`;
     barre.append(rempli);
-    li.append(t, action, barre);
+    li.append(ligne, action, barre);
     return li;
   }));
 }
@@ -636,7 +713,7 @@ function afficherMagasin() {
     const famille = document.createElement("section");
     famille.className = "famille";
     const h3 = document.createElement("h3");
-    h3.textContent = ETAPES[outil].nom;
+    h3.textContent = nomEtape(outil);
     const paliers = document.createElement("div");
     paliers.className = "paliers";
     MATERIEL[outil].forEach((a, index) => {
@@ -645,29 +722,29 @@ function afficherMagasin() {
       carte.className = `article${e.equipe ? " equipe" : ""}`;
       const nom = document.createElement("span");
       nom.className = "nom";
-      nom.textContent = a.nom;
+      nom.textContent = nomArticle(outil, index);
       const pal = document.createElement("span");
       pal.className = "surtitre";
-      pal.textContent = PALIERS[index];
+      pal.textContent = nomPalier(index);
       const stats = document.createElement("div");
       stats.className = "stats";
-      stats.append(stat(`Force ${puissance(a)}`, puissance(a) / 100), stat(`Rayon ${a.rayon}`, a.rayon / 50));
+      stats.append(stat(t("magasin.force", { n: puissance(a) }), puissance(a) / 100), stat(t("magasin.rayon", { n: a.rayon }), a.rayon / 50));
       const effet = document.createElement("span");
       effet.className = "effet";
-      effet.textContent = a.effet;
+      effet.textContent = effetArticle(outil, index);
       const prix = document.createElement("span");
       prix.className = "prix";
       if (a.prix) {
         const p = document.createElement("span"); p.className = "piece";
         prix.append(p, String(a.prix));
-      } else prix.textContent = "Inclus";
+      } else prix.textContent = t("magasin.inclus");
       const manque = a.prix - etat.solde;
-      const texte = e.equipe ? "Équipé" : e.possede ? "Équiper" : manque > 0 ? `Il manque ${manque}` : "Acheter";
+      const texte = e.equipe ? t("magasin.equipe") : e.possede ? t("magasin.equiper") : manque > 0 ? t("magasin.manque", { n: manque }) : t("magasin.acheter");
       const action = bouton(texte, () => acheter(outil, index), `bouton${!e.possede && !e.equipe && manque <= 0 ? " primaire" : ""}`);
       action.disabled = e.equipe || !e.abordable;
       action.dataset.outil = outil;
       action.dataset.palier = index;
-      action.setAttribute("aria-label", `${texte} : ${a.nom}`);
+      action.setAttribute("aria-label", t("magasin.aria", { action: texte, article: nomArticle(outil, index) }));
       carte.append(pal, vignetteOutil(outil, index, 56), nom, stats, effet, prix, action);
       paliers.append(carte);
     });
@@ -678,9 +755,10 @@ function afficherMagasin() {
   // Pub récompensée « pièces » (bêta, test) : surtout utile quand il manque un peu de pièces pour un outil.
   const j = actualiserJournal(etat, jourDe());
   const manqueUnPeu = OUTILS.some(o => MATERIEL[o].some((a, i) => !etat.possedes[o].includes(i) && a.prix > etat.solde && a.prix - etat.solde <= 120));
-  if (OUTILS_BETA && manqueUnPeu && peutBonusPieces({ utilisesAujourdhui: j.piecesPub })) {
-    const b = bouton(`▶ +${PUB.piecesRecompense} pièces (pub de test, ${PUB.piecesParJour - j.piecesPub} restantes aujourd’hui)`, () => {
-      montrerPubTest("Pub récompensée : pièces", 3, () => {
+  // pub récompensée : PROPOSÉE seulement, elle ne démarre que si le joueur appuie (autorisée même après refus, non personnalisée)
+  if (OUTILS_BETA && manqueUnPeu && peutBonusPieces({ utilisesAujourdhui: j.piecesPub, refus: etat.refusPub, demandeParJoueur: true })) {
+    const b = bouton(t("pub.bonus.bouton", { n: PUB.piecesRecompense, reste: PUB.piecesParJour - j.piecesPub }), () => {
+      montrerPubTest(t("pub.pieces"), 3, () => {
         if (bonusPiecesPub(etat, jourDe())) { sauver(); majSolde(true); audio.jouer("piece"); afficherMagasin(); }
       });
     }, "bouton pub-recompense");
@@ -694,28 +772,28 @@ function sectionAtelier() {
   famille.className = "famille atelier";
   const h3 = document.createElement("h3");
   const bonus = Math.round(bonusAtelier(etat.atelier) * 100);
-  h3.textContent = `Atelier${bonus ? ` · +${bonus} % de pièces` : ""}`;
+  h3.textContent = bonus ? t("magasin.atelier.bonus", { n: bonus }) : t("magasin.atelier");
   const aide = document.createElement("p");
   aide.className = "petit-texte";
-  aide.textContent = "Embellis ton établi : chaque amélioration se voit à l’écran et rapporte un peu plus à chaque commande.";
+  aide.textContent = t("magasin.atelier.aide");
   const liste = document.createElement("div");
   liste.className = "paliers";
   for (const a of AMELIORATIONS) {
     const possede = etat.atelier.includes(a.id);
     const carte = document.createElement("article");
     carte.className = `article${possede ? " equipe" : ""}`;
-    const nom = document.createElement("span"); nom.className = "nom"; nom.textContent = a.nom;
-    const effet = document.createElement("span"); effet.className = "effet"; effet.textContent = a.effet;
+    const nom = document.createElement("span"); nom.className = "nom"; nom.textContent = nomAmelioration(a.id);
+    const effet = document.createElement("span"); effet.className = "effet"; effet.textContent = effetAmelioration(a.id);
     const prix = document.createElement("span"); prix.className = "prix";
     const p = document.createElement("span"); p.className = "piece"; prix.append(p, String(a.prix));
     const manque = a.prix - etat.solde;
-    const texte = possede ? "Installé" : manque > 0 ? `Il manque ${manque}` : "Acheter";
+    const texte = possede ? t("magasin.installe") : manque > 0 ? t("magasin.manque", { n: manque }) : t("magasin.acheter");
     const action = bouton(texte, () => {
       const r = acheterAmelioration(etat, a.id);
       if (!r.ok) return;
       sauver();
       audio.jouer("achat");
-      $("message-magasin").textContent = `${a.nom} installée dans l’atelier !`;
+      $("message-magasin").textContent = t("magasin.atelier.installee", { nom: nomAmelioration(a.id) });
       afficherMagasin();
     }, `bouton${!possede && manque <= 0 ? " primaire" : ""}`);
     action.disabled = possede || manque > 0;
@@ -732,7 +810,7 @@ function acheter(outil, index) {
   if (!r.ok) return;
   sauver();
   if (r.achat) { audio.jouer("achat"); vibrer(etat.reglages.vibration, 20); }
-  $("message-magasin").textContent = r.achat ? `${r.article.nom} acheté et équipé !` : `${r.article.nom} équipé.`;
+  $("message-magasin").textContent = t(r.achat ? "magasin.achete" : "magasin.equipe.ok", { article: nomArticle(outil, index) });
   majSolde();
   afficherMagasin();
 }
@@ -754,14 +832,14 @@ function afficherCollection() {
     c.width = 280; c.height = 210;
     c.getContext("2d").drawImage(objetSeul(id, Boolean(fiche?.rare)), 0, 0, 280, 210);
     const nom = document.createElement("strong");
-    nom.textContent = fiche ? `${fiche.rare ? "✦ " : ""}${f.nom}` : "???";
+    nom.textContent = fiche ? `${fiche.rare ? "✦ " : ""}${nomObjet(id)}` : "???";
     const info = document.createElement("span");
     info.textContent = fiche
-      ? `${MATIERES[f.matiere].nom} · meilleure note ${fiche.meilleure}/100 · ×${fiche.restaurations}`
-      : `${MATIERES[f.matiere].nom} · arrive vers la commande ${Math.max(1, f.debloque + 1)}`;
+      ? t("collection.info", { matiere: nomMatiere(f.matiere), note: fiche.meilleure, n: fiche.restaurations })
+      : t("collection.arrive", { matiere: nomMatiere(f.matiere), n: Math.max(1, f.debloque + 1) });
     const h = document.createElement("span");
     h.className = "histoire";
-    h.textContent = fiche ? `${f.histoire}${fiche.rare ? " Édition dorée restaurée !" : ""}` : "Pas encore restauré.";
+    h.textContent = fiche ? `${histoireObjet(id)}${fiche.rare ? t("collection.doree") : ""}` : t("collection.inconnu");
     d.append(c, nom, info, h);
     return d;
   }));
@@ -771,6 +849,11 @@ function afficherCollection() {
 $("ouvrir-reglages").addEventListener("click", () => {
   audio.jouer("clic");
   scene.terminerGeste();
+  $("r-langue").value = etat.reglages.langue;
+  $("r-musique").checked = etat.reglages.musique;
+  $("r-volume-musique").value = etat.reglages.volumeMusique;
+  if ($("r-pub-perso")) $("r-pub-perso").checked = etat.consentementPub === "accepte";
+  if ($("r-sans-pub")) $("r-sans-pub").textContent = etat.sansPub ? t("reglages.desactiver") : t("reglages.activer");
   $("r-son").checked = etat.reglages.son;
   $("r-volume").value = etat.reglages.volume;
   $("r-vibration").checked = etat.reglages.vibration;
@@ -778,40 +861,66 @@ $("ouvrir-reglages").addEventListener("click", () => {
   $("reglages").showModal();
 });
 $("r-son").addEventListener("change", e => { etat.reglages.son = e.target.checked; audio.regler({ actif: e.target.checked }); audio.preparer(); sauver(); });
+$("r-musique").addEventListener("change", e => {
+  etat.reglages.musique = e.target.checked;
+  musique.regler({ actif: e.target.checked });
+  if (e.target.checked) lancerMusique();
+  sauver();
+});
+$("r-volume-musique").addEventListener("input", e => { etat.reglages.volumeMusique = Number(e.target.value); musique.regler({ volume: etat.reglages.volumeMusique }); sauver(); });
+$("r-langue").addEventListener("change", e => {
+  etat.reglages.langue = e.target.value;
+  sauver();
+  appliquerLangue();
+  rafraichirTextes();
+});
+$("r-pub-perso")?.addEventListener("change", e => { repondreConsentement(etat, e.target.checked); sauver(); });
+// Après un changement de langue : l'écran en cours est redessiné dans la nouvelle langue.
+function rafraichirTextes() {
+  majTexteJouer();
+  majVersion();
+  if ($("r-sans-pub")) $("r-sans-pub").textContent = etat.sansPub ? t("reglages.desactiver") : t("reglages.activer");
+  if (vue === "jeu") afficherJeu();
+  else if (vue === "bilan") afficherBilan();
+  else if (vue === "magasin") afficherMagasin();
+  else if (vue === "collection") afficherCollection();
+  else if (vue === "rue") majTextesRue();
+  majTuto();
+}
 $("r-volume").addEventListener("input", e => { etat.reglages.volume = Number(e.target.value); audio.regler({ volume: etat.reglages.volume }); sauver(); });
 $("r-vibration").addEventListener("change", e => { etat.reglages.vibration = e.target.checked; vibrer(e.target.checked, 20); sauver(); });
 $("r-qualite").addEventListener("change", e => { etat.reglages.qualite = e.target.value; scene.regler({ qualite: qualiteEffective() }); sauver(); });
 $("fermer-reglages").addEventListener("click", () => $("reglages").close());
 
-// ---------- Tutoriel (première commande, jouable, court) ----------
-const TEXTES_TUTO = {
-  choisir: {
-    aspirer: "Choisis l’aspirateur en bas.",
-    produit: "Bien ! Prends maintenant le produit.",
-    frotter: "Prends la brosse.",
-    rincer: "Prends le nettoyeur haute pression.",
-    secher: "Dernier outil : le séchoir."
-  },
-  nettoyer: {
-    aspirer: "Glisse ton doigt sur le paillasson pour aspirer les grains foncés.",
-    produit: "Vaporise le produit sur les taches brunes : la mousse les ramollit.",
-    frotter: "Frotte les taches jusqu’à ce qu’elles disparaissent.",
-    rincer: "Rince toute la mousse blanche au jet d’eau.",
-    secher: "Sèche les zones bleues encore humides."
-  }
-};
+// ---------- Tutoriel (première commande, jouable, court) et astuces des nouveautés (0.9.0) ----------
+// Astuces : une courte bulle, une seule fois chacune, au bon moment (jamais pendant un geste : la bulle s'ouvre à la
+// fin d'un geste ou à l'ouverture d'un écran ; jamais de pub dans le tutoriel ni sur l'écran de jeu).
+// Elles servent aussi aux joueurs qui ont déjà fini le tutoriel avant la 0.9.0.
+const ASTUCES = ["incrustee", "agrandir", "missions", "pression"];
+
+function astuceCourante() {
+  if (vue !== "jeu" || etat.livree || document.querySelector("dialog[open]")) return null;
+  const vues = etat.tutoriel.astuces ?? (etat.tutoriel.astuces = []);
+  const pas = id => !vues.includes(id);
+  if (pas("incrustee") && !$("alerte").hidden) return { astuce: "incrustee", texte: t("astuce.incrustee"), cible: $("alerte-magasin"), ok: true };
+  const suivant = prochainNiveau(etat);
+  if (pas("agrandir") && suivant && etat.boutique === 1 && etat.solde >= suivant.prix) return { astuce: "agrandir", texte: t("astuce.agrandir"), cible: $("ouvrir-rue"), ok: true };
+  if (pas("missions") && etat.numero >= 2) return { astuce: "missions", texte: t("astuce.missions"), cible: $("ouvrir-missions"), ok: true };
+  if (pas("pression") && selection === "rincer" && etat.numero >= 1) return { astuce: "pression", texte: t("astuce.pression"), cible: $("surface"), ok: true, haut: true };
+  return null;
+}
 
 function etapeTuto() {
-  if (etat.tutoriel.fini) return null;
-  if (etat.numero > 0) { etat.tutoriel.fini = true; sauver(); return null; }
-  if (vue === "bilan") return bilanTutoVu ? null : { texte: "Bravo ! Fais glisser l’image pour comparer avant/après. Tes pièces servent à acheter du meilleur matériel au Magasin.", ok: true, fin: true };
+  if (etat.tutoriel.fini) return astuceCourante();
+  if (etat.numero > 0) { etat.tutoriel.fini = true; sauver(); return astuceCourante(); }
+  if (vue === "bilan") return bilanTutoVu ? null : { texte: t("tuto.bilan"), ok: true, fin: true };
   if (vue !== "jeu") return null;
-  if (!introTutoVue) return { texte: "Bienvenue dans ton atelier ! Mila t’apporte son paillasson tout sale. On le remet à neuf ensemble ?", ok: true, intro: true };
+  if (!introTutoVue) return { texte: t("tuto.intro"), ok: true, intro: true };
   const s = objetActif(etat);
   const suivante = etapeSuivante(s);
-  if (!suivante) return { texte: "C’est à neuf ! Appuie sur « Livrer » pour rendre le paillasson à Mila.", cible: $("livrer") };
-  if (selection !== suivante) return { texte: TEXTES_TUTO.choisir[suivante], cible: $("outils").querySelector(`[data-outil="${suivante}"]`), haut: true };
-  return { texte: TEXTES_TUTO.nettoyer[suivante], cible: $("surface"), haut: true };
+  if (!suivante) return { texte: t("tuto.livrer"), cible: $("livrer") };
+  if (selection !== suivante) return { texte: t(`tuto.choisir.${suivante}`), cible: $("outils").querySelector(`[data-outil="${suivante}"]`), haut: true };
+  return { texte: t(`tuto.nettoyer.${suivante}`), cible: $("surface"), haut: true };
 }
 
 let etapeTutoCourante = null;
@@ -828,6 +937,7 @@ function majTuto() {
   if (!e) { bulle.hidden = true; return; }
   $("bulle-texte").textContent = e.texte;
   $("bulle-ok").hidden = !e.ok;
+  $("bulle-passer").textContent = e.astuce ? t("tuto.passer.astuce") : t("tuto.passer");
   bulle.classList.toggle("haut", Boolean(e.haut));
   bulle.hidden = false;
   if (e.cible && e.cible !== $("surface")) e.cible.classList.add("cible-tuto");
@@ -839,9 +949,12 @@ $("bulle-ok").addEventListener("click", () => {
   const e = etapeTutoCourante;
   if (e?.intro) introTutoVue = true;
   if (e?.fin) { bilanTutoVu = true; etat.tutoriel.fini = true; sauver(); }
+  if (e?.astuce) { etat.tutoriel.astuces.push(e.astuce); sauver(); }
   majTuto();
 });
 $("bulle-passer").addEventListener("click", () => {
+  // pendant le tutoriel : passe le tutoriel ; pendant une astuce : plus aucune astuce
+  if (etapeTutoCourante?.astuce) etat.tutoriel.astuces = [...ASTUCES];
   etat.tutoriel.fini = true;
   sauver();
   majTuto();
@@ -867,18 +980,47 @@ function dessinerVitrine() {
 }
 
 const version = $("app-version").textContent.trim();
-$("version-reglages").textContent = `Version ${version.includes("__") ? "de développement" : version}.`;
-if (version.includes("__")) $("app-version").textContent = "dev";
-$("jouer").textContent = etat.numero > 0 || etat.stats.livrees > 0 ? "Reprendre l’atelier" : "Ouvrir l’atelier";
+function majVersion() {
+  $("version-reglages").textContent = t("reglages.version", { v: version.includes("__") ? t("reglages.version.dev") : version });
+  if (version.includes("__")) $("app-version").textContent = t("titre.dev");
+}
+function majTexteJouer() {
+  $("jouer").textContent = etat.numero > 0 || etat.stats.livrees > 0 ? t("titre.reprendre") : t("titre.ouvrir");
+}
+majVersion();
+majTexteJouer();
 $("jouer").addEventListener("click", () => {
-  audio.preparer();
+  audio.preparer(etat.reglages.musique);
   audio.jouer("clic");
+  lancerMusique();
   changerVue(etat.livree && etat.bilan ? "bilan" : "jeu");
-  if (chargement.origine === "v1") toast("Ta partie du prototype a été reprise !");
-  if (chargement.origine === "secours") toast("Sauvegarde illisible : copie de secours gardée.");
-  if (chargement.lectureSeule) toast("Stockage plein : ancienne partie protégée, celle-ci ne sera pas enregistrée.");
-  if (chargement.origine === "v2-commande-recreee") toast("Mise à jour : ta commande en cours a été renouvelée.");
+  if (chargement.origine === "v1") toast(t("lancement.v1"));
+  if (chargement.origine === "secours") toast(t("lancement.secours"));
+  if (chargement.lectureSeule) toast(t("lancement.lecture.seule"));
+  if (chargement.origine === "v2-commande-recreee") toast(t("lancement.recreee"));
+  demanderConsentement();
 });
+
+// ---------- Consentement publicitaire (0.9.0, bêta : mode test, rien de réel) ----------
+// Premier lancement : Accepter / Refuser. Refus = etat.refusPub posé : plus aucune pub imposée ; les pubs récompensées
+// restent proposées (bouton) et ne démarrent que si le joueur les demande, non personnalisées. Modifiable dans les réglages.
+function demanderConsentement() {
+  const d = $("consentement");
+  if (!d || !OUTILS_BETA || !doitDemanderConsentement(etat)) return;
+  scene.terminerGeste();
+  d.showModal();
+}
+function repondre(accepte) {
+  repondreConsentement(etat, accepte);
+  sauver();
+  $("consentement").close();
+  toast(accepte ? t("consent.merci.ok") : t("consent.merci.non"));
+  majTuto();
+}
+$("consent-accepter")?.addEventListener("click", () => { audio.jouer("clic"); repondre(true); });
+$("consent-refuser")?.addEventListener("click", () => { audio.jouer("clic"); repondre(false); });
+// Échap ou bouton retour : pas de réponse → la question reviendra au prochain lancement (aucune pub imposée en attendant)
+$("consentement")?.addEventListener("cancel", () => majTuto());
 
 new ResizeObserver(() => vue === "jeu" && scene.dimensionner()).observe($("surface"));
 window.addEventListener("resize", () => vue === "jeu" && scene.dimensionner());
@@ -900,16 +1042,16 @@ function basculerCompteurFps(actif, enregistrer = true) {
   compteurFps.className = "compteur-fps";
   document.body.append(compteurFps);
   let images = 0, debut = performance.now(), pire = 0, precedent = performance.now();
-  const boucle = t => {
+  const boucle = maintenant => {
     if (!compteurFps) return;
     images++;
-    pire = Math.max(pire, t - precedent);
-    precedent = t;
-    if (t - debut >= 1000) {
-      const fps = Math.round(images * 1000 / (t - debut));
-      compteurFps.textContent = `${fps} i/s · pire ${Math.round(pire)} ms · rendu ${(scene.dureeRendu ?? 0).toFixed(1)} ms · ${scene.qualite} · ×${Math.min(devicePixelRatio || 1, 2)}`;
+    pire = Math.max(pire, maintenant - precedent);
+    precedent = maintenant;
+    if (maintenant - debut >= 1000) {
+      const fps = Math.round(images * 1000 / (maintenant - debut));
+      compteurFps.textContent = t("fps.ligne", { fps, pire: Math.round(pire), rendu: (scene.dureeRendu ?? 0).toFixed(1), qualite: scene.qualite, dpr: Math.min(devicePixelRatio || 1, 2) });
       compteurFps.dataset.fps = fps;
-      images = 0; debut = t; pire = 0;
+      images = 0; debut = maintenant; pire = 0;
     }
     requestAnimationFrame(boucle);
   };
@@ -938,6 +1080,9 @@ window.__aNeuf = {
   mesure: () => { const m = mesurer(objetActif(etat)); return { pourcentage: m.pourcentage, fini: m.fini, etapes: m.etapes, suivante: etapeSuivante(objetActif(etat), m) }; },
   boite: () => objetActif(etat).silhouette.boite,
   tuto: () => etapeTutoCourante?.texte ?? null,
+  astuce: () => etapeTutoCourante?.astuce ?? null,
+  langue: () => langue(),
+  musique: () => ({ actif: musique.actif, enCours: musique.enCours, ambiance: musique.ambiance, suspendue: musique.suspendue }),
   // bêta/tests seulement : aller directement à une commande (absent du build Google Play)
   pubDerniere: () => etat.pub.derniereMs,
   allerA: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.livree = false; etat.tutoriel.fini = true;

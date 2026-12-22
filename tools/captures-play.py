@@ -1,6 +1,6 @@
 # Captures « boutique » Google Play (portrait 1080 × 1920, PNG) + image de présentation 1024 × 500 + icône 512.
 # Usage (serveur local lancé à la racine du dépôt) : python3 -I tools/captures-play.py http://localhost:PORT
-import sys, shutil
+import sys, os, shutil
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1].rstrip("/")
 OUT = "docs/assets"
@@ -31,12 +31,15 @@ def etape(page, cdp, outil, jusqua=1.0):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    ctx = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=3, is_mobile=True, has_touch=True)
+    # 0.9.0 : langue des captures = locale du navigateur (ANEUF_LOCALE=en-US pour les captures de la fiche anglaise)
+    ctx = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=3, is_mobile=True, has_touch=True,
+                        locale=os.environ.get("ANEUF_LOCALE", "fr-FR"))
     page = ctx.new_page()
     page.goto(BASE + "/index.html"); page.wait_for_timeout(1200)
     page.evaluate("document.querySelector('.version').style.visibility = 'hidden'")  # pas de « BÊTA dev » en boutique
     page.screenshot(path=f"{OUT}/play-1-titre.png")
     page.click("#jouer"); page.wait_for_timeout(400)
+    if page.is_visible("#consentement"): page.click("#consent-accepter"); page.wait_for_timeout(200)  # bêta (0.9.0)
     page.click("#bulle-passer"); page.wait_for_timeout(200)
     # commande 1 : on aspire puis on mousse la moitié de l'objet
     cdp = ctx.new_cdp_session(page)

@@ -1,6 +1,6 @@
 # Politique de confidentialité — À neuf ! (JS GAMES)
 
-Dernière mise à jour : 22 décembre 2026. Version publiée en ligne : https://scuillerjack-oss.github.io/A/privacy.html (même texte).
+Dernière mise à jour : 23 décembre 2026. Version publiée en ligne : https://scuillerjack-oss.github.io/A/privacy.html (même texte, avec la version anglaise : `docs/privacy-policy-en.md`).
 
 **En bref : À neuf ! ne collecte aucune donnée personnelle.**
 
@@ -13,7 +13,7 @@ Dernière mise à jour : 22 décembre 2026. Version publiée en ligne : https://
 - Aucun outil de mesure d’audience ni de suivi n’est intégré.
 
 ## Sauvegarde de la partie
-Ta progression (pièces, commandes, matériel, collection, réglages) est enregistrée **uniquement sur ton téléphone**
+Ta progression (pièces, commandes, matériel, collection, réglages, langue, choix concernant la publicité) est enregistrée **uniquement sur ton téléphone**
 (stockage local de l’application). Elle n’est envoyée nulle part. Désinstaller le jeu ou effacer ses données la supprime.
 
 ## Permissions Android
@@ -24,7 +24,9 @@ Le jeu n’utilise aucune permission sensible. La vibration (facultative, désac
 Le jeu ne collecte aucune donnée, y compris auprès des enfants.
 
 ## Publicités et achats intégrés
-**Aucun dans la version actuelle.**
+**Aucun dans la version actuelle.** La version de test (bêta) affiche un écran de choix (accepter ou refuser les
+publicités personnalisées) et des emplacements de démonstration : aucune vraie publicité, aucun service publicitaire,
+aucune donnée transmise. Ton choix est enregistré uniquement sur ton téléphone et modifiable dans les réglages.
 _Section à compléter par Jack le jour où il activera une publicité récompensée facultative ou l’achat « Sans pub » :
 nom du service publicitaire (par ex. Google AdMob), données que ce service peut traiter (identifiant publicitaire de
 l’appareil, données techniques), demande de consentement (RGPD) affichée au premier lancement, lien vers la politique de

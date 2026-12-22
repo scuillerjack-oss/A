@@ -1,0 +1,44 @@
+// Décorations de la rue (0.9.0) : le « puits » de pièces de fin de partie (relecture 0.7.1 / 0.8.0 : après la grande
+// enseigne et tout le matériel, les pièces s'accumulaient sans usage). Purement décoratives (aucun bonus : l'économie
+// ne s'emballe pas), elles s'installent devant l'atelier, dans la rue, et restent quand l'atelier s'agrandit.
+// Chacune se débloque à un niveau de boutique ; prix croissants (total 15 000 pièces, voir le cahier 0.9.0).
+// Rien de payant : uniquement des pièces du jeu. Identifiants enregistrés dans les sauvegardes : ne jamais les renommer.
+export const DECORATIONS = [
+  { id: "jardinieres", nom: "Jardinières fleuries", prix: 300, niveauMin: 1 },
+  { id: "banc", nom: "Banc en fer forgé", prix: 500, niveauMin: 2 },
+  { id: "velo", nom: "Vélo de livraison", prix: 700, niveauMin: 2 },
+  { id: "terrasse", nom: "Terrasse de café", prix: 900, niveauMin: 3 },
+  { id: "guirlande", nom: "Guirlande lumineuse", prix: 1200, niveauMin: 3 },
+  { id: "lampadaire", nom: "Lampadaire ancien", prix: 1500, niveauMin: 4 },
+  { id: "chat", nom: "Le chat de l’atelier", prix: 1800, niveauMin: 4 },
+  { id: "fontaine", nom: "Fontaine", prix: 2200, niveauMin: 5 },
+  { id: "statue", nom: "Statue du canard doré", prix: 2700, niveauMin: 5 },
+  { id: "plaque", nom: "Plaque « Meilleur atelier de la ville »", prix: 3200, niveauMin: 5 }
+];
+
+export const decoration = id => DECORATIONS.find(d => d.id === id) ?? null;
+export const TOTAL_DECORATIONS = DECORATIONS.reduce((s, d) => s + d.prix, 0);
+
+export function decorationsValides(liste) {
+  return Array.isArray(liste) && new Set(liste).size === liste.length && liste.every(id => decoration(id));
+}
+
+export function etatDecoration(etat, id) {
+  const d = decoration(id);
+  if (!d) return null;
+  const possede = (etat.decorations ?? []).includes(id);
+  const debloquee = (etat.boutique ?? 1) >= d.niveauMin;
+  return { possede, debloquee, abordable: !possede && debloquee && etat.solde >= d.prix, manque: Math.max(0, d.prix - etat.solde) };
+}
+
+export function acheterDecoration(etat, id) {
+  const d = decoration(id);
+  if (!d) return { ok: false, raison: "inconnu" };
+  const e = etatDecoration(etat, id);
+  if (e.possede) return { ok: false, raison: "deja" };
+  if (!e.debloquee) return { ok: false, raison: "niveau" };
+  if (etat.solde < d.prix) return { ok: false, raison: "solde" };
+  etat.solde -= d.prix;
+  etat.decorations = [...(etat.decorations ?? []), id];
+  return { ok: true, decoration: d, complete: etat.decorations.length === DECORATIONS.length };
+}

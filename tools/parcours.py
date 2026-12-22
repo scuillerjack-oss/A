@@ -1,12 +1,29 @@
 # Parcours réel dans un Chrome mobile simulé (Playwright) : tutoriel, nettoyage à 100 % au doigt
 # (vrais événements tactiles via CDP), livraison, achat, rechargement de la sauvegarde.
-# Usage : python3 -I tools/parcours.py URL dossier_captures
-import sys, json
+# 0.9.0 : joué en FRANÇAIS (téléphone fr-FR, consentement pub accepté) puis en ANGLAIS (téléphone en-US, consentement
+# refusé : aucune pub imposée, récompensée seulement sur demande) ; captures anglaises dans /tmp (3 copiées dans docs/assets).
+# Usage : python3 -I tools/parcours.py URL dossier_captures [fr|en|tout]
+import sys, json, os, shutil
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765/index.html"
 OUT = sys.argv[2] if len(sys.argv) > 2 else "docs/assets"
+LANGUES = {"fr": ["fr"], "en": ["en"]}.get(sys.argv[3] if len(sys.argv) > 3 else "tout", ["fr", "en"])
+OUT_EN = "/tmp/parcours-en"
+os.makedirs(OUT_EN, exist_ok=True)
 erreurs = []
+# textes attendus du tutoriel selon la langue
+TEXTES = {"fr": {"bienvenue": "Bienvenue", "aspir": "aspir", "livrer": "Livrer", "magasin": "Magasin"},
+          "en": {"bienvenue": "Welcome", "aspir": "vacuum", "livrer": "Deliver", "magasin": "Shop"}}
+
+def fermer_astuce(page):
+    # astuces des nouveautés (0.9.0) : une bulle « OK » à la fois, jamais pendant un geste
+    vues = []
+    for _ in range(4):
+        a = page.evaluate("__aNeuf.astuce()")
+        if not a or not page.is_visible("#bulle-ok"): break
+        vues.append(a); page.click("#bulle-ok"); page.wait_for_timeout(150)
+    return vues
 
 def ok(cond, msg):
     print(("OK   " if cond else "ÉCHEC ") + msg)
@@ -51,6 +68,7 @@ def nettoyer_objet(page, doigt, capture_mousse=None):
         etape = m["suivante"]
         page.click(f'.outil[data-outil="{etape}"]')
         page.wait_for_timeout(120)
+        ASTUCES_VUES.extend(fermer_astuce(page))
         for _ in range(6):
             balayer(page, doigt, 14)
             page.wait_for_timeout(150)
@@ -59,27 +77,47 @@ def nettoyer_objet(page, doigt, capture_mousse=None):
             page.wait_for_timeout(300); page.screenshot(path=capture_mousse); capture_mousse = None
     return page.evaluate("__aNeuf.mesure()")["fini"]
 
-def parcours(p, largeur, hauteur, nom):
-    print(f"\n=== {nom} {largeur}×{hauteur} ===")
+ASTUCES_VUES = []
+
+def parcours(p, largeur, hauteur, nom, langue="fr"):
+    print(f"\n=== {nom} {largeur}×{hauteur} — {langue} ===")
+    T = TEXTES[langue]
+    OUT = globals()["OUT"] if langue == "fr" else OUT_EN
+    ASTUCES_VUES.clear()
     b = p.chromium.launch()
-    ctx = b.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2.625, is_mobile=True, has_touch=True)
+    ctx = b.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2.625, is_mobile=True, has_touch=True,
+                        locale="fr-FR" if langue == "fr" else "en-US")
     page = ctx.new_page()
     page.on("pageerror", lambda e: erreurs.append(f"{nom}: erreur JS {e}"))
     page.goto(URL); page.wait_for_timeout(1200)
+    ok(page.evaluate("__aNeuf.langue()") == langue, f"langue choisie selon le téléphone : {langue}")
     page.screenshot(path=f"{OUT}/{nom}-01-titre.png")
     page.click("#jouer"); page.wait_for_timeout(600)
     ok(page.evaluate("__aNeuf.vue()") == "jeu", "l'atelier s'ouvre")
-    ok("Bienvenue" in (page.evaluate("__aNeuf.tuto()") or ""), "le tutoriel démarre")
+    # consentement pub (bêta, mode test) au premier lancement
+    ok(page.is_visible("#consentement"), "écran de consentement au premier lancement")
+    if langue == "fr":
+        page.screenshot(path=f"{OUT}/{nom}-00-consentement.png")
+    page.click("#consent-accepter" if langue == "fr" else "#consent-refuser"); page.wait_for_timeout(300)
+    e = page.evaluate("__aNeuf.etat()")
+    ok(e["refusPub"] == (langue == "en") and e["consentementPub"] == ("accepte" if langue == "fr" else "refuse"), f"consentement enregistré ({e['consentementPub']})")
+    ok(page.evaluate("__aNeuf.musique()")["enCours"], "musique d'ambiance lancée (cabane)")
+    page.evaluate("() => { Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }")
+    m = page.evaluate("__aNeuf.musique()")
+    ok(m["suspendue"] and not m["enCours"], "musique coupée en arrière-plan")
+    page.evaluate("() => { Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }")
+    ok(page.evaluate("__aNeuf.musique()")["enCours"], "musique reprise au retour")
+    ok(T["bienvenue"] in (page.evaluate("__aNeuf.tuto()") or ""), "le tutoriel démarre")
     page.screenshot(path=f"{OUT}/{nom}-02-tutoriel.png")
     page.click("#bulle-ok"); page.wait_for_timeout(200)
-    ok("aspir" in (page.evaluate("__aNeuf.tuto()") or ""), "le tutoriel guide vers l'aspiration")
+    ok(T["aspir"] in (page.evaluate("__aNeuf.tuto()") or "").lower(), "le tutoriel guide vers l'aspiration")
     doigt = Doigt(page)
     fini = nettoyer_objet(page, doigt, f"{OUT}/{nom}-03-mousse.png")
     page.wait_for_timeout(700)
     page.screenshot(path=f"{OUT}/{nom}-04-propre-100.png")
     m = page.evaluate("__aNeuf.mesure()")
     ok(fini and m["pourcentage"] == 100, f"paillasson nettoyé au doigt jusqu'à 100 % ({m['pourcentage']} %)")
-    ok("Livrer" in (page.evaluate("__aNeuf.tuto()") or ""), "le tutoriel montre Livrer")
+    ok(T["livrer"] in (page.evaluate("__aNeuf.tuto()") or ""), "le tutoriel montre Livrer")
     page.click("#livrer"); page.wait_for_timeout(1800)
     ok(page.evaluate("__aNeuf.vue()") == "bilan", "bilan affiché")
     e = page.evaluate("__aNeuf.etat()")
@@ -91,6 +129,7 @@ def parcours(p, largeur, hauteur, nom):
     ok(page.evaluate("__aNeuf.etat().numero") == 1, "commande suivante")
     ok(page.evaluate("__aNeuf.tuto()") is None, "tutoriel terminé")
     ok(nettoyer_objet(page, doigt), "coussin nettoyé à 100 %")
+    ok("pression" in ASTUCES_VUES, f"astuce haute pression affichée une fois ({ASTUCES_VUES})")
     page.wait_for_timeout(500)
     page.click("#livrer"); page.wait_for_timeout(1500)
     solde = page.evaluate("__aNeuf.etat().solde")
@@ -111,6 +150,8 @@ def parcours(p, largeur, hauteur, nom):
     ok(e2["solde"] == e["solde"] and e2["equipes"]["aspirer"] == 1 and e2["numero"] == 1 and e2["livree"], "sauvegarde rechargée à l'identique")
     ok(page.evaluate("__aNeuf.vue()") == "bilan", "reprise sur le bilan en attente")
     page.click("#suivante"); page.wait_for_timeout(500)
+    vues = fermer_astuce(page)
+    ok("missions" in vues, f"astuce missions (📋) à la 3e commande ({vues})")
     page.click("#ouvrir-collection"); page.wait_for_timeout(400)
     page.screenshot(path=f"{OUT}/{nom}-08-collection.png", full_page=True)
     page.click("#fermer-collection"); page.wait_for_timeout(400)
@@ -125,6 +166,8 @@ def parcours(p, largeur, hauteur, nom):
     ok(page.is_disabled('button[data-atelier="lampe"]'), "amélioration : pas de double achat")
     page.screenshot(path=f"{OUT}/{nom}-10-magasin-atelier.png", full_page=True)
     page.click("#fermer-magasin"); page.wait_for_timeout(500)
+    vues = fermer_astuce(page)
+    ok("agrandir" in vues, f"astuce agrandir (🏠) quand on a de quoi ({vues})")
     page.screenshot(path=f"{OUT}/{nom}-11-atelier-decore.png")
     # 0.7.0 : la rue et l'agrandissement de l'atelier
     page.evaluate("__aNeuf.etat().solde = 400")
@@ -132,7 +175,16 @@ def parcours(p, largeur, hauteur, nom):
     page.click("#agrandir"); page.wait_for_timeout(1200)
     e = page.evaluate("__aNeuf.etat()")
     ok(e["boutique"] == 2 and e["solde"] == 400 - 250, f"atelier agrandi en maisonnette (reste {e['solde']})")
-    page.screenshot(path=f"{OUT}/{nom}-12-rue.png")
+    ok(page.evaluate("__aNeuf.musique()")["ambiance"] == "boutique", "l'ambiance musicale change avec l'atelier")
+    # 0.9.0 : décorations de la rue (puits de pièces)
+    page.evaluate("__aNeuf.etat().solde = 1100"); page.click("#fermer-rue"); page.wait_for_timeout(200)
+    page.click("#ouvrir-rue"); page.wait_for_timeout(1300)
+    page.click('button[data-decoration="jardinieres"]'); page.wait_for_timeout(300)
+    page.click('button[data-decoration="velo"]'); page.wait_for_timeout(300)
+    e = page.evaluate("__aNeuf.etat()")
+    ok(e["decorations"] == ["jardinieres", "velo"] and e["solde"] == 1100 - 300 - 700, f"décorations achetées ({e['decorations']}, reste {e['solde']})")
+    ok(page.is_disabled('button[data-decoration="fontaine"]'), "décoration de la grande enseigne verrouillée")
+    page.screenshot(path=f"{OUT}/{nom}-12-rue.png", full_page=True)
     page.click("#fermer-rue"); page.wait_for_timeout(300)
     # missions du jour
     page.click("#ouvrir-missions"); page.wait_for_timeout(300)
@@ -142,11 +194,29 @@ def parcours(p, largeur, hauteur, nom):
     page.evaluate("() => { const e = __aNeuf.etat(); e.stats.livrees = 4; e.pub.derniereMs = 0; e.objets.forEach(s => s.cellules.forEach(c => { c.poussiere = 0; c.tache = 0; c.mousse = 0; c.eau = 0; })); e.objets.forEach(s => { s.essuye = true; s.seche = true; }); }")
     page.click("#livrer"); page.wait_for_timeout(600)
     if page.is_visible("#confirmation"): page.click("#confirmer"); page.wait_for_timeout(600)
-    ok(page.is_visible("#pub-test") and page.evaluate("__aNeuf.pubDerniere()") > 0, "pub de test affichée au bilan de la 5e commande, et comptée")
-    page.wait_for_timeout(5300); page.click("#pub-test-fermer"); page.wait_for_timeout(200)
-    ok(not page.is_visible("#pub-test"), "pub de test fermée après le délai")
+    if langue == "fr":
+        ok(page.is_visible("#pub-test") and page.evaluate("__aNeuf.pubDerniere()") > 0, "pub de test affichée au bilan de la 5e commande, et comptée")
+        page.wait_for_timeout(5300); page.click("#pub-test-fermer"); page.wait_for_timeout(200)
+        ok(not page.is_visible("#pub-test"), "pub de test fermée après le délai")
+    else:
+        ok(not page.is_visible("#pub-test") and page.evaluate("__aNeuf.pubDerniere()") == 0, "consentement refusé : AUCUNE pub imposée au bilan de la 5e commande")
+        ok(page.is_visible("#doubler"), "pub récompensée ×2 toujours proposée (seulement si le joueur la demande)")
+        page.click("#doubler"); page.wait_for_timeout(300)
+        ok(page.is_visible("#pub-test") and "non-personalised" in page.inner_text("#pub-test-texte"), "pub demandée : non personnalisée")
+        page.wait_for_timeout(3300); page.click("#pub-test-fermer"); page.wait_for_timeout(200)
+        page.screenshot(path=f"{OUT}/{nom}-13-bilan.png")
     page.click("#suivante"); page.wait_for_timeout(1800)
     ok(not page.is_visible("#pub-test"), "aucune pub pendant la commande suivante")
+    # changement de langue dans les réglages
+    autre = "en" if langue == "fr" else "fr"
+    page.click("#ouvrir-reglages"); page.wait_for_timeout(200)
+    page.select_option("#r-langue", autre); page.wait_for_timeout(300)
+    ok(page.evaluate("__aNeuf.langue()") == autre and page.inner_text("#titre-reglages") == ("Settings" if autre == "en" else "Réglages"), f"langue changée dans les réglages ({autre})")
+    if langue == "fr": page.screenshot(path=f"{OUT}/{nom}-14-reglages.png")
+    page.click("#fermer-reglages"); page.wait_for_timeout(200)
+    ok(page.inner_text("#ouvrir-magasin") == TEXTES[autre]["magasin"], "écran redessiné dans la nouvelle langue")
+    page.reload(); page.wait_for_timeout(900)
+    ok(page.evaluate("__aNeuf.langue()") == autre, "choix de langue gardé après rechargement")
     # Compteur de performance caché (0.3.0) : ?fps=1
     page.goto(URL + "?fps=1"); page.wait_for_timeout(2300)
     fps = page.get_attribute("#compteur-fps", "data-fps")
@@ -154,18 +224,23 @@ def parcours(p, largeur, hauteur, nom):
     b.close()
 
 with sync_playwright() as p:
-    parcours(p, 412, 915, "portrait")
-    parcours(p, 915, 412, "paysage")
+    for langue in LANGUES:
+        parcours(p, 412, 915, "portrait", langue)
+        parcours(p, 915, 412, "paysage", langue)
 
 # Captures allégées (JPEG) pour ne pas alourdir le dépôt.
 try:
     from PIL import Image
     import glob, os
     # seulement les captures du parcours (les visuels boutique play-*.png, icône, présentation restent en PNG)
-    for f in glob.glob(f"{OUT}/portrait-*.png") + glob.glob(f"{OUT}/paysage-*.png"):
-        im = Image.open(f).convert("RGB")
-        if im.width > 1000: im = im.resize((im.width * 2 // 5, im.height * 2 // 5), Image.LANCZOS)
-        im.save(f[:-4] + ".jpg", quality=84); os.remove(f)
+    for dossier in (OUT, OUT_EN):
+        for f in glob.glob(f"{dossier}/portrait-*.png") + glob.glob(f"{dossier}/paysage-*.png"):
+            im = Image.open(f).convert("RGB")
+            if im.width > 1000: im = im.resize((im.width * 2 // 5, im.height * 2 // 5), Image.LANCZOS)
+            im.save(f[:-4] + ".jpg", quality=84); os.remove(f)
+    # 3 captures anglaises gardées dans le dépôt
+    for n in ["portrait-02-tutoriel", "portrait-06-magasin", "paysage-12-rue"]:
+        if os.path.exists(f"{OUT_EN}/{n}.jpg"): shutil.copy(f"{OUT_EN}/{n}.jpg", f"{OUT}/en-{n}.jpg")
 except ImportError:
     pass
 

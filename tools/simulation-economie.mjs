@@ -5,9 +5,13 @@
 import { nouvellePartie, livrer, commandeSuivante, acheterOuEquiper, materielManquant, reporterCommande } from "../src/domain/partie.js";
 import { agrandir, prochainNiveau } from "../src/domain/boutique.js";
 import { MATERIEL, OUTILS } from "../src/domain/outils.js";
+import { DECORATIONS, acheterDecoration } from "../src/domain/decorations.js";
+import { AMELIORATIONS } from "../src/domain/atelier.js";
+import { acheterAmelioration } from "../src/domain/partie.js";
 import { nettoyer } from "../tests/helpers/robot.js";
 
-export function simuler({ commandes = 80, strategie = "strict", agrandirDesQuePossible = true } = {}) {
+// decorer (0.9.0) : une fois la grande enseigne atteinte, achète améliorations d'atelier puis décorations de la rue.
+export function simuler({ commandes = 80, strategie = "strict", agrandirDesQuePossible = true, decorer = false } = {}) {
   const etat = nouvellePartie();
   const journal = [];
   for (let n = 0; n < commandes; n++) {
@@ -26,6 +30,10 @@ export function simuler({ commandes = 80, strategie = "strict", agrandirDesQuePo
     }
     const suivant = prochainNiveau(etat);
     if (agrandirDesQuePossible && suivant && etat.solde >= suivant.prix) { agrandir(etat); journal.push({ commande: n + 1, boutique: suivant.nom }); }
+    if (decorer && etat.boutique === 5) {
+      for (const a of AMELIORATIONS) if (!etat.atelier.includes(a.id) && etat.solde >= a.prix) { acheterAmelioration(etat, a.id); journal.push({ commande: n + 1, achat: a.nom }); }
+      for (const d of DECORATIONS) if (acheterDecoration(etat, d.id).ok) journal.push({ commande: n + 1, decoration: d.nom, solde: etat.solde });
+    }
     journal.push({ commande: n + 1, pieces: ev.pieces, accepte: ev.accepte, solde: etat.solde });
     commandeSuivante(etat);
   }
@@ -38,4 +46,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`\n== ${strategie} == (boutique finale ${etat.boutique}, solde ${etat.solde})`);
     for (const l of journal) if (l.achat || l.tenace || l.bloque || l.boutique || l.accepte === false) console.log(JSON.stringify(l));
   }
+  // 0.9.0 : fin de partie avec les décorations de la rue (puits de pièces)
+  const { journal, etat } = simuler({ strategie: "tout", commandes: 160, decorer: true });
+  console.log(`\n== tout + décorations (160 commandes) == (solde final ${etat.solde}, décorations ${etat.decorations.length}/${DECORATIONS.length})`);
+  for (const l of journal) if (l.decoration || l.boutique) console.log(JSON.stringify(l));
 }

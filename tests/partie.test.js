@@ -129,7 +129,6 @@ test("découverte : un joueur déjà loin rencontre chaque nouvel objet jamais r
   for (const o of Object.keys(etat.equipes)) { etat.possedes[o] = [0, 1, 2]; etat.equipes[o] = 2; }
   for (const id of anciens) etat.collection[id] = { restaurations: 2, meilleure: 95 };
   etat.objets = creerObjets(60, etat.collection);
-  for (const o of OUTILS) { etat.possedes[o] = [0, 1, 2]; etat.equipes[o] = 2; } // crasse incrustée possible à ce stade
   const decouverts = [];
   for (let k = 0; k < 16; k++) {
     const c = commande(etat.numero, etat.collection);

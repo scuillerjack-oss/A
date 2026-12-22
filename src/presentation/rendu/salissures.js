@@ -24,6 +24,7 @@ const TEXTILES = ["tissu", "peluche", "laine", "fibre"];
 const texturesSalete = new Map();
 // Texture de la saleté (0.5.1 : plus organique, moins « voile gris flou ») : plaques, grain fin, mouchetures sombres
 // et traînées. Elle colore la carte des taches (qui garde la forme et l'intensité exactes de la saleté).
+export const graineDuType = type => [...type].reduce((s, c) => (Math.imul(s, 31) + c.charCodeAt(0)) >>> 0, 7) % 100003;
 function textureSalete(type) {
   if (texturesSalete.has(type)) return texturesSalete.get(type);
   const { tache, sombre } = COULEURS_SALETE[type];
@@ -31,8 +32,10 @@ function textureSalete(type) {
   const c = toile(w, h);
   const g = c.getContext("2d");
   const img = g.createImageData(w, h);
-  const n1 = bruit2D(type.length * 31 + 5), n2 = bruit2D(type.length * 17 + 9), n3 = bruit2D(type.length * 7 + 3);
-  const rand = hasard(type.length * 101 + 7);
+  // 0.9.0 (relecture 0.8.0) : grain tiré du NOM du type (avant : sa longueur, donc « boue » et « suie » avaient le même grain)
+  const h0 = graineDuType(type);
+  const n1 = bruit2D(h0 * 31 + 5), n2 = bruit2D(h0 * 17 + 9), n3 = bruit2D(h0 * 7 + 3);
+  const rand = hasard(h0 * 101 + 7);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const v = n1(x / 18, y / 18) * .5 + n2(x / 6, y / 6) * .3 + n3(x / 2.2, y / 2.2) * .2 + (rand() - .5) * .18;
     const k = Math.min(1, Math.max(0, (v - .28) * 1.8));

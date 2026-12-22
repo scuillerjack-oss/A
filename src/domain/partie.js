@@ -9,7 +9,8 @@ import { creerSurface, mesurer, rendreTenace } from "./surface.js";
 import { OBJETS } from "./objets.js";
 import { amelioration, bonusAtelier } from "./atelier.js";
 
-export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite: "auto" };
+// 0.9.0 : langue ("auto" = celle du téléphone), musique d'ambiance séparée des bruitages (son/volume).
+export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite: "auto", langue: "auto", musique: true, volumeMusique: .5 };
 
 // options : { boutique, tenace } (voir optionsCommande)
 export function creerObjets(numero, collection = null, options = {}) {
@@ -30,7 +31,7 @@ export function nouvellePartie() {
     objets: creerObjets(0),
     collection: {},
     atelier: [],
-    tutoriel: { fini: false },
+    tutoriel: { fini: false, astuces: [] }, // astuces : bulles des nouveautés déjà vues (0.9.0)
     reglages: { ...REGLAGES_DEFAUT },
     stats: { livrees: 0, acceptees: 0, pieces: 0, reportees: 0 },
     bilan: null,
@@ -42,7 +43,10 @@ export function nouvellePartie() {
     journal: null,        // commande du jour et missions (journalier.js)
     pub: { derniereMs: 0 },
     sansPub: false,       // achat « Sans pub » (mode test en 0.7.0)
-    refusPub: false       // consentement publicitaire refusé
+    refusPub: false,      // consentement publicitaire refusé
+    // 0.9.0
+    consentementPub: null, // null = jamais demandé ; "accepte" ou "refuse" (écran de consentement, bêta)
+    decorations: []        // décorations de la rue achetées (decorations.js)
   };
 }
 
