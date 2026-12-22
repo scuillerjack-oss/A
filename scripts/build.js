@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist');
 // Seuls les fichiers du jeu sont publiés (pas les tests, docs, scripts, outils).
-export const PUBLISHED = ['index.html', 'offline.html', 'sw.js', 'manifest.webmanifest', 'styles.css', 'icons', 'src'];
+export const PUBLISHED = ['index.html', 'offline.html', 'privacy.html', 'sw.js', 'manifest.webmanifest', 'styles.css', 'icons', 'src'];
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const commit = (process.argv[2] || process.env.GITHUB_SHA || 'local').slice(0, 7);
@@ -21,6 +21,13 @@ for (const file of ['index.html', 'sw.js']) {
   const before = readFileSync(path, 'utf8');
   if (!before.includes('__VERSION__')) throw new Error(`${file} ne contient pas __VERSION__`);
   writeFileSync(path, before.replaceAll('__VERSION__', version));
+}
+// Build Google Play (ANEUF_PLAY_BUILD, workflow android-aab.yml) : pas de mention « BÊTA » sur l'écran titre.
+if (process.env.ANEUF_PLAY_BUILD) {
+  const indexPath = join(out, 'index.html');
+  const html = readFileSync(indexPath, 'utf8');
+  if (!html.includes('VERSION BÊTA ')) throw new Error('index.html ne contient pas la mention VERSION BÊTA');
+  writeFileSync(indexPath, html.replace('VERSION BÊTA ', 'VERSION '));
 }
 writeFileSync(join(out, '.nojekyll'), '');
 writeFileSync(join(out, 'version.txt'), `${version}\n`);

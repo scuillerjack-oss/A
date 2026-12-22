@@ -1,0 +1,68 @@
+# Captures « boutique » Google Play (portrait 1080 × 1920, PNG) + image de présentation 1024 × 500 + icône 512.
+# Usage (serveur local lancé à la racine du dépôt) : python3 -I tools/captures-play.py http://localhost:PORT
+import sys, shutil
+from playwright.sync_api import sync_playwright
+BASE = sys.argv[1].rstrip("/")
+OUT = "docs/assets"
+
+def glisser(page, cdp, pts):
+    ev = lambda t, p: cdp.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": [{"x": x, "y": y, "id": 1} for x, y in p]})
+    ev("touchStart", [pts[0]])
+    for p in pts[1:]: ev("touchMove", [p])
+    ev("touchEnd", [])
+
+def balayer(page, cdp, jusqua=1.0):
+    b = page.evaluate("__aNeuf.boite()")
+    r = page.eval_on_selector("#surface", "e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }")
+    conv = lambda x, y: (r[0] + x * r[2] / 400, r[1] + y * r[3] / 300)
+    y = b["y0"] + 4; sens = 0
+    while y <= b["y1"] - 2:
+        xa, xb = (b["x0"], b["x0"] + (b["x1"] - b["x0"]) * jusqua)
+        xs = [xa, xb] if sens == 0 else [xb, xa]
+        glisser(page, cdp, [conv(xs[0] + (xs[1] - xs[0]) * k / 12, y) for k in range(13)])
+        y += 14; sens ^= 1
+
+def etape(page, cdp, outil, jusqua=1.0):
+    page.click(f'.outil[data-outil="{outil}"]'); page.wait_for_timeout(100)
+    for _ in range(5):
+        balayer(page, cdp, jusqua); page.wait_for_timeout(120)
+        if jusqua < 1 or page.evaluate("__aNeuf.mesure()")["etapes"][outil]: break
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    ctx = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=3, is_mobile=True, has_touch=True)
+    page = ctx.new_page()
+    page.goto(BASE + "/index.html"); page.wait_for_timeout(1200)
+    page.evaluate("document.querySelector('.version').style.visibility = 'hidden'")  # pas de « BÊTA dev » en boutique
+    page.screenshot(path=f"{OUT}/play-1-titre.png")
+    page.click("#jouer"); page.wait_for_timeout(400)
+    page.click("#bulle-passer"); page.wait_for_timeout(200)
+    # commande 1 : on aspire puis on mousse la moitié de l'objet
+    cdp = ctx.new_cdp_session(page)
+    etape(page, cdp, "aspirer")
+    etape(page, cdp, "produit", .55)
+    page.wait_for_timeout(300)
+    page.screenshot(path=f"{OUT}/play-2-nettoyage.png")
+    etape(page, cdp, "produit"); etape(page, cdp, "frotter"); etape(page, cdp, "rincer"); etape(page, cdp, "secher")
+    page.wait_for_timeout(500)
+    page.screenshot(path=f"{OUT}/play-3-a-neuf.png")
+    page.click("#livrer"); page.wait_for_timeout(1800)
+    page.screenshot(path=f"{OUT}/play-4-avant-apres.png")
+    # magasin et collection avec une partie avancée (pièces et collection de démonstration)
+    page.evaluate("""() => { const e = __aNeuf.etat(); e.solde = 640;
+      for (const id of ['paillasson','coussin','tapis','doudou','peluche','canard','theiere','botte','coffret','carafe','basket','valise','sac'])
+        e.collection[id] = { restaurations: 2, meilleure: 97 };
+      e.collection.canard.rare = true; e.possedes.aspirer = [0,1]; e.equipes.aspirer = 1; }""")
+    page.click("#bilan-magasin"); page.wait_for_timeout(400)
+    page.screenshot(path=f"{OUT}/play-5-magasin.png")
+    page.click("#fermer-magasin"); page.wait_for_timeout(300)
+    page.click("#suivante"); page.wait_for_timeout(400)
+    page.click("#ouvrir-collection"); page.wait_for_timeout(500)
+    page.screenshot(path=f"{OUT}/play-6-collection.png")
+    # image de présentation et icône
+    pg2 = b.new_page(viewport={"width": 1024, "height": 500})
+    pg2.goto(BASE + "/tools/presentation.html"); pg2.wait_for_function("document.title === 'pret'")
+    pg2.locator("#c").screenshot(path=f"{OUT}/presentation-1024x500.png")
+    b.close()
+shutil.copy("icons/icon-512.png", f"{OUT}/icone-512.png")
+print("captures boutique prêtes")

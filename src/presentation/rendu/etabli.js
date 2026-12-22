@@ -149,8 +149,15 @@ function dorer(g, id) {
   const chemin = cheminObjet(id);
   g.save();
   g.clip(chemin, "evenodd");
+  // 1) on retire les couleurs d'origine (basket rayée…), 2) teinte or, 3) on éclaircit les objets sombres (vase…)
+  g.globalCompositeOperation = "saturation";
+  g.fillStyle = "#808080";
+  g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = "color";
-  g.fillStyle = "rgba(212,165,44,.82)";
+  g.fillStyle = "rgb(212,165,44)";
+  g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = "screen";
+  g.fillStyle = "rgba(150,110,30,.35)";
   g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = "overlay";
   g.fillStyle = lineaire(g, 60, 40, 340, 260, ["rgba(255,240,170,.55)", "rgba(160,110,20,.25)", "rgba(255,230,150,.5)"]);

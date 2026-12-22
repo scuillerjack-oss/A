@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>présentation</title>
+<style>body{margin:0;background:#000}canvas{display:block}</style>
+<body><canvas id="c" width="1024" height="500"></canvas><script type="module">
+// Image de présentation Google Play (1024 × 500, sans transparence). Lancée par tools/captures-play.py.
+import { etabli, objetSeul } from "../src/presentation/rendu/etabli.js";
+import { creerSurface } from "../src/domain/surface.js";
+import { CoucheSalete } from "../src/presentation/rendu/salissures.js";
+import { cheminObjet } from "../src/presentation/rendu/objets.js";
+const g = document.getElementById("c").getContext("2d");
+g.drawImage(etabli(["lampe"]), 0, 0, 1024, 500 * 1.0);
+g.drawImage(etabli(["lampe"]), 0, 0, 800, 600, 0, 0, 1024, 768);
+const v = g.createLinearGradient(0, 0, 1024, 0);
+v.addColorStop(0, "rgba(30,18,10,.85)"); v.addColorStop(.5, "rgba(30,18,10,.35)"); v.addColorStop(1, "rgba(30,18,10,.05)");
+g.fillStyle = v; g.fillRect(0, 0, 1024, 500);
+// objets : à gauche du canard, salis ; le canard moitié sale moitié propre
+function objet(id, x, y, l, sale, moitie = false) {
+  const c = document.createElement("canvas"); c.width = 800; c.height = 600;
+  const k = c.getContext("2d"); k.drawImage(objetSeul(id), 0, 0);
+  if (sale) {
+    k.save(); k.scale(2, 2);
+    const s = creerSurface(id, 77, false);
+    if (moitie) s.cellules.forEach(cel => { if (cel.x > 205) { cel.tache = 0; cel.poussiere = 0; } else { cel.tache = Math.max(cel.tache, .3); cel.poussiere = cel.grain * .5; } });
+    new CoucheSalete(s, cheminObjet(id)).dessiner(k); k.restore();
+  }
+  g.drawImage(c, x, y, l, l * .75);
+}
+objet("theiere", 520, 250, 300, false);
+objet("peluche", 760, 210, 290, false);
+objet("canard", 560, 40, 420, true, true);
+g.save();
+g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 18; g.shadowOffsetY = 6;
+g.fillStyle = "#fff6e4"; g.font = "700 112px Georgia, serif"; g.textBaseline = "alphabetic";
+g.fillText("À neuf", 56, 230);
+g.fillStyle = "#d9a93f"; g.fillText("!", 56 + g.measureText("À neuf ").width, 230);
+g.restore();
+g.fillStyle = "#e8cfa5"; g.font = "italic 34px Georgia, serif"; g.fillText("L’atelier de restauration", 62, 288);
+g.fillStyle = "#fff6e4"; g.font = "600 26px system-ui, sans-serif";
+g.fillText("Nettoie. Restaure. Rends-les à neuf.", 62, 350);
+g.fillStyle = "#e8cfa5"; g.font = "600 18px system-ui, sans-serif"; g.fillText("JS GAMES", 64, 452);
+document.title = "pret";
+</script>
