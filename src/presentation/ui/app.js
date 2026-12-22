@@ -594,6 +594,7 @@ $("jouer").addEventListener("click", () => {
   changerVue(etat.livree && etat.bilan ? "bilan" : "jeu");
   if (chargement.origine === "v1") toast("Ta partie du prototype a été reprise !");
   if (chargement.origine === "secours") toast("Sauvegarde illisible : copie de secours gardée.");
+  if (chargement.origine === "v2-commande-recreee") toast("Mise à jour : ta commande en cours a été renouvelée.");
 });
 
 new ResizeObserver(() => vue === "jeu" && scene.dimensionner()).observe($("surface"));

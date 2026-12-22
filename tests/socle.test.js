@@ -37,3 +37,10 @@ test("aucune clé secrète dans le dépôt (seule la clé de débogage publique)
 test("l'APK de bêta pointe sur le site GitHub Pages du dépôt « a »", () => {
   assert.ok(lire("scripts/apk-beta-config.js").includes("https://scuillerjack-oss.github.io/a/"));
 });
+
+test("service worker : réseau d'abord avec un délai maximum (~3 s) avant le cache", () => {
+  const sw = lire("sw.js");
+  const m = sw.match(/DELAI_RESEAU_MS = (\d+)/);
+  assert.ok(m && Number(m[1]) <= 3000 && Number(m[1]) >= 1000);
+  assert.ok(sw.includes("Promise.race"));
+});

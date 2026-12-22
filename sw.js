@@ -34,11 +34,20 @@ self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
   .then(() => self.clients.claim())));
-// Réseau d'abord, cache en secours ; seules les réponses valides de même origine remplacent la copie.
+// Réseau d'abord, mais au plus ~3 s : au-delà (réseau de chantier, 3G faible), la copie en cache est servie
+// tout de suite (si elle existe) et le réseau met quand même le cache à jour en arrière-plan.
+// Seules les réponses valides de même origine remplacent la copie.
+const DELAI_RESEAU_MS = 3000;
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => {
+  const reseau = fetch(e.request).then(r => {
     if (r.ok && r.type === 'basic') { const copie = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copie)).catch(() => {}); }
     return r;
-  }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
+  });
+  const secours = () => caches.match(e.request).then(r => r || caches.match('./index.html'));
+  const delai = new Promise(ok => setTimeout(ok, DELAI_RESEAU_MS))
+    .then(() => caches.match(e.request))
+    .then(r => r || reseau); // rien en cache : on continue d'attendre le réseau
+  e.waitUntil(reseau.catch(() => {}));
+  e.respondWith(Promise.race([reseau, delai]).catch(secours));
 });
