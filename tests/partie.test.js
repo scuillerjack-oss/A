@@ -113,3 +113,29 @@ test("économie : après l'Expert, les améliorations d'atelier donnent un but a
   assert.ok(toutAtelier - toutExpert >= 15, `atelier complet ${toutAtelier - toutExpert} commandes après l'Expert`);
   console.log(`# Expert complet : commande ${toutExpert} ; atelier complet : commande ${toutAtelier}`);
 });
+
+test("découverte : un joueur déjà loin rencontre chaque nouvel objet jamais restauré, un par commande", async () => {
+  const { creerObjets } = await import("../src/domain/partie.js");
+  const anciens = ["paillasson", "coussin", "tapis", "doudou", "peluche", "canard", "theiere", "botte", "coffret", "carafe"];
+  const etat = nouvellePartie();
+  etat.numero = 60;
+  etat.tutoriel.fini = true;
+  for (const id of anciens) etat.collection[id] = { restaurations: 2, meilleure: 95 };
+  etat.objets = creerObjets(60, etat.collection);
+  const decouverts = [];
+  for (let k = 0; k < 8; k++) {
+    const c = commande(etat.numero, etat.collection);
+    assert.deepEqual(c, commande(etat.numero, etat.collection), "reproductible");
+    assert.deepEqual(etat.objets.map(s => s.id), c.objets);
+    if (c.decouverte) decouverts.push(c.decouverte);
+    toutNettoyer(etat);
+    livrer(etat);
+    commandeSuivante(etat);
+  }
+  for (const id of ["basket", "valise", "sac", "arrosoir", "vase"]) assert.ok(etat.collection[id], `${id} jamais proposé`);
+  assert.equal(new Set(decouverts).size, decouverts.length, "chaque découverte une seule fois");
+});
+
+test("découverte : sans collection, les commandes générées restent celles d'avant", () => {
+  for (let n = GUIDEES.length; n < 60; n++) assert.deepEqual(commande(n, null), commande(n));
+});

@@ -96,10 +96,23 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
   rouille), vase en céramique émaillée (nouvelle matière **céramique**). Débloqués aux commandes 15, 17, 19, 21, 23.
   Chacun nettoyable à 100 % avec le matériel de base (test sur 2 graines). Catalogue : **15 objets**.
 - **Économie après l'Expert** : 5 améliorations d'atelier (lampe, plante, râtelier à outils, radio, plaque en laiton ;
-  300 à 800 pièces) visibles sur l'établi et +4 % de pièces chacune. Simulation : Expert complet commande 35,
+  300 à 800 pièces) visibles sur l'établi et +4 % de pièces chacune (porté à +10 % en 0.2.1). Simulation : Expert complet commande 35,
   atelier complet commande 73. Rien de payant. L'étiquette du nom de l'objet s'estompe pour laisser voir le décor.
 - Tests : 44 tests ; parcours Playwright portrait + paysage avec achat des améliorations.
   Captures : `docs/assets/objets-15-salis.jpg`, `objets-15-propres.jpg`, `*-10-magasin-atelier.jpg`, `*-11-atelier-decore.jpg`.
+
+## Réalisé — 0.2.1 (relecture de la PR #3)
+- Décor : radio rentrée dans l'établi (x ≈ 340), plaque « À NEUF ! » déplacée en haut au centre, hors de la zone
+  de l'étiquette du nom d'objet. Vérifié en portrait et en paysage.
+- **Améliorations d'atelier rendues sensibles** (choix) : **+10 % de pièces chacune** (+50 % atelier complet) et prix
+  baissés : 200 / 260 / 320 / 400 / 480 (1 660 au total). Simulation (joueur parfait) : Expert complet commande 35,
+  atelier complet commande 58 ; bonus de +17 pièces à la commande 50, +40 à la commande 70 (≈ 120 pièces par commande).
+  Pas d'inflation absurde : le gain par commande passe d'environ 80 à 120, sans effet sur les prix du matériel déjà acheté.
+  Au-delà de la commande 58, les pièces s'accumulent à nouveau : prochains contenus (objets rares, défis).
+- **Découverte des nouveaux objets** : tout objet débloqué que le joueur n'a jamais restauré devient la vedette de sa
+  prochaine commande générée (« Commande N · nouvel objet ! »), même pour un joueur déjà au-delà des commandes 15-23
+  (mise à jour de contenu, partie reprise du prototype). Commande toujours reproductible (elle dépend du numéro et
+  de la collection) ; la sauvegarde la reconstruit avec la même collection.
 
 ## Reste à faire (mis à jour 0.2.0)
 - Objets 16 à 20 (gant, bonnet, chausson, trousse de `docs/objets-a-venir.md`, + un objet bois ou cuir).

@@ -117,7 +117,7 @@ def parcours(p, largeur, hauteur, nom):
     for a in ["lampe", "plante", "outils", "radio", "enseigne"]:
         page.click(f'button[data-atelier="{a}"]'); page.wait_for_timeout(120)
     e = page.evaluate("__aNeuf.etat()")
-    ok(len(e["atelier"]) == 5 and e["solde"] == 3000 - 2650, f"5 améliorations d'atelier achetées (reste {e['solde']})")
+    ok(len(e["atelier"]) == 5 and e["solde"] == 3000 - 1660, f"5 améliorations d'atelier achetées (reste {e['solde']})")
     ok(page.is_disabled('button[data-atelier="lampe"]'), "amélioration : pas de double achat")
     page.screenshot(path=f"{OUT}/{nom}-10-magasin-atelier.png", full_page=True)
     page.click("#fermer-magasin"); page.wait_for_timeout(500)

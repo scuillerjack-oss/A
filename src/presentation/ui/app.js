@@ -133,7 +133,7 @@ function changerVue(nouvelle) {
 // ---------- Atelier ----------
 function afficherJeu() {
   const c = commandeEnCours(etat);
-  $("numero").textContent = `Commande ${etat.numero + 1}${c.guidee ? " · guidée" : ""}`;
+  $("numero").textContent = `Commande ${etat.numero + 1}${c.guidee ? " · guidée" : ""}${c.decouverte ? " · nouvel objet !" : ""}`;
   $("client").textContent = c.client;
   const onglets = $("objets");
   onglets.hidden = etat.objets.length < 2;
@@ -338,7 +338,7 @@ function afficherBilan() {
     return bt;
   }));
   preparerComparaison();
-  const suivante = commande(etat.numero + 1);
+  const suivante = commande(etat.numero + 1, etat.collection);
   $("suivante").textContent = `Commande suivante · ${suivante.client}`;
 }
 

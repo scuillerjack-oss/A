@@ -7,8 +7,8 @@ import { amelioration, bonusAtelier } from "./atelier.js";
 
 export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite: "auto" };
 
-export function creerObjets(numero) {
-  const c = commande(numero);
+export function creerObjets(numero, collection = null) {
+  const c = commande(numero, collection);
   return c.objets.map((id, index) => creerSurface(id, graineObjet(numero, index), !c.guidee));
 }
 
@@ -27,7 +27,7 @@ export function nouvellePartie() {
   };
 }
 
-export const commandeEnCours = etat => commande(etat.numero);
+export const commandeEnCours = etat => commande(etat.numero, etat.collection);
 export const objetActif = etat => etat.objets[etat.actif];
 export const articleEquipe = (etat, outil) => article(outil, etat.equipes[outil]);
 
@@ -80,7 +80,7 @@ export function livrer(etat) {
 export function commandeSuivante(etat) {
   if (!etat.livree) return false;
   etat.numero++;
-  etat.objets = creerObjets(etat.numero);
+  etat.objets = creerObjets(etat.numero, etat.collection);
   etat.actif = 0;
   etat.livree = false;
   return true;

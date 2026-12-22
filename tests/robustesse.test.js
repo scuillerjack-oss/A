@@ -65,7 +65,7 @@ test("améliorations d'atelier : usage des pièces après l'Expert, bonus de pi�
   for (const a of AMELIORATIONS) assert.ok(acheterAmelioration(etat, a.id).ok);
   assert.equal(acheterAmelioration(etat, "lampe").raison, "deja");
   assert.equal(etat.solde, 10000 - AMELIORATIONS.reduce((s, a) => s + a.prix, 0));
-  assert.ok(Math.abs(bonusAtelier(etat.atelier) - .2) < 1e-9);
+  assert.ok(Math.abs(bonusAtelier(etat.atelier) - .5) < 1e-9);
   nettoyer(etat.objets[0]);
   const ev = evaluerCommande(etat);
   assert.ok(ev.bonusPieces > 0 && ev.pieces > ev.prix);

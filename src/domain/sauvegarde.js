@@ -96,9 +96,9 @@ function materielValide(possedes, equipes) {
 }
 
 // Reconstruit les objets de la commande en cours et y recopie l'état des cellules ; null si impossible.
-function restaurerCommande(data) {
+function restaurerCommande(data, collection) {
   if (!Array.isArray(data.objets) || !data.objets.length) return null;
-  const attendus = creerObjets(data.numero);
+  const attendus = creerObjets(data.numero, collection);
   const memes = attendus.length === data.objets.length && attendus.every((s, i) => s.id === data.objets[i]?.id);
   // Commande d'origine (ids enregistrés) si le catalogue a changé mais que ses objets existent encore.
   const objets = memes ? attendus
@@ -181,16 +181,6 @@ function deserialiserBrut(texte) {
 
   // La commande en cours est restaurée si elle se reconstruit à l'identique. Sinon (objet ajouté au catalogue,
   // silhouette retouchée, commandes guidées modifiées…) on la RECRÉE : le cœur de la partie n'est jamais perdu.
-  let restauree = null;
-  try {
-    restauree = restaurerCommande(data);
-  } catch {
-    restauree = null; // données de cellules inattendues : commande recréée
-  }
-  const objets = restauree ?? creerObjets(data.numero);
-  const actif = restauree && Number.isInteger(data.actif) && objets[data.actif] ? data.actif : 0;
-
-  const base = nouvellePartie();
   const collection = {};
   if (data.collection && typeof data.collection === "object") {
     for (const [id, f] of Object.entries(data.collection)) {
@@ -199,6 +189,16 @@ function deserialiserBrut(texte) {
       }
     }
   }
+  let restauree = null;
+  try {
+    restauree = restaurerCommande(data, collection);
+  } catch {
+    restauree = null; // données de cellules inattendues : commande recréée
+  }
+  const objets = restauree ?? creerObjets(data.numero, collection);
+  const actif = restauree && Number.isInteger(data.actif) && objets[data.actif] ? data.actif : 0;
+
+  const base = nouvellePartie();
   return {
     ...base,
     numero: data.numero, solde: data.solde, actif, livree: data.livree,
@@ -230,7 +230,7 @@ export function migrerV1(texte, texteSon = null) {
     etat.possedes = Object.fromEntries(OUTILS.map(o => [o, [...data.possedes[o]].sort((a, b) => a - b)]));
     etat.equipes = { ...data.equipes };
   }
-  etat.objets = creerObjets(etat.numero);
+  etat.objets = creerObjets(etat.numero, etat.collection);
   etat.tutoriel = { fini: etat.numero > 0 };
   etat.stats.livrees = data.numero + (data.livree ? 1 : 0);
   if (texteSon === "0") etat.reglages.son = false;

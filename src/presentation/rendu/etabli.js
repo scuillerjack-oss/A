@@ -120,7 +120,7 @@ function peindreDecor(g, decor) {
     g.restore();
   }
   if (a("radio")) {
-    g.save(); g.translate(356, 266); g.rotate(-.06);
+    g.save(); g.translate(340, 262); g.rotate(-.06);
     g.fillStyle = "rgba(40,20,5,.35)"; g.beginPath(); g.roundRect(3, 4, 48, 36, 7); g.fill();
     g.fillStyle = lineaire(g, 0, 0, 0, 34, ["#8a5a34", "#5b3518"]); g.beginPath(); g.roundRect(0, 0, 48, 34, 7); g.fill();
     g.fillStyle = "#e9d8b0"; g.beginPath(); g.roundRect(5, 5, 22, 13, 3); g.fill();
@@ -130,11 +130,12 @@ function peindreDecor(g, decor) {
     g.restore();
   }
   if (a("enseigne")) {
-    g.fillStyle = "rgba(40,20,5,.35)"; g.beginPath(); g.roundRect(62, 3, 80, 16, 4); g.fill();
-    g.fillStyle = lineaire(g, 60, 0, 60, 16, ["#fbe7a6", "#d9a93f", "#8f6a1c"]); g.beginPath(); g.roundRect(60, 1, 80, 16, 4); g.fill();
-    g.fillStyle = "#5a3e0c"; g.font = "700 10px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText("À NEUF !", 100, 9.5);
-    ellipse(g, 65, 9, 1.4, 1.4, "#5a3e0c"); ellipse(g, 135, 9, 1.4, 1.4, "#5a3e0c");
+    // en haut au centre, hors de la zone de l'étiquette du nom d'objet (en haut à gauche)
+    g.fillStyle = "rgba(40,20,5,.35)"; g.beginPath(); g.roundRect(174, 3, 56, 14, 4); g.fill();
+    g.fillStyle = lineaire(g, 172, 0, 172, 14, ["#fbe7a6", "#d9a93f", "#8f6a1c"]); g.beginPath(); g.roundRect(172, 1, 56, 14, 4); g.fill();
+    g.fillStyle = "#5a3e0c"; g.font = "700 8.5px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("À NEUF !", 200, 8.5);
+    ellipse(g, 176.5, 8, 1.2, 1.2, "#5a3e0c"); ellipse(g, 223.5, 8, 1.2, 1.2, "#5a3e0c");
   }
 }
 
