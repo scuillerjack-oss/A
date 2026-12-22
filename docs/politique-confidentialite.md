@@ -1,6 +1,6 @@
 # Politique de confidentialité — À neuf ! (JS GAMES)
 
-Dernière mise à jour : 22 décembre 2026. Version publiée en ligne : https://scuillerjack-oss.github.io/a/privacy.html (même texte).
+Dernière mise à jour : 22 décembre 2026. Version publiée en ligne : https://scuillerjack-oss.github.io/A/privacy.html (même texte).
 
 **En bref : À neuf ! ne collecte aucune donnée personnelle.**
 

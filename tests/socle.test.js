@@ -19,7 +19,7 @@ test("chaque module de src/ est dans le cache hors ligne (sw.js), et inversement
   for (const f of listes) assert.ok(existsSync(join(racine, f)), `${f} listé mais introuvable`);
 });
 
-test("PWA : chemins relatifs (site sous /a/), version tamponnée, manifeste valide", () => {
+test("PWA : chemins relatifs (site sous /A/), version tamponnée, manifeste valide", () => {
   const html = lire("index.html");
   assert.ok(html.includes("__VERSION__"));
   assert.ok(lire("sw.js").includes("__VERSION__"));
@@ -35,7 +35,7 @@ test("aucune clé secrète dans le dépôt (seule la clé de débogage publique)
 });
 
 test("l'APK de bêta pointe sur le site GitHub Pages du dépôt « a »", () => {
-  assert.ok(lire("scripts/apk-beta-config.js").includes("https://scuillerjack-oss.github.io/a/"));
+  assert.ok(lire("scripts/apk-beta-config.js").includes("https://scuillerjack-oss.github.io/A/"));
 });
 
 test("service worker : délai de 3 s pour les pages seulement, fichiers servis depuis le cache de leur version", () => {
@@ -82,4 +82,15 @@ test("contact et adresse de la politique de confidentialité cohérents avec le 
 test("déploiement : message clair si GitHub Pages n'est pas activé", () => {
   const d = lire(".github/workflows/deploy.yml");
   assert.ok(d.includes("continue-on-error: true") && d.includes("GitHub Pages non activé"));
+});
+
+test("adresse du site = nom réel du dépôt (A, majuscule) ; aucun chemin /a/ en dur dans le jeu", () => {
+  const beta = lire("scripts/apk-beta-config.js").match(/BETA_URL = '([^']+)'/)[1];
+  assert.equal(beta, "https://scuillerjack-oss.github.io/A/");
+  for (const f of ["README.md", "CLAUDE.md", "docs/fiche-play-store.md", "docs/politique-confidentialite.md"]) {
+    assert.ok(!lire(f).includes("github.io/a/"), `${f} contient encore github.io/a/`);
+  }
+  for (const f of ["index.html", "sw.js", "manifest.webmanifest", "privacy.html", "offline.html", ...fichiers("src")]) {
+    assert.ok(!/["'(]\/a\//.test(lire(f)), `${f} : chemin /a/ en dur`);
+  }
 });

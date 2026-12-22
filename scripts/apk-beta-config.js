@@ -4,7 +4,7 @@
 // L'AAB Google Play n'utilisera PAS ce script : il gardera le jeu embarqué.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-export const BETA_URL = 'https://scuillerjack-oss.github.io/a/';
+export const BETA_URL = 'https://scuillerjack-oss.github.io/A/';
 
 const path = 'capacitor.config.json';
 const cfg = JSON.parse(readFileSync(path, 'utf8'));

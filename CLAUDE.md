@@ -4,8 +4,8 @@ Jack est le propriétaire et le décideur (JS GAMES). Il pilote depuis son tél�
 depuis un chantier : messages courts, en français, livrables prêts à l'emploi.
 
 Jeu : atelier de restauration 2D (nettoyer, livrer des commandes, gagner des pièces, acheter du matériel).
-Objectif : publication Google Play fin janvier 2027. Dépôt GitHub : `scuillerjack-oss/a`
-(site de bêta : https://scuillerjack-oss.github.io/a/).
+Objectif : publication Google Play fin janvier 2027. Dépôt GitHub : `scuillerjack-oss/A`
+(site de bêta : https://scuillerjack-oss.github.io/A/).
 
 ## Documents de référence (`docs/`)
 - `V1-cahier-des-charges.md` : plan, décisions, section « Réalisé » et « Reprise ».
@@ -21,7 +21,7 @@ Après le socle initial, tout passe par une branche + Pull Request. Une PR n'est
 Jack laisse à Claude le contrôle de GitHub ; ne jamais contourner un garde-fou.
 
 ## Bêta sur téléphone
-APK : https://github.com/scuillerjack-oss/a/releases/download/beta/a-neuf-beta.apk
+APK : https://github.com/scuillerjack-oss/A/releases/download/beta/a-neuf-beta.apk
 (publié à chaque fusion dans `main`, signé avec la clé de bêta PUBLIQUE `android-debug/`). Il charge le jeu
 depuis le site : chaque fusion met à jour l'appli déjà installée.
 
@@ -42,7 +42,7 @@ depuis le site : chaque fusion met à jour l'appli déjà installée.
 
 ## Technique
 - PWA sans compilation : fichiers servis tels quels ; `scripts/build.js` copie vers `dist/` et remplace `__VERSION__`.
-- Tous les chemins sont relatifs (le site vit sous `/a/`).
+- Tous les chemins sont relatifs (le site vit sous `/A/`, nom réel du dépôt).
 - `src/domain/` : règles pures, SANS DOM, testables sous Node (surface, objets, matières, outils, commandes,
   partie, sauvegarde, pub). `src/presentation/` : rendu Canvas, audio, écrans.
 - Ajouter un objet = ajouter une fiche dans `src/domain/objets.js` (+ un dessin dédié dans

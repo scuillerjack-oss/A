@@ -7,8 +7,8 @@
 - **Identifiant du paquet** : `io.github.scuillerjackoss.aneuf` (définitif dès le premier envoi : ne plus le changer)
 - **Catégorie** : Jeux → **Simulation** (alternative : Occasionnel / Casual)
 - **Tags suggérés** : nettoyage, relaxant, restauration, satisfaisant
-- **Coordonnées** : e-mail de contact : `scuillerjack@gmail.com` (obligatoire) ; site facultatif : https://scuillerjack-oss.github.io/a/
-- **Politique de confidentialité (URL)** : https://scuillerjack-oss.github.io/a/privacy.html
+- **Coordonnées** : e-mail de contact : `scuillerjack@gmail.com` (obligatoire) ; site facultatif : https://scuillerjack-oss.github.io/A/
+- **Politique de confidentialité (URL)** : https://scuillerjack-oss.github.io/A/privacy.html
   (même adresse de base que l'APK de bêta, `scripts/apk-beta-config.js` ; à confirmer au premier déploiement du site)
 
 ## Description courte (80 caractères max)

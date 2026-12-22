@@ -37,7 +37,7 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
 ## Réalisé (V1 0.1.0)
 - Socle complet : `index.html`, `styles.css`, `sw.js` (hors ligne, cache versionné), `manifest.webmanifest`, icônes
   générées depuis le dessin du canard (`tools/icones.py`), `offline.html`, `scripts/build.js`, `capacitor.config.json`
-  (`io.github.scuillerjackoss.aneuf`), `scripts/apk-beta-config.js` (APK qui charge https://scuillerjack-oss.github.io/a/),
+  (`io.github.scuillerjackoss.aneuf`), `scripts/apk-beta-config.js` (APK qui charge https://scuillerjack-oss.github.io/A/ depuis la 0.4.2),
   `scripts/android-prepare.js`, clé de bêta publique `android-debug/aneuf-debug.keystore`, ressources Android.
 - Workflows : `tests.yml`, `deploy.yml` (GitHub Pages), `android-apk.yml` (release « beta »). L’AAB viendra plus tard.
 - Domaine sans DOM (`src/domain/`) : lecture des silhouettes SVG sans navigateur (`geometrie.js`, trous pair-impair),
@@ -158,6 +158,11 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
 - Visuels : éditions dorées sans zones blanches (basket), image de présentation sans lampe coupée,
   capture `play-6-collection` plus variée (notes et nombres différents, édition dorée visible) ;
   fiche de rentabilité : seuils précisés « net avant cotisations URSSAF ».
+
+## Réalisé — 0.4.2
+- GitHub Pages activé par Jack ; GitHub publie le site sous **https://scuillerjack-oss.github.io/A/** (nom réel du
+  dépôt, avec majuscule). `BETA_URL` de l'APK, URL de la politique (https://scuillerjack-oss.github.io/A/privacy.html),
+  fiche Play, README, CLAUDE.md et workflows alignés ; le jeu lui-même n'utilise que des chemins relatifs (aucun `/a/` en dur).
 
 ## GO / NO GO avant publication (checklist du plan de Jack)
 | Condition | État au 22/12 (0.4.0) |
