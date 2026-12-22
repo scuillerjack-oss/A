@@ -241,6 +241,39 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
 10. Message « Rien à frotter ici » trompeur quand la brosse bute sur une crasse incrustée : remplacé par le message
    d'incrustation (vérifié dans le navigateur).
 
+## Réalisé — 0.7.0 (décisions de Jack du 22/12, 20 h 18)
+- **Pub imposée** (règle codée et testée, `src/domain/pub.js`) : au bilan, toutes les 3 commandes dès la 5e, ≥ 3 min
+  d'écart ; jamais pendant un geste, dans le tutoriel, après refus, ni pour « Sans pub ». En bêta : emplacement de TEST
+  (écran « Publicité — mode test » 5 s). Rien de réel (`PUB.active = false`) ; AUCUN emplacement de test dans l'AAB.
+- **Pubs récompensées (test)** : « ×2 sur le gain de cette commande » au bilan (une fois) ; « +30 pièces » dans le magasin,
+  5 fois par jour, proposé quand il manque jusqu'à 120 pièces pour un outil.
+- **« Sans pub » 2,99 €** : interrupteur de TEST dans les réglages (bêta seulement, aucun paiement).
+- **Agrandir l'atelier** (bouton 🏠) : dézoom animé sur la rue ; 5 niveaux dessinés (cabane, maisonnette, boutique,
+  atelier de quartier, grande enseigne) ; 250 / 600 / 1 200 / 2 200 pièces ; commandes payées ×1,3 à ×2,5, un objet de
+  plus par commande dès la boutique, crasse plus épaisse à chaque niveau (`CRASSE_PAR_NIVEAU`).
+  **La difficulté (crasse incrustée) vient maintenant du niveau de boutique** : cabane = jamais ; maisonnette/boutique =
+  Brosse pro ; atelier de quartier/grande enseigne = Expert parfois. Le numéro de commande ne joue qu'un rôle mineur.
+  Décision prise à la création de chaque commande et enregistrée. **Garantie** : la première crasse d'un palier
+  n'apparaît que si l'outil est possédé ou achetable ; ensuite, report sans pénalité toujours possible. L'écran de la rue
+  prévient avant d'agrandir (« il te faudra une Brosse textile (Pro) »). Simulation : le joueur « strict nécessaire »
+  atteint la grande enseigne sans jamais être bloqué (test).
+- **Rétention** (bouton 📋) : commande du jour (+50 % sur la 1re commande réussie du jour) et 3 missions par jour
+  (restaurer des objets d'une matière, 3 étoiles, livrer des commandes…), récompenses en pièces. Tout reste sur le téléphone.
+- Pour l'équipe « OBJETS » : `src/domain/variantes-salissure.js` (variantes de salissure par objet et par niveau) et
+  champ de fiche `atelierMin` (niveau de boutique minimal pour recevoir un objet).
+- Fiche de rentabilité refaite (3 profils de joueurs, prévision selon les téléchargements).
+
+## Réalisé — 0.7.1 (relecture de la 0.7.0)
+- BLOQUANT corrigé : la pub de test s'affiche immédiatement au bilan (plus de minuterie de 1,5 s qui pouvait la faire
+  tomber pendant un geste de la commande suivante) ; elle n'est comptée (`derniereMs`) que si elle s'affiche vraiment
+  (`peutAfficherMaintenant`, test + étape du parcours Playwright).
+- Missions : jamais de nouveau journal pour une date antérieure ou égale au dernier jour vu (horloge remise en arrière).
+- ×2 du bilan : double le gain de la commande, pas le bonus « commande du jour ».
+- Message « crasse incrustée » placé en haut de l'établi et repliable (bouton « Réduire »).
+- Parcours Playwright : rue et agrandissement, missions, pub de test au bilan de la 5e commande.
+- **Pour plus tard (prochain lot)** : en fin de partie (grande enseigne + tout le matériel + atelier complet), les pièces
+  n'ont plus d'usage : prévoir objets rares à collectionner, événements à thème, défis, décorations supplémentaires.
+
 ## GO / NO GO avant publication (checklist du plan de Jack)
 | Condition | État au 22/12 (0.4.0) |
 |---|---|

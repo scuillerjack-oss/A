@@ -289,10 +289,32 @@ dialog .actions { margin-top: .8rem; }
 
 /* Crasse incrustée : message explicatif (0.6.0) */
 .alerte {
-  position: absolute; left: .5rem; right: .5rem; bottom: .5rem; z-index: 4;
+  position: absolute; left: .5rem; right: .5rem; top: .5rem; z-index: 4;
   background: rgba(255, 250, 240, .97); border: 2px solid var(--corail); border-radius: 14px;
   padding: .55rem .7rem; display: grid; gap: .4rem; font-size: .85rem; font-weight: 600; box-shadow: var(--ombre);
 }
 .alerte-actions { display: flex; gap: .4rem; justify-content: flex-end; }
 .alerte-actions .bouton { min-height: 38px; font-size: .8rem; }
 .surtitre .incruste { color: var(--corail); }
+
+/* 0.7.0 : rue, missions, pubs de test */
+.rue-canvas { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.carte-suivant { background: var(--creme); border-radius: 12px; padding: .6rem .7rem; font-size: .85rem; display: grid; gap: .2rem; }
+.carte-suivant strong { font-size: .95rem; }
+.carte-suivant .alerte-outil { color: var(--corail); font-weight: 700; }
+.pastille-notif { position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--corail); }
+#ouvrir-missions { position: relative; }
+.liste li.mission { display: grid; grid-template-columns: 1fr auto; gap: .2rem .5rem; align-items: center; }
+.mission .barre-mission { grid-column: 1 / -1; height: 6px; background: #e4d8c1; border-radius: 9px; overflow: hidden; }
+.mission .barre-mission b { display: block; height: 100%; background: var(--sauge); }
+.pub-recompense { background: linear-gradient(180deg, #fff3c8, #f3d57a); border-color: #c9a55a; }
+.pub-test { position: fixed; inset: 0; z-index: 60; background: rgba(10, 8, 6, .88); display: grid; place-items: center; }
+.pub-test-cadre { background: var(--papier); border-radius: 18px; padding: 1.2rem; width: min(86vw, 22rem); display: grid; gap: .8rem; text-align: center; }
+.barre .bouton.rond { font-size: 1.1rem; }
+@media (orientation: landscape) and (max-height: 560px) {
+  #rue .carte { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 1rem; align-items: start; }
+  #rue .carte > * { grid-column: 2; }
+  #rue .carte > .rue-canvas { grid-column: 1; grid-row: 1 / span 5; }
+}
+.alerte.repliee p, .alerte.repliee .alerte-actions .bouton:not(#alerte-replier) { display: none; }
+.alerte.repliee { left: auto; padding: .3rem .5rem; }

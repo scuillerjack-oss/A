@@ -54,6 +54,7 @@ depuis le site : chaque fusion met à jour l'appli déjà installée.
 ## Règles du studio (valables pour tous les projets de Jack)
 - Relance automatique après la limite de quota : reprendre le travail en cours dès la réinitialisation.
 - **Aucun jeu à perte** : fiche de rentabilité dans `docs/`, mise à jour avant chaque publication ; 0 € de fonctionnement.
-- **Jamais de pub quand le joueur dit non** ; jamais pendant un geste ni dans le tutoriel ; une pub imposée au plus
-  toutes les ~10 min, à un moment calme (bilan, menu), jamais pour un Premium (règles codées dans `src/domain/pub.js`).
+- **Jamais de pub quand le joueur dit non** ; jamais pendant un geste ni dans le tutoriel ; jamais pour un « Sans pub ».
+  **À neuf ! : décision de Jack du 22/12/2026, jeu en une session : pub au bilan toutes les 3 commandes dès la 5e,
+  ≥ 3 min d'écart** (règles codées et testées dans `src/domain/pub.js` ; rien de réel tant que `PUB.active = false`).
 - Les documents de travail vivent dans `docs/`.

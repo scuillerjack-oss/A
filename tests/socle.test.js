@@ -110,6 +110,8 @@ test("compteur de fluidité : présent en bêta, totalement absent du build Goog
     const app = readFileSync(join(copie, "dist/src/presentation/ui/app.js"), "utf8");
     assert.ok(!html.includes("r-fps") && !html.includes("fluidité"), "pas d'interrupteur dans l'AAB");
     assert.ok(!html.includes("BÊTA"));
+    assert.ok(!html.includes('id="pub-test"') && !html.includes('id="doubler"') && !html.includes('id="r-sans-pub"'),
+      "aucune pub ni achat de TEST dans l'AAB (rien de réel n'est branché)");
     assert.ok(app.includes('const OUTILS_BETA = "non" !== "non"'), "5 appuis et ?fps=1 désactivés dans l'AAB");
     execFileSync("node", ["scripts/build.js", "test"], { cwd: copie, env: { ...process.env, ANEUF_PLAY_BUILD: "" }, stdio: "pipe" });
     assert.ok(readFileSync(join(copie, "dist/index.html"), "utf8").includes('id="r-fps"'), "interrupteur présent en bêta");

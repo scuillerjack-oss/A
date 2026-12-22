@@ -1,16 +1,21 @@
 // État d'une partie et règles de progression : commandes, livraison, pièces, magasin, collection.
 import { OUTILS, MATERIEL, article } from "./outils.js";
-import { commande, graineObjet, prixDe } from "./commandes.js";
+import { commande, graineObjet, prixDe, GUIDEES, TENACES } from "./commandes.js";
+import { niveauDifficulteBoutique, chanceTenace } from "./boutique.js";
+import { enregistrerLivraison, actualiserJournal, jourDe } from "./journalier.js";
+import { PUB } from "./pub.js";
+import { hasard } from "./util.js";
 import { creerSurface, mesurer, rendreTenace } from "./surface.js";
 import { OBJETS } from "./objets.js";
 import { amelioration, bonusAtelier } from "./atelier.js";
 
 export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite: "auto" };
 
-export function creerObjets(numero, collection = null) {
-  const c = commande(numero, collection);
+// options : { boutique, tenace } (voir optionsCommande)
+export function creerObjets(numero, collection = null, options = {}) {
+  const c = commande(numero, collection, options);
   return c.objets.map((id, index) => {
-    const s = creerSurface(id, graineObjet(numero, index), !c.guidee);
+    const s = creerSurface(id, graineObjet(numero, index), !c.guidee, { niveau: c.guidee ? 1 : options.boutique ?? 1 });
     s.rare = c.rare === id;
     if (c.tenace && c.tenace.index === index) rendreTenace(s, c.tenace.palier);
     return s;
@@ -28,14 +33,53 @@ export function nouvellePartie() {
     tutoriel: { fini: false },
     reglages: { ...REGLAGES_DEFAUT },
     stats: { livrees: 0, acceptees: 0, pieces: 0, reportees: 0 },
-    bilan: null
+    bilan: null,
+    // 0.7.0
+    boutique: 1,          // niveau du bâtiment (1 cabane … 5 grande enseigne)
+    boutiqueCommande: 1,  // niveau au moment où la commande en cours a été créée (effet à la commande suivante)
+    tenace: null,         // crasse incrustée décidée pour la commande en cours ({ numero, outil, palier, objet, index })
+    niveauTenaceVu: 0,    // plus haut palier de crasse incrustée déjà rencontré (pour la garantie « jamais bloqué »)
+    journal: null,        // commande du jour et missions (journalier.js)
+    pub: { derniereMs: 0 },
+    sansPub: false,       // achat « Sans pub » (mode test en 0.7.0)
+    refusPub: false       // consentement publicitaire refusé
   };
+}
+
+export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, tenace: etat.tenace ?? null });
+
+// Crasse incrustée de la prochaine commande, décidée à sa création (0.7.0) : la difficulté vient du niveau de
+// boutique. GARANTIE : la première crasse d'un nouveau palier n'apparaît que si le joueur possède déjà l'outil requis
+// ou a de quoi l'acheter ; les suivantes peuvent apparaître quand même (la commande se reporte alors sans pénalité).
+export function deciderTenace(etat, numero) {
+  const niveau = niveauDifficulteBoutique(etat.boutique);
+  if (!niveau || numero < GUIDEES.length) return null;
+  const objets = commande(numero, etat.collection, { boutique: etat.boutique }).objets;
+  const rand = hasard(numero * 541 + 77 + etat.boutique * 13);
+  const premiere = (etat.niveauTenaceVu ?? 0) < niveau;
+  let palier = 0;
+  if (premiere) palier = niveau;
+  else if (rand() < chanceTenace(etat.boutique, numero)) palier = niveau >= 2 && rand() < .5 ? 2 : 1;
+  if (!palier) return null;
+  const outil = TENACES.outil;
+  const possede = Math.max(...etat.possedes[outil]) >= palier;
+  if (premiere && !possede && etat.solde < MATERIEL[outil][palier].prix) return null; // on attend que ce soit faisable
+  etat.niveauTenaceVu = Math.max(etat.niveauTenaceVu ?? 0, palier);
+  const index = Math.floor(rand() * objets.length);
+  return { numero, outil, palier, objet: objets[index], index };
+}
+
+function preparerCommande(etat) {
+  etat.boutiqueCommande = etat.boutique ?? 1;
+  etat.tenace = deciderTenace(etat, etat.numero);
+  etat.objets = creerObjets(etat.numero, etat.collection, optionsCommande(etat));
+  etat.actif = 0;
 }
 
 // Commande en cours, alignée sur les objets RÉELLEMENT sur l'établi (0.3.0) : une sauvegarde d'une version
 // précédente peut avoir gardé ses objets d'origine alors que la règle de découverte en proposerait d'autres.
 export function commandeEnCours(etat) {
-  const c = commande(etat.numero, etat.collection);
+  const c = commande(etat.numero, etat.collection, optionsCommande(etat));
   const ids = etat.objets.map(s => s.id);
   const rare = etat.objets.find(s => s.rare)?.id;
   if (ids.join() === c.objets.join() && rare === c.rare) return c;
@@ -70,9 +114,13 @@ export function evaluerCommande(etat) {
   return { objets, satisfaction, accepte, prime, pourboire, bonusPieces, etoiles, pieces, prix: c.prix, client: c.client };
 }
 
-export function livrer(etat) {
+export function livrer(etat, jour = jourDe()) {
   if (etat.livree) return null;
   const evaluation = evaluerCommande(etat);
+  // commande du jour (+50 % sur la 1re commande acceptée du jour) et progression des missions (0.7.0)
+  const bonusJour = enregistrerLivraison(etat, evaluation, etat.objets, jour);
+  evaluation.bonusJour = bonusJour;
+  evaluation.pieces += bonusJour;
   etat.livree = true;
   etat.solde += evaluation.pieces;
   etat.stats.livrees++;
@@ -90,7 +138,8 @@ export function livrer(etat) {
   etat.bilan = {
     numero: etat.numero, client: evaluation.client, satisfaction: evaluation.satisfaction,
     accepte: evaluation.accepte, etoiles: evaluation.etoiles, pieces: evaluation.pieces,
-    prime: evaluation.prime, pourboire: evaluation.pourboire, bonusPieces: evaluation.bonusPieces,
+    prime: evaluation.prime, pourboire: evaluation.pourboire, bonusPieces: evaluation.bonusPieces, bonusJour,
+    double: false,
     objets: evaluation.objets.map((m, i) => ({ id: etat.objets[i].id, note: m.note, problemes: m.problemes, admissible: m.admissible, rare: Boolean(etat.objets[i].rare) }))
   };
   return evaluation;
@@ -99,9 +148,8 @@ export function livrer(etat) {
 export function commandeSuivante(etat) {
   if (!etat.livree) return false;
   etat.numero++;
-  etat.objets = creerObjets(etat.numero, etat.collection);
-  etat.actif = 0;
   etat.livree = false;
+  preparerCommande(etat);
   return true;
 }
 
@@ -112,8 +160,7 @@ export function peutReporter(etat) {
 export function reporterCommande(etat) {
   if (!peutReporter(etat)) return false;
   etat.numero++;
-  etat.objets = creerObjets(etat.numero, etat.collection);
-  etat.actif = 0;
+  preparerCommande(etat);
   etat.stats.reportees = (etat.stats.reportees ?? 0) + 1;
   return true;
 }
@@ -161,4 +208,25 @@ export function acheterAmelioration(etat, id) {
   etat.solde -= a.prix;
   etat.atelier.push(id);
   return { ok: true, amelioration: a };
+}
+
+// Pub récompensée « ×2 sur le gain de cette commande » (0.7.0, simulée en bêta) : une seule fois par commande.
+export function doublerGain(etat) {
+  const b = etat.bilan;
+  if (!etat.livree || !b || !b.accepte || b.double) return 0;
+  b.double = true;
+  // ×2 sur le gain de la commande seulement, pas sur le bonus « commande du jour » (0.7.1)
+  const gain = b.pieces - (b.bonusJour ?? 0);
+  etat.solde += gain;
+  etat.stats.pieces += gain;
+  return gain;
+}
+
+// Pub récompensée « pièces » : limitée à PUB.piecesParJour par jour.
+export function bonusPiecesPub(etat, jour = jourDe()) {
+  const j = actualiserJournal(etat, jour);
+  if (j.piecesPub >= PUB.piecesParJour) return 0;
+  j.piecesPub++;
+  etat.solde += PUB.piecesRecompense;
+  return PUB.piecesRecompense;
 }

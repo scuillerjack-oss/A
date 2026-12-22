@@ -1,4 +1,4 @@
-# Fiche de rentabilité — À neuf ! (mise à jour 0.4.0, 22/12/2026)
+# Fiche de rentabilité — À neuf ! (mise à jour 0.7.0, 22/12/2026)
 
 Règle du studio : « aucun jeu à perte ». Fiche à mettre à jour avant chaque publication.
 Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffres viendront d’AdMob et de la Play Console.
@@ -20,51 +20,49 @@ Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffre
 (il faut GitHub Pro, ~4 $/mois). L’AAB Google Play embarque le jeu et n’a pas besoin du site : il suffira alors
 d’arrêter le site de bêta (ou de garder un dépôt public pour la bêta). À trancher avec Jack avant de passer en privé.
 
-## 2. Modèle proposé (0.4.0 : RIEN n’est activé, accord écrit de Jack nécessaire)
+## 2. Modèle retenu par Jack (22/12/2026) — 0.7.0 : emplacements de TEST seulement, rien de réel n'est branché
 
-Choix adapté à un jeu de nettoyage « casual » joué en petites sessions, sans jamais gêner le geste :
-- **Pub récompensée facultative** : au bilan, « Regarder une vidéo pour doubler les pièces de cette commande ».
-  Jamais imposée, jamais pendant un geste ni dans le tutoriel (règles déjà codées : `src/domain/pub.js`).
-- **Achat « Sans pub » à 2,99 €** (net ≈ 2,12 € après TVA 20 % et commission Google 15 %) : le bonus ×2 est
-  accordé sans regarder de vidéo, pour toujours.
-- **Pas de pub plein écran imposée** dans ce modèle (elle reste possible plus tard, au plus 1 toutes les 10 min, au bilan).
-- Progression 100 % gratuite : le bonus accélère, il ne débloque rien d’exclusif.
+Jeu « une session » : beaucoup de joueurs ne jouent qu'une journée. D'où :
+- **Pub imposée au bilan** : toutes les 3 commandes à partir de la 5e (5e, 8e, 11e…), au moins 3 min d'écart ; jamais pendant
+  un geste, jamais dans le tutoriel, jamais après refus du consentement, jamais pour « Sans pub ».
+- **Pubs récompensées facultatives** : « ×2 sur le gain de cette commande » (une fois par commande) et « +30 pièces »
+  (5 fois par jour, proposé quand il manque un peu de pièces pour un outil).
+- **Achat « Sans pub » à 2,99 €** (net ≈ 2,12 €) : plus de pub imposée, les récompensées restent possibles.
+- Rétention légère : commande du jour (+50 %), 3 missions par jour, agrandissement de l'atelier (5 niveaux).
 
-## 3. Revenus pour 10 000 joueurs actifs par mois
+## 3. Revenu par joueur (3 profils)
 
-| Par mois | Prudent | Central | Optimiste |
+Hypothèses de jeu (≈ 1 min par objet, ≈ 1,5 objet par commande) :
+
+| Profil | Part des joueurs | Jeu | Pubs imposées vues | Pubs récompensées | Achète « Sans pub » |
+|---|---|---|---|---|---|
+| Une seule journée | 70 % | ~20 min, ~10 commandes | 2 | 1,5 | ~0 % |
+| Quelques jours | 25 % | 3 jours, ~30 commandes | 9 | 6 | 1 % |
+| Fans | 5 % | 15 jours, ~180 commandes | 58 | 40 | 10 % |
+
+Pour 1 000 joueurs : ≈ 6 550 pubs imposées et ≈ 4 550 pubs récompensées (cas central), 7 à 8 achats « Sans pub ».
+
+| Pour 1 000 joueurs | Prudent | Central | Optimiste |
 |---|---|---|---|
-| Pubs récompensées (doubler les pièces) | 29 € | 358 € | 2 911 € |
-| Achat « Sans pub », net | 64 € | 170 € | 318 € |
-| **Total net** | **≈ 92 €** | **≈ 528 €** | **≈ 3 230 €** |
-| Après cotisations URSSAF (~22 %, approximatif) | ≈ 72 € | ≈ 410 € | ≈ 2 520 € |
-| Coût de fonctionnement | 0 € | 0 € | 0 € |
+| Pubs imposées (France : 2 € / 4 € / 7 € les 1 000 ; servies 60 / 80 / 90 %) | 8 € | 21 € | 41 € |
+| Pubs récompensées (5 € / 9 € / 15 € les 1 000 ; moins ou plus de joueurs qui acceptent) | 8 € | 33 € | 80 € |
+| « Sans pub » (0,5-5 % / 1-10 % / 1,5-15 % selon le profil), net | 8 € | 16 € | 24 € |
+| **Total net pour 1 000 joueurs** | **≈ 24 €** | **≈ 70 €** | **≈ 145 €** |
+| Soit par joueur | ≈ 0,02 € | ≈ 0,07 € | ≈ 0,15 € |
 
-| Hypothèses | Prudent | Central | Optimiste |
+## 4. Prévision selon les téléchargements (net avant cotisations URSSAF, ~22 %)
+
+| Téléchargements par mois | Prudent | Central | Optimiste |
 |---|---|---|---|
-| Jours de jeu par joueur et par mois | 4 | 8 | 14 |
-| Joueurs qui acceptent la vidéo récompensée | 20 % | 35 % | 55 % |
-| Vidéos par jour joué (chez ceux qui en regardent) | 1,5 | 2 | 3 |
-| Vidéos réellement servies | 60 % | 80 % | 90 % |
-| Gain pour 1 000 vidéos récompensées (France) | 4 € | 8 € | 14 € |
-| Joueurs qui achètent « Sans pub » (par mois) | 0,3 % | 0,8 % | 1,5 % |
+| 500 (sans aucune promotion, petite fiche) | 12 € | 35 € | 73 € |
+| 2 000 (fiche soignée, quelques vidéos courtes) | 48 € | 140 € | 290 € |
+| 10 000 (vidéos courtes régulières qui prennent) | 240 € | 700 € | 1 450 € |
 
-## 4. Seuil et nombre de joueurs pour X € net par mois
-
-**Seuil de rentabilité : 1 joueur** (aucun coût de fonctionnement). Objectifs de revenu ci-dessous en **net avant
-cotisations URSSAF** (après TVA et commission Google seulement) : pour garder le même montant après cotisations
-(~22 %, approximatif, hors impôt), compter environ 30 % de joueurs en plus.
-
-| Objectif | Prudent | Central | Optimiste |
-|---|---|---|---|
-| 100 € | ≈ 10 900 joueurs | ≈ 1 900 | ≈ 310 |
-| 500 € | ≈ 54 300 | ≈ 9 500 | ≈ 1 550 |
-| 1 000 € | ≈ 108 700 | ≈ 18 900 | ≈ 3 100 |
-
-Avis franc : sans pub imposée, le revenu dépend de la bonne volonté des joueurs. C’est le modèle le plus respectueux
-(et le mieux noté en boutique), mais il faut beaucoup de joueurs : le cas prudent ne paie qu’un petit complément.
-Les chiffres de marché (valeur des vidéos en France, taux d’acceptation) ne seront connus qu’après la sortie ;
-premiers virements AdMob à partir de 70 € cumulés. Le test fermé Google Play ne rapportera rien.
+**Seuil de rentabilité : 1 joueur** (0 € de coût de fonctionnement). Avis franc : sans promotion, un nouveau jeu casual
+fait souvent quelques centaines de téléchargements par mois ; ce sont les vidéos courtes (TikTok, Shorts, Reels) qui peuvent
+faire passer à quelques milliers. Le modèle « pub au bilan toutes les 3 commandes » multiplie le revenu d'un joueur d'un
+jour par ≈ 4 par rapport à « une pub toutes les 10 minutes », sans gêner le geste. Les chiffres réels (valeur des pubs,
+taux d'acceptation, rétention) ne seront connus qu'après la sortie ; premiers virements AdMob à partir de 70 € cumulés.
 
 ## 5. Économie du jeu (simulée par les tests, `tests/partie.test.js`)
 
