@@ -128,10 +128,18 @@ export class Audio {
   }
 
   // intensite : 0 = le doigt bouge sans rien nettoyer, 1 = il nettoie (tache, poussière…).
+  // Limité à ~30 mises à jour par seconde (les événements tactiles peuvent arriver bien plus vite), et seulement
+  // si la cible change : la file d'automatisation WebAudio ne grossit pas pendant un long geste.
   moduler(intensite) {
     if (!this.boucle || !this.ctx) return;
     const cible = this.boucle.volume * (.55 + .45 * Math.min(1, intensite));
-    this.boucle.sortie.gain.setTargetAtTime(cible, this.ctx.currentTime, .05);
+    const t = this.ctx.currentTime;
+    const b = this.boucle;
+    if (b.derniereCible === cible || (b.derniereModulation !== undefined && t - b.derniereModulation < 1 / 30)) return;
+    b.derniereModulation = t;
+    b.derniereCible = cible;
+    b.sortie.gain.cancelScheduledValues(t);
+    b.sortie.gain.setTargetAtTime(cible, t, .05);
   }
 
   // « Pschitt » du pulvérisateur : jet court de bruit aigu.

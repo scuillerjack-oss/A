@@ -117,3 +117,14 @@ test("compteur de fluidité : présent en bêta, totalement absent du build Goog
     rmSync(copie, { recursive: true, force: true });
   }
 });
+
+test("plus aucun « essuyer » dans les textes visibles (l'outil est devenu le nettoyeur haute pression)", async () => {
+  const { ETAPES, MATERIEL } = await import("../src/domain/outils.js");
+  const textes = [...Object.values(ETAPES).flatMap(e => [e.nom, e.verbe, e.aide]),
+    ...Object.values(MATERIEL).flat().flatMap(a => [a.nom, a.effet]),
+    lire("index.html"), lire("docs/fiche-play-store.md")];
+  for (const t of textes) assert.ok(!/essui|essuy/i.test(t), t.slice(0, 80));
+  // les textes du tutoriel (app.js) non plus
+  const app = lire("src/presentation/ui/app.js");
+  assert.ok(!/["'`][^"'`]*(essui|essuy)[^"'`]*["'`]/i.test(app));
+});

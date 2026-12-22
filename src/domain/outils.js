@@ -9,7 +9,7 @@ export const ETAPES = {
   frotter: { nom: "Frotter", verbe: "Frotte", aide: "Frotte les taches brunes. Une passe les éclaircit, le produit accélère le travail." },
   // 0.5.0 : l'ancien « Essuyer » (chiffon) devient le nettoyeur haute pression. Identifiant `rincer` inchangé (sauvegardes).
   rincer: { nom: "Haute pression", verbe: "Rince", aide: "Rince toute la mousse au jet d’eau haute pression." },
-  secher: { nom: "Sécher", verbe: "Sèche", aide: "Sèche les zones bleues. Elles apparaissent après avoir essuyé la mousse." }
+  secher: { nom: "Sécher", verbe: "Sèche", aide: "Sèche les zones bleues. Elles apparaissent après avoir rincé la mousse." }
 };
 
 export const OUTILS = Object.keys(ETAPES);

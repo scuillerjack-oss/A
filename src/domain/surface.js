@@ -62,7 +62,11 @@ export function creerSurface(id, graine, varier = true) {
       const tacheBruit = .76 + rand() * .24;
       // 0.5.0 : en plus des foyers, une crasse de fond sur tout l'objet (voile irrégulier) pour un vrai
       // avant/après ; une passe de brosse l'enlève, le nettoyage ne devient pas pénible.
-      const crasse = (definition.crasse ?? CRASSE) * (.55 + .7 * bruit(x / 26 + 5.1, y / 26 - 2.3));
+      // 0.5.1 : crasse plus organique : grandes plaques + marbrure fine + traînées obliques (traces de doigts, coulures)
+      const plaques = bruit(x / 26 + 5.1, y / 26 - 2.3);
+      const marbrure = bruit(x / 6.5 - 9, y / 6.5 + 4);
+      const trainee = Math.max(0, Math.sin((x * .55 + y) / 9 + 6 * bruit(x / 40, y / 40))) ** 6;
+      const crasse = (definition.crasse ?? CRASSE) * Math.min(1.25, (.3 + .85 * plaques) * (.55 + .7 * marbrure) + .35 * trainee * plaques);
       const film = definition.poussiere.length ? (definition.crasse ?? CRASSE) * .7 * (.4 + .8 * bruit(x / 17 - 7, y / 17 + 3)) : 0;
       const poussiere = Math.max(film, concentration(grains, x, y, grainBruit, 3.7));
       const tache = Math.min(1, Math.max(crasse, concentration(marques, x, y, tacheBruit * (.85 + .3 * bruit(x / 9, y / 9)), 11.3) * 1.25));
