@@ -3,6 +3,7 @@
 // intermédiaires (getCoalescedEvents) et interpolation, arrêt propre si le toucher est
 // interrompu (appel, notification, perte de focus, changement d'outil).
 import { W, H, preparerTrait, tampon, prolonger, mesurer } from "../../domain/surface.js";
+import { pointImpact } from "../../domain/outils.js";
 import { limite } from "../../domain/util.js";
 import { fondObjet } from "../rendu/etabli.js";
 import { cheminObjet } from "../rendu/objets.js";
@@ -122,7 +123,8 @@ export class Scene {
       const outil = this.o.outil();
       const palier = this.o.palier();
       const art = this.o.article();
-      const c = this.curseur;
+      const doigt = this.curseur;
+      const c = this.impact(doigt, outil);
       ctx.beginPath();
       ctx.arc(c.x, c.y, art.rayon, 0, Math.PI * 2);
       ctx.strokeStyle = "rgba(255,253,243,.9)";
@@ -131,16 +133,17 @@ export class Scene {
       ctx.strokeStyle = "rgba(41,78,67,.85)";
       ctx.lineWidth = 1;
       ctx.stroke();
-      const enContact = this.geste && this.surface.silhouette.dans(c.x, c.y);
-      if (outil === "rincer" && enContact) {
-        dessinerJet(ctx, c, temps, palier);
-        dessinerOutil(ctx, outil, palier, c.x - 66, c.y + 55, 1, -.56);
-        encore = true;
+      if (outil === "rincer") {
+        // pistolet tenu au doigt, buse orientée vers l'impact ; le jet part de la buse
+        const angle = Math.atan2(c.y - doigt.y, c.x - doigt.x) || -Math.PI / 2;
+        const buse = { x: doigt.x + Math.cos(angle) * 34 - Math.sin(angle) * -8, y: doigt.y + Math.sin(angle) * 34 + Math.cos(angle) * -8 };
+        if (this.geste && this.surface.silhouette.dans(c.x, c.y)) { dessinerJet(ctx, buse, c, temps, palier); encore = true; }
+        dessinerOutil(ctx, outil, palier, doigt.x, doigt.y, 1, angle);
       } else {
         const x = limite(c.x + 24, 27, W - 27);
         const y = limite(c.y - 25, 28, H - 29);
-        const vib = this.geste && outil === "frotter" ? Math.sin(temps / 30) * 1.5 : 0;
-        dessinerOutil(ctx, outil, palier, x + vib, y, .9, -.24);
+        const vib = this.geste && outil === "frotter" ? Math.sin(temps / 30) * (1.5 + palier) : 0;
+        dessinerOutil(ctx, outil, palier, x + vib, y, .9 + palier * .06, -.24);
       }
     }
 
@@ -184,8 +187,15 @@ export class Scene {
     };
   }
 
+  // Le doigt tient l'outil ; l'outil agit au point d'impact (décalé vers le haut pour la haute pression, 0.6.0).
+  impact(p, outil = this.geste?.trait.outil ?? this.o.outil()) {
+    return pointImpact(outil, p.x, p.y, H);
+  }
+
   appliquer(de, vers) {
     const modifiees = new Set();
+    de = de && this.impact(de);
+    vers = this.impact(vers);
     const travail = de ? prolonger(this.geste.trait, de, vers, modifiees) : tampon(this.geste.trait, vers.x, vers.y, modifiees);
     if (modifiees.size) {
       this.couche.modifier(modifiees);
@@ -275,8 +285,9 @@ export class Scene {
     cv.addEventListener("blur", () => { if (!this.geste) { this.curseur = null; this.demander(); } });
   }
 
-  travailler(travail, p) {
+  travailler(travail, doigt) {
     const outil = this.geste.trait.outil;
+    const p = this.impact(doigt, outil);
     const maintenant = performance.now();
     const surObjet = this.surface.silhouette.dans(p.x, p.y) || travail > .003;
     const bouge = !this.geste.dernierSon || Math.hypot(p.x - this.geste.dernierSon.x, p.y - this.geste.dernierSon.y) > .6;
@@ -301,7 +312,7 @@ export class Scene {
     if (travail > .003) {
       this.dernierTravail = maintenant;
       const couleur = COULEURS_SALETE[this.surface.props.salete]?.tache ?? [90, 60, 35];
-      this.particules.emettre(this.geste.trait.outil, p.x, p.y, this.geste.trait.article.rayon * .6, travail, couleur);
+      this.particules.emettre(this.geste.trait.outil, p.x, p.y, this.geste.trait.article.rayon * .6, travail * (1 + this.geste.palier * .6), couleur);
     }
   }
 

@@ -194,6 +194,53 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
   résolution avec grain, mouchetures et coulures (fini le voile gris flou). Même intensité maximale : nettoyage
   toujours aussi rapide (tests).
 
+## Réalisé — 0.6.0 (retours bêta de Jack du 22/12, 20 h)
+- **Haute pression** : le doigt tient le PISTOLET ; le jet part de la buse vers un point d'impact 55 px au-dessus
+  (`DECALAGE_IMPACT`, `pointImpact()` dans `src/domain/outils.js`), où se fait le nettoyage. Près du bas de l'écran le
+  décalage se réduit jusqu'à 0 : tout reste atteignable (test `tests/atteignable.test.js` mis à jour). Les autres outils
+  n'ont pas été décalés (pas naturel pour une brosse ou un aspirateur).
+- **Crasse franchement sale et propre à chaque matière** : crasse de fond plus épaisse, foyers plus denses ;
+  boue séchée craquelée (textiles, fibres), graisse avec auréoles de café et de vin et traces de doigts (cuir,
+  plastique), rouille piquée (métal), calcaire avec auréoles de gouttes (verre, céramique), moisissure (bois),
+  poussière feutrée plus dense sur les textiles, **toiles d'araignée** sur les vieux objets (elles partent avec la
+  poussière). Durée : +7,6 % de traits sur les 20 objets de la 0.5.1 (test : ≤ +15 %).
+- **Paliers ressentis** : la quantité retirée par passage est normalisée (`INTENSITE`) : la crasse épaisse demande
+  plusieurs passages au matériel de base, moins au Pro, un à l'Expert. Mesure (robot, 25 objets × 3) : Pro −30 %,
+  Expert −49 % de traits (test). Retour : jet plus large et plus dense, son plus fort, plus de particules, brosse qui
+  vibre plus fort au palier supérieur.
+- **Crasse incrustée (tenace)**, pilotée par un SEUL paramètre `niveauDifficulte` (`src/domain/commandes.js`) :
+  niveau 0 jusqu'à la commande 9, 1 (Brosse pro requise) dès la commande 10, 2 (Brosse Expert parfois) dès la 22.
+  La première commande de chaque niveau en contient une, puis ~1 sur 4. Jamais dans les commandes guidées.
+  Matériel trop faible : l'objet plafonne vers 60-70 % ; message bienveillant « Cette crasse est trop incrustée pour
+  ta Brosse souple. Il te faut au moins : Brosse textile (Pro)… » avec boutons **Magasin** et **Reporter la commande**
+  (sans pénalité). Le client prévient dans l'en-tête (« ⚠ tache incrustée ») et à l'ouverture.
+  Garantie testée : le joueur « strict nécessaire » a toujours de quoi acheter l'outil requis ; sinon il reporte.
+  Économie recalée : matériel Pro 110-130 pièces (premier achat Pro vers la commande 5-8).
+  **0.7.0** : le niveau d'atelier deviendra la source principale de `niveauDifficulte` (cabane = crasse légère sans
+  tenaces ; chaque agrandissement = crasse plus incrustée, objets plus chers, outil requis plus élevé) ; le joueur
+  choisit quand agrandir, donc quand ça se durcit ; jamais de blocage sans issue.
+- **Toutes les étapes pour tous les objets** : tous s'aspirent (poussière, miettes, poils…) ; une commande en cours
+  d'une ancienne version se recharge proprement (aspiration considérée faite).
+- **5 objets de plus (25)** : trousse d'écolier (prototype de Jack), jante chromée (trous entre les rayons),
+  casque de moto laqué, tableau ancien au cadre doré (le paysage réapparaît), fauteuil en rotin. Débloqués aux
+  commandes 35, 37, 39, 41, 43. Chacun nettoyable à 100 % avec le matériel de base (hors commandes tenaces).
+
+## Audit de cohérence 0.6.0 (chaque point a son test dans `tests/coherence.test.js`, sauf mention)
+1. **« 100 % » forcé dès que les étapes étaient validées** (il restait jusqu'à 8 % de taches) : c'est ce qui donnait
+   l'impression que le séchoir nettoyait. Corrigé : le pourcentage = saleté réellement retirée ; seuils resserrés ;
+   « Quelques taches oubliées » signalé (test 5, 6).
+2. Le séchoir ne retire que l'humidité, jamais de saleté (test 1).
+3. Le produit seul ne retire aucune tache (test 2).
+4. La haute pression rince la mousse et **mouille aussi** la surface (c'est un jet d'eau : avant, elle ne mouillait
+  que là où il y avait de la mousse) ; elle ne retire ni taches ni poussière (test 3).
+5. L'aspirateur ne retire que la poussière, la brosse que les taches (test 4).
+6. Sauter le rinçage laisse la mousse : commande refusée, problème affiché (test 7).
+7. Un outil n'agit que dans son rayon autour du point d'impact (test 8) ; le cercle affiché est au point d'impact.
+8. Pièces, note et étoiles cohérentes : refusée = 0 pièce ; acceptée ≥ prix ; 3 étoiles ⇒ satisfaction ≥ 98 (test 9).
+9. Objets sans aspiration alors que tous ont de la poussière visible (test `moteur.test.js`).
+10. Message « Rien à frotter ici » trompeur quand la brosse bute sur une crasse incrustée : remplacé par le message
+   d'incrustation (vérifié dans le navigateur).
+
 ## GO / NO GO avant publication (checklist du plan de Jack)
 | Condition | État au 22/12 (0.4.0) |
 |---|---|

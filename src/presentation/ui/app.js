@@ -6,8 +6,11 @@ import { commande, graineObjet } from "../../domain/commandes.js";
 import { creerSurface, mesurer, etapeSuivante } from "../../domain/surface.js";
 import {
   evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle, objetActif, articleEquipe, commandeEnCours,
-  nouvellePartie, acheterAmelioration
+  nouvellePartie, acheterAmelioration, reporterCommande, peutReporter, materielManquant
 } from "../../domain/partie.js";
+import { bloqueParIncrustation } from "../../domain/surface.js";
+import { creerObjets as creerObjetsDomaine } from "../../domain/partie.js";
+const creerObjetsPour = n => creerObjetsDomaine(n, etat.collection);
 import { AMELIORATIONS, bonusAtelier } from "../../domain/atelier.js";
 import { charger, enregistrer } from "../../domain/sauvegarde.js";
 import { Audio, vibrer } from "../audio.js";
@@ -74,6 +77,13 @@ const scene = new Scene($("surface"), {
   onProgres: m => afficherMesure(m),
   onEtape: (etape, m) => etapeValidee(etape, m),
   onFinGeste: trait => {
+    const bloque = trait.outil === "frotter" && bloqueParIncrustation(trait.surface, etat.equipes.frotter);
+    if (bloque) {
+      afficherIncrustation(true);
+      $("indice").textContent = "Crasse incrustée : ta brosse n’en vient pas à bout. Il faut un matériel plus puissant.";
+      sauver();
+      return;
+    }
     const fini = etat.objets.every(o => mesurer(o).fini);
     if (fini && !etat.livree) {
       $("indice").textContent = "Tout est à neuf ! Appuie sur « Livrer » pour rendre la commande.";
@@ -136,7 +146,11 @@ function changerVue(nouvelle) {
 // ---------- Atelier ----------
 function afficherJeu() {
   const c = commandeEnCours(etat);
-  $("numero").textContent = `Commande ${etat.numero + 1}${c.guidee ? " · guidée" : ""}${c.decouverte ? " · nouvel objet !" : ""}${c.rare ? " · édition dorée ✦" : ""}`;
+  $("numero").textContent = `Commande ${etat.numero + 1}${c.guidee ? " · guidée" : ""}${c.decouverte ? " · nouvel objet !" : ""}${c.rare ? " · édition dorée ✦" : ""}${c.tenace ? " · ⚠ tache incrustée" : ""}`;
+  $("alerte").hidden = true;
+  if (c.tenace && etat.equipes[c.tenace.outil] < c.tenace.palier) {
+    setTimeout(() => vue === "jeu" && toast(`${c.client} : « Attention, ${OBJETS[c.tenace.objet].nom.toLowerCase()} très incrusté ! »`), 500);
+  }
   $("client").textContent = c.client;
   const onglets = $("objets");
   onglets.hidden = etat.objets.length < 2;
@@ -250,6 +264,32 @@ function etapeValidee(etape, m) {
   sauver();
 }
 
+// ---------- Crasse incrustée : message explicatif, jamais de blocage sans issue (0.6.0) ----------
+function afficherIncrustation(montrer) {
+  const c = commandeEnCours(etat);
+  if (!montrer || !c.tenace) { $("alerte").hidden = true; return; }
+  const requis = MATERIEL[c.tenace.outil][c.tenace.palier];
+  const actuel = articleEquipe(etat, c.tenace.outil);
+  const possede = Math.max(...etat.possedes[c.tenace.outil]) >= c.tenace.palier;
+  const manque = requis.prix - etat.solde;
+  let texte = `Cette crasse est trop incrustée pour ta ${actuel.nom}. Il te faut au moins : ${requis.nom} (${["", "Pro", "Expert"][c.tenace.palier]}).`;
+  if (possede) texte += " Tu l’as déjà : équipe-la au magasin.";
+  else if (manque <= 0) texte += ` Elle coûte ${requis.prix} pièces au magasin.`;
+  else texte += ` Il te manque ${manque} pièces : tu peux reporter cette commande sans pénalité et y revenir plus tard.`;
+  $("alerte-texte").textContent = texte;
+  $("alerte-reporter").hidden = !peutReporter(etat);
+  $("alerte").hidden = false;
+}
+$("alerte-magasin").addEventListener("click", () => { audio.jouer("clic"); $("alerte").hidden = true; ouvrirMagasin(); });
+$("alerte-reporter").addEventListener("click", () => {
+  if (!reporterCommande(etat)) return;
+  audio.jouer("clic");
+  selection = premiereEtape();
+  sauver();
+  toast("Commande reportée, sans pénalité.");
+  changerVue("jeu");
+});
+
 // ---------- Livraison ----------
 $("livrer").addEventListener("click", () => {
   if (etat.livree) return;
@@ -342,7 +382,7 @@ function afficherBilan() {
   }));
   preparerComparaison();
   const suivante = commande(etat.numero + 1, etat.collection);
-  $("suivante").textContent = `Commande suivante · ${suivante.client}`;
+  $("suivante").textContent = `Commande suivante · ${suivante.client}${suivante.tenace ? " ⚠" : ""}`;
 }
 
 let imagesComparaison = null;
@@ -719,5 +759,8 @@ window.__aNeuf = {
   mesure: () => { const m = mesurer(objetActif(etat)); return { pourcentage: m.pourcentage, fini: m.fini, etapes: m.etapes, suivante: etapeSuivante(objetActif(etat), m) }; },
   boite: () => objetActif(etat).silhouette.boite,
   tuto: () => etapeTutoCourante?.texte ?? null,
+  // bêta/tests seulement : aller directement à une commande (absent du build Google Play)
+  allerA: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.livree = false; etat.tutoriel.fini = true;
+    etat.objets = creerObjetsPour(n); etat.actif = 0; selection = premiereEtape(); changerVue("jeu"); },
   fps: () => scene.dernierFps ?? null
 };

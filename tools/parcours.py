@@ -33,7 +33,8 @@ def balayer(page, doigt, pas=14):
     r = page.eval_on_selector("#surface", "e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }")
     conv = lambda x, y: (r[0] + x * r[2] / 400, r[1] + y * r[3] / 300)
     y = b["y0"] + 4; sens = 0
-    while y <= b["y1"] - 2:
+    # le doigt descend jusqu'à 60 px sous l'objet : la haute pression nettoie au-dessus du doigt (0.6.0)
+    while y <= min(300, b["y1"] + 60):
         xs = [b["x0"], b["x1"]] if sens == 0 else [b["x1"], b["x0"]]
         pts = []
         n = 12
@@ -95,9 +96,12 @@ def parcours(p, largeur, hauteur, nom):
     solde = page.evaluate("__aNeuf.etat().solde")
     page.click("#bilan-magasin"); page.wait_for_timeout(400)
     page.screenshot(path=f"{OUT}/{nom}-06-magasin.png", full_page=True)
+    # 0.6.0 : le matériel Pro coûte 110+ pièces ; on crédite des pièces de test pour vérifier l'achat
+    page.evaluate("__aNeuf.etat().solde += 120"); solde += 120
+    page.click("#fermer-magasin"); page.wait_for_timeout(200); page.click("#bilan-magasin"); page.wait_for_timeout(300)
     page.click('button[data-outil="aspirer"][data-palier="1"]'); page.wait_for_timeout(300)
     e = page.evaluate("__aNeuf.etat()")
-    ok(e["possedes"]["aspirer"] == [0, 1] and e["equipes"]["aspirer"] == 1 and e["solde"] == solde - 26, f"Buse panoramique achetée ({solde} → {e['solde']})")
+    ok(e["possedes"]["aspirer"] == [0, 1] and e["equipes"]["aspirer"] == 1 and e["solde"] == solde - 110, f"Buse panoramique achetée ({solde} → {e['solde']})")
     ok(page.is_disabled('button[data-outil="aspirer"][data-palier="1"]'), "pas de double achat (bouton « Équipé » désactivé)")
     page.screenshot(path=f"{OUT}/{nom}-07-achat.png", full_page=True)
     # rechargement
