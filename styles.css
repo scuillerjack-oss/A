@@ -279,3 +279,10 @@ dialog .actions { margin-top: .8rem; }
   .paliers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .articles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Compteur de performance caché (?fps=1) */
+.compteur-fps {
+  position: fixed; left: 4px; bottom: 4px; z-index: 50; pointer-events: none;
+  background: rgba(0, 0, 0, .72); color: #9ef59e; font: 700 11px/1.3 ui-monospace, monospace;
+  padding: 3px 6px; border-radius: 6px;
+}

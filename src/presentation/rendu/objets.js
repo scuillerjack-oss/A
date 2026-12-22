@@ -627,6 +627,153 @@ function vase(g, chemin) {
   dansForme(g, chemin, () => { reflet(g, 152, 150, 9, 56, .75, .1); reflet(g, 186, 62, 3, 10, .7); reflet(g, 262, 214, 6, 18, .3, -.3); });
 }
 
+
+// ------------------------------------------------------------------ Gant en cuir (0.3.0, silhouette de Jack)
+function gant(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = lineaire(g, 80, 30, 290, 260, ["#9a6c4c", "#6b4a34", "#3e2a1c"]);
+    g.fillRect(0, 0, W, H);
+    motif(g, grainCuir(), { alpha: 1 });
+    // renforts des phalanges
+    for (const [x, y] of [[140, 92], [186, 84], [232, 92], [272, 110]]) {
+      remplir(g, `M${x - 11} ${y - 14} Q${x} ${y - 20} ${x + 11} ${y - 14} V${y + 12} Q${x} ${y + 18} ${x - 11} ${y + 12} Z`, "rgba(30,18,10,.35)");
+      couture(g, `M${x - 9} ${y - 12} Q${x} ${y - 17} ${x + 9} ${y - 12}`, "rgba(240,210,170,.7)", .8, [2, 2]);
+    }
+    // coutures entre les doigts et le long du pouce
+    for (const d of ["M160 64 L166 112", "M206 50 L208 108", "M246 60 L242 116", "M128 140 Q150 170 160 196"]) {
+      courbe(g, d, "rgba(20,10,5,.55)", 2);
+      couture(g, d, "rgba(240,210,170,.65)", .8, [2.2, 2.2]);
+    }
+    // dos de la main matelassé
+    remplir(g, "M160 132 Q206 122 252 134 L246 186 Q206 196 166 186 Z", "rgba(255,230,200,.08)");
+    for (let y = 142; y < 186; y += 11) couture(g, `M164 ${y} Q206 ${y - 8} 248 ${y}`, "rgba(240,210,170,.45)", .8, [2, 2]);
+    // manchette élastiquée et pression
+    remplir(g, "M134 214 L270 196 L268 262 H136 Z", lineaire(g, 0, 200, 0, 260, ["#2e2018", "#1c130d"]));
+    for (let x = 142; x < 236; x += 6) trait(g, [[x, 218 - (x - 134) * .13], [x, 258]], "rgba(255,255,255,.07)", 2);
+    ellipse(g, 214, 236, 6, 6, lineaire(g, 208, 230, 220, 242, ["#f1e2b0", "#9c7a2a"]));
+    ellipse(g, 212.5, 234.5, 1.8, 1.8, "#fff8dc");
+  });
+  finition(g, chemin, { volume: 14, liseré: .35 });
+  dansForme(g, chemin, () => { reflet(g, 186, 60, 5, 22, .35); reflet(g, 140, 80, 4, 18, .3); });
+}
+
+// ------------------------------------------------------------------ Bonnet en laine (silhouette de Jack)
+function bonnet(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = radial(g, 180, 110, 10, 200, 150, 200, ["#d07a9c", "#a55578", "#6e3350"]);
+    g.fillRect(0, 0, W, H);
+    // mailles en V, rangée par rangée
+    for (let y = 70; y < 190; y += 7) for (let x = 96; x < 306; x += 8) {
+      const d = (x + (y / 7 % 2) * 4);
+      trait(g, [[d, y], [d + 4, y + 5], [d + 8, y]], "rgba(255,210,225,.22)", 1.4);
+      trait(g, [[d, y + 1.5], [d + 4, y + 6.5], [d + 8, y + 1.5]], "rgba(60,15,35,.18)", 1);
+    }
+    // côtes du prototype
+    for (let x = 100; x < 310; x += 10) trait(g, [[191, 66], [(x + 191) / 2, 100], [x, 183]], "rgba(255,224,225,.12)", 2.2);
+    // bord retourné côtelé
+    remplir(g, "M88 182 H320 V234 H88 Z", lineaire(g, 0, 182, 0, 230, ["#8c4366", "#6a3150"]));
+    for (let x = 96; x < 312; x += 6) {
+      trait(g, [[x, 188], [x, 226]], "rgba(255,190,210,.28)", 2);
+      trait(g, [[x + 3, 188], [x + 3, 226]], "rgba(40,8,25,.25)", 1.2);
+    }
+    // flocons tricotés
+    for (const x of [150, 200, 250]) {
+      for (let k = 0; k < 3; k++) {
+        const a = k * Math.PI / 3;
+        trait(g, [[x - Math.cos(a) * 9, 146 - Math.sin(a) * 9], [x + Math.cos(a) * 9, 146 + Math.sin(a) * 9]], "rgba(255,240,245,.85)", 2);
+      }
+    }
+    // pompon (prototype) : touffe de fibres
+    ellipse(g, 194, 46, 26, 22, radial(g, 188, 40, 3, 194, 46, 26, ["#f7c3d0", "#e39caa", "#b8667e"]));
+    motif(g, fibres(5, 1600, 12), { alpha: .5 });
+  });
+  finition(g, chemin, { volume: 18, liseré: .25 });
+}
+
+// ------------------------------------------------------------------ Chausson fourré (silhouette de Jack)
+function chausson(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = radial(g, 220, 130, 10, 210, 170, 200, ["#c9a6da", "#a781ba", "#6f4f82"]);
+    g.fillRect(0, 0, W, H);
+    motif(g, fibres(2.5, 1800, 14), { alpha: .5 });
+    // ouverture et col fourré
+    ellipse(g, 233, 125, 54, 33, radial(g, 228, 120, 4, 233, 125, 56, ["#fffaf0", "#efe2cc", "#c9b89c"]));
+    motif(g, fibres(4, 1400, 15), { alpha: .35 });
+    ellipse(g, 233, 131, 40, 21, radial(g, 233, 136, 2, 233, 131, 42, ["#2e2236", "#5a4566"]));
+    // semelle (prototype)
+    trait(g, [[72, 213], [115, 225], [200, 227], [285, 216], [321, 199]], "#4b3a55", 9);
+    couture(g, "M78 210 Q115 221 200 223 Q285 212 318 196", "rgba(240,220,250,.6)", .9, [2.5, 2.5]);
+    // broderies (prototype)
+    for (const x of [126, 145, 164]) {
+      trait(g, [[x - 5, 184], [x, 176], [x + 5, 184], [x, 191], [x - 5, 184]], "#f4d8e9", 1.6);
+      ellipse(g, x, 184, 1.6, 1.6, "#e2b955");
+    }
+    couture(g, "M100 168 Q150 140 172 104", "rgba(240,220,250,.55)", 1, [2.5, 2.5]);
+  });
+  finition(g, chemin, { volume: 20, liseré: .25 });
+}
+
+// ------------------------------------------------------------------ Guitare en bois (0.3.0)
+function guitare(g, chemin) {
+  dansForme(g, chemin, () => {
+    // table en épicéa clair
+    g.drawImage(veinesBois("#d9a45e"), 0, 0, W, H);
+    g.fillStyle = radial(g, 120, 160, 10, 140, 160, 140, ["rgba(255,230,170,.35)", "rgba(120,60,10,.25)"]);
+    g.fillRect(0, 0, W, H);
+    // manche et tête en palissandre
+    remplir(g, "M250 149 H348 L352 140 H384 Q392 140 392 150 V170 Q392 180 384 180 H352 L348 171 H250 Z", lineaire(g, 0, 140, 0, 180, ["#5a321c", "#3a1e0e", "#5a321c"]));
+    for (let x = 262; x < 348; x += 11 - (x - 262) * .03) trait(g, [[x, 150], [x, 170]], "#e7dcc6", 1.2);
+    for (const x of [284, 306, 328]) ellipse(g, x, 160, 1.8, 1.8, "#f3ead6");
+    for (const [x, y] of [[360, 142], [372, 142], [360, 178], [372, 178]]) ellipse(g, x, y, 3, 3, "#d9cfa8");
+    // filet de bordure
+    courbe(g, "M110 94 Q160 92 176 116 Q196 108 212 112 Q242 120 248 150 M248 170 Q242 200 212 208 Q196 212 176 204 Q160 228 110 226 Q46 224 44 160 Q46 96 110 94", "rgba(255,240,210,.65)", 2);
+    // rosace et rosace de couleur
+    ellipse(g, 168, 160, 30, 30, "#3e2412");
+    ellipse(g, 168, 160, 26, 26, lineaire(g, 140, 135, 196, 185, ["#c9a062", "#6a3c18", "#c9a062"]));
+    ellipse(g, 168, 160, 21, 21, "#1c0f06");
+    // plaque de protection
+    remplir(g, "M190 176 Q214 168 226 188 Q214 206 192 200 Z", "rgba(40,18,6,.55)");
+    // chevalet
+    remplir(g, "M84 142 H100 V178 H84 Z", lineaire(g, 84, 0, 100, 0, ["#3a1e0e", "#1c0f06"]));
+    for (let k = 0; k < 6; k++) ellipse(g, 92, 146 + k * 5.6, 1.4, 1.4, "#e7dcc6");
+    // cordes
+    for (let k = 0; k < 6; k++) {
+      const y0 = 146 + k * 5.6, y1 = 152 + k * 3.2;
+      trait(g, [[92, y0], [352, y1], [372, k < 3 ? 142 : 178]], `rgba(240,236,220,${.75 - k * .05})`, .55 + k * .12);
+    }
+  });
+  finition(g, chemin, { volume: 12, liseré: .4 });
+  dansForme(g, chemin, () => { reflet(g, 90, 120, 26, 8, .45, -.4); reflet(g, 300, 152, 30, 2, .35); });
+}
+
+// ------------------------------------------------------------------ Lampe de bureau en laiton (0.3.0)
+function lampe(g, chemin) {
+  dansForme(g, chemin, () => {
+    g.fillStyle = lineaire(g, 120, 0, 280, 0, [[0, "#6e4f14"], [.2, "#d9a93f"], [.35, "#fff0b0"], [.5, "#c9a043"], [.7, "#e7c46a"], [1, "#5a3e0c"]]);
+    g.fillRect(0, 0, W, H);
+    motif(g, brosse(), { alpha: .7 });
+    // abat-jour en verre émeraude
+    remplir(g, "M150 128 Q140 128 142 118 Q152 76 200 72 Q248 76 258 118 Q260 128 250 128 Z",
+      lineaire(g, 142, 0, 258, 0, [[0, "#0d3b2a"], [.3, "#2f8a5e"], [.45, "#7fd0a6"], [.6, "#2f8a5e"], [1, "#0b2f22"]]));
+    courbe(g, "M142 122 H258", lineaire(g, 142, 0, 258, 0, ["#8f6a1c", "#fff0b0", "#8f6a1c"]), 5);
+    reflet(g, 176, 94, 8, 16, .7, .4);
+    ellipse(g, 200, 74, 6, 4, "#d9a93f");
+    // tige et bagues
+    for (const y of [150, 200]) {
+      remplir(g, `M184 ${y} H216 V${y + 8} H184 Z`, lineaire(g, 184, 0, 216, 0, ["#7b5410", "#fff0b0", "#7b5410"]));
+    }
+    // socle et interrupteur à chaînette
+    courbe(g, "M126 250 Q200 238 274 250", "rgba(255,240,190,.6)", 1.6);
+    courbe(g, "M132 256 Q200 246 268 256", "rgba(70,45,5,.5)", 1.2);
+    trait(g, [[236, 128], [236, 168]], "rgba(70,45,5,.7)", 1.2);
+    ellipse(g, 236, 170, 2.5, 2.5, "#d9a93f");
+    // vert-de-gris dans les creux
+    for (const [x, y, r] of [[190, 240, 6], [214, 136, 4], [150, 252, 5]]) ellipse(g, x, y, r * 1.6, r, "rgba(90,150,120,.35)");
+  });
+  finition(g, chemin, { volume: 12, liseré: .55, grainForce: .05 });
+  dansForme(g, chemin, () => { reflet(g, 194, 190, 3, 40, .7); reflet(g, 160, 246, 16, 3, .5); });
+}
+
 function hasardLocal(graine) {
   let n = graine >>> 0;
   return () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296);
@@ -660,7 +807,7 @@ function generique(g, chemin, fiche) {
   finition(g, chemin, { volume: 16 });
 }
 
-const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase };
+const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe };
 
 export function aUnDessinDedie(id) {
   return Boolean(DESSINS[id]);

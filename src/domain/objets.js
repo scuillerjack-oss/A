@@ -129,6 +129,48 @@ Object.assign(OBJETS, {
   }
 });
 
+// ---- Objets 16 à 20 (0.3.0) : gant, bonnet, chausson du prototype de Jack (silhouettes et foyers
+// d'origine) + guitare et lampe de bureau ----
+Object.assign(OBJETS, {
+  gant: {
+    nom: "Gant en cuir", matiere: "cuir", teinte: "#6b4a34", valeur: 15, debloque: 24,
+    histoire: "Un gant de moto doublé, oublié tout l’hiver sur une selle.",
+    silhouette: "M142 259 L137 214 Q108 189 81 153 Q68 130 87 121 Q101 114 130 142 L124 62 Q123 46 138 43 Q154 40 158 61 L168 108 L169 41 Q170 23 186 24 Q202 24 204 45 L209 105 L220 42 Q224 24 241 28 Q256 32 252 54 L244 114 L261 70 Q267 54 281 61 Q294 67 288 84 L268 171 Q259 208 234 224 L231 259 Z",
+    poussiere: [[196, 236, 18, .8]],
+    taches: [[160, 177, 29, .92], [224, 144, 31, .86]]
+  },
+  bonnet: {
+    nom: "Bonnet en laine", matiere: "laine", teinte: "#a55578", valeur: 14, debloque: 26,
+    frottement: .91, eau: 1.15, etapes: ["produit", "frotter", "rincer", "secher"],
+    histoire: "Le bonnet tricoté main de Romane, tombé dans une flaque de chocolat.",
+    silhouette: "M98 214 Q88 209 94 189 L101 175 Q100 73 174 61 Q165 33 190 27 Q218 21 222 55 Q297 62 301 173 L312 192 Q317 213 300 224 Q195 244 98 214 Z",
+    poussiere: [],
+    taches: [[148, 148, 30, .89], [254, 190, 33, .88]]
+  },
+  chausson: {
+    nom: "Chausson fourré", matiere: "tissu", teinte: "#a781ba", valeur: 15, debloque: 28,
+    frottement: .94, eau: 1.13, etapes: ["aspirer", "produit", "frotter", "rincer", "secher"],
+    histoire: "Un chausson en feutre qui a fait trop d’allers-retours au jardin.",
+    silhouette: "M72 209 Q68 182 96 165 Q130 139 157 100 Q181 65 235 74 Q283 77 310 117 Q328 150 327 187 Q327 218 283 229 Q201 248 105 232 Q76 227 72 209 Z",
+    poussiere: [[108, 201, 23, .82], [287, 187, 27, .88]],
+    taches: [[161, 185, 31, .93], [261, 143, 32, .89]]
+  },
+  guitare: {
+    nom: "Guitare en bois", matiere: "bois", teinte: "#c98a45", valeur: 22, debloque: 30,
+    histoire: "La guitare folk du grenier, couverte de poussière et de traces de doigts.",
+    silhouette: "M110 90 Q160 88 178 112 Q196 104 212 108 Q246 116 252 149 H348 L352 140 H384 Q392 140 392 150 V170 Q392 180 384 180 H352 L348 171 H252 Q246 204 212 212 Q196 216 178 208 Q160 232 110 230 Q42 228 40 160 Q42 92 110 90 Z",
+    poussiere: [[90, 186, 26, .8], [204, 140, 20, .75]],
+    taches: [[100, 128, 28, .9], [142, 202, 26, .88], [212, 174, 22, .85], [300, 160, 8, .8]]
+  },
+  lampe: {
+    nom: "Lampe en laiton", matiere: "metal", teinte: "#c9a043", valeur: 20, debloque: 32,
+    histoire: "Une lampe de bureau des années 30, ternie et piquée de vert-de-gris.",
+    silhouette: "M130 262 Q120 262 122 252 Q126 238 160 234 H188 V128 H150 Q140 128 142 118 Q152 76 200 72 Q248 76 258 118 Q260 128 250 128 H212 V234 H240 Q274 238 278 252 Q280 262 270 262 Z",
+    poussiere: [[200, 92, 22, .8], [168, 248, 14, .75]],
+    taches: [[200, 104, 24, .9], [168, 250, 16, .85], [238, 250, 14, .8], [200, 182, 10, .85]]
+  }
+});
+
 export const IDS_OBJETS = Object.keys(OBJETS);
 
 export function fiche(id) {

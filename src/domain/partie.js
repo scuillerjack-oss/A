@@ -1,6 +1,6 @@
 // État d'une partie et règles de progression : commandes, livraison, pièces, magasin, collection.
 import { OUTILS, MATERIEL, article } from "./outils.js";
-import { commande, graineObjet } from "./commandes.js";
+import { commande, graineObjet, prixDe } from "./commandes.js";
 import { creerSurface, mesurer } from "./surface.js";
 import { OBJETS } from "./objets.js";
 import { amelioration, bonusAtelier } from "./atelier.js";
@@ -9,7 +9,11 @@ export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite
 
 export function creerObjets(numero, collection = null) {
   const c = commande(numero, collection);
-  return c.objets.map((id, index) => creerSurface(id, graineObjet(numero, index), !c.guidee));
+  return c.objets.map((id, index) => {
+    const s = creerSurface(id, graineObjet(numero, index), !c.guidee);
+    s.rare = c.rare === id;
+    return s;
+  });
 }
 
 export function nouvellePartie() {
@@ -27,7 +31,20 @@ export function nouvellePartie() {
   };
 }
 
-export const commandeEnCours = etat => commande(etat.numero, etat.collection);
+// Commande en cours, alignée sur les objets RÉELLEMENT sur l'établi (0.3.0) : une sauvegarde d'une version
+// précédente peut avoir gardé ses objets d'origine alors que la règle de découverte en proposerait d'autres.
+export function commandeEnCours(etat) {
+  const c = commande(etat.numero, etat.collection);
+  const ids = etat.objets.map(s => s.id);
+  const rare = etat.objets.find(s => s.rare)?.id;
+  if (ids.join() === c.objets.join() && rare === c.rare) return c;
+  const prix = (c.guidee && ids.join() === c.objets.join() ? c.prix : prixDe(ids, etat.numero)) + (rare ? OBJETS[rare].valeur : 0);
+  return {
+    ...c, objets: ids, prix,
+    decouverte: ids.includes(c.decouverte) ? c.decouverte : undefined,
+    rare
+  };
+}
 export const objetActif = etat => etat.objets[etat.actif];
 export const articleEquipe = (etat, outil) => article(outil, etat.equipes[outil]);
 
@@ -65,6 +82,7 @@ export function livrer(etat) {
       const fiche = etat.collection[s.id] ?? { restaurations: 0, meilleure: 0 };
       fiche.restaurations++;
       fiche.meilleure = Math.max(fiche.meilleure, evaluation.objets[i].note);
+      if (s.rare) fiche.rare = true; // trophée « édition dorée » dans la collection
       etat.collection[s.id] = fiche;
     });
   }
@@ -72,7 +90,7 @@ export function livrer(etat) {
     numero: etat.numero, client: evaluation.client, satisfaction: evaluation.satisfaction,
     accepte: evaluation.accepte, etoiles: evaluation.etoiles, pieces: evaluation.pieces,
     prime: evaluation.prime, pourboire: evaluation.pourboire, bonusPieces: evaluation.bonusPieces,
-    objets: evaluation.objets.map((m, i) => ({ id: etat.objets[i].id, note: m.note, problemes: m.problemes, admissible: m.admissible }))
+    objets: evaluation.objets.map((m, i) => ({ id: etat.objets[i].id, note: m.note, problemes: m.problemes, admissible: m.admissible, rare: Boolean(etat.objets[i].rare) }))
   };
   return evaluation;
 }

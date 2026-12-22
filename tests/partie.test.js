@@ -139,3 +139,23 @@ test("découverte : un joueur déjà loin rencontre chaque nouvel objet jamais r
 test("découverte : sans collection, les commandes générées restent celles d'avant", () => {
   for (let n = GUIDEES.length; n < 60; n++) assert.deepEqual(commande(n, null), commande(n));
 });
+
+test("sauvegarde d'avant la découverte (commande 38, tapis + doudou) : en-tête et prix suivent les objets enregistrés", async () => {
+  const { creerSurface } = await import("../src/domain/surface.js");
+  const { commandeEnCours } = await import("../src/domain/partie.js");
+  const { prixDe, graineObjet } = await import("../src/domain/commandes.js");
+  const etat = nouvellePartie();
+  etat.numero = 38; etat.tutoriel.fini = true;
+  for (const id of ["paillasson", "coussin", "tapis", "doudou", "peluche", "canard", "theiere", "botte", "coffret", "carafe"]) {
+    etat.collection[id] = { restaurations: 1, meilleure: 90 };
+  }
+  const avecVedette = commande(38, etat.collection);
+  assert.ok(avecVedette.decouverte, "la règle de découverte proposerait un nouvel objet");
+  etat.objets = ["tapis", "doudou"].map((id, i) => creerSurface(id, graineObjet(38, i), true));
+  const c = commandeEnCours(etat);
+  assert.deepEqual(c.objets, ["tapis", "doudou"]);
+  assert.equal(c.decouverte, undefined, "pas de « nouvel objet ! » à tort");
+  assert.equal(c.prix, prixDe(["tapis", "doudou"], 38));
+  etat.objets.forEach(s => nettoyer(s));
+  assert.ok(livrer(etat).pieces >= c.prix);
+});

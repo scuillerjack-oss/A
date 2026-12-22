@@ -122,6 +122,10 @@ def parcours(p, largeur, hauteur, nom):
     page.screenshot(path=f"{OUT}/{nom}-10-magasin-atelier.png", full_page=True)
     page.click("#fermer-magasin"); page.wait_for_timeout(500)
     page.screenshot(path=f"{OUT}/{nom}-11-atelier-decore.png")
+    # Compteur de performance caché (0.3.0) : ?fps=1
+    page.goto(URL + "?fps=1"); page.wait_for_timeout(2300)
+    fps = page.get_attribute("#compteur-fps", "data-fps")
+    ok(fps is not None and int(fps) > 0, f"compteur FPS affiché avec ?fps=1 ({fps} i/s dans le navigateur de test, sans valeur pour un vrai téléphone)")
     b.close()
 
 with sync_playwright() as p:

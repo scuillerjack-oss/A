@@ -104,6 +104,7 @@ function restaurerCommande(data, collection) {
   const objets = memes ? attendus
     : data.objets.every(o => typeof o?.id === "string" && Object.hasOwn(OBJETS, o.id))
       ? data.objets.map((o, i) => creerSurface(o.id, graineObjet(data.numero, i), !commande(data.numero).guidee))
+        .map(s => Object.assign(s, { rare: false }))
       : null;
   if (!objets) return null;
   for (let i = 0; i < objets.length; i++) {
@@ -154,7 +155,7 @@ function bilanValide(b) {
       !Number.isFinite(b.satisfaction) || typeof b.accepte !== "boolean" || !estEntier(b.etoiles) || b.etoiles > 3 ||
       !estEntier(b.pieces) || !Array.isArray(b.objets)) return null;
   const objets = b.objets.filter(o => o && typeof o.id === "string" && Object.hasOwn(OBJETS, o.id) && Number.isFinite(o.note))
-    .map(o => ({ id: o.id, note: o.note, admissible: Boolean(o.admissible),
+    .map(o => ({ id: o.id, note: o.note, admissible: Boolean(o.admissible), rare: o.rare === true,
       problemes: Array.isArray(o.problemes) ? o.problemes.filter(p => typeof p === "string") : [] }));
   const entier = v => (estEntier(v) ? v : 0);
   return { numero: b.numero, client: b.client, satisfaction: b.satisfaction, accepte: b.accepte, etoiles: b.etoiles,
@@ -185,7 +186,7 @@ function deserialiserBrut(texte) {
   if (data.collection && typeof data.collection === "object") {
     for (const [id, f] of Object.entries(data.collection)) {
       if (Object.hasOwn(OBJETS, id) && estEntier(f?.restaurations) && Number.isFinite(f?.meilleure)) {
-        collection[id] = { restaurations: f.restaurations, meilleure: f.meilleure };
+        collection[id] = { restaurations: f.restaurations, meilleure: f.meilleure, ...(f.rare === true ? { rare: true } : {}) };
       }
     }
   }
