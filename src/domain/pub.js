@@ -46,3 +46,9 @@ export function peutBonusPieces({ enGeste, tutoriel, refus, utilisesAujourdhui }
 export function peutProposerPubRecompensee({ enGeste, tutoriel, refus }, config = PUB) {
   return Boolean(config.active) && !enGeste && !tutoriel && !refus;
 }
+
+// Moment d'affichage effectif (0.7.1) : on ne montre la pub que si le joueur est TOUJOURS sur le bilan et ne touche
+// pas l'écran de jeu ; sinon elle est annulée (elle n'est pas comptée).
+export function peutAfficherMaintenant({ vue, enGeste }) {
+  return vue === "bilan" && !enGeste;
+}

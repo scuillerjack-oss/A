@@ -289,7 +289,7 @@ dialog .actions { margin-top: .8rem; }
 
 /* Crasse incrustée : message explicatif (0.6.0) */
 .alerte {
-  position: absolute; left: .5rem; right: .5rem; bottom: .5rem; z-index: 4;
+  position: absolute; left: .5rem; right: .5rem; top: .5rem; z-index: 4;
   background: rgba(255, 250, 240, .97); border: 2px solid var(--corail); border-radius: 14px;
   padding: .55rem .7rem; display: grid; gap: .4rem; font-size: .85rem; font-weight: 600; box-shadow: var(--ombre);
 }
@@ -316,3 +316,5 @@ dialog .actions { margin-top: .8rem; }
   #rue .carte > * { grid-column: 2; }
   #rue .carte > .rue-canvas { grid-column: 1; grid-row: 1 / span 5; }
 }
+.alerte.repliee p, .alerte.repliee .alerte-actions .bouton:not(#alerte-replier) { display: none; }
+.alerte.repliee { left: auto; padding: .3rem .5rem; }
