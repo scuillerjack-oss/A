@@ -41,8 +41,12 @@ export class Particules {
             duree: 20 + Math.random() * 16, taille: 1 + Math.random() * 2.2, couleur: couleurSalete });
           break;
         case "rincer":
-          if (Math.random() < .55) this.ajouter({ type: "goutte", x: x + Math.cos(a) * r * .7, y: y + Math.sin(a) * r * .4,
-            vx: (Math.random() - .5) * .8, vy: .4 + Math.random(), duree: 26 + Math.random() * 12, taille: 1 + Math.random() * 1.6 });
+          // éclaboussures projetées par le jet puis gouttes qui retombent
+          this.ajouter({ type: "goutte", x: x + Math.cos(a) * r * .3, y: y + Math.sin(a) * r * .2,
+            vx: Math.cos(a) * (1.4 + Math.random() * 2.2), vy: Math.sin(a) * (1 + Math.random() * 1.6) - 1.2,
+            duree: 22 + Math.random() * 14, taille: .9 + Math.random() * 1.6 });
+          if (Math.random() < .4) this.ajouter({ type: "brume", x, y, vx: (Math.random() - .5) * 1.4, vy: -.4 - Math.random() * .6,
+            duree: 20 + Math.random() * 12, taille: 1.5 + Math.random() * 2 });
           break;
         case "secher":
           if (Math.random() < .5) this.ajouter({ type: "vapeur", x: x + Math.cos(a) * r * .6, y: y + Math.sin(a) * r * .6,

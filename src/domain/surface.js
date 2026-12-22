@@ -14,6 +14,9 @@ export const COLS = W / MAILLE;
 export const RANGS = H / MAILLE;
 export const PAS = 4; // distance entre deux « tampons » d'un même trait
 
+// Intensité de la crasse de fond (0.5.0), réglable par fiche (champ `crasse`).
+export const CRASSE = .44;
+
 export const SEUILS = { poussiere: .08, couverture: .62, taches: .08, mousse: .07, eau: .08 };
 
 // graine : identique pour une même commande => salissures reproductibles.
@@ -30,11 +33,13 @@ export function creerSurface(id, graine, varier = true) {
     const nx = x + (rand() - .5) * 55;
     const ny = y + (rand() - .5) * 45;
     const ok = silhouette.dans(nx, ny);
-    return [ok ? nx : x, ok ? ny : y, rayon * (.8 + rand() * .38), intensite];
+    return [ok ? nx : x, ok ? ny : y, rayon * (.92 + rand() * .4), intensite];
   });
 
-  const grains = deplacer(definition.poussiere);
-  const marques = deplacer(definition.taches);
+  // 0.5.0 : foyers 15 % plus étendus (objets plus sales, avant/après plus spectaculaire)
+  const agrandir = foyers => foyers.map(([x, y, r, i]) => [x, y, r * 1.15, i]);
+  const grains = agrandir(deplacer(definition.poussiere));
+  const marques = agrandir(deplacer(definition.taches));
 
   // Bords irréguliers : le rayon effectif ondule avec un bruit lissé.
   const concentration = (foyers, x, y, local, decalage) => foyers.reduce((max, [cx, cy, rayon, intensite]) => {
@@ -55,8 +60,12 @@ export function creerSurface(id, graine, varier = true) {
       if (!silhouette.dans(x, y)) continue;
       const grainBruit = .58 + rand() * .42;
       const tacheBruit = .76 + rand() * .24;
-      const poussiere = concentration(grains, x, y, grainBruit, 3.7);
-      const tache = concentration(marques, x, y, tacheBruit * (.85 + .3 * bruit(x / 9, y / 9)), 11.3);
+      // 0.5.0 : en plus des foyers, une crasse de fond sur tout l'objet (voile irrégulier) pour un vrai
+      // avant/après ; une passe de brosse l'enlève, le nettoyage ne devient pas pénible.
+      const crasse = (definition.crasse ?? CRASSE) * (.55 + .7 * bruit(x / 26 + 5.1, y / 26 - 2.3));
+      const film = definition.poussiere.length ? (definition.crasse ?? CRASSE) * .7 * (.4 + .8 * bruit(x / 17 - 7, y / 17 + 3)) : 0;
+      const poussiere = Math.max(film, concentration(grains, x, y, grainBruit, 3.7));
+      const tache = Math.min(1, Math.max(crasse, concentration(marques, x, y, tacheBruit * (.85 + .3 * bruit(x / 9, y / 9)), 11.3) * 1.25));
       const c = {
         i: cellules.length, col, ligne, x, y,
         poussiere, tache, initiale: tache, poussiereDepart: poussiere,

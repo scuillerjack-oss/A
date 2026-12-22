@@ -38,23 +38,16 @@ export function dessinerOutil(g, outil, palier, x, y, echelle = 1, angle = 0) {
   g.rotate(angle);
   g.scale(echelle, echelle);
 
-  if (outil === "rincer" && palier === 1) {
+  if (outil === "rincer") {
+    // 0.5.0 : nettoyeur haute pression à tous les paliers (compact, pro, expert)
+    const corps = [["#ffd84a", "#e0a81a", "#7a5612"], ["#f3d16a", "#c79b33", "#655022"], ["#5b6f8c", "#2f3e52", "#151c27"]][palier];
     trait(g, [[-26, 15], [-32, 24], [-41, 26]], "#273637", 4);
-    trait(g, [[-2, -5], [26, -7], [35, -8]], "#2b373a", 5);
-    trait(g, [[0, -6], [26, -8], [34, -9]], "#acb8b8", 1.5);
-    ellipse(g, 33, -8, 4, 3.2, "#e5ba59");
-    forme(g, "lance", degrade(g, -12, 21, ["#f3d16a", "#c79b33", "#655022"]));
+    trait(g, [[-2, -5], [26, -7], [35 + palier * 3, -8]], "#2b373a", 5);
+    trait(g, [[0, -6], [26, -8], [34 + palier * 3, -9]], "#acb8b8", 1.5);
+    ellipse(g, 34 + palier * 3, -8, 4, 3.2, palier === 2 ? "#e2b955" : "#e5ba59");
+    forme(g, "lance", degrade(g, -12, 21, corps));
     forme(g, "garde", "#36474b");
-    trait(g, [[-8, 5], [-5, 9], [-8, 10]], "#e8c66c", 2);
-  } else if (outil === "rincer") {
-    const teintes = palier === 2 ? ["#bfe3ff", "#5f9fd6", "#2f5f94"] : ["#f9dfae", "#d9ad72", "#a57a4c"];
-    forme(g, "chiffon", degrade(g, -16, 19, teintes), palier === 2 ? "#23476e" : "#765c45");
-    g.save();
-    g.clip(chemin("chiffon"));
-    trait(g, [[-23, 5], [-12, 0], [-3, 5], [5, 4], [12, -1], [23, 1]], palier === 2 ? "#1d3f6a66" : "#8b623d76", 3);
-    trait(g, [[-17, -2], [-6, -9], [3, -7], [10, -3]], "#fff4d0b0", 2);
-    for (let i = -20; i < 23; i += 3) trait(g, [[i, -16], [i + 8, 18]], "#00000018", .55);
-    g.restore();
+    trait(g, [[-8, 5], [-5, 9], [-8, 10]], palier === 2 ? "#e2b955" : "#e8c66c", 2);
   } else if (outil === "produit") {
     const liquides = [["#f7ffeb", "#a4c894", "#d6ebae"], ["#faf1ff", "#cfb3e1", "#ebd9f2"], ["#e9f7ff", "#7fb6e0", "#c7e4fa"]][palier];
     forme(g, "bouteille", degrade(g, -7, 29, liquides));
@@ -100,9 +93,27 @@ export function dessinerOutil(g, outil, palier, x, y, echelle = 1, angle = 0) {
   g.restore();
 }
 
-// Jet du nettoyeur haute pression (prototype).
-export function dessinerJet(g, cible, temps) {
+// Jet du nettoyeur haute pression (prototype de Jack, enrichi en 0.5.0 : éventail d'eau et éclaboussures).
+export function dessinerJet(g, cible, temps, palier = 1) {
   const ox = cible.x - 42, oy = cible.y + 35;
+  const largeur = 5 + palier * 2;
+  g.save();
+  g.globalAlpha = .55;
+  g.beginPath();
+  g.moveTo(ox, oy);
+  const nx = -(cible.y - oy), ny = cible.x - ox, n = Math.hypot(nx, ny) || 1;
+  g.lineTo(cible.x + nx / n * largeur, cible.y + ny / n * largeur);
+  g.lineTo(cible.x - nx / n * largeur, cible.y - ny / n * largeur);
+  g.closePath();
+  g.fillStyle = "rgba(210,244,255,.55)";
+  g.fill();
+  g.restore();
+  for (let i = 0; i < 10; i++) {
+    const avance = (temps / 160 + i / 10) % 1;
+    const a = i * 2.39996;
+    const r = 4 + avance * (16 + palier * 4);
+    ellipse(g, cible.x + Math.cos(a) * r, cible.y + Math.sin(a) * r * .6, 1.6 - avance, 1.2 - avance * .6, `rgba(225,248,255,${.9 * (1 - avance)})`);
+  }
   const filet = g.createLinearGradient(ox, oy, cible.x, cible.y);
   filet.addColorStop(0, "#f7fffff2");
   filet.addColorStop(.55, "#a9eaffdc");
