@@ -31,9 +31,20 @@ jobs:
         run: |
           echo "### Bêta publiée : $(cat dist/version.txt)" >> "$GITHUB_STEP_SUMMARY"
       # Active GitHub Pages (source « GitHub Actions ») si ce n'est pas déjà fait.
-      - uses: actions/configure-pages@v5
+      - id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
         with:
           enablement: true
+      - name: GitHub Pages activé ?
+        if: steps.pages.outcome == 'failure'
+        run: |
+          echo "::error title=GitHub Pages non activé::Le jeton du workflow ne peut pas activer Pages (Resource not accessible by integration). Une seule fois, à la main : dépôt sur GitHub, Settings, Pages, Build and deployment, Source = GitHub Actions. Puis relancer ce workflow (Actions, Déployer la bêta, Re-run)."
+          {
+            echo "### GitHub Pages n'est pas activé"
+            echo "À faire une fois : **Settings → Pages → Source : GitHub Actions**, puis relancer « Déployer la bêta »."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

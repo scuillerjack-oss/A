@@ -7,8 +7,11 @@ import { creerSurface } from "../src/domain/surface.js";
 import { CoucheSalete } from "../src/presentation/rendu/salissures.js";
 import { cheminObjet } from "../src/presentation/rendu/objets.js";
 const g = document.getElementById("c").getContext("2d");
-g.drawImage(etabli(["lampe"]), 0, 0, 1024, 500 * 1.0);
-g.drawImage(etabli(["lampe"]), 0, 0, 800, 600, 0, 0, 1024, 768);
+// établi sans décor (la lampe suspendue était coupée en haut), lumière chaude ajoutée à la main
+g.drawImage(etabli([]), 0, 60, 800, 391, 0, 0, 1024, 500);
+const lum = g.createRadialGradient(760, 120, 20, 720, 200, 520);
+lum.addColorStop(0, "rgba(255,236,170,.35)"); lum.addColorStop(1, "rgba(255,236,170,0)");
+g.fillStyle = lum; g.fillRect(0, 0, 1024, 500);
 const v = g.createLinearGradient(0, 0, 1024, 0);
 v.addColorStop(0, "rgba(30,18,10,.85)"); v.addColorStop(.5, "rgba(30,18,10,.35)"); v.addColorStop(1, "rgba(30,18,10,.05)");
 g.fillStyle = v; g.fillRect(0, 0, 1024, 500);

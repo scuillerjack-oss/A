@@ -1,12 +1,11 @@
 # Politique de confidentialité — À neuf ! (JS GAMES)
 
-Dernière mise à jour : 22 décembre 2026. Version publiée en ligne : `privacy.html` (même texte).
+Dernière mise à jour : 22 décembre 2026. Version publiée en ligne : https://scuillerjack-oss.github.io/a/privacy.html (même texte).
 
 **En bref : À neuf ! ne collecte aucune donnée personnelle.**
 
 ## Qui sommes-nous ?
-À neuf ! est un jeu édité par **JS GAMES** (micro-entreprise, France). Contact : _[adresse e-mail de contact à
-compléter par Jack avant la publication : la même que dans la Play Console]_.
+À neuf ! est un jeu édité par **JS GAMES** (micro-entreprise, France). Contact : scuillerjack@gmail.com.
 
 ## Données collectées
 - **Aucune.** Le jeu ne demande ni nom, ni e-mail, ni compte, ni localisation, ni contacts, ni photos.
@@ -33,7 +32,7 @@ Google ; pour les achats : traités par Google Play, JS GAMES ne reçoit aucune 
 
 ## Tes droits
 Comme aucune donnée personnelle n’est collectée, il n’y a rien à consulter, corriger ou supprimer chez JS GAMES.
-Pour toute question : _[e-mail de contact]_.
+Pour toute question : scuillerjack@gmail.com.
 
 ## Modifications
 Toute modification de cette politique sera publiée sur cette page, avec sa date de mise à jour.
