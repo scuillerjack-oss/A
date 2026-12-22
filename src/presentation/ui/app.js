@@ -133,7 +133,7 @@ function changerVue(nouvelle) {
 // ---------- Atelier ----------
 function afficherJeu() {
   const c = commandeEnCours(etat);
-  $("numero").textContent = `Commande ${etat.numero + 1}${c.guidee ? " · guidée" : ""}${c.decouverte ? " · nouvel objet !" : ""}`;
+  $("numero").textContent = `Commande ${etat.numero + 1}${c.guidee ? " · guidée" : ""}${c.decouverte ? " · nouvel objet !" : ""}${c.rare ? " · édition dorée ✦" : ""}`;
   $("client").textContent = c.client;
   const onglets = $("objets");
   onglets.hidden = etat.objets.length < 2;
@@ -152,7 +152,7 @@ function choisirObjet(index, enregistrerChoix = true) {
   const s = objetActif(etat);
   const f = OBJETS[s.id];
   const etiquette = $("nom-objet");
-  etiquette.textContent = `${f.nom} · ${MATIERES[f.matiere].nom}`;
+  etiquette.textContent = `${s.rare ? "✦ Édition dorée · " : ""}${f.nom} · ${MATIERES[f.matiere].nom}`;
   etiquette.style.animation = "none";
   void etiquette.offsetWidth;
   etiquette.style.animation = "";
@@ -319,7 +319,7 @@ function afficherBilan() {
   $("bilan-liste").replaceChildren(...b.objets.map(o => {
     const li = document.createElement("li");
     const s = document.createElement("strong");
-    s.textContent = `${OBJETS[o.id].nom} · ${o.note}/100`;
+    s.textContent = `${o.rare ? "✦ " : ""}${OBJETS[o.id].nom}${o.rare ? " (édition dorée, prime ×2)" : ""} · ${o.note}/100`;
     li.append(s, o.problemes.join(" · ") || "Impeccable, aucun résidu.");
     return li;
   }));
@@ -348,7 +348,7 @@ function imageSurface(surface) {
   c.width = W * 2; c.height = H * 2;
   const g = c.getContext("2d");
   g.scale(2, 2);
-  g.drawImage(fondObjet(surface.id, etat.atelier), 0, 0, W, H);
+  g.drawImage(fondObjet(surface.id, etat.atelier, surface.rare), 0, 0, W, H);
   new CoucheSalete(surface, cheminObjet(surface.id)).dessiner(g);
   return c;
 }
@@ -530,16 +530,16 @@ function afficherCollection() {
     d.className = `vitrine-objet${fiche ? "" : " inconnu"}`;
     const c = document.createElement("canvas");
     c.width = 280; c.height = 210;
-    c.getContext("2d").drawImage(objetSeul(id), 0, 0, 280, 210);
+    c.getContext("2d").drawImage(objetSeul(id, Boolean(fiche?.rare)), 0, 0, 280, 210);
     const nom = document.createElement("strong");
-    nom.textContent = fiche ? f.nom : "???";
+    nom.textContent = fiche ? `${fiche.rare ? "✦ " : ""}${f.nom}` : "???";
     const info = document.createElement("span");
     info.textContent = fiche
       ? `${MATIERES[f.matiere].nom} · meilleure note ${fiche.meilleure}/100 · ×${fiche.restaurations}`
       : `${MATIERES[f.matiere].nom} · arrive vers la commande ${Math.max(1, f.debloque + 1)}`;
     const h = document.createElement("span");
     h.className = "histoire";
-    h.textContent = fiche ? f.histoire : "Pas encore restauré.";
+    h.textContent = fiche ? `${f.histoire}${fiche.rare ? " Édition dorée restaurée !" : ""}` : "Pas encore restauré.";
     d.append(c, nom, info, h);
     return d;
   }));
@@ -661,6 +661,39 @@ $("jouer").addEventListener("click", () => {
 new ResizeObserver(() => vue === "jeu" && scene.dimensionner()).observe($("surface"));
 window.addEventListener("resize", () => vue === "jeu" && scene.dimensionner());
 dessinerVitrine();
+
+// ---------- Compteur de performance caché (?fps=1, ou 5 appuis sur la version dans les réglages) ----------
+const CLE_FPS = "a-neuf-compteur-fps";
+let compteurFps = null;
+function basculerCompteurFps(actif) {
+  if (!actif) { compteurFps?.remove(); compteurFps = null; stockage.ecrire(CLE_FPS, "0"); return; }
+  if (compteurFps) return;
+  stockage.ecrire(CLE_FPS, "1");
+  compteurFps = document.createElement("div");
+  compteurFps.id = "compteur-fps";
+  compteurFps.className = "compteur-fps";
+  document.body.append(compteurFps);
+  let images = 0, debut = performance.now(), pire = 0, precedent = performance.now();
+  const boucle = t => {
+    if (!compteurFps) return;
+    images++;
+    pire = Math.max(pire, t - precedent);
+    precedent = t;
+    if (t - debut >= 1000) {
+      const fps = Math.round(images * 1000 / (t - debut));
+      compteurFps.textContent = `${fps} i/s · pire ${Math.round(pire)} ms · rendu ${(scene.dureeRendu ?? 0).toFixed(1)} ms · ${scene.qualite} · ×${Math.min(devicePixelRatio || 1, 2)}`;
+      compteurFps.dataset.fps = fps;
+      images = 0; debut = t; pire = 0;
+    }
+    requestAnimationFrame(boucle);
+  };
+  requestAnimationFrame(boucle);
+}
+if (new URLSearchParams(location.search).get("fps") === "1" || stockage.lire(CLE_FPS) === "1") basculerCompteurFps(true);
+let appuisVersion = 0;
+$("version-reglages").addEventListener("click", () => {
+  if (++appuisVersion >= 5) { appuisVersion = 0; basculerCompteurFps(!compteurFps); }
+});
 
 // Accès de test (Playwright) : lecture seule de l'état et du nettoyage automatique.
 window.__aNeuf = {

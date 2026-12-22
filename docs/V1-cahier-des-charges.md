@@ -114,6 +114,26 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
   (mise à jour de contenu, partie reprise du prototype). Commande toujours reproductible (elle dépend du numéro et
   de la collection) ; la sauvegarde la reconstruit avec la même collection.
 
+## Réalisé — 0.3.0
+- **Objets 16 à 20** (catalogue : **20 objets**) : gant en cuir, bonnet en laine, chausson fourré (silhouettes et
+  foyers du prototype de Jack, redessinés), guitare en bois et lampe de bureau en laiton (nouveaux). Débloqués aux
+  commandes 25, 27, 29, 31, 33. Tous nettoyables à 100 % avec le matériel de base (test sur 2 graines).
+- **Objets rares (P2 léger)** : à partir de la commande 50, environ 1 commande générée sur 8 contient une
+  **édition dorée** d'un de ses objets (même nettoyage, prime ×2 sur cet objet). Livrée et acceptée, elle devient un
+  trophée « ✦ » dans la collection (vignette dorée). Aucun nouveau système : un champ `rare` sur la commande.
+- **Plante de l'établi** déplacée en bas à gauche (hors de la zone de l'étiquette), outils décalés à côté.
+- **Compteur de performance caché** : ajouter `?fps=1` à l'adresse, OU appuyer 5 fois sur la ligne « Version… » des
+  réglages (pratique dans l'APK, réglage gardé). Affiche images/s, pire image, temps de rendu, qualité, densité d'écran.
+- **Correctif (relecture 0.2.1)** : une sauvegarde 0.2.0 reprise en pleine commande garde ses objets d'origine ;
+  l'en-tête « nouvel objet ! » et le prix suivent désormais les objets réellement sur l'établi (`commandeEnCours`).
+- Tests : 49 ; parcours Playwright portrait + paysage (avec compteur FPS). Captures : `docs/assets/objets-20-salis.jpg`,
+  `objets-20-propres.jpg`, `objets-20-editions-dorees.jpg`.
+
+## Reste à faire (mis à jour 0.3.0)
+- Mesure réelle sur le Xiaomi de Jack avec le compteur (`?fps=1` ou 5 appuis sur la version).
+- Musique facultative ; AAB Google Play (clé d'importation dans les secrets) ; politique de confidentialité ; fiche Play.
+- Contenu P2 suivant : défis, commandes VIP, nouveaux objets par mise à jour.
+
 ## Reste à faire (mis à jour 0.2.0)
 - Objets 16 à 20 (gant, bonnet, chausson, trousse de `docs/objets-a-venir.md`, + un objet bois ou cuir).
 - Mesure réelle des performances sur le Xiaomi de Jack ; musique facultative ; AAB Google Play ; fiche Play.

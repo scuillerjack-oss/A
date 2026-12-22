@@ -36,7 +36,23 @@ export function tailleCommande(numero, rand) {
 // collection (facultative) : objets déjà restaurés par le joueur ({ id: {...} }). Un objet débloqué que le joueur
 // n'a JAMAIS restauré devient la vedette de sa prochaine commande générée, même s'il a dépassé la commande
 // où cet objet est apparu (joueur déjà loin quand une mise à jour ajoute des objets, partie reprise du prototype…).
+// Objets rares (0.3.0) : à partir de la commande RARES.depuis, environ 1 commande générée sur 8 contient
+// UNE « édition dorée » d'un de ses objets (même nettoyage, prime ×2 sur cet objet, trophée dans la collection).
+export const RARES = { depuis: 50, chance: .125 };
+
+function avecRare(c) {
+  if (c.guidee || c.numero < RARES.depuis) return c;
+  const rand = hasard(c.numero * 977 + 5);
+  if (rand() >= RARES.chance) return c;
+  const rare = c.objets[Math.floor(rand() * c.objets.length)];
+  return { ...c, rare, prix: c.prix + OBJETS[rare].valeur };
+}
+
 export function commande(numero, collection = null) {
+  return avecRare(commandeSansRare(numero, collection));
+}
+
+function commandeSansRare(numero, collection) {
   if (numero < GUIDEES.length) return { numero, guidee: true, ...GUIDEES[numero] };
   const c = commandeDeBase(numero);
   if (!collection) return c;
@@ -48,7 +64,7 @@ export function commande(numero, collection = null) {
   return { ...c, objets, prix: prixDe(objets, numero), decouverte: jamaisVus[0] };
 }
 
-const prixDe = (objets, numero) => objets.reduce((s, id) => s + OBJETS[id].valeur, 0) + Math.floor(numero / 10) * 2;
+export const prixDe = (objets, numero) => objets.reduce((s, id) => s + OBJETS[id].valeur, 0) + Math.floor(numero / 10) * 2;
 
 function commandeDeBase(numero) {
   const rand = hasard(numero * 607 + 41);

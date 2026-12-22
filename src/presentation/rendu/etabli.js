@@ -1,6 +1,8 @@
 // L'établi en bois sous l'objet, et le fond complet (établi + objet) mis en cache.
 import { W, H, toile, lineaire, radial, trait, ellipse, grain, motif } from "./peinture.js";
-import { peindreObjet } from "./objets.js";
+import { peindreObjet, cheminObjet } from "./objets.js";
+import { OBJETS } from "../../domain/objets.js";
+import { forme } from "../../domain/geometrie.js";
 import { hasard } from "../../domain/util.js";
 
 const ECHELLE = 2; // les fonds sont peints en 800 × 600 pour rester nets sur les écrans denses
@@ -92,6 +94,7 @@ function peindreDecor(g, decor) {
     ellipse(g, 355, 15, 12, 3, "rgba(255,250,215,.95)");
   }
   if (a("plante")) {
+    // pot en bas à gauche, hors de la zone de l'étiquette du nom d'objet (en haut à gauche)
     const feuille = (x, y, l, ang, c) => {
       g.save(); g.translate(x, y); g.rotate(ang);
       g.fillStyle = c;
@@ -100,19 +103,21 @@ function peindreDecor(g, decor) {
       g.beginPath(); g.moveTo(0, 0); g.lineTo(l * .9, 0); g.stroke();
       g.restore();
     };
-    ellipse(g, 6, 6, 26, 24, "rgba(60,30,10,.25)");
-    ellipse(g, 0, 0, 22, 20, lineaire(g, 0, -20, 0, 20, ["#d07a4a", "#9a4a28"]));
-    [[2, 4, 48, .35, "#3f8a4a"], [4, 2, 42, .9, "#2f7040"], [2, 6, 36, 1.35, "#4c9a55"], [6, 2, 34, -.1, "#357d45"]]
+    ellipse(g, 26, 300, 30, 22, "rgba(60,30,10,.25)");
+    [[20, 284, 38, -1.9, "#3f8a4a"], [24, 284, 34, -1.2, "#2f7040"], [16, 286, 30, -2.6, "#4c9a55"], [28, 286, 30, -.6, "#357d45"]]
       .forEach(([x, y, l, ang, c]) => feuille(x, y, l, ang, c));
+    g.fillStyle = lineaire(g, 0, 280, 0, 300, ["#d07a4a", "#9a4a28"]);
+    g.beginPath(); g.moveTo(4, 282); g.lineTo(40, 282); g.lineTo(36, 302); g.lineTo(8, 302); g.fill();
+    g.fillStyle = "rgba(255,220,190,.3)"; g.fillRect(4, 282, 36, 3);
   }
   if (a("outils")) {
     // tournevis et pince posés dans le coin bas gauche
-    g.save(); g.translate(14, 282); g.rotate(-.22);
+    g.save(); g.translate(58, 286); g.rotate(-.12);
     g.fillStyle = "#c94a3a"; g.beginPath(); g.roundRect(0, -5, 22, 10, 4); g.fill();
     g.fillStyle = "#b8c2c4"; g.fillRect(22, -1.6, 26, 3.2);
     g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(2, -3.5, 18, 2);
     g.restore();
-    g.save(); g.translate(52, 296); g.rotate(-.5);
+    g.save(); g.translate(112, 288); g.rotate(-.12);
     g.strokeStyle = "#2f6b8f"; g.lineWidth = 5; g.lineCap = "round";
     g.beginPath(); g.moveTo(0, 0); g.lineTo(18, -4); g.moveTo(0, 6); g.lineTo(18, 9); g.stroke();
     g.strokeStyle = "#9aa6a8"; g.lineWidth = 3;
@@ -139,9 +144,37 @@ function peindreDecor(g, decor) {
   }
 }
 
+// Édition dorée (objet rare, 0.3.0) : même dessin, teinté or, liseré et éclats.
+function dorer(g, id) {
+  const chemin = cheminObjet(id);
+  g.save();
+  g.clip(chemin, "evenodd");
+  g.globalCompositeOperation = "color";
+  g.fillStyle = "rgba(212,165,44,.82)";
+  g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = "overlay";
+  g.fillStyle = lineaire(g, 60, 40, 340, 260, ["rgba(255,240,170,.55)", "rgba(160,110,20,.25)", "rgba(255,230,150,.5)"]);
+  g.fillRect(0, 0, W, H);
+  g.restore();
+  g.save();
+  g.lineWidth = 2;
+  g.strokeStyle = "rgba(255,226,130,.9)";
+  g.stroke(chemin);
+  g.restore();
+  const b = OBJETS[id] && cheminBoite(id);
+  for (const [fx, fy, r] of [[.2, .25, 5], [.75, .2, 4], [.85, .7, 6], [.35, .8, 3.5]]) {
+    const x = b.x0 + (b.x1 - b.x0) * fx, y = b.y0 + (b.y1 - b.y0) * fy;
+    g.fillStyle = "rgba(255,252,225,.95)";
+    g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r);
+    g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill();
+  }
+}
+
+const cheminBoite = id => forme(OBJETS[id].silhouette).boite;
+
 const fonds = new Map();
-export function fondObjet(id, decor = []) {
-  const cle = `${id}|${[...decor].sort().join()}`;
+export function fondObjet(id, decor = [], rare = false) {
+  const cle = `${id}|${[...decor].sort().join()}|${rare ? "or" : ""}`;
   if (fonds.has(cle)) return fonds.get(cle);
   const c = toile(W * ECHELLE, H * ECHELLE);
   const g = c.getContext("2d");
@@ -149,19 +182,22 @@ export function fondObjet(id, decor = []) {
   g.drawImage(base, 0, 0);
   g.scale(ECHELLE, ECHELLE);
   peindreObjet(g, id, base);
+  if (rare) dorer(g, id);
   fonds.set(cle, c);
   return c;
 }
 
 // Objet seul (fond transparent), pour les vignettes de la collection et du bilan.
 const seuls = new Map();
-export function objetSeul(id) {
-  if (seuls.has(id)) return seuls.get(id);
+export function objetSeul(id, rare = false) {
+  const cle = `${id}|${rare ? "or" : ""}`;
+  if (seuls.has(cle)) return seuls.get(cle);
   const c = toile(W * ECHELLE, H * ECHELLE);
   const g = c.getContext("2d");
   g.scale(ECHELLE, ECHELLE);
   peindreObjet(g, id, null);
-  seuls.set(id, c);
+  if (rare) dorer(g, id);
+  seuls.set(cle, c);
   return c;
 }
 

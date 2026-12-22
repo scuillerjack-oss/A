@@ -88,7 +88,8 @@ export class Scene {
     this.dernierTemps = temps;
     const ctx = this.ctx;
     ctx.setTransform(this.canvas.width / W, 0, 0, this.canvas.height / H, 0, 0);
-    ctx.drawImage(fondObjet(this.surface.id, this.o.decor?.() ?? []), 0, 0, W, H);
+    const debutRendu = performance.now();
+    ctx.drawImage(fondObjet(this.surface.id, this.o.decor?.() ?? [], this.surface.rare), 0, 0, W, H);
     this.couche.dessiner(ctx);
 
     let encore = false;
@@ -146,6 +147,7 @@ export class Scene {
       this.progres();
     }
     if (this.geste && temps - this.dernierTravail > 140) this.o.audio.arreter();
+    this.dureeRendu = performance.now() - debutRendu;
     if (encore || this.geste) this.demander();
   }
 
