@@ -156,6 +156,10 @@ function dorer(g, id) {
   g.globalCompositeOperation = "color";
   g.fillStyle = "rgb(212,165,44)";
   g.fillRect(0, 0, W, H);
+  // les zones blanches (toile de la basket, verre) gardaient leur blanc : on les teinte or
+  g.globalCompositeOperation = "multiply";
+  g.fillStyle = "rgba(238,186,70,.55)";
+  g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = "screen";
   g.fillStyle = "rgba(150,110,30,.35)";
   g.fillRect(0, 0, W, H);

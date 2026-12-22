@@ -68,3 +68,18 @@ test("politique de confidentialité publiée sur le site, fiche Play prête", ()
   const courte = fiche.match(/`(Nettoie[^`]+)`/)[1];
   assert.ok([...courte].length <= 80, `description courte : ${[...courte].length} caractères`);
 });
+
+test("contact et adresse de la politique de confidentialité cohérents avec le site de bêta", async () => {
+  const email = "scuillerjack@gmail.com";
+  for (const f of ["privacy.html", "docs/politique-confidentialite.md", "docs/fiche-play-store.md"]) {
+    assert.ok(lire(f).includes(email), `${f} sans l'e-mail de contact`);
+    assert.ok(!lire(f).includes("[e-mail"), `${f} : e-mail encore à compléter`);
+  }
+  const beta = lire("scripts/apk-beta-config.js").match(/BETA_URL = '([^']+)'/)[1];
+  assert.ok(lire("docs/fiche-play-store.md").includes(`${beta}privacy.html`));
+});
+
+test("déploiement : message clair si GitHub Pages n'est pas activé", () => {
+  const d = lire(".github/workflows/deploy.yml");
+  assert.ok(d.includes("continue-on-error: true") && d.includes("GitHub Pages non activé"));
+});

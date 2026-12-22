@@ -148,6 +148,17 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
   (basket entièrement dorée), objets sombres éclaircis (vase) ; message « Tout est à neuf ! » à la fin du nettoyage.
 - Fiche de rentabilité refaite pour le modèle « vidéo récompensée facultative + Sans pub » (non activés).
 
+## Réalisé — 0.4.1
+- PR #1 à #5 fusionnées dans `main` avec l'accord de Jack (a99eb44).
+- E-mail de contact `scuillerjack@gmail.com` dans la politique de confidentialité (md + `privacy.html`) et la fiche Play.
+- Adresse de la politique : https://scuillerjack-oss.github.io/a/privacy.html (même base que l'APK de bêta ;
+  à confirmer au premier déploiement réussi du site). Test de cohérence ajouté.
+- « Déployer la bêta » : si GitHub Pages n'est pas activé, message clair dans le log et le résumé
+  (Settings → Pages → Source : GitHub Actions, puis relancer). Le jeton du workflow ne peut pas l'activer lui-même.
+- Visuels : éditions dorées sans zones blanches (basket), image de présentation sans lampe coupée,
+  capture `play-6-collection` plus variée (notes et nombres différents, édition dorée visible) ;
+  fiche de rentabilité : seuils précisés « net avant cotisations URSSAF ».
+
 ## GO / NO GO avant publication (checklist du plan de Jack)
 | Condition | État au 22/12 (0.4.0) |
 |---|---|
@@ -157,7 +168,7 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
 | Interface validée sur Android | ⏳ bêta APK à tester par Jack et des testeurs externes |
 | Économie testée | ✅ simulée (Pro à la 2e-6e commande, Expert à la 35e, atelier à la 58e) ; ⏳ à confirmer en bêta |
 | Droits des visuels et de l'audio | ✅ tout est dessiné et synthétisé par le code ; prototype de Jack sous licence MIT |
-| Fiche Play et déclarations cohérentes avec le jeu | ✅ brouillon prêt (aucune pub, aucune donnée) ; ⏳ e-mail de contact |
+| Fiche Play et déclarations cohérentes avec le jeu | ✅ brouillon prêt (aucune pub, aucune donnée), e-mail de contact ajouté |
 | AAB testé | ⏳ workflow prêt ; AAB signé dès que Jack ajoute les secrets de la clé d'importation |
 | Exigences du compte (organisation / DUNS, test fermé) | ⏳ côté Jack (Play Console) |
 **Verdict actuel : NO GO** tant que les ⏳ ne sont pas levés — normal à ce stade, aucun blocage technique connu.

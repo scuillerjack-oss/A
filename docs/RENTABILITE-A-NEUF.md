@@ -51,7 +51,9 @@ Choix adapté à un jeu de nettoyage « casual » joué en petites sessions, san
 
 ## 4. Seuil et nombre de joueurs pour X € net par mois
 
-**Seuil de rentabilité : 1 joueur** (aucun coût de fonctionnement). Objectifs de revenu :
+**Seuil de rentabilité : 1 joueur** (aucun coût de fonctionnement). Objectifs de revenu ci-dessous en **net avant
+cotisations URSSAF** (après TVA et commission Google seulement) : pour garder le même montant après cotisations
+(~22 %, approximatif, hors impôt), compter environ 30 % de joueurs en plus.
 
 | Objectif | Prudent | Central | Optimiste |
 |---|---|---|---|

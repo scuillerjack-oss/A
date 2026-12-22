@@ -50,14 +50,18 @@ with sync_playwright() as p:
     page.screenshot(path=f"{OUT}/play-4-avant-apres.png")
     # magasin et collection avec une partie avancée (pièces et collection de démonstration)
     page.evaluate("""() => { const e = __aNeuf.etat(); e.solde = 640;
-      for (const id of ['paillasson','coussin','tapis','doudou','peluche','canard','theiere','botte','coffret','carafe','basket','valise','sac'])
-        e.collection[id] = { restaurations: 2, meilleure: 97 };
+      const notes = { paillasson: [3, 96], coussin: [2, 100], tapis: [1, 91], doudou: [4, 98], peluche: [2, 94], canard: [5, 100],
+        theiere: [1, 89], botte: [2, 95], coffret: [1, 99], carafe: [3, 92], basket: [1, 97], valise: [2, 90], sac: [1, 93] };
+      for (const [id, [n, m]] of Object.entries(notes)) e.collection[id] = { restaurations: n, meilleure: m };
       e.collection.canard.rare = true; e.possedes.aspirer = [0,1]; e.equipes.aspirer = 1; }""")
     page.click("#bilan-magasin"); page.wait_for_timeout(400)
     page.screenshot(path=f"{OUT}/play-5-magasin.png")
     page.click("#fermer-magasin"); page.wait_for_timeout(300)
     page.click("#suivante"); page.wait_for_timeout(400)
     page.click("#ouvrir-collection"); page.wait_for_timeout(500)
+    # on fait défiler jusqu'aux objets les plus variés (édition dorée, métal, cuir, bois, verre, objets à découvrir)
+    page.evaluate("document.querySelector('.vitrine-objet:nth-child(5)').scrollIntoView({ block: 'start' })")
+    page.wait_for_timeout(300)
     page.screenshot(path=f"{OUT}/play-6-collection.png")
     # image de présentation et icône
     pg2 = b.new_page(viewport={"width": 1024, "height": 500})

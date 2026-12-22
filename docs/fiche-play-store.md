@@ -7,9 +7,9 @@
 - **Identifiant du paquet** : `io.github.scuillerjackoss.aneuf` (définitif dès le premier envoi : ne plus le changer)
 - **Catégorie** : Jeux → **Simulation** (alternative : Occasionnel / Casual)
 - **Tags suggérés** : nettoyage, relaxant, restauration, satisfaisant
-- **Coordonnées** : e-mail de contact de JS GAMES (obligatoire) ; site facultatif : https://scuillerjack-oss.github.io/A/
-- **Politique de confidentialité (URL)** : https://scuillerjack-oss.github.io/A/privacy.html
-  (adresse à confirmer au premier déploiement du site : `/A/` ou `/a/`)
+- **Coordonnées** : e-mail de contact : `scuillerjack@gmail.com` (obligatoire) ; site facultatif : https://scuillerjack-oss.github.io/a/
+- **Politique de confidentialité (URL)** : https://scuillerjack-oss.github.io/a/privacy.html
+  (même adresse de base que l'APK de bêta, `scripts/apk-beta-config.js` ; à confirmer au premier déploiement du site)
 
 ## Description courte (80 caractères max)
 `Nettoie et restaure des objets sales dans ton atelier : relaxant et satisfaisant` (80 caractères, la limite)
@@ -68,6 +68,6 @@ Régénérer les captures : `python3 -m http.server PORT` puis `python3 -I tools
 ## Avant l’envoi
 - [ ] Secrets de la clé d’importation dans GitHub (`PLAY_UPLOAD_KEYSTORE_BASE64`, `PLAY_UPLOAD_KEYSTORE_PASSWORD`,
       `PLAY_UPLOAD_KEY_ALIAS`, `PLAY_UPLOAD_KEY_PASSWORD`) → le workflow « AAB Google Play » produit l’AAB signé.
-- [ ] E-mail de contact complété dans la politique de confidentialité et la fiche.
+- [x] E-mail de contact complété dans la politique de confidentialité et la fiche (scuillerjack@gmail.com).
 - [ ] Test fermé avec testeurs (exigence Google pour les nouveaux comptes personnels : 12 testeurs pendant 14 jours ;
       à vérifier dans la Play Console selon le type de compte, organisation ou personnel).
