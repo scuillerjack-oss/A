@@ -5,6 +5,7 @@
 import { COLS, RANGS, MAILLE, W, H } from "../../domain/surface.js";
 import { bruit2D, hasard } from "../../domain/util.js";
 import { toile, ellipse } from "./peinture.js";
+import { COULEURS_SALETE_LOT2 } from "./salissures-lot2.js";
 
 // 0.6.0 : saleté franchement crasseuse et propre à chaque matière (boue séchée craquelée, graisse/café/vin,
 // rouille piquée, calcaire et traces de doigts, moisissure sur le bois) ; voir textureSalete().
@@ -13,7 +14,8 @@ export const COULEURS_SALETE = {
   graisse:  { tache: [70, 50, 34],   sombre: [20, 14, 10],  poussiere: [80, 76, 70] },
   rouille:  { tache: [168, 82, 30],  sombre: [74, 34, 14],  poussiere: [96, 80, 64] },
   calcaire: { tache: [242, 244, 236], sombre: [190, 196, 184], poussiere: [160, 160, 150] },
-  moisi:    { tache: [92, 82, 52],   sombre: [36, 34, 20],  poussiere: [96, 92, 80] }
+  moisi:    { tache: [92, 82, 52],   sombre: [36, 34, 20],  poussiere: [96, 92, 80] },
+  ...COULEURS_SALETE_LOT2 // 0.8.0 : boue séchée, suie, vert-de-gris, goudron
 };
 
 // Matières textiles : poussière « feutrée » (voile plus dense).

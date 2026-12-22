@@ -23,13 +23,18 @@ test("les commandes générées sont reproductibles, sans doublon et n'utilisent
     assert.ok(c.objets.every(id => OBJETS[id].debloque <= n));
     assert.ok(c.prix > 0);
   }
-  assert.equal(disponibles(500).length, IDS_OBJETS.length);
+  // 0.8.0 : les objets à `atelierMin` > 1 n'arrivent qu'avec une boutique assez grande
+  assert.equal(disponibles(500, 5).length, IDS_OBJETS.length);
+  assert.ok(disponibles(500, 1).every(id => (OBJETS[id].atelierMin ?? 1) === 1));
 });
 
-test("chaque objet du catalogue apparaît dans les 50 premières commandes", () => {
-  const vus = new Set();
-  for (let n = 0; n < 50; n++) commande(n).objets.forEach(id => vus.add(id));
-  assert.deepEqual([...vus].sort(), [...IDS_OBJETS].sort());
+test("chaque objet du catalogue apparaît dans les 50 premières commandes (56 pour la grande enseigne)", () => {
+  const cabane = new Set();
+  for (let n = 0; n < 50; n++) commande(n).objets.forEach(id => cabane.add(id));
+  assert.deepEqual([...cabane].sort(), IDS_OBJETS.filter(id => (OBJETS[id].atelierMin ?? 1) === 1).sort());
+  const enseigne = new Set();
+  for (let n = 0; n < 56; n++) commande(n, null, { boutique: 5 }).objets.forEach(id => enseigne.add(id));
+  assert.deepEqual([...enseigne].sort(), [...IDS_OBJETS].sort());
 });
 
 test("commande nettoyée à fond : acceptée, payée, collection mise à jour, puis commande suivante", () => {
@@ -120,6 +125,8 @@ test("découverte : un joueur déjà loin rencontre chaque nouvel objet jamais r
   const etat = nouvellePartie();
   etat.numero = 60;
   etat.tutoriel.fini = true;
+  // joueur déjà loin = matériel Expert (sinon une commande à crasse incrustée refusée repropose la même découverte)
+  for (const o of Object.keys(etat.equipes)) { etat.possedes[o] = [0, 1, 2]; etat.equipes[o] = 2; }
   for (const id of anciens) etat.collection[id] = { restaurations: 2, meilleure: 95 };
   etat.objets = creerObjets(60, etat.collection);
   for (const o of OUTILS) { etat.possedes[o] = [0, 1, 2]; etat.equipes[o] = 2; } // crasse incrustée possible à ce stade

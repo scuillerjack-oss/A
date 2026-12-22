@@ -274,6 +274,42 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
 - **Pour plus tard (prochain lot)** : en fin de partie (grande enseigne + tout le matériel + atelier complet), les pièces
   n'ont plus d'usage : prévoir objets rares à collectionner, événements à thème, défis, décorations supplémentaires.
 
+## Réalisé — 0.8.0 (équipe OBJETS : lot 2 + versions plus sales par niveau, décision de Jack du 22/12)
+Branche `mission/objets-lot2` (contient `mission/v0.7.0`, intégrée par merge). Ajouts dans de NOUVEAUX fichiers,
+branchés par une ligne.
+- **15 nouveaux objets (26 à 40)** — `src/domain/objets-lot2.js` (fiches) + `src/presentation/rendu/objets-lot2.js`
+  (un dessin dédié chacun). Niveau de boutique minimal par le champ `atelierMin` de la 0.7.0 (3 objets par niveau, plus
+  chers à chaque niveau) ; `debloque` s'applique en plus (un niveau atteint plus tard → règle de découverte).
+  | Boutique | Objets (matière, valeur, commande de déblocage) |
+  |---|---|
+  | 1 cabane | poêle en fonte (métal, 17, 44), ballon en cuir lacé (cuir, 16, 46), tirelire cochon (céramique, 17, 48) |
+  | 2 maisonnette | panier en osier (fibre, 21, 25), lanterne tempête (métal, 22, 27), téléphone à cadran (plastique, 23, 29) |
+  | 3 boutique | selle de cheval (cuir, 28, 31), poupée ancienne (tissu, 27, 33), gramophone (métal, 30, 35) |
+  | 4 atelier de quartier | malle de voyage (bois, 34, 37), vitrail (verre, 36, 39), trophée en argent (métal, 38, 41) |
+  | 5 grande enseigne | tapis persan (laine, 46, 50), jukebox (plastique, 48, 52), pendule Napoléon III (bois, 50, 54) |
+  Identifiants (sauvegardes, ne jamais renommer) : `poele`, `ballon`, `tirelire`, `panier`, `lanterne`, `telephone`,
+  `selle`, `poupee`, `gramophone`, `malle`, `vitrail`, `trophee`, `persan`, `jukebox`, `horloge`.
+  (Mon « casque de moto » a été remplacé par le téléphone : la 0.6.0 avait déjà un objet `casque`.) Éditions dorées OK.
+- **Versions plus sales des 40 objets, niveaux 1 à 5** — `src/domain/salissures-niveaux.js`, uniquement des données,
+  ENREGISTRÉES comme variantes de la 0.7.0 (`variantes-salissure.js`) au chargement : utilisées par
+  `creerSurface(…, { niveau })` avec le niveau de boutique, sans autre branchement. Contenu : `NIVEAUX_SALISSURE`
+  (1 à 4 foyers de taches en plus, plus larges et denses ; crasse de fond = même progression que `CRASSE_PAR_NIVEAU` ;
+  ténacité sans produit), `CRASSE_PAR_MATIERE` / `CRASSE_PAR_OBJET` (boue séchée, graisse, rouille, calcaire,
+  moisi, suie, vert-de-gris, goudron), `FOYERS_SUP` (4 foyers placés pour chacun des 40 objets ; repli automatique pour
+  un futur objet). Format des variantes étendu (facultatif) : `salete`, `tenacite`, `frottement` (3 lignes dans
+  `surface.js`). Couleurs des nouvelles crasses : `src/presentation/rendu/salissures-lot2.js` (`moisi` = celui de la 0.7.0).
+- **Tests** (`tests/lot2.test.js`, 8 tests ; robot « jusqu'à 100 % » `tests/helpers/robot-a100.js`) : 15 objets avec
+  dessin et `atelierMin`, silhouettes dans le cadre, 100 % au matériel de base ; chaque objet × chaque niveau à 100 % avec
+  le matériel conseillé ET au matériel de base (< 60 balayages) ; niveau n+1 toujours plus sale ; niveau 1 identique ;
+  variantes enregistrées ; données complètes. Les tests existants couvrent aussi les nouveaux objets (recoins
+  atteignables par chaque outil). `partie.test.js` : catalogue vérifié à la cabane ET à la grande enseigne.
+- **Captures** : `docs/assets/objets-lot2-propres.jpg`, `objets-lot2-salis.jpg`, `objets-niveaux-1-a-5.jpg`.
+  Aperçu : `tools/apercu-objets.html?lot=2`, `?niveau=3`, `?niveaux=tapis,theiere&col=5`.
+- **Parcours réel** : `tools/parcours-lot2.py` (sauvegarde de test `tools/sauvegarde-essai.mjs NUMERO BOUTIQUE`) ouvre
+  la commande de chaque nouvel objet au bon niveau de boutique, le nettoie au doigt jusqu'à 100 %, livre une commande
+  complète, portrait et paysage.
+- Reste : régler l'économie avec les nouvelles valeurs (simulation), relecture indépendante.
+
 ## GO / NO GO avant publication (checklist du plan de Jack)
 | Condition | État au 22/12 (0.4.0) |
 |---|---|

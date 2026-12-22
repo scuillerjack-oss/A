@@ -1,21 +1,31 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><title>Aperçu des objets</title>
-<style>body{margin:0;background:#222;display:grid;grid-template-columns:repeat(5,400px);gap:6px;padding:6px}canvas{width:400px;height:300px}</style>
+<style>body{margin:0;background:#222;display:grid;grid-template-columns:repeat(var(--col,5),400px);gap:6px;padding:6px}canvas{width:400px;height:300px}</style>
 <body><script type="module">
+// Paramètres : ?sale=0 (propres) · ?or=1 (éditions dorées) · ?niveau=1..5 (versions plus sales, 0.8.0)
+// · ?ids=poele,ballon (objets choisis) · ?lot=2 (objets 26 à 40) · ?niveaux=tapis (un objet aux niveaux 1 à 5) · ?col=5
 import { IDS_OBJETS } from "../src/domain/objets.js";
+import { OBJETS_LOT2 } from "../src/domain/objets-lot2.js";
 import { creerSurface } from "../src/domain/surface.js";
+import { typeCrasse, TYPES_CRASSE } from "../src/domain/salissures-niveaux.js";
 import { fondObjet } from "../src/presentation/rendu/etabli.js";
 import { cheminObjet } from "../src/presentation/rendu/objets.js";
 import { CoucheSalete } from "../src/presentation/rendu/salissures.js";
 const params = new URLSearchParams(location.search);
 const sale = params.get("sale") !== "0";
 const or = params.get("or") === "1";
-for (const id of IDS_OBJETS) {
+const niveau = Number(params.get("niveau") || 1);
+if (params.get("col")) document.body.style.setProperty("--col", params.get("col"));
+let cases = (params.get("ids")?.split(",") ?? (params.get("lot") === "2" ? Object.keys(OBJETS_LOT2) : IDS_OBJETS)).map(id => [id, niveau]);
+if (params.get("niveaux")) cases = params.get("niveaux").split(",").flatMap(id => [1, 2, 3, 4, 5].map(n => [id, n]));
+for (const [id, n] of cases) {
   const c = document.createElement("canvas"); c.width = 800; c.height = 600; document.body.append(c);
   const g = c.getContext("2d"); g.scale(2, 2);
   g.drawImage(fondObjet(id, [], or), 0, 0, 400, 300);
-  if (sale) { const s = creerSurface(id, 99, true);
+  if (sale) { const s = creerSurface(id, 99, true, { niveau: n });
     new CoucheSalete(s, cheminObjet(id)).dessiner(g); }
-  g.fillStyle="#fff";g.font="12px sans-serif";g.fillText(id,6,14);
+  g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, 0, 400, 20);
+  g.fillStyle = "#fff"; g.font = "bold 12px sans-serif";
+  g.fillText(sale && n > 1 ? `${id} · niveau ${n} · ${TYPES_CRASSE[typeCrasse(id, n)].nom}` : id, 6, 14);
 }
 document.title = "pret";
 </script>

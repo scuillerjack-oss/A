@@ -10,6 +10,7 @@
 //    sans dessin dédié, l'objet est peint avec le rendu générique de sa matière).
 //
 // Les cinq premiers objets reprennent les silhouettes et foyers du prototype de Jack.
+import { OBJETS_LOT2 } from "./objets-lot2.js";
 
 export const OBJETS = {
   paillasson: {
@@ -216,6 +217,9 @@ Object.assign(OBJETS, {
     taches: [[200, 112, 34, .9], [150, 168, 24, .86], [250, 168, 24, .86], [200, 188, 18, .8]]
   }
 });
+
+// ---- Objets 26 à 40 (lot 2, 0.8.0) : fiches dans objets-lot2.js ----
+Object.assign(OBJETS, OBJETS_LOT2);
 
 export const IDS_OBJETS = Object.keys(OBJETS);
 

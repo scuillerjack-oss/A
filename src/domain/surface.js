@@ -7,6 +7,7 @@ import { forme } from "./geometrie.js";
 import { fiche as ficheObjet } from "./objets.js";
 import { proprietes } from "./matieres.js";
 import { variante } from "./variantes-salissure.js";
+import "./salissures-niveaux.js"; // 0.8.0 : enregistre les versions plus sales de tous les objets (variantes)
 
 export const W = 400;
 export const H = 300;
@@ -41,7 +42,11 @@ export function creerSurface(id, graine, varier = true, options = {}) {
     ...fiche,
     poussiere: v?.poussiere ?? fiche.poussiere,
     taches: v?.taches ?? fiche.taches,
-    crasse: v?.crasse ?? (fiche.crasse ?? CRASSE) * facteur
+    crasse: v?.crasse ?? (fiche.crasse ?? CRASSE) * facteur,
+    // 0.8.0 : une variante peut aussi durcir la crasse (type, ténacité sans produit, résistance à la brosse)
+    ...(v?.salete ? { salete: v.salete } : {}),
+    ...(v?.tenacite != null ? { tenacite: v.tenacite } : {}),
+    ...(v?.frottement != null ? { frottement: v.frottement } : {})
   };
   const props = proprietes(definition);
   const silhouette = forme(definition.silhouette);
