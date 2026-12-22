@@ -36,8 +36,10 @@ export function missionsDuJour(jour) {
 }
 
 // Remet à jour le journal si on a changé de jour.
+// 0.7.1 : jamais de nouveau journal pour une date antérieure ou égale au dernier jour vu (horloge remise en arrière
+// = pas de doublon de missions ni de bonus). Les dates "AAAA-MM-JJ" se comparent comme du texte.
 export function actualiserJournal(etat, jour) {
-  if (etat.journal?.jour === jour) return etat.journal;
+  if (etat.journal && jour <= etat.journal.jour) return etat.journal;
   etat.journal = { jour, commandeDuJourFaite: false, piecesPub: 0, missions: missionsDuJour(jour) };
   return etat.journal;
 }

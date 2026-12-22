@@ -215,9 +215,11 @@ export function doublerGain(etat) {
   const b = etat.bilan;
   if (!etat.livree || !b || !b.accepte || b.double) return 0;
   b.double = true;
-  etat.solde += b.pieces;
-  etat.stats.pieces += b.pieces;
-  return b.pieces;
+  // ×2 sur le gain de la commande seulement, pas sur le bonus « commande du jour » (0.7.1)
+  const gain = b.pieces - (b.bonusJour ?? 0);
+  etat.solde += gain;
+  etat.stats.pieces += gain;
+  return gain;
 }
 
 // Pub récompensée « pièces » : limitée à PUB.piecesParJour par jour.

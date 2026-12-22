@@ -263,6 +263,17 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
   champ de fiche `atelierMin` (niveau de boutique minimal pour recevoir un objet).
 - Fiche de rentabilité refaite (3 profils de joueurs, prévision selon les téléchargements).
 
+## Réalisé — 0.7.1 (relecture de la 0.7.0)
+- BLOQUANT corrigé : la pub de test s'affiche immédiatement au bilan (plus de minuterie de 1,5 s qui pouvait la faire
+  tomber pendant un geste de la commande suivante) ; elle n'est comptée (`derniereMs`) que si elle s'affiche vraiment
+  (`peutAfficherMaintenant`, test + étape du parcours Playwright).
+- Missions : jamais de nouveau journal pour une date antérieure ou égale au dernier jour vu (horloge remise en arrière).
+- ×2 du bilan : double le gain de la commande, pas le bonus « commande du jour ».
+- Message « crasse incrustée » placé en haut de l'établi et repliable (bouton « Réduire »).
+- Parcours Playwright : rue et agrandissement, missions, pub de test au bilan de la 5e commande.
+- **Pour plus tard (prochain lot)** : en fin de partie (grande enseigne + tout le matériel + atelier complet), les pièces
+  n'ont plus d'usage : prévoir objets rares à collectionner, événements à thème, défis, décorations supplémentaires.
+
 ## GO / NO GO avant publication (checklist du plan de Jack)
 | Condition | État au 22/12 (0.4.0) |
 |---|---|

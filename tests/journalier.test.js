@@ -46,8 +46,10 @@ test("pubs récompensées simulées : ×2 une fois par commande ; pièces limit�
   nettoyer(etat.objets[0]);
   livrer(etat, "2027-01-10");
   const s = etat.solde;
-  assert.equal(doublerGain(etat), etat.bilan.pieces);
-  assert.equal(etat.solde, s * 2);
+  const attendu = etat.bilan.pieces - etat.bilan.bonusJour;
+  assert.ok(etat.bilan.bonusJour > 0, "commande du jour incluse dans le bilan");
+  assert.equal(doublerGain(etat), attendu, "le ×2 ne double pas le bonus du jour");
+  assert.equal(etat.solde, s + attendu);
   assert.equal(doublerGain(etat), 0);
   let total = 0;
   for (let k = 0; k < 10; k++) total += bonusPiecesPub(etat, "2027-01-10");
@@ -72,4 +74,15 @@ test("sauvegarde : boutique, crasse incrustée décidée, journal et pub conserv
   assert.equal(r.journal.missions[1].progression, 1);
   assert.equal(r.sansPub, true);
   assert.equal(r.pub.derniereMs, 123);
+});
+
+test("horloge remise en arrière : pas de nouveau journal, pas de doublon de récompenses", () => {
+  const etat = nouvellePartie();
+  const j = actualiserJournal(etat, "2027-01-10");
+  j.missions[0].progression = j.missions[0].cible;
+  assert.ok(reclamerMission(etat, j.missions[0].id).ok);
+  assert.equal(actualiserJournal(etat, "2027-01-09"), j);
+  assert.equal(actualiserJournal(etat, "2027-01-10"), j);
+  assert.equal(reclamerMission(etat, j.missions[0].id).ok, false);
+  assert.notEqual(actualiserJournal(etat, "2027-01-11"), j, "le lendemain, nouveau journal");
 });

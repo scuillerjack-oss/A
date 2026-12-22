@@ -11,7 +11,7 @@ import {
 } from "../../domain/partie.js";
 import { agrandir, prochainNiveau, infosNiveau, NIVEAU_MAX } from "../../domain/boutique.js";
 import { actualiserJournal, reclamerMission, jourDe } from "../../domain/journalier.js";
-import { PUB, peutAfficherPubImposee, peutDoublerGain, peutBonusPieces } from "../../domain/pub.js";
+import { PUB, peutAfficherPubImposee, peutDoublerGain, peutBonusPieces, peutAfficherMaintenant } from "../../domain/pub.js";
 import { dessinerRue, dessinerPouf } from "../rendu/rue.js";
 import { bloqueParIncrustation } from "../../domain/surface.js";
 import { creerObjets as creerObjetsDomaine } from "../../domain/partie.js";
@@ -285,8 +285,14 @@ function afficherIncrustation(montrer) {
   else texte += ` Il te manque ${manque} pièces : tu peux reporter cette commande sans pénalité et y revenir plus tard.`;
   $("alerte-texte").textContent = texte;
   $("alerte-reporter").hidden = !peutReporter(etat);
+  if ($("alerte").hidden) { $("alerte").classList.remove("repliee"); $("alerte-replier").textContent = "Réduire"; }
   $("alerte").hidden = false;
 }
+$("alerte-replier").addEventListener("click", () => {
+  const replie = $("alerte").classList.toggle("repliee");
+  $("alerte-replier").textContent = replie ? "⚠ Crasse incrustée" : "Réduire";
+  $("alerte-replier").setAttribute("aria-expanded", String(!replie));
+});
 $("alerte-magasin").addEventListener("click", () => { audio.jouer("clic"); $("alerte").hidden = true; ouvrirMagasin(); });
 $("alerte-reporter").addEventListener("click", () => {
   if (!reporterCommande(etat)) return;
@@ -337,9 +343,12 @@ function effectuerLivraison() {
   // Pub imposée (rythme décidé par Jack) : en bêta, emplacement de TEST uniquement ; rien de réel n'est branché.
   if (OUTILS_BETA && peutAfficherPubImposee({ moment: "bilan", commandesLivrees: etat.stats.livrees, enGeste: false,
     tutoriel: !etat.tutoriel.fini, refus: etat.refusPub, sansPub: etat.sansPub, tempsDepuisDerniereMs: Date.now() - (etat.pub.derniereMs || 0) })) {
-    setTimeout(() => montrerPubTest("Publicité imposée (une toutes les 3 commandes dès la 5e)", 5, () => {}), 1500);
-    etat.pub.derniereMs = Date.now();
-    sauver();
+    // affichée tout de suite, au bilan ; comptée (derniereMs) seulement si elle s'affiche vraiment
+    if (peutAfficherMaintenant({ vue, enGeste: Boolean(scene.geste) })) {
+      montrerPubTest("Publicité imposée (une toutes les 3 commandes dès la 5e)", 5, () => {});
+      etat.pub.derniereMs = Date.now();
+      sauver();
+    }
   }
   if (ev.accepte) {
     audio.jouer("succes");
@@ -930,6 +939,7 @@ window.__aNeuf = {
   boite: () => objetActif(etat).silhouette.boite,
   tuto: () => etapeTutoCourante?.texte ?? null,
   // bêta/tests seulement : aller directement à une commande (absent du build Google Play)
+  pubDerniere: () => etat.pub.derniereMs,
   allerA: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.livree = false; etat.tutoriel.fini = true;
     etat.objets = creerObjetsPour(n); etat.actif = 0; selection = premiereEtape(); changerVue("jeu"); },
   fps: () => scene.dernierFps ?? null
