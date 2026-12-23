@@ -164,6 +164,15 @@ function cache(cle, largeur, hauteur, peindre) {
   return c;
 }
 
+// Mémoire (relecture 0.11.1) : un plan de rue pèse plusieurs Mo ; on ne garde que le niveau affiché et le suivant
+// (pré-peint pour l'agrandissement), à la taille en cours. Les autres clés « rue-* » sont libérées.
+function libererRues(niveau, px) {
+  for (const cle of [...caches.keys()]) {
+    const m = /^rue-(\d+)-(\d+)$/.exec(cle);
+    if (m && ((+m[1] !== niveau && +m[1] !== niveau + 1) || +m[2] !== px)) caches.delete(cle);
+  }
+}
+
 function planRue(niveau, px) {
   return cache(`rue-${niveau}-${px}`, px, Math.round(px * .75), g => {
     peindreSol(g);
@@ -264,7 +273,8 @@ function vivants(g, anim, t) {
 // g : contexte dont la transformation de base envoie le repère 400 × 300 sur toute la toile.
 // options.zoom : 1 = plan large ; > 1 = rapproché sur la porte (dézoom animé, avec parallaxe).
 // options.decorations : décorations achetées (dessinées dans le plan de la rue, elles suivent le zoom).
-export function dessinerRue(g, niveau, t = 0, { zoom = 1, decorations = null } = {}) {
+// options.apres(g) (0.13.0) : dessin supplémentaire dans le plan de la rue (décor d'événement), après les décorations.
+export function dessinerRue(g, niveau, t = 0, { zoom = 1, decorations = null, apres = null } = {}) {
   const base = echelle(g);
   const plan = (f, peindre) => {
     const z = 1 + (zoom - 1) * f;
@@ -284,11 +294,13 @@ export function dessinerRue(g, niveau, t = 0, { zoom = 1, decorations = null } =
   const pxLoin = Math.round(base * W * .8);
   plan(.35, () => g.drawImage(cache(`loin-${pxLoin}`, pxLoin, Math.round(pxLoin * .75), peindreLointainTransparent), 0, 0, W, H));
   const pxRue = Math.round(base * W * 1.4);
+  libererRues(niveau, pxRue);
   const rue = planRue(niveau, pxRue);
   plan(1, () => {
     g.drawImage(rue, 0, 0, W, H);
     vivants(g, rue.anim, t);
     if (decorations?.length) dessinerDecorations(g, decorations, t);
+    apres?.(g);
   });
 }
 

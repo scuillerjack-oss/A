@@ -8,6 +8,7 @@
 import { OBJETS, fiche as ficheObjet } from "./objets.js";
 import { MATIERES } from "./matieres.js";
 import { enregistrerVariantes } from "./variantes-salissure.js";
+import { FOYERS_SUP_VALENTIN, CRASSE_VALENTIN } from "./objets-valentin.js";
 
 export const NIVEAU_MAX = 5;
 
@@ -119,6 +120,10 @@ export const FOYERS_SUP = {
   jukebox: [[308, 112, 30, .9], [108, 76, 30, .86], [200, 264, 30, .92], [268, 56, 30, .88]],
   horloge: [[168, 260, 23, .9], [236, 256, 23, .86], [152, 116, 23, .92], [248, 116, 23, .88]]
 };
+
+// 0.13.0 : objets de la Saint-Valentin (données dans objets-valentin.js).
+Object.assign(FOYERS_SUP, FOYERS_SUP_VALENTIN);
+Object.assign(CRASSE_PAR_OBJET, CRASSE_VALENTIN);
 
 export const niveauValide = n => Math.min(NIVEAU_MAX, Math.max(1, Math.floor(Number(n) || 1)));
 

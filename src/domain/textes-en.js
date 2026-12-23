@@ -1,6 +1,9 @@
 // User interface texts in ENGLISH (0.9.0). Same keys and {parameters} as textes-fr.js (checked by a test).
 // DONNEES_EN translates the game data (objects, materials, tools, gear, shop levels, workshop upgrades, street
 // decorations) by identifier: every identifier of the French data must exist here (checked by a test).
+import { EN_EVENEMENTS } from "./textes-evenements.js";
+import { OBJETS_VALENTIN_EN } from "./objets-valentin.js";
+
 export const EN = {
   "page.titre": "À neuf! — The Workshop",
   "titre.studio": "JS GAMES presents",
@@ -316,3 +319,7 @@ export const DONNEES_EN = {
     plaque: "“Best workshop in town” plaque"
   }
 };
+
+// 0.13.0 : événements à thème (textes de l'interface et objets de la Saint-Valentin)
+Object.assign(EN, EN_EVENEMENTS);
+Object.assign(DONNEES_EN.objets, OBJETS_VALENTIN_EN);

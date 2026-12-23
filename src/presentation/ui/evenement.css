@@ -1,0 +1,87 @@
+/* Habillage des événements (0.13.0). Chargé seulement pendant un événement (decor-evenement.js).
+   Saint-Valentin : framboise et rose poudré sur le noyer de l'atelier, filets dorés. Discret : seuls les accents
+   changent (bouton principal, cadres, guirlande sous la barre) ; la lisibilité et la zone de jeu restent intactes. */
+html[data-evenement="saint-valentin"] {
+  --evt-framboise: #b8324a;
+  --evt-framboise-sombre: #7e1c31;
+  --evt-rose: #f6d5da;
+  --evt-rose-ancien: #e3a1ab;
+  --evt-creme: #fff6f4;
+}
+
+html[data-evenement="saint-valentin"] body {
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(255, 150, 170, .2), transparent 62%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 90px),
+    linear-gradient(180deg, #3d2419, #22150e);
+}
+
+/* Bouton principal : framboise profonde, liseré rose */
+html[data-evenement="saint-valentin"] .bouton.primaire {
+  background: linear-gradient(180deg, #c9445c, var(--evt-framboise) 55%, #a32a41);
+  border-color: var(--evt-framboise-sombre);
+  box-shadow: 0 2px 0 var(--evt-framboise-sombre), inset 0 1px 0 rgba(255, 214, 222, .55);
+}
+
+/* Cadres : filet rose poudré sur le papier */
+html[data-evenement="saint-valentin"] .carte {
+  box-shadow: var(--ombre), inset 0 0 0 1px var(--evt-rose-ancien), inset 0 0 0 4px rgba(246, 213, 218, .45);
+}
+html[data-evenement="saint-valentin"] .vitrine { box-shadow: var(--ombre), 0 0 0 3px rgba(227, 161, 171, .55); }
+html[data-evenement="saint-valentin"] .plateau { box-shadow: var(--ombre), inset 0 0 0 1px rgba(255,255,255,.1), 0 0 0 2px rgba(227, 161, 171, .45); }
+html[data-evenement="saint-valentin"] .jauge-barre { background: linear-gradient(90deg, #e98fa0, var(--evt-framboise)); }
+html[data-evenement="saint-valentin"] .jauge-barre.fini { background: linear-gradient(90deg, #f3d57a, var(--laiton)); }
+
+/* Guirlande de cœurs sous la barre de l'atelier (dessin vectoriel, aucune interaction) */
+html[data-evenement="saint-valentin"] #jeu .barre { position: relative; margin-bottom: 1.15rem; }
+html[data-evenement="saint-valentin"] #jeu .barre::after {
+  content: "";
+  position: absolute; left: -.2rem; right: -.2rem; top: calc(100% - 2px); height: 20px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='20' viewBox='0 0 96 20'%3E%3Cpath d='M0 2 Q24 10 48 2 Q72 10 96 2' fill='none' stroke='%23e3a1ab' stroke-width='1' opacity='.8'/%3E%3Cg transform='translate(24 7)'%3E%3Cpath d='M0 8 C-7 3 -6 -3 -2.6 -3 C-1.2 -3 0 -2 0 -1 C0 -2 1.2 -3 2.6 -3 C6 -3 7 3 0 8 Z' fill='%23c8384f'/%3E%3C/g%3E%3Cg transform='translate(72 7)'%3E%3Cpath d='M0 8 C-7 3 -6 -3 -2.6 -3 C-1.2 -3 0 -2 0 -1 C0 -2 1.2 -3 2.6 -3 C6 -3 7 3 0 8 Z' fill='%23f2a4b1'/%3E%3C/g%3E%3Ccircle cx='48' cy='3' r='1.6' fill='%23d9a93f'/%3E%3C/svg%3E") repeat-x left top / 96px 20px;
+}
+
+/* Bandeau de l'écran titre : ruban rose poudré aux pointes coupées */
+.bandeau-evenement {
+  position: relative;
+  display: grid; gap: .1rem; justify-items: center;
+  margin: .2rem 0 -.1rem;
+  padding: .45rem 1.6rem .5rem;
+  color: var(--evt-framboise-sombre, #7e1c31);
+  background: linear-gradient(180deg, #ffe7eb, var(--evt-rose, #f6d5da));
+  box-shadow: 0 3px 0 rgba(126, 28, 49, .35), 0 8px 18px rgba(0,0,0,.25);
+  border-radius: 3px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+}
+.bandeau-evenement strong { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 1.05rem; }
+.bandeau-evenement strong::before, .bandeau-evenement strong::after { content: "♥"; color: var(--evt-framboise, #b8324a); font-style: normal; font-size: .8em; margin: 0 .45em; }
+.bandeau-evenement small { font-size: .72rem; color: #8a4050; }
+
+/* Calque des pétales : par-dessus tout, jamais cliquable */
+.petales-evenement { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
+
+/* Collection : en-tête de la catégorie et vignettes liserées de rose */
+.collection-evenement {
+  grid-column: 1 / -1;
+  margin-top: .6rem; padding: .55rem .7rem;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fff1f3, #fbe1e5);
+  border: 1px solid #ecb8c1;
+  color: #6a2030;
+}
+.collection-evenement h3 { font-size: 1.05rem; }
+.collection-evenement h3::before { content: "♥ "; color: #c8384f; }
+.collection-evenement p { font-size: .75rem; margin-top: .15rem; color: #8a4050; }
+.vitrine-objet.objet-evenement { border-color: #ecb8c1; background: linear-gradient(180deg, #fff8f6, #f9e6e3); }
+
+.bilan-evenement {
+  justify-self: center; text-align: center;
+  padding: .35rem .9rem; border-radius: 99px;
+  background: linear-gradient(180deg, #fff1f3, #fbe1e5); border: 1px solid #ecb8c1;
+  color: #7e1c31; font-weight: 800; font-size: .9rem;
+}
+.recompense-evenement { margin-top: .5rem; color: #8a3045; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .petales-evenement { display: none; }
+}

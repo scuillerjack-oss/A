@@ -8,6 +8,7 @@ import { hasard } from "./util.js";
 import { creerSurface, mesurer, rendreTenace } from "./surface.js";
 import { OBJETS } from "./objets.js";
 import { amelioration, bonusAtelier } from "./atelier.js";
+import { deciderEvenement, noterRestaurations } from "./evenements.js";
 
 // 0.9.0 : langue ("auto" = celle du téléphone), musique d'ambiance séparée des bruitages (son/volume).
 export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite: "auto", langue: "auto", musique: true, volumeMusique: .5 };
@@ -46,11 +47,15 @@ export function nouvellePartie() {
     refusPub: false,      // consentement publicitaire refusé
     // 0.9.0
     consentementPub: null, // null = jamais demandé ; "accepte" ou "refuse" (écran de consentement, bêta)
-    decorations: []        // décorations de la rue achetées (decorations.js)
+    decorations: [],       // décorations de la rue achetées (decorations.js)
+    // 0.13.0 : événements à thème (evenements.js)
+    evenement: null,          // objets d'événement décidés pour la commande en cours ({ id, edition, numero, objets })
+    evenements: {},           // objets d'événement restaurés par édition ({ "saint-valentin-2027": ["bouquet", …] })
+    recompensesEvenement: []  // décorations exclusives gagnées (["arche-roses"])
   };
 }
 
-export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, tenace: etat.tenace ?? null });
+export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, tenace: etat.tenace ?? null, evenement: etat.evenement ?? null });
 
 // Crasse incrustée de la prochaine commande, décidée à sa création (0.7.0) : la difficulté vient du niveau de
 // boutique. GARANTIE : la première crasse d'un nouveau palier n'apparaît que si le joueur possède déjà l'outil requis
@@ -58,7 +63,7 @@ export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, 
 export function deciderTenace(etat, numero) {
   const niveau = niveauDifficulteBoutique(etat.boutique);
   if (!niveau || numero < GUIDEES.length) return null;
-  const objets = commande(numero, etat.collection, { boutique: etat.boutique }).objets;
+  const objets = commande(numero, etat.collection, { boutique: etat.boutique, evenement: etat.evenement ?? null }).objets;
   const rand = hasard(numero * 541 + 77 + etat.boutique * 13);
   const premiere = (etat.niveauTenaceVu ?? 0) < niveau;
   let palier = 0;
@@ -73,8 +78,9 @@ export function deciderTenace(etat, numero) {
   return { numero, outil, palier, objet: objets[index], index };
 }
 
-function preparerCommande(etat) {
+function preparerCommande(etat, date = new Date()) {
   etat.boutiqueCommande = etat.boutique ?? 1;
+  etat.evenement = deciderEvenement(etat, etat.numero, date); // 0.13.0 : avant la crasse incrustée (mêmes objets)
   etat.tenace = deciderTenace(etat, etat.numero);
   etat.objets = creerObjets(etat.numero, etat.collection, optionsCommande(etat));
   etat.actif = 0;
@@ -138,22 +144,24 @@ export function livrer(etat, jour = jourDe()) {
       if (s.rare) fiche.rare = true; // trophée « édition dorée » dans la collection
       etat.collection[s.id] = fiche;
     });
+    evaluation.evenement = noterRestaurations(etat, etat.objets.map(s => s.id)); // 0.13.0
   }
   etat.bilan = {
     numero: etat.numero, client: evaluation.client, satisfaction: evaluation.satisfaction,
     accepte: evaluation.accepte, etoiles: evaluation.etoiles, pieces: evaluation.pieces,
     prime: evaluation.prime, pourboire: evaluation.pourboire, bonusPieces: evaluation.bonusPieces, bonusJour,
     double: false,
+    evenement: evaluation.evenement ?? null, // 0.13.0 : progression de la collection d'événement (non enregistrée)
     objets: evaluation.objets.map((m, i) => ({ id: etat.objets[i].id, note: m.note, problemes: m.problemes, admissible: m.admissible, rare: Boolean(etat.objets[i].rare) }))
   };
   return evaluation;
 }
 
-export function commandeSuivante(etat) {
+export function commandeSuivante(etat, date = new Date()) {
   if (!etat.livree) return false;
   etat.numero++;
   etat.livree = false;
-  preparerCommande(etat);
+  preparerCommande(etat, date);
   return true;
 }
 
@@ -161,10 +169,10 @@ export function commandeSuivante(etat) {
 export function peutReporter(etat) {
   return !etat.livree && Boolean(commandeEnCours(etat).tenace);
 }
-export function reporterCommande(etat) {
+export function reporterCommande(etat, date = new Date()) {
   if (!peutReporter(etat)) return false;
   etat.numero++;
-  preparerCommande(etat);
+  preparerCommande(etat, date);
   etat.stats.reportees = (etat.stats.reportees ?? 0) + 1;
   return true;
 }
