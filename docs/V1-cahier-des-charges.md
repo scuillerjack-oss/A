@@ -399,6 +399,69 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.12.0 (équipe VIDÉOS v2 : vidéo de référence, retour de Jack du 23/12)
+Retour de Jack sur la 1re vidéo : rythme correct, mais « ça se voit que c'est fait par une IA d'il y a 2 ans » : gestes
+trop géométriques (diagonales parfaites) et pourtant des zones loupées, pas assez fluide. Objectif : UNE vidéo de
+référence « vrai joueur talentueux + vrai monteur », puis des variantes de même qualité (2-3 par semaine dès mi-janvier).
+- **Gestes humains** (`tools/videos/gestes.py`) : splines de Catmull-Rom, vitesse selon la loi de puissance 2/3 du geste
+  humain (on ralentit dans les virages), accélérations bornées, dérive lente + tremblement de la main, micro-levers du
+  doigt entre deux zones éloignées. Motif par outil : aspirateur = grands balayages en arc qui se chevauchent ; mousse =
+  zigzags rapides ; brosse = petits cercles elliptiques appuyés qui commencent par la plus grosse tache ; haute pression =
+  arcs réguliers ; séchoir = grands arcs amples.
+- **Couverture complète** : le geste est planifié sur la VRAIE carte de saleté du jeu (`__tournage.carte(outil)`), couloirs
+  qui se chevauchent puis passes de finition amas par amas jusqu'à 0 cellule sale visible ; le plan ne coupe qu'ensuite
+  (sauf la brosse, invisible sous la mousse, dont la fin se fait hors champ). Vérifié sans navigateur par
+  `tools/videos/verifier_gestes.py` (27 cas objets × outils + allure humaine) lancé par `npm test`.
+- **Fluidité** : 60 i/s, la surface est peinte une fois par image (plus de requestAnimationFrame en tournage : aucune
+  image dupliquée, vérifié avec `mpdecimate`), accélérés/ralentis faits par l'horloge du jeu, caméra « opérateur »
+  (ressort amorti qui suit la main, zoom avec easing), canvas dessiné à 1,6 × la densité pour rester net en zoom.
+- **Montage** : un seul objet héros de la crasse à « À neuf ! » (accroche gros plan → mousse → brosse → haute pression →
+  séchage → À neuf → avant/après glissé à la main → carte de fin floutée animée), coupes sur les temps de la musique,
+  textes en « puces » façon texte natif TikTok (apparition douce, plus de gros contour), retours à la ligne équilibrés,
+  zones sûres TikTok (rien sous 75 % de la hauteur ni contre le bord droit). Plus de rond de doigt : l'outil du jeu suit
+  le doigt comme sur un vrai enregistrement d'écran. Interface du jeu (bandeau commande, barre d'outils) masquée en tournage.
+- **Son** : musique et bruitages rendus en deux pistes puis mixés comme au montage (bruitages compressés : l'aspirateur
+  n'écrase plus tout ; musique à niveau constant et présente ; sonie finale -14 LUFS) ; grille de la musique = grille des coupes.
+- **Options** : `--objet ID`, `--rue`, `--fps 30|60`, `--theme saint-valentin` (prévu pour l'événement de l'équipe
+  Saint-Valentin : paramètre d'URL `&evenement=saint-valentin`, objets dont la fiche a `evenement: "saint-valentin"`,
+  6 accroches dédiées `accroches_saint_valentin`) ; 4 textes de suspense FR/EN ; 1 accroche « canard de bain ».
+- Corrigé pendant le travail : `doigtPour` (conversion impact → doigt de la haute pression), page qui s'agrandissait quand
+  la caméra zoomait (textes coupés à droite), étiquettes AVANT/APRÈS hors de l'écran en zoom.
+
+### Itérations de la vidéo de référence (critique « monteur exigeant »)
+1. **It. 1** (37,6 s) : cadrage avec l'interface du jeu (bandeau, barre d'outils) ; haute pression bloquée 14 s (le doigt
+   tombait sur la barre d'outils + conversion impact/doigt inversée) ; brosse 9 s ; textes coupés à droite ; séchage vide.
+   → interface masquée, doigt gardé sur la surface, `doigtPour` corrigé, brosse plus rapide.
+2. **It. 2** (20,6 s) : progression enfin lisible, mais brosse = 4,7 s de mousse blanche (rien ne bouge), texte « Encore
+   plus sale » faux sur un seul objet, aspirateur 15 dB plus fort que la musique.
+   → brosse montrée 2,3 s puis finie hors champ, textes de suspense, mixage en deux pistes + compresseur.
+3. **It. 3** (20,6 s) : mixage homogène (-17 à -24 dB), caméra trop nerveuse au début, retours à la ligne maladroits,
+   carafe en verre = « après » pâle, peu spectaculaire.
+   → caméra plus douce (ressort 2,6), retours à la ligne équilibrés, comparaison des 40 objets (écart avant/après mesuré) :
+   le **canard de bain** gagne (noir → jaune vif, c'est aussi l'icône du jeu sur la carte de fin).
+4. **It. 4** (24,6 s, canard) : très bon avant/après ; accroche sur 3 lignes mal coupées, mousse trop longue (4,3 s),
+   séchage un peu long.
+   → coupure en lignes par recherche du meilleur découpage, mousse 2,9 s max, séchage accéléré.
+5. **It. 5** (22,6 s) : montage validé (rythme, textes, avant/après), MAIS contrôle technique : la vidéo sortait en
+   360 × 640 (capture CDP brute sans la densité de l'écran simulé ; les vidéos v1 utilisaient la capture Playwright).
+   → capture Playwright (vrais 1080 × 1920), test ajouté.
+6. **It. 6 = vidéo de référence** (22,6 s, 1080 × 1920, 60 i/s, 0 image dupliquée) :
+   `docs/assets/videos/v2-reference-a-neuf-fr.mp4` + images clés `v2-1-accroche`, `v2-3-haute-pression`, `v2-4-aneuf`,
+   `v2-5-avant-apres` (commande : `python3 -I tools/videos/generer.py --graine 2027 --objet canard`).
+   Limites honnêtes : l'aspirateur change peu l'image (poussière fine sur une crasse épaisse : l'accroche repose surtout
+   sur le gros plan crasseux + le texte) ; le jet de haute pression est encore fin (c'est la 0.11.0 qui le renforce) ;
+   la mousse est coupée à 2,9 s (petit saut de progression à la coupe, assumé comme un montage).
+
+### Reprise (vidéos v2)
+- Branche `mission/videos-v2`, PR vers `main` (NE PAS fusionner sans relecture + accord de Jack).
+- Quand la PR 0.11.0 (haute pression plus puissante, bâtiments redessinés) est fusionnée : `git merge origin/main`, puis
+  regénérer la référence (`--graine 2027 --objet canard --images /tmp/img`), recopier mp4 + 4 images `v2-*`, et tester
+  `--rue` (le plan de la rue n'est pas dans la référence tant que la cabane n'est pas redessinée).
+- Quand l'événement Saint-Valentin est fusionné : vérifier que ses objets ont `evenement: "saint-valentin"` dans leur
+  fiche (sinon adapter `catalogue()` de `tournage.js`), puis `--theme saint-valentin`.
+- Prochaines pistes : variantes par objet coloré (canard, tirelire, valise, jukebox, vitrail, tapis persan : meilleurs
+  écarts avant/après mesurés), éventuel plan « montage rapide » de 2-3 autres « À neuf ! ».
+
 ## Reprise (mise à jour 0.9.0)
 - Branche `mission/v0.9.0`, PR vers `main` (pas fusionnée : accord de Jack + relecture indépendante).
 - Vérifier : `npm test` ; `python3 -m http.server PORT` puis `python3 -I tools/parcours.py http://localhost:PORT/index.html docs/assets`
