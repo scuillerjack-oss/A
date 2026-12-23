@@ -19,6 +19,7 @@ import { encoderOctets, decoderOctets } from "./util.js";
 import { atelierValide } from "./atelier.js";
 import { decoration } from "./decorations.js";
 import { decisionValide, progressionValide, recompensesValides } from "./evenements.js";
+import { instrumentsValides, choixValides } from "./instruments.js";
 
 export const CLE = "a-neuf-sauvegarde-v2";
 export const CLE_SECOURS = "a-neuf-sauvegarde-v2-secours"; // préfixe : -1 (la plus récente), -2, -3
@@ -81,8 +82,10 @@ export function serialiser(etat) {
     consentementPub: etat.consentementPub ?? null, decorations: etat.decorations ?? [],
     evenement: etat.evenement ?? null, evenements: etat.evenements ?? {}, recompensesEvenement: etat.recompensesEvenement ?? [],
     stats: etat.stats, bilan: etat.bilan,
+    // 0.15.0 : outils par matière (absents des sauvegardes plus anciennes : kit de départ)
+    instruments: etat.instruments, outilsChoisis: etat.outilsChoisis, nouveauxOutilsVus: etat.nouveauxOutilsVus ?? 1,
     objets: etat.objets.map(s => ({
-      id: s.id, ordre: s.ordre, essuye: s.essuye, seche: s.seche,
+      id: s.id, ordre: s.ordre, essuye: s.essuye, seche: s.seche, abime: Math.round((s.abime ?? 0) * 1000) / 1000,
       canaux: Object.fromEntries(CANAUX.map(([nom, echelle]) => [
         nom,
         encoderOctets(s.cellules.map(c => nom === "boost" ? c.boost - 1 : c[nom]), echelle)
@@ -140,6 +143,10 @@ function restaurerCommande(data, collection, options = {}) {
       c.boost = 1 + valeurs.boost[j];
     });
     s.ordre = archive.ordre; s.essuye = archive.essuye; s.seche = archive.seche;
+    // 0.15.0 : marques d'outil déconseillé (absentes avant) ; cellules mouillées à sécher (eauMax n'est pas enregistré :
+    // une cellule rincée — elle avait du produit — compte comme mouillée, même si elle est déjà sèche)
+    s.abime = Number.isFinite(archive.abime) && archive.abime >= 0 ? archive.abime : 0;
+    for (const c of s.cellules) c.eauMax = Math.max(c.eau, s.essuye && c.couverture > .02 ? .07 : 0);
   }
   return objets;
 }
@@ -233,6 +240,7 @@ function deserialiserBrut(texte) {
   const actif = restauree && Number.isInteger(data.actif) && objets[data.actif] ? data.actif : 0;
 
   const base = nouvellePartie();
+  const instruments = instrumentsValides(data.instruments);
   return {
     ...base,
     numero: data.numero, solde: data.solde, actif, livree: data.livree,
@@ -253,6 +261,8 @@ function deserialiserBrut(texte) {
     evenements: progressionValide(data.evenements),
     recompensesEvenement: recompensesValides(data.recompensesEvenement),
     reglages: reglagesValides(data.reglages),
+    instruments, outilsChoisis: choixValides(data.outilsChoisis, instruments),
+    nouveauxOutilsVus: Number.isInteger(data.nouveauxOutilsVus) && data.nouveauxOutilsVus >= 1 && data.nouveauxOutilsVus <= 5 ? data.nouveauxOutilsVus : 1,
     stats: statsValides(data.stats, base.stats),
     bilan: data.livree ? bilanValide(data.bilan) : null
   };

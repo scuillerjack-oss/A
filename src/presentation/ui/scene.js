@@ -2,14 +2,16 @@
 // (souris, tactile, stylet, clavier). Gestes fiables : capture du pointeur, points
 // intermédiaires (getCoalescedEvents) et interpolation, arrêt propre si le toucher est
 // interrompu (appel, notification, perte de focus, changement d'outil).
-import { W, H, preparerTrait, tampon, prolonger, mesurer } from "../../domain/surface.js";
+import { W, H, preparerTrait, tampon, prolonger, mesurer, cellulesRestantes } from "../../domain/surface.js";
 import { pointImpact } from "../../domain/outils.js";
 import { limite } from "../../domain/util.js";
 import { fondObjet } from "../rendu/etabli.js";
 import { cheminObjet } from "../rendu/objets.js";
 import { CoucheSalete, COULEURS_SALETE } from "../rendu/salissures.js";
 import { Particules } from "../rendu/particules.js";
-import { dessinerOutil } from "../rendu/outils.js";
+import { dessinerInstrument } from "../rendu/instruments.js";
+import { instrument } from "../../domain/instruments.js";
+import { intensiteSon } from "../audio.js";
 import { dessinerJet, EauHautePression } from "../rendu/jet.js";
 
 export class Scene {
@@ -34,6 +36,7 @@ export class Scene {
     this.qualite = "haute";
     this.mesuresFps = [];
     this.etapesValidees = {};
+    this.restantes = null; // 0.15.0 : cellules encore à traiter en fin d'étape (surlignées)
     this.installer();
   }
 
@@ -55,7 +58,52 @@ export class Scene {
     this.eau.vider();
     this.brillance = null;
     this.etapesValidees = { ...mesurer(surface).etapes };
+    this.majRestantes();
     this.demander();
+  }
+
+  // 0.15.0 : en fin d'étape (≥ 85 % de l'outil en main), les zones encore à traiter clignotent doucement.
+  majRestantes(m = mesurer(this.surface)) {
+    const etape = this.o.outil();
+    const p = m.progression?.[etape];
+    const avant = this.restantes;
+    this.restantes = this.surface.props.etapes.includes(etape) && p >= .85 && p < 1 ? cellulesRestantes(this.surface, etape) : null;
+    if (this.restantes && !avant) this.o.onRestantes?.(etape, this.restantes.length);
+    if (this.restantes) this.demander();
+  }
+
+  dessinerRestantes(ctx, temps) {
+    if (!this.restantes?.length || !this.o.peutJouer()) return false;
+    const a = .38 + .3 * Math.sin(temps / 240);
+    ctx.save();
+    ctx.beginPath();
+    for (const c of this.restantes) { ctx.moveTo(c.x + 4.2, c.y); ctx.arc(c.x, c.y, 4.2, 0, Math.PI * 2); }
+    ctx.fillStyle = `rgba(255, 214, 102, ${a * .55})`;
+    ctx.fill();
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = `rgba(217, 169, 63, ${a + .2})`;
+    ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  // Bruitage de l'outil en main : le son ne s'arrête qu'au lever du doigt (atténué hors de l'objet).
+  majSon(temps) {
+    const g = this.geste;
+    if (!g) return;
+    const e = g.etatSon ?? { surObjet: true, nettoie: false };
+    const bouge = temps - this.dernierMouvement < 160;
+    const intensite = intensiteSon({ doigtPose: true, surObjet: e.surObjet, nettoie: e.nettoie && temps - this.dernierTravail < 200, bouge });
+    g.intensiteSon = intensite;
+    if (g.son === "pschitt") {
+      if (!this.dernierPschitt || temps - this.dernierPschitt > 230) {
+        this.o.audio.pschitt(g.palier, e.surObjet ? 1 : .45);
+        this.dernierPschitt = temps;
+      }
+    } else {
+      this.o.audio.tenir(g.son, g.palier);
+      this.o.audio.moduler(intensite);
+    }
   }
 
   // Après une modification extérieure (chargement de sauvegarde, etc.)
@@ -132,11 +180,14 @@ export class Scene {
       this.particules.dessiner(ctx, pas);
       encore = true;
     }
+    if (this.dessinerRestantes(ctx, temps)) encore = true;
 
     if (this.curseur && this.o.peutJouer()) {
-      const outil = this.o.outil();
+      const outil = this.geste?.trait.outil ?? this.o.outil();
       const palier = this.o.palier();
-      const art = this.o.article();
+      const art = this.geste?.trait.article ?? this.o.article();
+      const idOutil = this.geste?.instrument ?? this.o.instrument?.();
+      const jet = instrument(idOutil)?.jet ?? (outil === "rincer" && !idOutil ? "fort" : null);
       const doigt = this.curseur;
       const c = this.impact(doigt, outil);
       ctx.beginPath();
@@ -147,7 +198,7 @@ export class Scene {
       ctx.strokeStyle = "rgba(41,78,67,.85)";
       ctx.lineWidth = 1;
       ctx.stroke();
-      if (outil === "rincer") {
+      if (outil === "rincer" && jet) {
         // 0.11.0 : la buse est juste au-dessus du doigt (le pistolet dépasse en dessous, à droite) : le jet est long
         // et bien visible jusqu'au point d'impact, au lieu d'un petit « pschitt » caché sous le doigt.
         const buse = { x: doigt.x + 7, y: Math.max(c.y + 8, doigt.y - 10) };
@@ -161,12 +212,13 @@ export class Scene {
           if (temps - this.dernierVibre > 140) { this.dernierVibre = temps; this.o.vibrer?.(10 + palier * 4); }
           encore = true;
         }
-        dessinerOutil(ctx, outil, palier, prise.x, prise.y, 1, angle);
+        if (jet === "doux") dessinerInstrument(ctx, idOutil, palier, buse.x + 4, buse.y + 16, .9, angle + Math.PI / 2 + .5);
+        else dessinerInstrument(ctx, idOutil ?? "haute-pression", palier, prise.x, prise.y, 1, angle);
       } else {
         const x = limite(c.x + 24, 27, W - 27);
         const y = limite(c.y - 25, 28, H - 29);
         const vib = this.geste && outil === "frotter" ? Math.sin(temps / 30) * (1.5 + palier) : 0;
-        dessinerOutil(ctx, outil, palier, x + vib, y, .9 + palier * .06, -.24);
+        dessinerInstrument(ctx, idOutil, palier, x + vib, y, .9 + palier * .06, -.24);
       }
     }
 
@@ -174,8 +226,8 @@ export class Scene {
       this.derniereMesure = temps;
       this.progres();
     }
-    // son : continu tant que le doigt BOUGE sur l'objet ; coupé dès qu'il s'arrête ou sort de l'objet
-    if (this.geste && temps - this.dernierMouvement > 160) this.o.audio.arreter();
+    // son (0.15.0) : continu tant que le doigt TOUCHE l'écran, même immobile ou hors de l'objet ; coupé au lever
+    this.majSon(temps);
     this.dureeRendu = performance.now() - debutRendu;
     if (encore || this.geste) this.demander();
   }
@@ -199,6 +251,7 @@ export class Scene {
       if (ok && !this.etapesValidees[etape] && this.surface.props.etapes.includes(etape)) this.o.onEtape?.(etape, m);
       this.etapesValidees[etape] = ok;
     }
+    this.majRestantes(m);
     this.o.onProgres(m);
     return m;
   }
@@ -211,8 +264,10 @@ export class Scene {
   }
 
   // Le doigt tient l'outil ; l'outil agit au point d'impact (décalé vers le haut pour la haute pression, 0.6.0).
+  // 0.15.0 : le décalage dépend de l'outil en main (chiffon humide : sous le doigt).
   impact(p, outil = this.geste?.trait.outil ?? this.o.outil()) {
-    return pointImpact(outil, p.x, p.y, H);
+    const art = this.geste?.trait.article ?? this.o.article?.();
+    return pointImpact(outil, p.x, p.y, H, art?.decalage);
   }
 
   appliquer(de, vers) {
@@ -246,11 +301,10 @@ export class Scene {
       e.preventDefault();
       this.o.audio.preparer();
       const p = this.position(e, rect);
-      const outil = this.o.outil();
-      this.geste = { id: e.pointerId, dernier: p, trait: preparerTrait(this.surface, outil, this.o.article()), palier: this.o.palier() };
+      this.commencerGeste(e.pointerId, p);
       try { cv.setPointerCapture(e.pointerId); } catch { /* pointeur déjà relâché */ }
-      this.curseur = p;
       this.travailler(this.appliquer(null, p), p);
+      this.majSon(performance.now()); // le bruit démarre dès que le doigt touche (avant la prochaine image)
       this.demander();
     });
     cv.addEventListener("pointermove", e => {
@@ -296,7 +350,7 @@ export class Scene {
       this.curseur ??= { x: W / 2, y: H / 2 };
       if (e.code === "Space") {
         this.o.audio.preparer();
-        this.geste = { id: "clavier", dernier: this.curseur, trait: preparerTrait(this.surface, this.o.outil(), this.o.article()), palier: this.o.palier() };
+        this.commencerGeste("clavier", this.curseur);
         this.travailler(this.appliquer(null, this.curseur), this.curseur);
         this.terminerGeste(true);
       } else {
@@ -308,27 +362,28 @@ export class Scene {
     cv.addEventListener("blur", () => { if (!this.geste) { this.curseur = null; this.demander(); } });
   }
 
+  commencerGeste(id, p) {
+    const outil = this.o.outil();
+    const idOutil = this.o.instrument?.() ?? null;
+    const trait = preparerTrait(this.surface, outil, this.o.article());
+    this.geste = { id, dernier: p, trait, palier: this.o.palier(), instrument: idOutil,
+      son: outil === "produit" && instrument(idOutil)?.son !== "chiffon" ? "pschitt" : (instrument(idOutil)?.son ?? outil) };
+    this.curseur = p;
+    this.dernierMouvement = performance.now();
+    this.o.onDebutGeste?.(trait);
+  }
+
   travailler(travail, doigt) {
     const outil = this.geste.trait.outil;
     const p = this.impact(doigt, outil);
     const maintenant = performance.now();
     const surObjet = this.surface.silhouette.dans(p.x, p.y) || travail > .003;
     const bouge = !this.geste.dernierSon || Math.hypot(p.x - this.geste.dernierSon.x, p.y - this.geste.dernierSon.y) > .6;
-    if (surObjet && bouge) {
+    if (bouge) {
       this.dernierMouvement = maintenant;
       this.geste.dernierSon = p;
-      if (outil === "produit") {
-        if (!this.dernierPschitt || maintenant - this.dernierPschitt > 230) {
-          this.o.audio.pschitt(this.geste.palier);
-          this.dernierPschitt = maintenant;
-        }
-      } else {
-        this.o.audio.tenir(outil, this.geste.palier);
-        this.o.audio.moduler(travail > .003 ? 1 : 0);
-      }
-    } else if (!surObjet) {
-      this.o.audio.arreter();
     }
+    this.geste.etatSon = { surObjet, nettoie: travail > .003 };
     if (travail > .003) this.dernierTravail = this.dernierTravailImage = maintenant;
     if (travail > .003 && outil !== "rincer") { // l'eau de la haute pression est gérée par EauHautePression (0.11.0)
       const couleur = COULEURS_SALETE[this.surface.props.salete]?.tache ?? [90, 60, 35];

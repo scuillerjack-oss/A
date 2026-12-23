@@ -49,7 +49,7 @@ export const EN = {
   "alerte.replier": "Hide",
   "alerte.repliee": "⚠ Stubborn grime",
   "alerte.reporter": "Postpone the order",
-  "alerte.texte": "This grime is too stubborn for your {actuel}. You need at least: {requis} ({palier}).",
+  "alerte.texte": "This grime is too stubborn for your {actuel}. You need at least: {requis}.",
   "alerte.possede": " You already own it: equip it in the shop.",
   "alerte.prix": " It costs {prix} coins in the shop.",
   "alerte.manque": " You need {manque} more coins: you can postpone this order with no penalty and come back later.",
@@ -148,8 +148,8 @@ export const EN = {
   "rue.prochain": "Next level: {nom} — {prix} coins",
   "rue.paye": "Orders pay ×{valeur}",
   "rue.plus.objets": ", more items per order",
-  "rue.pro": "Customers will bring stubborn grime: you will need a {brosse} (Pro).",
-  "rue.expert": "Very stubborn grime: you will need a {brosse} (Expert).",
+  "rue.pro": "Customers will bring stubborn grime: you will need {brosse}.",
+  "rue.expert": "Very stubborn grime: you will need {brosse}.",
   "rue.manque": "{n} coins short",
   "rue.agrandir": "Expand",
   "rue.agrandir.prix": "Expand ({prix})",
@@ -216,7 +216,7 @@ export const EN = {
   "tuto.choisir.rincer": "Take the pressure washer.",
   "tuto.choisir.secher": "Last tool: the dryer.",
   "tuto.nettoyer.aspirer": "Slide your finger over the doormat to vacuum up the dark grit.",
-  "tuto.nettoyer.produit": "Spray the cleaner on the brown stains: the foam softens them.",
+  "tuto.nettoyer.produit": "Cover the whole doormat in foam: it softens the grime. 100% = all covered.",
   "tuto.nettoyer.frotter": "Scrub the stains until they disappear.",
   "tuto.nettoyer.rincer": "Your finger holds the gun: the jet hits just above it. Rinse off all the white foam.",
   "tuto.nettoyer.secher": "Dry the blue areas that are still wet.",
@@ -278,19 +278,19 @@ export const DONNEES_EN = {
     metal: "Metal", plastique: "Plastic", ceramique: "Ceramic", verre: "Glass"
   },
   etapes: {
-    aspirer: ["Vacuum", "Vacuum up the dark grit. A surface with no debris is already dust-free."],
+    aspirer: ["Dust", "Remove the dust and dark grit: vacuum for fabric, feather duster for hard items."],
     produit: ["Cleaner", "Spray cleaner on the stains: it makes the brush much more effective."],
     frotter: ["Scrub", "Scrub the brown stains. One pass lightens them, the cleaner speeds things up."],
-    rincer: ["Pressure washer", "Rinse off all the foam with the high-pressure jet."],
+    rincer: ["Rinse", "Rinse off all the foam: pressure washer, gentle shower or damp cloth."],
     secher: ["Dry", "Dry the blue areas. They appear after rinsing off the foam."]
   },
   paliers: ["Standard", "Pro", "Expert"],
   materiel: {
-    aspirer: [["Workshop vacuum", "Removes debris."], ["Wide nozzle", "Covers a wider area."], ["Cyclone vacuum", "Swallows dust in one pass."]],
-    produit: [["Gentle cleaner", "Brush up to × 2.4."], ["Stain remover", "Brush up to × 3.1."], ["Foam cannon", "Brush up to × 3.8, wide coverage."]],
-    frotter: [["Soft brush", "Works even without cleaner."], ["Fabric brush", "Wider, better on delicate materials."], ["Rotary brush", "Beats the most stubborn stains."]],
-    rincer: [["Compact washer", "Rinses foam off with a water jet."], ["Pro washer", "Rinses fast, leaves 40% less water."], ["Expert washer", "Wide jet, hardly any water to dry."]],
-    secher: [["Compact dryer", "Dries wet areas."], ["Wide-angle dryer", "Wide reach and faster drying."], ["Turbo blower", "Dries the whole item in a few passes."]]
+    aspirer: [["Basic dusting", "Removes debris."], ["Pro dusting", "Covers a wider area."], ["Expert dusting", "Swallows dust in one pass."]],
+    produit: [["Basic cleaners", "Brush up to × 2.4."], ["Pro cleaners", "Brush up to × 3.1."], ["Expert cleaners", "Brush up to × 3.8, wide coverage."]],
+    frotter: [["Basic brushes", "Works even without cleaner."], ["Pro brushes", "Wider, better on delicate materials."], ["Expert brushes", "Beats the most stubborn stains."]],
+    rincer: [["Basic rinsing", "Rinses the foam off."], ["Pro rinsing", "Rinses fast, 40% less water to dry."], ["Expert rinsing", "Wide rinse, hardly any water to dry."]],
+    secher: [["Basic drying", "Dries wet areas."], ["Pro drying", "Wide reach and faster drying."], ["Expert drying", "Dries everything in a few passes."]]
   },
   niveaux: {
     1: ["The shack", "A workbench under a plank roof: where the adventure begins."],

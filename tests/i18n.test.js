@@ -55,9 +55,9 @@ test("i18n : toutes les donnÃ©es du jeu sont traduites en anglais (objets, matiÃ
   try {
     assert.equal(nomObjet("paillasson"), "Doormat");
     assert.equal(nomMatiere("metal"), "Metal");
-    assert.equal(nomEtape("rincer"), "Pressure washer");
+    assert.equal(nomEtape("rincer"), "Rinse");
     assert.ok(aideEtape("secher").startsWith("Dry"));
-    assert.equal(nomArticle("frotter", 2), "Rotary brush");
+    assert.equal(nomArticle("frotter", 2), "Expert brushes");
     assert.ok(effetArticle("produit", 1).includes("3.1"));
     assert.equal(nomNiveau(5), "The flagship store");
     assert.ok(texteNiveau(1).length > 10);

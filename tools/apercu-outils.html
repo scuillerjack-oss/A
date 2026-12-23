@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Aperçu des outils par matière</title>
+<style>body{background:#3d2a1c;font:13px system-ui;color:#fff6e4;margin:12px}section{margin-bottom:10px}
+.ligne{display:flex;gap:8px;flex-wrap:wrap}.c{background:#fffaf0;color:#2a2622;border-radius:12px;padding:6px;width:120px;text-align:center}
+.c canvas{width:72px;height:72px}</style></head>
+<body><div id="z"></div>
+<script type="module">
+import { INSTRUMENTS } from "../src/domain/instruments.js";
+import { vignetteInstrument } from "../src/presentation/rendu/instruments.js";
+const z = document.getElementById("z");
+for (const [cat, liste] of Object.entries(INSTRUMENTS)) {
+  const s = document.createElement("section"); s.innerHTML = `<h3>${cat}</h3>`;
+  for (const palier of [0, 1, 2]) {
+    const l = document.createElement("div"); l.className = "ligne";
+    for (const i of liste) { const c = document.createElement("div"); c.className = "c"; c.append(vignetteInstrument(i.id, palier, 72), i.nom + " · " + palier); l.append(c); }
+    s.append(l);
+  }
+  z.append(s);
+}
+document.title = "pret";
+</script></body></html>
