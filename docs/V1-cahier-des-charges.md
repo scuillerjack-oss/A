@@ -525,8 +525,9 @@ référence « vrai joueur talentueux + vrai monteur », puis des variantes de m
 
 ### Reprise (vidéos v2)
 - Branche `mission/videos-v2`, PR vers `main` (NE PAS fusionner sans relecture + accord de Jack).
-- `main` 0.11.1 intégré et référence regénérée (it. 7). Reste à juger `--rue` avec les bâtiments redessinés avant de
-  l'ajouter par défaut.
+- `main` 0.11.1 intégré et référence regénérée (it. 7). Variante testée : `--graine 3031 --rue` (tirelire, 27,9 s) :
+  même qualité de gestes ; le plan de la rue marche avec les nouveaux bâtiments mais reste une « carte » d'interface
+  plein cadre (sans caméra) : laissé en option, à recadrer si Jack le veut par défaut.
 - Quand l'événement Saint-Valentin est fusionné : vérifier que ses objets ont `evenement: "saint-valentin"` dans leur
   fiche (sinon adapter `catalogue()` de `tournage.js`), puis `--theme saint-valentin`.
 - Prochaines pistes : variantes par objet coloré (canard, tirelire, valise, jukebox, vitrail, tapis persan : meilleurs
