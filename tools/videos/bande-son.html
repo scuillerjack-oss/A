@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>À neuf ! — bande son hors ligne (générateur de vidéos)</title></head>
+<body>
+<p>Page technique du générateur de vidéos (tools/videos/generer.py) : rend hors ligne la musique générative et les
+bruitages du jeu, avec les MÊMES synthés que le jeu (aucun fichier son, aucune licence).</p>
+<script type="module">
+import { Audio } from "../../src/presentation/audio.js";
+import { Musique, composerMesure, AMBIANCES, ambiancePour } from "../../src/presentation/musique.js";
+
+// Encode un AudioBuffer en WAV 16 bits (base64) pour le renvoyer à Python.
+function wavBase64(buf) {
+  const voies = buf.numberOfChannels, n = buf.length, sr = buf.sampleRate;
+  const octets = new DataView(new ArrayBuffer(44 + n * voies * 2));
+  const ecrire = (o, s) => { for (let i = 0; i < s.length; i++) octets.setUint8(o + i, s.charCodeAt(i)); };
+  ecrire(0, "RIFF"); octets.setUint32(4, 36 + n * voies * 2, true); ecrire(8, "WAVE"); ecrire(12, "fmt ");
+  octets.setUint32(16, 16, true); octets.setUint16(20, 1, true); octets.setUint16(22, voies, true);
+  octets.setUint32(24, sr, true); octets.setUint32(28, sr * voies * 2, true); octets.setUint16(32, voies * 2, true);
+  octets.setUint16(34, 16, true); ecrire(36, "data"); octets.setUint32(40, n * voies * 2, true);
+  const canaux = [...Array(voies).keys()].map(c => buf.getChannelData(c));
+  let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < voies; c++) {
+    const v = Math.max(-1, Math.min(1, canaux[c][i]));
+    octets.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2;
+  }
+  const u8 = new Uint8Array(octets.buffer);
+  let bin = "";
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+// params : { duree (s), evenements: [{ t (s), m, args }], musique: [{ t (s), niveau }], graine, volumeMusique, volumeSons }
+window.rendre = async ({ duree, evenements, musique, graine = 1, volumeMusique = .8, volumeSons = .8 }) => {
+  const sr = 48000;
+  const ctx = new OfflineAudioContext(2, Math.ceil(sr * duree), sr);
+  let horloge = 0;
+  // le jeu lit ctx.currentTime : on lui donne l'heure de chaque événement du tournage
+  const horlogee = new Proxy(ctx, {
+    get(cible, nom) {
+      if (nom === "currentTime") return horloge;
+      if (nom === "state") return "running";
+      const v = Reflect.get(cible, nom);
+      return typeof v === "function" ? v.bind(cible) : v;
+    }
+  });
+
+  // --- bruitages : la classe Audio du jeu, rejouée aux heures notées pendant le tournage ---
+  const sons = new Audio();
+  sons.volume = volumeSons;
+  sons.ctx = horlogee;
+  sons.maitre = ctx.createGain(); sons.maitre.gain.value = volumeSons; sons.maitre.connect(ctx.destination);
+  sons.bruit = ctx.createBuffer(1, sr * 2, sr);
+  const d = sons.bruit.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  for (const e of [...evenements].sort((a, b) => a.t - b.t)) {
+    if (e.t < 0 || e.t > duree - .05 || typeof sons[e.m] !== "function") continue;
+    horloge = e.t;
+    try { sons[e.m](...(e.args ?? [])); } catch (err) { console.warn("son ignoré", e.m, err); }
+  }
+  horloge = Math.max(0, duree - .1);
+  sons.arreter();
+
+  // --- musique générative : la partition du jeu (composerMesure) jouée par la classe Musique du jeu ---
+  const m = new Musique(() => horlogee);
+  m.graine = graine;
+  m.volume = volumeMusique;
+  m.preparerSortie();
+  m.sortie.gain.value = m.volume * .32;
+  const ambianceA = t => {
+    let niveau = musique?.[0]?.niveau ?? 1;
+    for (const s of musique ?? []) if (s.t <= t) niveau = s.niveau;
+    return ambiancePour(niveau);
+  };
+  let prochaine = .05, mesure = 0;
+  while (prochaine < duree) {
+    const nom = ambianceA(prochaine);
+    const temps = 60 / AMBIANCES[nom].tempo;
+    for (const n of composerMesure(nom, mesure, graine)) m.note(n, prochaine + n.temps * temps, n.duree * temps);
+    prochaine += 4 * temps;
+    mesure++;
+  }
+  const buf = await ctx.startRendering();
+  return wavBase64(buf);
+};
+window.bandeSonPrete = true;
+</script>
+</body>
+</html>

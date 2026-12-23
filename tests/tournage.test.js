@@ -1,0 +1,72 @@
+// 0.10.0 : mode « tournage » caché (vidéos publicitaires, tools/videos/). Rien ne change pour le joueur :
+// activé seulement par ?tournage=1 en bêta, absent du build Google Play, sauvegarde du joueur jamais touchée.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync, mkdtempSync, cpSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+
+const racine = new URL("..", import.meta.url).pathname;
+const lire = f => readFileSync(join(racine, f), "utf8");
+
+test("tournage : chargé seulement avec ?tournage=1 ET les outils de bêta (jamais par défaut)", () => {
+  const app = lire("src/presentation/ui/app.js");
+  const i = app.indexOf('import("./tournage.js")');
+  assert.ok(i > 0, "import dynamique présent");
+  assert.ok(!/^import .*tournage/m.test(app), "jamais importé statiquement");
+  const garde = app.slice(app.lastIndexOf("if (", i), i);
+  assert.ok(garde.includes("OUTILS_BETA") && garde.includes('get("tournage") === "1"'), garde);
+  assert.ok(app.includes("bloquerSauvegarde: () => { chargement = { ...chargement, lectureSeule: true }; }"),
+    "la sauvegarde du joueur est bloquée en mode tournage");
+});
+
+test("tournage : la page de jeu normale ne contient aucun élément du mode tournage", () => {
+  assert.ok(!lire("index.html").includes("tournage"));
+  assert.ok(!lire("styles.css").includes("tournage"));
+});
+
+test("tournage : totalement absent du build Google Play (module supprimé, retiré du cache hors ligne)", () => {
+  const copie = mkdtempSync(join(tmpdir(), "a-neuf-tournage-"));
+  for (const f of ["package.json", "index.html", "offline.html", "privacy.html", "sw.js", "manifest.webmanifest", "styles.css", "icons", "src", "scripts"]) {
+    cpSync(join(racine, f), join(copie, f), { recursive: true });
+  }
+  try {
+    execFileSync("node", ["scripts/build.js", "test"], { cwd: copie, env: { ...process.env, ANEUF_PLAY_BUILD: "1" }, stdio: "pipe" });
+    assert.ok(!existsSync(join(copie, "dist/src/presentation/ui/tournage.js")), "module absent de l'AAB");
+    const sw = readFileSync(join(copie, "dist/sw.js"), "utf8");
+    assert.ok(!sw.includes("tournage"), "plus listé dans le cache hors ligne de l'AAB");
+    const app = readFileSync(join(copie, "dist/src/presentation/ui/app.js"), "utf8");
+    assert.ok(app.includes('const OUTILS_BETA = "non" !== "non"'), "garde désactivée dans l'AAB");
+    // chaque fichier listé dans le cache de l'AAB existe (sinon l'installation hors ligne échouerait)
+    for (const m of sw.matchAll(/'\.\/([^']+)'/g)) if (m[1]) assert.ok(existsSync(join(copie, "dist", m[1])), m[1]);
+    execFileSync("node", ["scripts/build.js", "test"], { cwd: copie, env: { ...process.env, ANEUF_PLAY_BUILD: "" }, stdio: "pipe" });
+    assert.ok(existsSync(join(copie, "dist/src/presentation/ui/tournage.js")), "présent sur le site de bêta");
+  } finally {
+    rmSync(copie, { recursive: true, force: true });
+  }
+});
+
+test("tournage : le module ne touche à aucune règle du jeu (ni écriture de sauvegarde, ni stockage)", () => {
+  const t = lire("src/presentation/ui/tournage.js");
+  assert.ok(!t.includes("localStorage") && !/enregistrer\(/.test(t), "aucune écriture de sauvegarde");
+  assert.ok(!t.includes("PUB.active"), "aucune pub");
+});
+
+test("vidéos : au moins 20 accroches FR/EN, objets existants, textes complets, vidéos non versionnées", async () => {
+  const { OBJETS } = await import("../src/domain/objets.js");
+  const d = JSON.parse(lire("tools/videos/accroches.json"));
+  assert.ok(d.accroches.length >= 20);
+  for (const a of d.accroches) {
+    assert.ok(a.fr && a.en, JSON.stringify(a));
+    assert.ok(a.fr.length <= 70 && a.en.length <= 70, `accroche trop longue pour l'écran : ${a.fr}`);
+    for (const o of a.objets ?? []) assert.ok(OBJETS[o], `objet inconnu : ${o}`);
+  }
+  for (const l of ["fr", "en"]) {
+    const t = d.textes[l];
+    for (const o of ["aspirer", "produit", "frotter", "rincer", "secher"]) assert.ok(t.outils[o]);
+    for (const k of ["aneuf", "rue", "rue_fin", "resultat", "petit"]) assert.ok(t[k]);
+    assert.ok(t.appel.gratuit && t.appel.bientot && t.avant_apres.length === 2 && t.relance.length >= 1);
+  }
+  assert.ok(/^\/?videos\/?$/m.test(lire(".gitignore")), "videos/ dans .gitignore");
+});

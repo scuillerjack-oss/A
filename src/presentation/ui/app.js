@@ -1078,6 +1078,15 @@ if (OUTILS_BETA) {
   $("ouvrir-reglages").addEventListener("click", () => { if ($("r-fps")) $("r-fps").checked = Boolean(compteurFps); });
 }
 
+// Mode « tournage » caché (0.10.0) : vidéos publicitaires (tools/videos/). Bêta seulement (?tournage=1) ;
+// le module est retiré du build Google Play (scripts/build.js) et ce code n'y est jamais exécuté.
+if (OUTILS_BETA && new URLSearchParams(location.search).get("tournage") === "1") {
+  window.__tournagePret = import("./tournage.js").then(m => m.installerTournage({
+    etat: () => etat, scene, audio, musique, $, changerVue, choisirObjet, choisirOutil,
+    bloquerSauvegarde: () => { chargement = { ...chargement, lectureSeule: true }; }
+  }));
+}
+
 // Accès de test (Playwright) : lecture seule de l'état et du nettoyage automatique.
 window.__aNeuf = {
   etat: () => etat,
