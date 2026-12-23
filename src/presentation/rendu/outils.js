@@ -93,39 +93,7 @@ export function dessinerOutil(g, outil, palier, x, y, echelle = 1, angle = 0) {
   g.restore();
 }
 
-// Jet du nettoyeur haute pression (0.6.0) : part de la buse du pistolet (au doigt) vers le point d'impact,
-// plus large et plus dense au palier supérieur ; éventail d'éclaboussures à l'impact.
-export function dessinerJet(g, origine, cible, temps, palier = 0) {
-  const dx = cible.x - origine.x, dy = cible.y - origine.y;
-  const n = Math.hypot(dx, dy) || 1;
-  const nx = -dy / n, ny = dx / n;
-  const largeur = 4 + palier * 3;
-  g.save();
-  g.fillStyle = "rgba(205,242,255,.5)";
-  g.beginPath();
-  g.moveTo(origine.x + nx * 1.2, origine.y + ny * 1.2);
-  g.lineTo(cible.x + nx * largeur, cible.y + ny * largeur);
-  g.lineTo(cible.x - nx * largeur, cible.y - ny * largeur);
-  g.lineTo(origine.x - nx * 1.2, origine.y - ny * 1.2);
-  g.closePath();
-  g.fill();
-  const filet = g.createLinearGradient(origine.x, origine.y, cible.x, cible.y);
-  filet.addColorStop(0, "rgba(250,255,255,.95)");
-  filet.addColorStop(1, "rgba(200,240,255,.45)");
-  trait(g, [[origine.x, origine.y], [cible.x, cible.y]], filet, 1.6 + palier * .6);
-  for (let i = 0; i < 14 + palier * 6; i++) {
-    const avance = (temps / (120 + i * 5) + i * .38197) % 1;
-    const ecart = Math.sin(i * 6.37) * avance * largeur;
-    ellipse(g, origine.x + dx * avance + nx * ecart, origine.y + dy * avance + ny * ecart, 1.1, .7, "rgba(240,252,255,.9)");
-  }
-  for (let i = 0; i < 10 + palier * 4; i++) {
-    const avance = (temps / 160 + i / 10) % 1;
-    const a = i * 2.39996;
-    const r = 4 + avance * (14 + palier * 6);
-    ellipse(g, cible.x + Math.cos(a) * r, cible.y + Math.sin(a) * r * .6, 1.6 - avance, 1.2 - avance * .6, `rgba(225,248,255,${.9 * (1 - avance)})`);
-  }
-  g.restore();
-}
+// Le jet du nettoyeur haute pression est dans jet.js (0.11.0).
 
 // Petite image d'outil (bouton, magasin) dans un canvas.
 export function vignetteOutil(outil, palier, taille = 56) {

@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Aperçu de la rue</title>
+<style>body{margin:0;background:#2b1c11;display:grid;grid-template-columns:repeat(var(--col,1),var(--l,800px));gap:8px;padding:8px}canvas{width:var(--l,800px);aspect-ratio:4/3;border-radius:14px}</style>
+<body><script type="module">
+// Aperçu des 5 bâtiments de la rue (0.11.0). Paramètres : ?niveaux=1,3 · ?deco=1 (toutes les décorations)
+// · ?z=2.4 (zoom du début du dézoom) · ?t=0 (temps en ms) · ?col=2 · ?l=600px · ?densite=3 · ?pouf=0.3 (éclat d'agrandissement)
+import { dessinerRue, dessinerPouf, DECORATIONS_DESSINEES } from "../src/presentation/rendu/rue.js";
+const p = new URLSearchParams(location.search);
+const niveaux = (p.get("niveaux") || "1,2,3,4,5").split(",").map(Number);
+if (p.get("col")) document.body.style.setProperty("--col", p.get("col"));
+if (p.get("l")) document.body.style.setProperty("--l", p.get("l"));
+const d = Number(p.get("densite") || 2), z = Number(p.get("z") || 1), t = Number(p.get("t") || 4000);
+for (const n of niveaux) {
+  const c = document.createElement("canvas"); c.width = 400 * d; c.height = 300 * d; document.body.append(c);
+  const g = c.getContext("2d");
+  g.setTransform(d, 0, 0, d, 0, 0);
+  const t0 = performance.now();
+  dessinerRue(g, n, t, { zoom: z, decorations: p.get("deco") === "1" ? DECORATIONS_DESSINEES : null });
+  if (p.get("pouf")) dessinerPouf(g, Number(p.get("pouf")));
+  console.log(`niveau ${n} : ${Math.round(performance.now() - t0)} ms`);
+}
+document.title = "pret";
+</script>
