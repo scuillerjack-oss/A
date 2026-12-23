@@ -11,8 +11,9 @@ export class Audio {
     this.boucle = null;
   }
 
-  preparer() {
-    if (!this.actif) return;
+  // forcer : crée le contexte même si les bruitages sont coupés (la musique d'ambiance, 0.9.0, le partage)
+  preparer(forcer = false) {
+    if (!this.actif && !forcer) return;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;

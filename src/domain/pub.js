@@ -32,14 +32,38 @@ export function peutAfficherPub(contexte, config = PUB) {
   return peutAfficherPubImposee({ ...contexte, sansPub: contexte.sansPub ?? contexte.premium }, config);
 }
 
+// Consentement (0.9.0). Règle de Jack : « jamais de pub quand le joueur dit non ».
+//  - consentement REFUSÉ : AUCUNE pub imposée (peutAfficherPubImposee) ;
+//  - les pubs RÉCOMPENSÉES ne sont jamais imposées : un bouton les PROPOSE, la pub ne démarre que si le joueur appuie
+//    dessus (demande explicite = il dit oui à CETTE pub). Elles restent donc proposées après un refus, mais la pub
+//    servie serait NON personnalisée (pubPersonnalisee = false). Sans demande explicite (demandeParJoueur faux),
+//    un refus bloque aussi les récompensées.
+// Conforme au RGPD tel que Google l'applique (UMP) : sans consentement, seules des annonces non personnalisées.
+export function pubPersonnalisee({ refus, consentement }) {
+  return !refus && consentement === "accepte";
+}
+
 // Pub récompensée « ×2 » au bilan : facultative, une fois par commande, commande acceptée seulement.
-export function peutDoublerGain({ enGeste, tutoriel, refus, dejaDouble, accepte }) {
-  return !enGeste && !tutoriel && !refus && !dejaDouble && Boolean(accepte);
+export function peutDoublerGain({ enGeste, tutoriel, refus, dejaDouble, accepte, demandeParJoueur = true }) {
+  return !enGeste && !tutoriel && !(refus && !demandeParJoueur) && !dejaDouble && Boolean(accepte);
 }
 
 // Bonus de pièces par pub récompensée : limité par jour.
-export function peutBonusPieces({ enGeste, tutoriel, refus, utilisesAujourdhui }, config = PUB) {
-  return !enGeste && !tutoriel && !refus && utilisesAujourdhui < config.piecesParJour;
+export function peutBonusPieces({ enGeste, tutoriel, refus, utilisesAujourdhui, demandeParJoueur = true }, config = PUB) {
+  return !enGeste && !tutoriel && !(refus && !demandeParJoueur) && utilisesAujourdhui < config.piecesParJour;
+}
+
+// Écran de consentement : au premier lancement, tant que le joueur n'a pas répondu (jamais pendant le tutoriel actif
+// d'une commande : il s'affiche à l'ouverture de l'atelier, avant le premier geste).
+export function doitDemanderConsentement(etat) {
+  return etat.consentementPub !== "accepte" && etat.consentementPub !== "refuse";
+}
+
+// Réponse du joueur : refusPub est réellement posé (lu par toutes les règles ci-dessus).
+export function repondreConsentement(etat, accepte) {
+  etat.consentementPub = accepte ? "accepte" : "refuse";
+  etat.refusPub = !accepte;
+  return etat;
 }
 
 // Ancien nom (0.1-0.6) : seulement si la pub réelle est active.

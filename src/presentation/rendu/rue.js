@@ -154,3 +154,103 @@ export function dessinerPouf(g, k) {
 }
 
 export { courbe };
+
+// ---------- Décorations de la rue (0.9.0) : le puits de pièces de fin de partie ----------
+// Chacune est dessinée à une place fixe du trottoir (ou de la petite place au premier plan), devant tous les bâtiments.
+const DESSINS_DECO = {
+  terrasse(g) { // parasol rayé, table ronde et deux chaises
+    trait(g, [[74, 228], [74, 176]], "#5a4a3a", 1.6);
+    for (let k = 0; k < 6; k++) remplir(g, `M74 172 L${54 + k * 6.7} 186 L${60.7 + k * 6.7} 186 Z`, k % 2 ? "#f4ecd8" : "#c0392b");
+    ellipse(g, 74, 212, 10, 2.5, "#3a3a3a"); trait(g, [[74, 212], [74, 228]], "#3a3a3a", 1.5);
+    for (const x of [60, 88]) { trait(g, [[x, 228], [x, 214], [x + (x < 74 ? -4 : 4), 206]], "#3a3a3a", 1.4); trait(g, [[x - 4, 216], [x + 4, 216]], "#3a3a3a", 1.4); }
+  },
+  velo(g) { // vélo de livraison avec panier
+    for (const x of [96, 116]) { g.strokeStyle = "#2f3a40"; g.lineWidth = 1.6; g.beginPath(); g.arc(x, 220, 7, 0, Math.PI * 2); g.stroke(); }
+    trait(g, [[96, 220], [104, 208], [114, 208], [116, 220], [104, 208], [106, 220], [96, 220]], "#2d604c", 1.8);
+    trait(g, [[114, 208], [116, 202], [120, 202]], "#2f3a40", 1.4);
+    remplir(g, "M117 196 H127 L125 204 H118 Z", "#9a6236");
+    ellipse(g, 122, 195, 3, 2, "#f2c230");
+  },
+  jardinieres(g) {
+    for (const x of [132, 268]) {
+      remplir(g, `M${x - 11} 228 L${x - 9} 216 H${x + 9} L${x + 11} 228 Z`, "#8a5a34");
+      for (let k = 0; k < 5; k++) { ellipse(g, x - 8 + k * 4, 214 - (k % 2) * 3, 3.2, 3.2, "#4f8a4a"); ellipse(g, x - 8 + k * 4, 211 - (k % 2) * 3, 1.8, 1.8, ["#e06a6a", "#f3d57a", "#d36aa8", "#ffffff", "#e06a6a"][k]); }
+    }
+  },
+  plaque(g) { // plaque dorée sur chevalet
+    trait(g, [[160, 228], [166, 196]], "#5a3a20", 1.6); trait(g, [[172, 228], [166, 196]], "#5a3a20", 1.6);
+    g.save(); g.shadowColor = "rgba(255,210,90,.8)"; g.shadowBlur = 6;
+    g.fillStyle = lineaire(g, 0, 194, 0, 214, ["#ffe9a0", "#c9a043"]); g.fillRect(156, 194, 20, 18); g.restore();
+    g.strokeStyle = "#7a5a14"; g.lineWidth = .8; g.strokeRect(157.5, 195.5, 17, 15);
+    remplir(g, "M166 198 l1.6 3.4 3.7 .4 -2.8 2.5 .8 3.7 -3.3 -1.9 -3.3 1.9 .8 -3.7 -2.8 -2.5 3.7 -.4 Z", "#7a5a14");
+  },
+  chat(g, t) { // chat assis, la queue qui balance
+    const q = Math.sin(t / 600) * 4;
+    courbe(g, `M244 226 Q${252 + q} 222 ${250 + q} 212`, "#3a3030", 2);
+    ellipse(g, 238, 220, 6, 7, "#3a3030");
+    ellipse(g, 238, 210, 4.5, 4, "#3a3030");
+    remplir(g, "M234.5 208 l1 -5 2 4 Z", "#3a3030"); remplir(g, "M241.5 208 l-1 -5 -2 4 Z", "#3a3030");
+    ellipse(g, 236.4, 209.6, .8, .8, "#f3d57a"); ellipse(g, 239.6, 209.6, .8, .8, "#f3d57a");
+  },
+  banc(g) {
+    for (const y of [210, 214]) { g.fillStyle = "#8a5a34"; g.fillRect(296, y, 36, 2.6); }
+    g.fillStyle = "#8a5a34"; g.fillRect(296, 219, 36, 3);
+    for (const x of [299, 329]) trait(g, [[x, 228], [x, 208]], "#2f3a40", 1.8);
+    for (const x of [297, 331]) courbe(g, `M${x} 222 q0 -6 ${x < 314 ? 3 : -3} -8`, "#2f3a40", 1.2);
+  },
+  lampadaire(g, t) {
+    trait(g, [[352, 228], [352, 158]], "#2f3a40", 3);
+    trait(g, [[348, 228], [356, 228]], "#2f3a40", 4);
+    remplir(g, "M346 160 L358 160 L355 148 L349 148 Z", "#2f3a40");
+    const lueur = .75 + .1 * Math.sin(t / 900);
+    g.save(); g.shadowColor = `rgba(255,220,120,${lueur})`; g.shadowBlur = 12;
+    remplir(g, "M348 158 L356 158 L354 150 L350 150 Z", "#ffe9a0"); g.restore();
+  },
+  guirlande(g, t) { // guirlande d'ampoules du lampadaire de gauche à l'arbre
+    const pts = [];
+    for (let k = 0; k <= 24; k++) { const x = 34 + k * 13.5; pts.push([x, 122 + Math.sin((k / 24) * Math.PI) * 20]); }
+    trait(g, pts, "#3a3030", .8);
+    pts.forEach(([x, y], k) => {
+      if (k % 2) return;
+      const allume = (Math.floor(t / 500) + k) % 3 !== 0;
+      ellipse(g, x, y + 2.5, 1.8, 2.2, allume ? ["#ffe08a", "#ff8a7a", "#9ad7ff", "#b8f08a"][k / 2 % 4] : "#8a7a60");
+    });
+  },
+  fontaine(g, t) { place(g); // vasque de pierre et jet d'eau
+    ellipse(g, 140, 288, 26, 7, "#9a9488"); ellipse(g, 140, 286, 22, 5, "#6aa8c8");
+    remplir(g, "M136 286 V270 H144 V286 Z", "#a8a294"); ellipse(g, 140, 270, 10, 3, "#9a9488");
+    for (let k = 0; k < 5; k++) { const p = ((t / 700 + k / 5) % 1); ellipse(g, 140 + (k - 2) * 5 * p, 262 - 14 * Math.sin(p * Math.PI), 1.3, 1.3, `rgba(200,235,255,${1 - p})`); }
+  },
+  statue(g) { place(g); // canard doré sur socle
+    remplir(g, "M248 298 V276 H272 V298 Z", "#a8a294"); g.fillStyle = "#8f8a7e"; g.fillRect(246, 274, 28, 4);
+    g.save(); g.shadowColor = "rgba(255,210,90,.9)"; g.shadowBlur = 8;
+    ellipse(g, 262, 266, 10, 7, "#e2b955"); ellipse(g, 255, 257, 5.5, 5.5, "#e2b955"); g.restore();
+    remplir(g, "M250 257 l-5 1.5 5 1.5 Z", "#c97a2a"); ellipse(g, 254, 255.5, .9, .9, "#3a2412");
+    ellipse(g, 264, 263, 4, 2, "rgba(255,255,255,.4)");
+  }
+};
+
+// Petite place ronde au premier plan (fontaine et statue), pavés esquissés.
+function place(g) {
+  if (place.dessinee) return;
+  place.dessinee = true;
+  g.save();
+  g.beginPath(); g.ellipse(200, 286, 126, 24, 0, 0, Math.PI * 2);
+  g.fillStyle = radial(g, 200, 286, 10, 200, 286, 126, [[0, "#d9ceb6"], [1, "#bdb096"]]); g.fill();
+  g.clip();
+  g.strokeStyle = "rgba(110,95,70,.22)"; g.lineWidth = .7;
+  for (let k = 1; k < 6; k++) { g.beginPath(); g.ellipse(200, 286, k * 22, k * 4.4, 0, 0, Math.PI * 2); g.stroke(); }
+  g.restore();
+  g.strokeStyle = "rgba(90,80,60,.45)"; g.lineWidth = 1.2;
+  g.beginPath(); g.ellipse(200, 286, 126, 24, 0, 0, Math.PI * 2); g.stroke();
+}
+
+export const DECORATIONS_DESSINEES = Object.keys(DESSINS_DECO);
+
+// Dessine les décorations achetées (liste d'identifiants) : à appeler après dessinerRue().
+export function dessinerDecorations(g, liste = [], t = 0) {
+  place.dessinee = false;
+  for (const id of ["fontaine", "statue", "guirlande", "terrasse", "velo", "jardinieres", "plaque", "chat", "banc", "lampadaire"]) {
+    if (liste.includes(id)) DESSINS_DECO[id](g, t);
+  }
+}

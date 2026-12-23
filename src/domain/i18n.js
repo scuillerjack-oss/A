@@ -1,0 +1,81 @@
+// Traduction (0.9.0) : français et anglais. Module pur, sans DOM, testable sous Node.
+//  - langueDuTelephone(langues) : français si la langue du téléphone est le français, anglais sinon ;
+//  - definirLangue(l) / langue() : langue en cours ; t(cle, params) : texte de l'interface ;
+//  - nomObjet(id), histoireObjet(id), nomMatiere(m), nomEtape(o), aideEtape(o), nomArticle(o, i), effetArticle(o, i),
+//    nomPalier(i), nomNiveau(n), texteNiveau(n), nomAmelioration(id), effetAmelioration(id), nomDecoration(id),
+//    texteMission(m), traduireProbleme(texte) : textes des données du jeu dans la langue en cours.
+// En français, les données sont lues dans leurs fiches (source unique) ; en anglais, dans DONNEES_EN.
+import { FR } from "./textes-fr.js";
+import { EN, DONNEES_EN } from "./textes-en.js";
+import { OBJETS } from "./objets.js";
+import { MATIERES } from "./matieres.js";
+import { ETAPES, MATERIEL, PALIERS } from "./outils.js";
+import { infosNiveau } from "./boutique.js";
+import { amelioration } from "./atelier.js";
+import { decoration } from "./decorations.js";
+
+export const LANGUES = ["fr", "en"];
+export const DICTIONNAIRES = { fr: FR, en: EN };
+let courante = "fr";
+
+// langues : navigator.languages (ou [navigator.language]). La première langue reconnue décide.
+export function langueDuTelephone(langues = []) {
+  const liste = (Array.isArray(langues) ? langues : [langues]).filter(l => typeof l === "string" && l);
+  if (!liste.length) return "fr";
+  return liste[0].toLowerCase().startsWith("fr") ? "fr" : "en";
+}
+
+// choix : "fr", "en" ou "auto" / null (= langue du téléphone).
+export function langueEffective(choix, langues) {
+  return LANGUES.includes(choix) ? choix : langueDuTelephone(langues);
+}
+
+export function definirLangue(l) {
+  courante = LANGUES.includes(l) ? l : "fr";
+  return courante;
+}
+export const langue = () => courante;
+
+export function t(cle, params = {}) {
+  const v = DICTIONNAIRES[courante][cle] ?? FR[cle];
+  if (v === undefined) return cle;
+  if (typeof v === "function") return v(params);
+  return v.replace(/\{(\w+)\}/g, (m, k) => (params[k] !== undefined ? String(params[k]) : m));
+}
+
+const en = () => courante === "en";
+
+export const nomObjet = id => (en() && DONNEES_EN.objets[id]?.[0]) || OBJETS[id]?.nom || id;
+export const histoireObjet = id => (en() && DONNEES_EN.objets[id]?.[1]) || OBJETS[id]?.histoire || "";
+export const nomMatiere = m => (en() && DONNEES_EN.matieres[m]) || MATIERES[m]?.nom || m;
+export const nomEtape = o => (en() && DONNEES_EN.etapes[o]?.[0]) || ETAPES[o]?.nom || o;
+export const aideEtape = o => (en() && DONNEES_EN.etapes[o]?.[1]) || ETAPES[o]?.aide || "";
+export const nomArticle = (o, i) => (en() && DONNEES_EN.materiel[o]?.[i]?.[0]) || MATERIEL[o]?.[i]?.nom || "";
+export const effetArticle = (o, i) => (en() && DONNEES_EN.materiel[o]?.[i]?.[1]) || MATERIEL[o]?.[i]?.effet || "";
+export const nomPalier = i => (en() && DONNEES_EN.paliers[i]) || PALIERS[i] || "";
+export const nomNiveau = n => (en() && DONNEES_EN.niveaux[infosNiveau(n).niveau]?.[0]) || infosNiveau(n).nom;
+export const texteNiveau = n => (en() && DONNEES_EN.niveaux[infosNiveau(n).niveau]?.[1]) || infosNiveau(n).texte;
+export const nomAmelioration = id => (en() && DONNEES_EN.ameliorations[id]?.[0]) || amelioration(id)?.nom || id;
+export const effetAmelioration = id => (en() && DONNEES_EN.ameliorations[id]?.[1]) || amelioration(id)?.effet || "";
+export const nomDecoration = id => (en() && DONNEES_EN.decorations[id]) || decoration(id)?.nom || id;
+
+// Mission du jour : texte refait à partir de son type (le texte enregistré dans la sauvegarde reste en secours).
+export function texteMission(m) {
+  if (m.type === "matiere" && m.matiere) return t("mission.matiere", { matiere: nomMatiere(m.matiere).toLowerCase() });
+  if (["etoiles", "objets", "commandes", "ordre"].includes(m.type)) return t(`mission.${m.type}`);
+  return m.texte;
+}
+
+// Problèmes relevés par mesurer() (surface.js, textes français enregistrés dans le bilan) → langue en cours.
+const PROBLEMES = {
+  "Poussière ou débris encore visibles": "pb.poussiere",
+  "Quelques taches oubliées": "pb.oubliees",
+  "Résidus de produit": "pb.produit",
+  "Encore humide": "pb.humide"
+};
+export function traduireProbleme(texte) {
+  if (PROBLEMES[texte]) return t(PROBLEMES[texte]);
+  const m = /^Taches en (haut|bas) à (droite|gauche)$/.exec(texte);
+  if (m) return t("pb.taches", { vertical: t(`pb.${m[1]}`), horizontal: t(`pb.${m[2]}`) });
+  return texte;
+}

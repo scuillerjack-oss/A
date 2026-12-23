@@ -1,9 +1,14 @@
 # Captures « boutique » Google Play (portrait 1080 × 1920, PNG) + image de présentation 1024 × 500 + icône 512.
 # Usage (serveur local lancé à la racine du dépôt) : python3 -I tools/captures-play.py http://localhost:PORT
-import sys, shutil
+import sys, os, shutil
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1].rstrip("/")
 OUT = "docs/assets"
+# 0.9.1 : ANEUF_LOCALE=en (ou en-US) → captures de la fiche anglaise play-en-*.png (présentation et icône inchangées)
+LOCALE = os.environ.get("ANEUF_LOCALE", "fr-FR")
+if LOCALE == "en": LOCALE = "en-US"
+ANGLAIS = LOCALE.startswith("en")
+PREFIXE = "play-en-" if ANGLAIS else "play-"
 
 def glisser(page, cdp, pts):
     ev = lambda t, p: cdp.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": [{"x": x, "y": y, "id": 1} for x, y in p]})
@@ -31,24 +36,28 @@ def etape(page, cdp, outil, jusqua=1.0):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    ctx = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=3, is_mobile=True, has_touch=True)
+    # 0.9.0 : langue des captures = locale du navigateur (ANEUF_LOCALE=en-US pour les captures de la fiche anglaise)
+    ctx = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=3, is_mobile=True, has_touch=True,
+                        locale=LOCALE)
     page = ctx.new_page()
     page.goto(BASE + "/index.html"); page.wait_for_timeout(1200)
     page.evaluate("document.querySelector('.version').style.visibility = 'hidden'")  # pas de « BÊTA dev » en boutique
-    page.screenshot(path=f"{OUT}/play-1-titre.png")
+    page.screenshot(path=f"{OUT}/{PREFIXE}1-titre.png")
     page.click("#jouer"); page.wait_for_timeout(400)
+    if page.is_visible("#consentement"): page.click("#consent-accepter"); page.wait_for_timeout(200)  # bêta (0.9.0)
     page.click("#bulle-passer"); page.wait_for_timeout(200)
     # commande 1 : on aspire puis on mousse la moitié de l'objet
     cdp = ctx.new_cdp_session(page)
     etape(page, cdp, "aspirer")
     etape(page, cdp, "produit", .55)
     page.wait_for_timeout(300)
-    page.screenshot(path=f"{OUT}/play-2-nettoyage.png")
+    page.screenshot(path=f"{OUT}/{PREFIXE}2-nettoyage.png")
     etape(page, cdp, "produit"); etape(page, cdp, "frotter"); etape(page, cdp, "rincer"); etape(page, cdp, "secher")
     page.wait_for_timeout(500)
-    page.screenshot(path=f"{OUT}/play-3-a-neuf.png")
+    page.screenshot(path=f"{OUT}/{PREFIXE}3-a-neuf.png")
     page.click("#livrer"); page.wait_for_timeout(1800)
-    page.screenshot(path=f"{OUT}/play-4-avant-apres.png")
+    page.evaluate("document.getElementById('doubler')?.setAttribute('hidden', '')")  # pas de bouton de pub de TEST en boutique
+    page.screenshot(path=f"{OUT}/{PREFIXE}4-avant-apres.png")
     # magasin et collection avec une partie avancée (pièces et collection de démonstration)
     page.evaluate("""() => { const e = __aNeuf.etat(); e.solde = 640;
       const notes = { paillasson: [3, 96], coussin: [2, 100], tapis: [1, 91], doudou: [4, 98], peluche: [2, 94], canard: [5, 100],
@@ -56,15 +65,17 @@ with sync_playwright() as p:
       for (const [id, [n, m]] of Object.entries(notes)) e.collection[id] = { restaurations: n, meilleure: m };
       e.collection.canard.rare = true; e.possedes.aspirer = [0,1]; e.equipes.aspirer = 1; }""")
     page.click("#bilan-magasin"); page.wait_for_timeout(400)
-    page.screenshot(path=f"{OUT}/play-5-magasin.png")
+    page.screenshot(path=f"{OUT}/{PREFIXE}5-magasin.png")
     page.click("#fermer-magasin"); page.wait_for_timeout(300)
     page.click("#suivante"); page.wait_for_timeout(400)
     page.click("#ouvrir-collection"); page.wait_for_timeout(500)
     # on fait défiler jusqu'aux objets les plus variés (édition dorée, métal, cuir, bois, verre, objets à découvrir)
     page.evaluate("document.querySelector('.vitrine-objet:nth-child(5)').scrollIntoView({ block: 'start' })")
     page.wait_for_timeout(300)
-    page.screenshot(path=f"{OUT}/play-6-collection.png")
-    # image de présentation et icône
+    page.screenshot(path=f"{OUT}/{PREFIXE}6-collection.png")
+    # image de présentation et icône (une seule version, en français)
+    if ANGLAIS:
+        b.close(); print("captures boutique anglaises prêtes"); sys.exit(0)
     pg2 = b.new_page(viewport={"width": 1024, "height": 500})
     pg2.goto(BASE + "/tools/presentation.html"); pg2.wait_for_function("document.title === 'pret'")
     pg2.locator("#c").screenshot(path=f"{OUT}/presentation-1024x500.png")

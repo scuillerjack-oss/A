@@ -7,6 +7,9 @@ import {
   grain, tissage, grainCuir, fibres, brosse, veinesBois, motif, eclairage, reflet, couture
 } from "./peinture.js";
 import { DESSINS_LOT2 } from "./objets-lot2.js";
+import { langue } from "../../domain/i18n.js";
+// 0.9.0 : le paillasson dit « WELCOME » en anglais (décor peint, le reste des inscriptions est d'époque)
+const motPaillasson = () => (langue() === "en" ? "WELCOME" : "BIENVENUE");
 
 const chemins = new Map();
 export function cheminObjet(id) {
@@ -56,7 +59,7 @@ function paillasson(g, chemin) {
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillStyle = "rgba(70,40,20,.82)";
-    g.fillText("BIENVENUE", 200, 152);
+    g.fillText(motPaillasson(), 200, 152);
     g.globalCompositeOperation = "source-atop";
     motif(g, fibres(4, 700, 7), { alpha: .9 });
     g.restore();
@@ -64,7 +67,7 @@ function paillasson(g, chemin) {
     g.font = "900 27px Georgia, 'Times New Roman', serif";
     g.textAlign = "center"; g.textBaseline = "middle";
     g.fillStyle = "rgba(255,230,180,.12)";
-    g.fillText("BIENVENUE", 199, 150);
+    g.fillText(motPaillasson(), 199, 150);
     g.restore();
     // petits losanges de Jack
     for (const x of [100, 300]) {

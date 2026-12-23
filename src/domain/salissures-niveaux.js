@@ -15,15 +15,15 @@ export const NIVEAU_MAX = 5;
 //  - foyers : nombre de foyers de taches supplémentaires pris dans FOYERS_SUP ;
 //  - rayon, intensite : agrandissement et densité des foyers de taches (intensité plafonnée à 1) ;
 //  - crasse : multiplicateur de la crasse de fond (= CRASSE_PAR_NIVEAU de surface.js, plafonnée à CRASSE_MAX) ;
-//  - frottement : la crasse résiste davantage à la brosse ;
+//  - frottement : la crasse résiste davantage à la brosse (0.9.0 : vraiment appliqué, ×0,95 au niveau 2 → ×0,85 au 5) ;
 //  - tenacite : part d'efficacité perdue par la brosse SANS produit, ajoutée à celle de la matière ;
 //  - materiel : palier de matériel conseillé (0 standard, 1 pro, 2 expert) pour finir à 100 % en un temps raisonnable.
 export const NIVEAUX_SALISSURE = {
   1: { foyers: 0, rayon: 1,    intensite: 1,    crasse: 1,    frottement: 1,   tenacite: 0,   materiel: 0 },
-  2: { foyers: 1, rayon: 1.06, intensite: 1.04, crasse: 1.12, frottement: 1,   tenacite: .05, materiel: 0 },
-  3: { foyers: 2, rayon: 1.12, intensite: 1.08, crasse: 1.24, frottement: 1,   tenacite: .1,  materiel: 1 },
-  4: { foyers: 3, rayon: 1.18, intensite: 1.12, crasse: 1.36, frottement: 1,   tenacite: .15, materiel: 1 },
-  5: { foyers: 4, rayon: 1.25, intensite: 1.16, crasse: 1.5,  frottement: 1,   tenacite: .2,  materiel: 2 }
+  2: { foyers: 1, rayon: 1.06, intensite: 1.04, crasse: 1.12, frottement: .95, tenacite: .05, materiel: 0 },
+  3: { foyers: 2, rayon: 1.12, intensite: 1.08, crasse: 1.24, frottement: .92, tenacite: .1,  materiel: 1 },
+  4: { foyers: 3, rayon: 1.18, intensite: 1.12, crasse: 1.36, frottement: .88, tenacite: .15, materiel: 1 },
+  5: { foyers: 4, rayon: 1.25, intensite: 1.16, crasse: 1.5,  frottement: .85, tenacite: .2,  materiel: 2 }
 };
 
 export const CRASSE_BASE = .62; // = CRASSE de surface.js (crasse de fond d'un objet sans réglage)
@@ -44,32 +44,34 @@ export const TYPES_CRASSE = {
 };
 
 // Type de crasse aux niveaux 2, 3, 4, 5 selon la matière (niveau 1 : celui de la fiche, inchangé).
+// 0.9.0 (relecture 0.8.0) : chaque niveau a un type DIFFÉRENT du précédent (progression visible : boue → boue
+// séchée → moisi → goudron…), et le niveau 2 diffère toujours du niveau 1 (test `lot2.test.js`).
 export const CRASSE_PAR_MATIERE = {
-  tissu:     ["boue", "boue-sechee", "moisi", "moisi"],
-  peluche:   ["boue", "boue-sechee", "moisi", "moisi"],
-  fibre:     ["boue-sechee", "boue-sechee", "moisi", "goudron"],
-  laine:     ["boue", "boue-sechee", "moisi", "suie"],
-  cuir:      ["graisse", "boue-sechee", "moisi", "goudron"],
-  bois:      ["graisse", "moisi", "suie", "goudron"],
-  metal:     ["graisse", "rouille", "suie", "goudron"],
-  plastique: ["graisse", "boue-sechee", "moisi", "goudron"],
-  ceramique: ["calcaire", "moisi", "calcaire", "suie"],
-  verre:     ["calcaire", "suie", "calcaire", "moisi"]
+  tissu:     ["graisse", "boue-sechee", "moisi", "goudron"],
+  peluche:   ["graisse", "boue-sechee", "moisi", "goudron"],
+  fibre:     ["suie", "boue-sechee", "moisi", "goudron"],
+  laine:     ["boue-sechee", "suie", "moisi", "goudron"],
+  cuir:      ["boue-sechee", "moisi", "suie", "goudron"],
+  bois:      ["graisse", "boue-sechee", "suie", "goudron"],
+  metal:     ["graisse", "boue-sechee", "suie", "goudron"],
+  plastique: ["boue-sechee", "suie", "moisi", "goudron"],
+  ceramique: ["graisse", "suie", "moisi", "goudron"],
+  verre:     ["graisse", "suie", "moisi", "goudron"]
 };
 
 // Exceptions par objet (cuivre et laiton verdissent, l'argent noircit, l'osier moisit…).
 export const CRASSE_PAR_OBJET = {
-  theiere:    ["suie", "vert-de-gris", "vert-de-gris", "goudron"],
-  lampe:      ["graisse", "vert-de-gris", "vert-de-gris", "suie"],
-  gramophone: ["graisse", "vert-de-gris", "vert-de-gris", "suie"],
-  trophee:    ["graisse", "suie", "vert-de-gris", "suie"],
-  arrosoir:   ["boue-sechee", "rouille", "rouille", "goudron"],
-  lanterne:   ["suie", "rouille", "suie", "goudron"],
-  poele:      ["graisse", "rouille", "suie", "goudron"],
-  basket:     ["boue-sechee", "boue-sechee", "goudron", "goudron"],
-  casque:     ["boue-sechee", "graisse", "goudron", "goudron"],
-  horloge:    ["suie", "suie", "moisi", "goudron"],
-  vitrail:    ["suie", "suie", "calcaire", "moisi"]
+  theiere:    ["suie", "graisse", "vert-de-gris", "goudron"],
+  lampe:      ["graisse", "suie", "vert-de-gris", "goudron"],
+  gramophone: ["suie", "graisse", "vert-de-gris", "goudron"],
+  trophee:    ["graisse", "suie", "vert-de-gris", "goudron"],
+  arrosoir:   ["boue-sechee", "graisse", "suie", "goudron"],
+  lanterne:   ["suie", "graisse", "boue-sechee", "goudron"],
+  poele:      ["graisse", "suie", "boue-sechee", "goudron"],
+  basket:     ["boue-sechee", "graisse", "moisi", "goudron"],
+  casque:     ["boue-sechee", "suie", "moisi", "goudron"],
+  horloge:    ["suie", "graisse", "boue-sechee", "goudron"],
+  vitrail:    ["suie", "graisse", "moisi", "goudron"]
 };
 
 // Foyers supplémentaires de chaque objet [x, y, rayon, intensité], ajoutés un par un du niveau 2 au niveau 5.

@@ -1,4 +1,4 @@
-# Fiche de rentabilité — À neuf ! (mise à jour 0.7.0, 22/12/2026)
+# Fiche de rentabilité — À neuf ! (mise à jour 0.9.0, 23/12/2026 : anglais, musique, décorations de la rue)
 
 Règle du studio : « aucun jeu à perte ». Fiche à mettre à jour avant chaque publication.
 Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffres viendront d’AdMob et de la Play Console.
@@ -10,7 +10,8 @@ Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffre
 | Hébergement / serveur | 0 € : le jeu tourne dans le téléphone (sauvegarde locale, aucun serveur) |
 | Site de bêta (GitHub Pages) + compilation (GitHub Actions) | 0 € tant que le dépôt est **public** |
 | Compte Google Play Console | 0 € (déjà payé, une seule fois) |
-| Graphismes, sons, musique | 0 € : tout est dessiné et synthétisé par le code (aucun droit d’auteur à acheter) |
+| Graphismes, sons, musique | 0 € : tout est dessiné et synthétisé par le code, musique d’ambiance comprise (0.9.0, générée en direct, aucun fichier ni droit à payer) |
+| Traduction anglaise | 0 € : faite dans le jeu (0.9.0), fiche Play anglaise prête |
 | Polices | 0 € : polices du téléphone (aucune police téléchargée) |
 | Temps de Jack | non payé : le seul vrai coût |
 
@@ -72,3 +73,35 @@ taux d'acceptation, rétention) ne seront connus qu'après la sortie ; premiers 
 - 0.2.1 : après l’Expert, 5 **améliorations d’atelier** (200 à 480 pièces, 1 660 au total) décorent l’établi et
   donnent chacune +10 % de pièces par commande acceptée (+50 % au total). Simulation : Expert complet commande 35,
   atelier complet commande 58. Rien de payant. Au-delà : prochains contenus (objets rares, défis, nouveaux paliers).
+
+- **0.9.0 : décorations de la rue** (le « puits » de pièces de fin de partie) : 10 décorations purement décoratives
+  (300 à 3 200 pièces, **15 000 au total**), débloquées avec le niveau d’atelier. Simulation (`node tools/simulation-economie.mjs`,
+  joueur parfait « tout », 160 commandes) : maisonnette commande 47, boutique 54, atelier de quartier 62, grande enseigne 72 ;
+  décorations achetées de la commande 74 à la **108** (la dernière, la plaque, à la 108). Sans elles, ce joueur finissait
+  avec ≈ 25 700 pièces sans usage à la commande 150. Après la 108, les pièces s’accumulent à nouveau (≈ 500 par commande
+  avec l’atelier complet) : prochain puits à prévoir avec les événements à thème (après la sortie).
+
+## 6. Marché anglophone (0.9.0)
+
+Le jeu est maintenant en anglais pour tous les téléphones qui ne sont pas réglés en français (choix aussi dans les
+réglages), avec une fiche Play anglaise (`docs/fiche-play-store.md`). Effets attendus, en ordres de grandeur :
+- **Plus de joueurs possibles** : une fiche uniquement française ne se montre bien qu’aux joueurs francophones ;
+  en anglais, la fiche peut apparaître dans les recherches du monde entier (« cleaning game », « restore », « ASMR »).
+  Les vidéos courtes (TikTok/Shorts) en anglais touchent un public bien plus large.
+- **Pubs mieux payées aux États-Unis, au Royaume-Uni, au Canada, en Australie** : souvent 2 à 4 fois la France pour un
+  jeu casual ; mais une grosse part des téléchargements anglophones vient aussi de pays où la pub paie bien moins (Inde,
+  Philippines, Nigeria…). Valeur moyenne retenue pour 1 000 joueurs « monde anglophone » :
+
+| Pour 1 000 joueurs anglophones (mélange de pays) | Prudent | Central | Optimiste |
+|---|---|---|---|
+| Valeur des pubs par rapport à la France | ×0,7 | ×1,2 | ×2 |
+| **Total net pour 1 000 joueurs** (même comportement de jeu qu’en §3) | **≈ 17 €** | **≈ 85 €** | **≈ 290 €** |
+
+| Téléchargements par mois (France + anglais) | Prudent | Central | Optimiste |
+|---|---|---|---|
+| 1 000 (500 FR + 500 EN, sans promotion) | 20 € | 78 € | 220 € |
+| 5 000 (1 000 FR + 4 000 EN, vidéos courtes en anglais) | 92 € | 410 € | 1 300 € |
+
+Avis franc : l’anglais ne garantit pas des téléchargements (la concurrence des jeux de nettoyage est forte en anglais),
+mais il multiplie le public possible pour un coût de 0 €. Le levier reste la vidéo courte « avant/après ». Les vrais
+chiffres viendront d’AdMob (par pays) après la sortie. Toujours **0 € de coût** : seuil de rentabilité 1 joueur.

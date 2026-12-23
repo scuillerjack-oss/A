@@ -318,3 +318,11 @@ dialog .actions { margin-top: .8rem; }
 }
 .alerte.repliee p, .alerte.repliee .alerte-actions .bouton:not(#alerte-replier) { display: none; }
 .alerte.repliee { left: auto; padding: .3rem .5rem; }
+
+/* 0.9.0 : décorations de la rue, consentement publicitaire */
+.decorations { margin-top: .6rem; }
+.decorations .paliers { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+.article.verrou { opacity: .62; }
+#consentement { max-width: min(92vw, 30rem); }
+#consentement p { margin: .4rem 0; line-height: 1.45; }
+#consentement a { color: inherit; }

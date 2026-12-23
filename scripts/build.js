@@ -26,9 +26,10 @@ for (const file of ['index.html', 'sw.js']) {
 if (process.env.ANEUF_PLAY_BUILD) {
   const indexPath = join(out, 'index.html');
   const html = readFileSync(indexPath, 'utf8');
-  if (!html.includes('VERSION BÊTA ')) throw new Error('index.html ne contient pas la mention VERSION BÊTA');
+  if (!html.includes('VERSION BÊTA')) throw new Error('index.html ne contient pas la mention VERSION BÊTA');
   // Outils de bêta retirés : ni interrupteur « Afficher la fluidité », ni 5 appuis, ni ?fps=1.
-  const sansBeta = html.replace('VERSION BÊTA ', 'VERSION ').replace(/<!--BETA-->[\s\S]*?<!--\/BETA-->/g, '');
+  // 0.9.0 : la mention « VERSION BÊTA » (traduite) est elle-même dans un bloc BETA.
+  const sansBeta = html.replace(/<!--BETA-->[\s\S]*?<!--\/BETA-->/g, '');
   if (sansBeta.includes('r-fps')) throw new Error('index.html : bloc BETA mal balisé');
   writeFileSync(indexPath, sansBeta);
   const appPath = join(out, 'src', 'presentation', 'ui', 'app.js');

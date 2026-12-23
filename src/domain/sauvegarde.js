@@ -13,10 +13,11 @@
 import { OUTILS, MATERIEL } from "./outils.js";
 import { OBJETS } from "./objets.js";
 import { nouvellePartie, creerObjets, REGLAGES_DEFAUT } from "./partie.js";
-import { creerSurface } from "./surface.js";
+import { creerSurface, rendreTenace } from "./surface.js";
 import { commande, graineObjet } from "./commandes.js";
 import { encoderOctets, decoderOctets } from "./util.js";
 import { atelierValide } from "./atelier.js";
+import { decoration } from "./decorations.js";
 
 export const CLE = "a-neuf-sauvegarde-v2";
 export const CLE_SECOURS = "a-neuf-sauvegarde-v2-secours"; // préfixe : -1 (la plus récente), -2, -3
@@ -76,6 +77,7 @@ export function serialiser(etat) {
     collection: etat.collection, atelier: etat.atelier, tutoriel: etat.tutoriel,
     boutique: etat.boutique, boutiqueCommande: etat.boutiqueCommande, tenace: etat.tenace, niveauTenaceVu: etat.niveauTenaceVu,
     journal: etat.journal, pub: etat.pub, sansPub: etat.sansPub, refusPub: etat.refusPub, reglages: etat.reglages,
+    consentementPub: etat.consentementPub ?? null, decorations: etat.decorations ?? [],
     stats: etat.stats, bilan: etat.bilan,
     objets: etat.objets.map(s => ({
       id: s.id, ordre: s.ordre, essuye: s.essuye, seche: s.seche,
@@ -105,8 +107,14 @@ function restaurerCommande(data, collection, options = {}) {
   // Commande d'origine (ids enregistrés) si le catalogue a changé mais que ses objets existent encore.
   const objets = memes ? attendus
     : data.objets.every(o => typeof o?.id === "string" && Object.hasOwn(OBJETS, o.id))
-      ? data.objets.map((o, i) => creerSurface(o.id, graineObjet(data.numero, i), !commande(data.numero).guidee, { niveau: options.boutique ?? 1 }))
-        .map(s => Object.assign(s, { rare: false }))
+      ? data.objets.map((o, i) => {
+        const s = Object.assign(creerSurface(o.id, graineObjet(data.numero, i), !commande(data.numero).guidee, { niveau: options.boutique ?? 1 }), { rare: false });
+        // 0.9.0 (relecture 0.8.0) : la crasse incrustée enregistrée est réappliquée à SON objet, sinon la commande
+        // reconstruite de secours aurait perdu sa ténacité (objet nettoyable avec la brosse de base).
+        const t = options.tenace;
+        if (t && t.index === i && t.objet === o.id) rendreTenace(s, t.palier);
+        return s;
+      })
       : null;
   if (!objets) return null;
   for (let i = 0; i < objets.length; i++) {
@@ -142,6 +150,9 @@ function reglagesValides(r) {
   if (Number.isFinite(r.volume) && r.volume >= 0 && r.volume <= 1) d.volume = r.volume;
   if (typeof r.vibration === "boolean") d.vibration = r.vibration;
   if (QUALITES.includes(r.qualite)) d.qualite = r.qualite;
+  if (["auto", "fr", "en"].includes(r.langue)) d.langue = r.langue;
+  if (typeof r.musique === "boolean") d.musique = r.musique;
+  if (Number.isFinite(r.volumeMusique) && r.volumeMusique >= 0 && r.volumeMusique <= 1) d.volumeMusique = r.volumeMusique;
   return d;
 }
 
@@ -231,7 +242,10 @@ function deserialiserBrut(texte) {
     pub: { derniereMs: Number.isFinite(data.pub?.derniereMs) ? data.pub.derniereMs : 0 },
     sansPub: data.sansPub === true,
     refusPub: data.refusPub === true,
-    tutoriel: { fini: data.tutoriel?.fini === true },
+    tutoriel: { fini: data.tutoriel?.fini === true,
+      astuces: Array.isArray(data.tutoriel?.astuces) ? [...new Set(data.tutoriel.astuces.filter(a => typeof a === "string"))] : [] },
+    consentementPub: ["accepte", "refuse"].includes(data.consentementPub) ? data.consentementPub : null,
+    decorations: Array.isArray(data.decorations) ? [...new Set(data.decorations.filter(id => typeof id === "string" && decoration(id)))] : [],
     reglages: reglagesValides(data.reglages),
     stats: statsValides(data.stats, base.stats),
     bilan: data.livree ? bilanValide(data.bilan) : null

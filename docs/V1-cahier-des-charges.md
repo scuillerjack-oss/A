@@ -310,6 +310,78 @@ branchés par une ligne.
   complète, portrait et paysage.
 - Reste : régler l'économie avec les nouvelles valeurs (simulation), relecture indépendante.
 
+## Réalisé — 0.9.0 (anglais, musique, tutoriel des nouveautés, relecture 0.8.0, puits de pièces, consentement pub)
+Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
+- **Anglais** : module de traduction `src/domain/i18n.js` (pur, testé sous Node) + `textes-fr.js` / `textes-en.js`.
+  Langue = celle du téléphone (français si `navigator.languages[0]` commence par « fr », anglais sinon) ou choix dans les
+  réglages (« Automatique / Français / English », enregistré : `reglages.langue`). Tout est traduit : interface
+  (`data-i18n` / `data-i18n-aria` dans `index.html`, `t()` dans `app.js`), 40 objets et leurs histoires, matières, outils,
+  matériel, niveaux d’atelier, améliorations, décorations, missions (texte refait depuis leur type), problèmes relevés au
+  bilan (`traduireProbleme`), tutoriel, messages, pubs de test. Les données françaises restent dans leurs fiches (source
+  unique) ; l’anglais est rangé par identifiant (`DONNEES_EN`). Le paillasson dit « WELCOME » en anglais ; les autres
+  inscriptions peintes (« FONTE N°24 », « PARIS »…) sont du décor d’époque, gardées.
+  Tests (`tests/i18n.test.js`) : mêmes clés et paramètres dans les 2 langues ; toutes les données traduites ; pas de
+  français oublié dans l’anglais ; **aucun texte visible en dur** dans `index.html` (chaque texte et aria-label a sa clé)
+  ni dans `app.js` / `scene.js` (détecteur de littéraux, lui-même testé) ; fiche Play anglaise (titre 23/30, courte 75/80,
+  longue < 4 000) ; `privacy.html` bilingue (ancre `#en`, source `docs/privacy-policy-en.md`, `tools/privacy.py`).
+- **Musique d’ambiance originale** (`src/presentation/musique.js`) : générée en direct (WebAudio), aucun fichier. 3 ambiances
+  qui suivent le niveau d’atelier : cabane (guitare pincée sur nappe, 70 bpm), maisonnette/boutique (piano électrique
+  lo-fi balancé + balais, 80 bpm), atelier de quartier/grande enseigne (cloche douce, petite basse, balais, 90 bpm).
+  Mélodie en pentatonique (jamais de fausse note), une mesure sur 4 qui respire, petit écho chaud. Réglages séparés
+  **Musique / volume** et **Bruitages / volume** ; coupée quand l’appli passe en arrière-plan (`visibilitychange`), reprise
+  au retour ; change d’ambiance dès l’agrandissement. Tests (partition reproductible, dans la gamme, arrêt en arrière-plan).
+- **Tutoriel revu** : la bulle de la haute pression explique le pistolet (« le jet part juste au-dessus ») ; 4 **astuces**
+  courtes, une seule fois chacune, avec OK et « Passer les astuces » : haute pression (au 1er choix du pistolet après le
+  tutoriel), crasse incrustée (avec le message et le bouton Magasin), agrandir (🏠, dès qu’on a de quoi à la cabane),
+  missions (📋, à la 3e commande). Jamais pendant un geste, jamais de pub dedans. Elles servent aussi aux joueurs qui
+  avaient fini le tutoriel avant la 0.9.0 (`tutoriel.astuces` dans la sauvegarde).
+- **Retouches de la relecture 0.8.0** : (a) la reconstruction de secours d’une commande réapplique `rendreTenace` à son
+  objet (test) ; (b) `frottement` vraiment appliqué : ×0,95 / 0,92 / 0,88 / 0,85 aux niveaux 2 à 5 (tests de durée
+  toujours verts) ; (c) le type de crasse change à CHAQUE niveau pour les 40 objets (tapis : boue → boue séchée → suie →
+  moisi → goudron ; trophée et théière : 5 crasses différentes), ténacité jamais en baisse ; grain de texture tiré du
+  nom du type (`graineDuType`, plus de la longueur) ; (d) ligne en double retirée de `tests/partie.test.js` ;
+  (e) `tools/parcours-lot2.py` : un seul navigateur (un contexte par objet), attentes réduites, découpable (`--lot 1/3`,
+  `--portrait`, `--paysage`) et `--rapide` (densité d’écran 1 : 90 s au lieu de 153 s pour un objet). Joué en 0.9.0 :
+  les 15 objets du lot 2 à 100 % au doigt en portrait + 3 commandes livrées (3 lots en parallèle, ≈ 20 min).
+- **Puits de pièces : décorations de la rue** (`src/domain/decorations.js`, dessins dans `rendu/rue.js`) : jardinières,
+  banc, vélo de livraison, terrasse de café, guirlande lumineuse, lampadaire ancien, chat de l’atelier, fontaine, statue du
+  canard doré, plaque « Meilleur atelier de la ville » ; 300 → 3 200 pièces (15 000 au total), débloquées avec le niveau
+  d’atelier, achetées depuis l’écran de la rue (🏠), purement décoratives (l’économie ne s’emballe pas), enregistrées
+  (`decorations`). Simulation : grande enseigne à la commande 72, toutes les décorations de la 74 à la 108 ; ensuite les
+  pièces s’accumulent de nouveau (≈ 500 par commande) → prochain puits avec les événements à thème.
+- **Consentement pub (préparation, mode test)** : écran au premier lancement (bêta seulement, bloc retiré de l’AAB) avec
+  Accepter / Refuser ; `etat.refusPub` et `etat.consentementPub` réellement posés et enregistrés ; réglage « Publicités
+  personnalisées » pour changer d’avis. Refus ⇒ **aucune pub imposée** ; les récompensées (×2, +30 pièces) restent
+  proposées par un bouton et ne démarrent que si le joueur appuie (demande explicite), en version non personnalisée —
+  conforme à la règle de Jack (« jamais de pub quand le joueur dit non » : là, il dit oui à cette pub) et au RGPD tel
+  que Google l’applique. Toujours rien de réel : aucun SDK, `PUB.active = false`.
+- Parcours réel (`tools/parcours.py`, portrait + paysage, **en français puis en anglais**) : langue du téléphone,
+  consentement accepté (FR) / refusé (EN : aucune pub imposée, ×2 proposé et non personnalisé), musique lancée, coupée en
+  arrière-plan et reprise, astuces, décorations, changement de langue dans les réglages gardé au rechargement. Captures :
+  `docs/assets/portrait-00-consentement.jpg`, `portrait-12-rue.jpg` (décorations), `portrait-14-reglages.jpg`,
+  et en anglais `en-portrait-02-tutoriel.jpg`, `en-portrait-06-magasin.jpg`, `en-paysage-12-rue.jpg`.
+- Fiche de rentabilité : section « Marché anglophone » ; fiche Play française mise à jour (40 objets, agrandissement, anglais).
+
+## Réalisé — 0.9.1 (relecture de la 0.9.0)
+- BLOQUANT corrigé : musique coupée → appli en arrière-plan → retour → musique réactivée : plus rien ne jouait
+  (`suspendue` restait vrai). Au retour au premier plan, `musique.revenir()` sort TOUJOURS de l'état suspendu et ne relance
+  que si la musique est activée (test `v090.test.js` + étape du parcours Playwright).
+- Décorations de la rue réservées à partir de la **boutique (niveau 3)** pour ne pas détourner les pièces des premiers
+  agrandissements (avant : jardinières dès la cabane, banc et vélo dès la maisonnette). La simulation n'en est pas changée
+  (le joueur simulé ne décore qu'à la grande enseigne : décorations de la commande 74 à la 108).
+- Captures Google Play anglaises : `docs/assets/play-en-1-titre.png` … `play-en-6-collection.png` (1080 × 1920),
+  `ANEUF_LOCALE=en python3 -I tools/captures-play.py http://localhost:PORT` (bouton de pub de TEST masqué sur les captures).
+- Anglais retouché : « Stain remover » (le nom long débordait de la carte du magasin), « 2 in tips ».
+
+## Reprise (mise à jour 0.9.0)
+- Branche `mission/v0.9.0`, PR vers `main` (pas fusionnée : accord de Jack + relecture indépendante).
+- Vérifier : `npm test` ; `python3 -m http.server PORT` puis `python3 -I tools/parcours.py http://localhost:PORT/index.html docs/assets`
+  (`fr`, `en` ou rien = les deux) ; `tools/parcours-lot2.py … --lot 1/3` ; `node tools/simulation-economie.mjs`.
+- Ajouter un texte : une clé dans `textes-fr.js` ET `textes-en.js` (le test refuse sinon), `t("clé")` dans `app.js` ou
+  `data-i18n="clé"` dans `index.html`. Ajouter un objet : sa fiche + son entrée dans `DONNEES_EN.objets`.
+- À faire plus tard : événements à thème (après la sortie), traduction des captures Play (captures anglaises à refaire avec
+  `tools/captures-play.py` en locale anglaise), relecture de l’anglais par un anglophone si possible.
+
 ## GO / NO GO avant publication (checklist du plan de Jack)
 | Condition | État au 22/12 (0.4.0) |
 |---|---|

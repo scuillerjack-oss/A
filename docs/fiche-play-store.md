@@ -26,7 +26,7 @@ rendre leur éclat.
 Aspire la poussière, vaporise le produit, frotte les taches, rince la mousse au jet haute pression, sèche les zones
 humides. Chaque geste se voit et s’entend : bulles, gouttes, étincelles… jusqu’au « À neuf ! ».
 
-🧵 20 OBJETS, 10 MATIÈRES
+🧵 40 OBJETS, 10 MATIÈRES
 Tissu, laine, cuir, bois, métal, plastique, verre, céramique… Chaque matière réagit à sa façon :
 le métal résiste sans produit, la peluche boit l’eau, le verre se voile de calcaire.
 
@@ -34,15 +34,64 @@ le métal résiste sans produit, la peluche boit l’eau, le verre se voile de c
 Gagne des pièces à chaque commande et achète du matériel Pro puis Expert : aspirateur cyclone,
 canon à mousse, brosse rotative, souffleur turbo… Puis embellis ton atelier.
 
+🏠 DE LA CABANE À LA GRANDE ENSEIGNE
+Agrandis ton atelier en 5 étapes : des clients plus nombreux, des commandes mieux payées… et des objets
+de plus en plus crasseux. Décore ta rue, relève les missions du jour, sur une musique douce d’atelier.
+
 ⭐ ÉTOILES, PRIMES ET ÉDITIONS DORÉES
 Livre un travail impeccable pour obtenir 3 étoiles et un pourboire. Compare l’avant et l’après
 d’un glissement de doigt. Les plus attentifs trouveront de rares éditions dorées pour leur collection.
 
 📱 PENSÉ POUR LE TÉLÉPHONE
 Jouable en portrait et en paysage, hors ligne, sans compte. Ta partie reste sur ton téléphone.
+Disponible en français et en anglais.
 
 Un jeu JS GAMES, conçu en France.
 ```
+
+## English listing (0.9.0 — Play Console → Store presence → Main store listing → Manage translations → English)
+Add English (United States) and English (United Kingdom) as translations; the game picks English automatically when the
+phone is not set to French (choice also available in the settings).
+- **App name** (30 characters max): `À neuf! Restore & Clean` (23)
+- **Short description** (80 characters max): `Clean & restore filthy objects in your cosy workshop: relaxing & satisfying` (75)
+- **Full description** (4,000 characters max):
+```
+Welcome to your restoration workshop!
+
+Customers bring you their most battered belongings: a muddy doormat, a grey teddy bear,
+a blackened teapot, a boot caked in mud, a guitar forgotten in the attic… Your job: make them
+good as new.
+
+✨ TRULY SATISFYING CLEANING
+Vacuum the dust, spray the cleaner, scrub the stains, blast the foam away with the pressure washer,
+dry the damp spots. Every move can be seen and heard: bubbles, droplets, sparkles… all the way to
+"good as new!".
+
+🧵 40 ITEMS, 10 MATERIALS
+Fabric, wool, leather, wood, metal, plastic, glass, ceramic… Each material behaves its own way:
+metal resists without cleaner, plush soaks up water, glass clouds over with limescale.
+
+🧰 UPGRADE YOUR GEAR
+Earn coins with every order and buy Pro then Expert gear: cyclone vacuum, foam cannon,
+rotary brush, turbo blower… Stubborn grime will need the right tool!
+
+🏠 FROM SHACK TO FLAGSHIP STORE
+Expand your workshop in 5 stages: more customers, better-paid orders… and ever dirtier items.
+Decorate your street, complete daily missions, all to a gentle workshop soundtrack.
+
+⭐ STARS, BONUSES AND GOLDEN EDITIONS
+Deliver spotless work to earn 3 stars and a tip. Compare before and after with a swipe.
+The most attentive will find rare golden editions for their collection.
+
+📱 MADE FOR YOUR PHONE
+Play in portrait or landscape, offline, no account. Your progress stays on your phone.
+Available in English and French.
+
+A JS GAMES game, made in France.
+```
+- **Privacy policy (URL)**: https://scuillerjack-oss.github.io/A/privacy.html (French and English on the same page, `#en`).
+- **Phone screenshots (English)**: `docs/assets/play-en-1-titre.png` … `play-en-6-collection.png` (1080 × 1920),
+  regenerate with `ANEUF_LOCALE=en python3 -I tools/captures-play.py http://localhost:PORT`.
 
 ## Classification du contenu (questionnaire IARC à remplir dans la Play Console)
 - Violence, peur, sexualité, langage grossier, drogues, jeux d’argent : **non**.
