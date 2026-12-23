@@ -141,7 +141,9 @@ def parcours(p, orientation):
     vraie = page.evaluate("__aNeuf.etat()")
     ok(vraie["numero"] == 0 and not vraie["recompensesEvenement"] and not vraie["evenements"]
        and not any(vraie["collection"].get(v) for v in valentin), f"{orientation} : vraie partie intacte (forçage = partie de test séparée)")
+    page.evaluate(PREPARER)
     page.click("#jouer"); page.wait_for_timeout(400)
+    if page.is_visible("#consent-refuser"): page.click("#consent-refuser"); page.wait_for_timeout(200)
     page.click("#ouvrir-collection"); page.wait_for_timeout(600)
     ok(page.is_visible(".collection-evenement"), f"{orientation} : la catégorie reste dans la collection après l'événement")
     page.click("#fermer-collection"); page.wait_for_timeout(300)
