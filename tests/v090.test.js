@@ -92,9 +92,15 @@ test("décorations de la rue : 10 décorations, prix croissants, débloquées pa
   }
   assert.deepEqual(DECORATIONS.map(d => d.id).sort(), [...DECORATIONS_DESSINEES].sort(), "chacune a son dessin");
   const e = nouvellePartie();
+  e.boutique = 3;
   assert.equal(acheterDecoration(e, "jardinieres").raison, "solde");
+  e.boutique = 1;
   e.solde = 1000;
-  assert.equal(acheterDecoration(e, "banc").raison, "niveau", "bloquée avant la maisonnette");
+  assert.equal(acheterDecoration(e, "banc").raison, "niveau", "bloquée avant la boutique");
+  e.boutique = 2;
+  assert.equal(acheterDecoration(e, "jardinieres").raison, "niveau", "0.9.1 : rien avant la boutique (niveau 3)");
+  assert.ok(DECORATIONS.every(d => d.niveauMin >= 3));
+  e.boutique = 3;
   assert.ok(acheterDecoration(e, "jardinieres").ok);
   assert.equal(e.solde, 700);
   assert.equal(acheterDecoration(e, "jardinieres").raison, "deja");
@@ -206,4 +212,19 @@ test("musique : contexte encore suspendu au premier appui → démarre dès qu'i
   await new Promise(r => setTimeout(r, 0));
   assert.ok(m.enCours && m.ambiance === "boutique");
   m.arreter();
+});
+
+test("0.9.1 (relecture) : musique coupée → arrière-plan → retour → réactivée : elle rejoue", () => {
+  const ctx = fauxContexte();
+  const m = new Musique(() => ctx);
+  m.jouer(1);
+  m.regler({ actif: false });          // coupée dans les réglages
+  m.suspendre();                       // appli en arrière-plan
+  m.revenir(1);                        // retour au premier plan
+  assert.ok(!m.suspendue && !m.enCours, "plus suspendue, mais toujours coupée");
+  m.regler({ actif: true });           // réactivée dans les réglages
+  m.jouer(1);
+  assert.ok(m.enCours, "elle rejoue");
+  m.arreter();
+  assert.ok(lire("src/presentation/ui/app.js").includes("musique.revenir(etat.boutique)"));
 });

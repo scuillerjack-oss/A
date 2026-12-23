@@ -79,8 +79,8 @@ export const EN = {
   "bilan.livres": "Delivered items",
   "bilan.doree": " (golden edition, ×2 bonus)",
   "bilan.impeccable": "Spotless, no residue.",
-  "bilan.prime": "{n} bonus for the suggested order",
-  "bilan.pourboire": "{n} tip",
+  "bilan.prime": "{n} for the suggested order",
+  "bilan.pourboire": "{n} in tips",
   "bilan.bonus": "{n} workshop bonus",
   "bilan.gain": "+ {n} coins",
   "bilan.dont": " (incl. {details})",
@@ -284,7 +284,7 @@ export const DONNEES_EN = {
   paliers: ["Standard", "Pro", "Expert"],
   materiel: {
     aspirer: [["Workshop vacuum", "Removes debris."], ["Wide nozzle", "Covers a wider area."], ["Cyclone vacuum", "Swallows dust in one pass."]],
-    produit: [["Gentle cleaner", "Brush up to × 2.4."], ["Concentrated stain remover", "Brush up to × 3.1."], ["Foam cannon", "Brush up to × 3.8, wide coverage."]],
+    produit: [["Gentle cleaner", "Brush up to × 2.4."], ["Stain remover", "Brush up to × 3.1."], ["Foam cannon", "Brush up to × 3.8, wide coverage."]],
     frotter: [["Soft brush", "Works even without cleaner."], ["Fabric brush", "Wider, better on delicate materials."], ["Rotary brush", "Beats the most stubborn stains."]],
     rincer: [["Compact washer", "Rinses foam off with a water jet."], ["Pro washer", "Rinses fast, leaves 40% less water."], ["Expert washer", "Wide jet, hardly any water to dry."]],
     secher: [["Compact dryer", "Dries wet areas."], ["Wide-angle dryer", "Wide reach and faster drying."], ["Turbo blower", "Dries the whole item in a few passes."]]

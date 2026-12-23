@@ -76,7 +76,12 @@ function lancerMusique() {
 // Arrière-plan (appli réduite, écran éteint) : musique et sons coupés ; reprise au retour.
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { scene.terminerGeste(); audio.arreter(); musique.suspendre(); }
-  else if (etat.reglages.musique) { audio.preparer(true); musique.reprendre(etat.boutique); }
+  else {
+    // 0.9.1 (relecture) : toujours sortir de l'état « suspendue », même musique coupée ; sinon la réactiver plus tard
+    // ne jouait plus rien
+    if (etat.reglages.musique) audio.preparer(true);
+    musique.revenir(etat.boutique);
+  }
 });
 
 // ---------- Traduction de la page (0.9.0) ----------

@@ -90,6 +90,8 @@ Available in English and French.
 A JS GAMES game, made in France.
 ```
 - **Privacy policy (URL)**: https://scuillerjack-oss.github.io/A/privacy.html (French and English on the same page, `#en`).
+- **Phone screenshots (English)**: `docs/assets/play-en-1-titre.png` … `play-en-6-collection.png` (1080 × 1920),
+  regenerate with `ANEUF_LOCALE=en python3 -I tools/captures-play.py http://localhost:PORT`.
 
 ## Classification du contenu (questionnaire IARC à remplir dans la Play Console)
 - Violence, peur, sexualité, langage grossier, drogues, jeux d’argent : **non**.

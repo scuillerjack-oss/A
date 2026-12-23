@@ -225,4 +225,11 @@ export class Musique {
     this.suspendue = false;
     this.jouer(niveau);
   }
+
+  // Retour au premier plan (0.9.1, relecture) : on sort TOUJOURS de l'état « suspendue », même musique coupée
+  // (sinon, réactivée plus tard dans les réglages, elle ne jouait plus) ; elle ne redémarre que si elle est activée.
+  revenir(niveau) {
+    this.suspendue = false;
+    if (this.actif) this.jouer(niveau);
+  }
 }

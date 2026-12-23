@@ -362,6 +362,17 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
   et en anglais `en-portrait-02-tutoriel.jpg`, `en-portrait-06-magasin.jpg`, `en-paysage-12-rue.jpg`.
 - Fiche de rentabilité : section « Marché anglophone » ; fiche Play française mise à jour (40 objets, agrandissement, anglais).
 
+## Réalisé — 0.9.1 (relecture de la 0.9.0)
+- BLOQUANT corrigé : musique coupée → appli en arrière-plan → retour → musique réactivée : plus rien ne jouait
+  (`suspendue` restait vrai). Au retour au premier plan, `musique.revenir()` sort TOUJOURS de l'état suspendu et ne relance
+  que si la musique est activée (test `v090.test.js` + étape du parcours Playwright).
+- Décorations de la rue réservées à partir de la **boutique (niveau 3)** pour ne pas détourner les pièces des premiers
+  agrandissements (avant : jardinières dès la cabane, banc et vélo dès la maisonnette). La simulation n'en est pas changée
+  (le joueur simulé ne décore qu'à la grande enseigne : décorations de la commande 74 à la 108).
+- Captures Google Play anglaises : `docs/assets/play-en-1-titre.png` … `play-en-6-collection.png` (1080 × 1920),
+  `ANEUF_LOCALE=en python3 -I tools/captures-play.py http://localhost:PORT` (bouton de pub de TEST masqué sur les captures).
+- Anglais retouché : « Stain remover » (le nom long débordait de la carte du magasin), « 2 in tips ».
+
 ## Reprise (mise à jour 0.9.0)
 - Branche `mission/v0.9.0`, PR vers `main` (pas fusionnée : accord de Jack + relecture indépendante).
 - Vérifier : `npm test` ; `python3 -m http.server PORT` puis `python3 -I tools/parcours.py http://localhost:PORT/index.html docs/assets`
