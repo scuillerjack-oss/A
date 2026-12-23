@@ -158,7 +158,7 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     ok(page.evaluate("__aNeuf.vue()") == "bilan", "reprise sur le bilan en attente")
     page.click("#suivante"); page.wait_for_timeout(500)
     vues = fermer_astuce(page)
-    ok("missions" in vues, f"astuce missions (📋) à la 3e commande ({vues})")
+    ok("missions" in vues, f"astuce missions (bloc-notes) à la 3e commande ({vues})")
     page.click("#ouvrir-collection"); page.wait_for_timeout(400)
     page.screenshot(path=f"{OUT}/{nom}-08-collection.png", full_page=True)
     page.click("#fermer-collection"); page.wait_for_timeout(400)
@@ -174,7 +174,7 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.screenshot(path=f"{OUT}/{nom}-10-magasin-atelier.png", full_page=True)
     page.click("#fermer-magasin"); page.wait_for_timeout(500)
     vues = fermer_astuce(page)
-    ok("agrandir" in vues, f"astuce agrandir (🏠) quand on a de quoi ({vues})")
+    ok("agrandir" in vues, f"astuce agrandir (maison) quand on a de quoi ({vues})")
     page.screenshot(path=f"{OUT}/{nom}-11-atelier-decore.png")
     # 0.7.0 : la rue et l'agrandissement de l'atelier
     page.evaluate("__aNeuf.etat().solde = 400")

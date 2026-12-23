@@ -25,10 +25,12 @@
 html, body { margin: 0; height: 100%; }
 body {
   min-height: 100dvh;
+  /* 0.11.0 : noyer chaud au grain fin + lumière de lampe d'atelier (fini les fausses planches à rayures régulières) */
   background:
-    radial-gradient(ellipse at 50% -10%, rgba(255, 210, 150, .18), transparent 60%),
-    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 90px),
-    linear-gradient(180deg, #3a271a, #22160e);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .6' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 .02  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.45'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255, 200, 130, .24), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(10, 5, 2, .45)),
+    linear-gradient(180deg, #43301f, #24170f);
   overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
@@ -63,7 +65,8 @@ button { font: inherit; color: inherit; }
 }
 .bouton.grand { font-size: 1.15rem; padding: 1rem 2rem; border-radius: 16px; }
 .bouton.petit { min-height: 36px; padding: .4rem .9rem; }
-.bouton.rond { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 1.25rem; }
+.bouton.rond { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 1.25rem; display: inline-grid; place-items: center; position: relative; }
+.icone { width: 24px; height: 24px; color: #4a3020; display: block; pointer-events: none; }
 .lien { background: none; border: 0; text-decoration: underline; color: var(--doux); padding: .4rem; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--laiton); outline-offset: 2px; }
 
@@ -298,7 +301,7 @@ dialog .actions { margin-top: .8rem; }
 .surtitre .incruste { color: var(--corail); }
 
 /* 0.7.0 : rue, missions, pubs de test */
-.rue-canvas { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.rue-canvas { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; box-shadow: 0 0 0 1px rgba(90,60,30,.28), 0 8px 18px rgba(40,20,5,.3); }
 .carte-suivant { background: var(--creme); border-radius: 12px; padding: .6rem .7rem; font-size: .85rem; display: grid; gap: .2rem; }
 .carte-suivant strong { font-size: .95rem; }
 .carte-suivant .alerte-outil { color: var(--corail); font-weight: 700; }

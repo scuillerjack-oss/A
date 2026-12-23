@@ -33,9 +33,9 @@
       <span class="logo petit" aria-hidden="true">À neuf<span>&nbsp;!</span></span>
       <div class="barre-droite">
         <div class="bourse" aria-live="polite"><span class="piece" aria-hidden="true"></span><strong id="solde">0</strong><span class="sr" data-i18n="barre.pieces"> pièces</span></div>
-        <button id="ouvrir-missions" type="button" class="bouton rond" aria-label="Missions du jour" data-i18n-aria="barre.missions">📋<i id="pastille-missions" class="pastille-notif" hidden></i></button>
-        <button id="ouvrir-rue" type="button" class="bouton rond" aria-label="Agrandir l’atelier" data-i18n-aria="barre.rue">🏠</button>
-        <button id="ouvrir-reglages" type="button" class="bouton rond" aria-label="Réglages" data-i18n-aria="barre.reglages">⚙</button>
+        <button id="ouvrir-missions" type="button" class="bouton rond" aria-label="Missions du jour" data-i18n-aria="barre.missions"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="17" rx="2.2" fill="#f6ecd8" stroke="currentColor" stroke-width="1.6"/><rect x="8.5" y="2.6" width="7" height="3.6" rx="1.2" fill="#d9a93f" stroke="currentColor" stroke-width="1.3"/><path d="M8.2 11.2l1.3 1.3 2.3-2.5M8.2 16.2l1.3 1.3 2.3-2.5" fill="none" stroke="#2d604c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.6 11.4h2.6M13.6 16.4h2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><i id="pastille-missions" class="pastille-notif" hidden></i></button>
+        <button id="ouvrir-rue" type="button" class="bouton rond" aria-label="Agrandir l’atelier" data-i18n-aria="barre.rue"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 11.6L12 4.2l8.6 7.4" fill="none" stroke="#b9643f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 10.4V20h12.8v-9.6" fill="#f6ecd8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 20v-5.2a2 2 0 0 1 4 0V20" fill="#2d604c" stroke="currentColor" stroke-width="1.4"/><rect x="15" y="4.6" width="2.4" height="3.6" fill="#b9643f"/></svg></button>
+        <button id="ouvrir-reglages" type="button" class="bouton rond" aria-label="Réglages" data-i18n-aria="barre.reglages"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l1.6.2.5 2.3 1.6.7 2-1.3 2.2 2.2-1.3 2 .7 1.6 2.3.5.2 1.6-.2 1.6-2.3.5-.7 1.6 1.3 2-2.2 2.2-2-1.3-1.6.7-.5 2.3-1.6.2-1.6-.2-.5-2.3-1.6-.7-2 1.3-2.2-2.2 1.3-2-.7-1.6-2.3-.5L2.8 12l.2-1.6 2.3-.5.7-1.6-1.3-2 2.2-2.2 2 1.3 1.6-.7.5-2.3z" fill="#e9d6b0" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="#fffaf0" stroke="currentColor" stroke-width="1.5"/></svg></button>
       </div>
     </header>
 
@@ -137,7 +137,7 @@
         <div><p class="surtitre" id="rue-niveau"></p><h2 id="titre-rue" tabindex="-1" data-i18n="rue.titre">Ton atelier</h2></div>
         <div class="bourse"><span class="piece" aria-hidden="true"></span><strong id="solde-rue">0</strong></div>
       </div>
-      <canvas id="rue-canvas" class="rue-canvas" width="800" height="600" aria-label="Ton atelier vu depuis la rue" data-i18n-aria="rue.canvas"></canvas>
+      <canvas id="rue-canvas" class="rue-canvas" width="1200" height="900" aria-label="Ton atelier vu depuis la rue" data-i18n-aria="rue.canvas"></canvas>
       <p id="rue-texte" class="satisfaction"></p>
       <div id="rue-suivant" class="carte-suivant"></div>
       <section id="rue-decorations" class="famille decorations"></section>
