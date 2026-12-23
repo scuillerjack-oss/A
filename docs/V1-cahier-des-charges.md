@@ -583,13 +583,25 @@ référence « vrai joueur talentueux + vrai monteur », puis des variantes de m
    en éventail envoie enfin (retour de Jack « on dirait un pschitt »). À surveiller : les coulures grises du rinçage
    ressemblent par moments à des traits sombres verticaux (effet de la 0.11.1, pas du générateur).
 
+### 0.14.0 (relecture de la PR #17 : rien de bloquant ; demandes du coordinateur)
+- `main` intégré (Saint-Valentin 0.13.1 fusionné) → version 0.14.0.
+- Mise en page verticale : cadrage plus serré (l'objet remplit ~96 % de la largeur, jamais coupé dans l'accroche) et
+  **fond flou** : l'établi agrandi et flouté remplit le haut et le bas de l'image au lieu du marron vide
+  (`__tournage.fondFlou`, petit canvas 72 × 128 mis à jour à chaque image).
+- Règle « reste à faire » déplacée dans le domaine : `resteCellule()` dans `src/domain/surface.js` (testée), utilisée par
+  `__tournage.carte()`.
+- Accroche Saint-Valentin « Ton crush… » remplacée par « Un cadeau qui compte… et qui brille à nouveau. » (tous publics).
+- Vidéo de référence regénérée (it. 8, mêmes réglages) ; le mp4 du dépôt est réduit à 720 × 1280 (CRF 28, ~3 Mo) ; la
+  version pleine définition se regénère avec la commande. Variante Saint-Valentin : `--graine 1402 --theme saint-valentin`
+  (bouquet de roses, guirlande de cœurs du décor, 20,6 s ; ~20 min de tournage : les pétales de l'événement coûtent cher).
+- Corrigé : sur la 1re variante Saint-Valentin, le texte de la carte de fin disparaissait sur certaines images (le calque
+  réécrivait le DOM à chaque image) ; il n'est plus réécrit que s'il change (test ajouté), variante refaite : stable.
+
 ### Reprise (vidéos v2)
 - Branche `mission/videos-v2`, PR vers `main` (NE PAS fusionner sans relecture + accord de Jack).
 - `main` 0.11.1 intégré et référence regénérée (it. 7). Variante testée : `--graine 3031 --rue` (tirelire, 27,9 s) :
   même qualité de gestes ; le plan de la rue marche avec les nouveaux bâtiments mais reste une « carte » d'interface
   plein cadre (sans caméra) : laissé en option, à recadrer si Jack le veut par défaut.
-- Quand l'événement Saint-Valentin est fusionné : vérifier que ses objets ont `evenement: "saint-valentin"` dans leur
-  fiche (sinon adapter `catalogue()` de `tournage.js`), puis `--theme saint-valentin`.
 - Prochaines pistes : variantes par objet coloré (canard, tirelire, valise, jukebox, vitrail, tapis persan : meilleurs
   écarts avant/après mesurés), éventuel plan « montage rapide » de 2-3 autres « À neuf ! ».
 

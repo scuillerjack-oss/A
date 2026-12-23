@@ -21,8 +21,7 @@ Options utiles :
 - `--langue en` (anglais) ou `--langue tout` (chaque vidéo en FR **et** en EN, mêmes images) ;
 - `--graine 2027` : refaire exactement les mêmes vidéos (sinon, nouvelle graine à chaque fois) ;
 - `--objet theiere` : choisir l'objet héros (identifiant du jeu : `tapis`, `jukebox`, `basket`…) ;
-- `--theme saint-valentin` : vidéo de l'événement (objets de l'événement, accroches dédiées) — **seulement une fois
-  l'événement Saint-Valentin fusionné dans le jeu** ;
+- `--theme saint-valentin` : vidéo de l'événement (un objet de l'événement, son décor, accroches dédiées) ;
 - `--rue` : ajouter le plan « ton atelier s'agrandit » (vue de la rue) ;
 - par défaut, la fin dit « Bientôt sur Google Play » ; **`--appel gratuit`** (« Gratuit sur Google Play ») seulement
   **une fois le jeu en ligne** (voir les règles) ;
@@ -111,6 +110,8 @@ refais-en d'autres dans le même esprit (ajoute des accroches proches dans `accr
   insistent sur les taches ; haute pression : arcs réguliers ; séchoir : grands arcs) ; puis passes de finition amas par
   amas d'après `__tournage.carte(outil)` jusqu'à 0 cellule sale. `tools/videos/verifier_gestes.py` (lancé par
   `npm test`) vérifie la couverture complète et l'allure humaine sur des objets simulés.
+- Cadre vertical : l'objet remplit ~96 % de la largeur ; le haut et le bas de l'image montrent l'établi agrandi et
+  flouté (`fondFlou`), comme un monteur qui recadre une vidéo horizontale.
 - Caméra : ressort amorti qui suit la main avec retard, zoom par plan avec easing ; densité du canvas × 1,6 pour rester
   net quand on zoome. Pas de rond de doigt : l'outil du jeu suit le doigt, comme sur un vrai enregistrement d'écran.
 - Son : chaque appel aux bruitages est noté (heure du jeu) puis recalé sur l'heure de la vidéo (accélérés compris) ;

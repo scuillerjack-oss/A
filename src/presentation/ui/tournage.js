@@ -6,7 +6,7 @@
 // Il ne touche JAMAIS à la sauvegarde du joueur (sauvegarde bloquée en lecture seule dès l'activation).
 // Les bruitages ne sont pas joués en direct : chaque appel est noté avec l'heure du jeu, pour être rejoué hors ligne
 // par le générateur (tools/videos/bande-son.html) avec les MÊMES synthés que le jeu.
-import { creerSurface, mesurer, preparerTrait, tampon, W, H } from "../../domain/surface.js";
+import { creerSurface, mesurer, preparerTrait, tampon, resteCellule, W, H } from "../../domain/surface.js";
 import { article, pointImpact } from "../../domain/outils.js";
 import { OBJETS } from "../../domain/objets.js";
 
@@ -21,6 +21,8 @@ body.tournage .commande, body.tournage #outils, body.tournage #nom-objet { visib
 body.tournage #jeu .zone-jeu { padding-top: var(--tournage-haut, 128px); }
 body.tournage #rue { padding-top: 150px; }
 body.tournage #app { transform-origin: 0 0; will-change: transform; }
+#tournage-fond { position: fixed; inset: -6%; width: 112%; height: 112%; z-index: -1; pointer-events: none;
+  filter: blur(14px) brightness(.5) saturate(1.15); display: none; }
 #tournage-calque { position: fixed; inset: 0; pointer-events: none; z-index: 9999; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 #tournage-calque .t-texte { position: absolute; left: 7%; right: 7%; text-align: center; color: #fffdf3; font-weight: 800;
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; line-height: 1.18; letter-spacing: -.01em;
@@ -110,6 +112,10 @@ export function installerTournage(jeu) {
     <div id="tournage-fin"><img src="icons/icon-512.png" alt=""><div class="logo">À neuf<span>&nbsp;!</span></div>
     <div class="appel"></div><div class="petit"></div></div><div id="tournage-flash"></div>`;
   document.body.append(calque);
+  // 0.14.0 : fond flou (l'établi agrandi et flouté remplit le haut et le bas de l'image verticale, comme au montage)
+  const fond = document.createElement("canvas");
+  fond.id = "tournage-fond"; fond.width = 72; fond.height = 128;
+  document.body.prepend(fond);
   const textes = {};
   const app = $("app");
   const rectSurface = () => $("surface").getBoundingClientRect();
@@ -153,8 +159,8 @@ export function installerTournage(jeu) {
     texte(id, html, classe = "t-haut", opacite = 1, mouvement = null, flou = 0) {
       let el = textes[id];
       if (!el) { el = textes[id] = document.createElement("div"); calque.append(el); }
-      el.className = `t-texte ${classe}`;
-      el.innerHTML = html;
+      if (el.dataset.c !== classe) { el.className = `t-texte ${classe}`; el.dataset.c = classe; }
+      if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
       el.style.opacity = opacite;
       el.style.transform = mouvement ?? `scale(${.85 + .15 * Math.min(1, opacite)})`;
       el.style.filter = flou ? `blur(${flou}px)` : "";
@@ -189,11 +195,13 @@ export function installerTournage(jeu) {
     finAvantApres() { api.avantApres(1); api.effacer("lib-apres"); },
     fin(visible, appel = "", petit = "", opacite = 1, anglais = false) {
       const f = $("tournage-fin");
-      f.querySelector(".logo").innerHTML = anglais ? "À neuf<span>!</span>" : "À neuf<span>&nbsp;!</span>";
+      // 0.14.0 : le DOM n'est réécrit que si le texte change (réécrit à chaque image, le texte manquait sur certaines captures)
+      const changer = (el, prop, v) => { if (el.dataset.v !== v) { el[prop] = v; el.dataset.v = v; } };
+      changer(f.querySelector(".logo"), "innerHTML", anglais ? "À neuf<span>!</span>" : "À neuf<span>&nbsp;!</span>");
       f.style.display = visible ? "flex" : "none";
       f.style.opacity = opacite;
-      f.querySelector(".appel").textContent = appel;
-      f.querySelector(".petit").textContent = petit;
+      changer(f.querySelector(".appel"), "textContent", appel);
+      changer(f.querySelector(".petit"), "textContent", petit);
     },
     // 0.12.0 : carte de fin animée élément par élément ([opacité, décalage vertical px, échelle] pour icône, logo, appel, petit)
     finAnimer(parties) {
@@ -223,7 +231,16 @@ export function installerTournage(jeu) {
         scene.demander = scene.__demanderOriginal; delete scene.__demanderOriginal;
       }
     },
-    peindre() { if (scene.surface) { scene.image = 0; scene.peindre(performance.now()); } },
+    peindre() {
+      if (scene.surface) { scene.image = 0; scene.peindre(performance.now()); }
+      if (fond.style.display === "block" && !$("jeu").hidden) {
+        const g = fond.getContext("2d"), src = scene.canvas;
+        const k = Math.max(fond.width / src.width, fond.height / src.height);
+        const l = src.width * k, h = src.height * k;
+        g.drawImage(src, (fond.width - l) / 2, (fond.height - h) / 2, l, h);
+      }
+    },
+    fondFlou(actif = true) { fond.style.display = actif ? "block" : "none"; },
     // Densité du canvas (netteté quand la caméra zoome) : multiple de la densité de l'écran simulé.
     densite(k = 1) { scene.__densite = k; scene.dimensionner(true); },
     // Caméra : zoom k, puis le point (gx, gy) du jeu (repère 400 × 300) placé au point (sx, sy) de l'écran (px CSS).
@@ -236,16 +253,9 @@ export function installerTournage(jeu) {
     // Carte de ce qui reste à faire pour un outil : cellules [col, ligne, reste] (reste > seuil), repère 400 × 300, maille 5.
     carte(outil, seuil = .02) {
       const e = jeu.etat(); const s = e.objets[e.actif];
-      const plancher = c => (s.tenace > (e.equipes.frotter ?? 0) ? c.incruste : 0);
-      const reste = {
-        aspirer: c => c.poussiere,
-        produit: c => Math.max(0, .75 - c.couverture),
-        frotter: c => Math.max(0, c.tache - plancher(c)),
-        rincer: c => c.mousse,
-        secher: c => c.eau
-      }[outil];
+      const palier = e.equipes.frotter ?? 0;
       const out = [];
-      for (const c of s.cellules) { const v = reste(c); if (v > seuil) out.push([c.col, c.ligne, Math.round(v * 1000) / 1000]); }
+      for (const c of s.cellules) { const v = resteCellule(s, outil, c, palier); if (v > seuil) out.push([c.col, c.ligne, Math.round(v * 1000) / 1000]); }
       return out;
     },
     // Où mettre le doigt pour que l'outil agisse en (x, y) (la haute pression agit au-dessus du doigt) : vraie règle du jeu.

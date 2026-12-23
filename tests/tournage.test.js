@@ -101,3 +101,21 @@ test("vidéos v2 : 60 i/s, plus de rond de doigt, sons recalés sur les accélé
   assert.ok(d.accroches_saint_valentin.length >= 5);
   for (const a of d.accroches_saint_valentin) assert.ok(a.fr && a.en && a.fr.length <= 70 && a.en.length <= 70, JSON.stringify(a));
 });
+
+test("0.14.0 : resteCellule (domaine) suit les règles du jeu : plancher incrusté si la brosse est trop faible", async () => {
+  const { creerSurface, resteCellule, rendreTenace, COUVERTURE_VISEE } = await import("../src/domain/surface.js");
+  const s = creerSurface("canard", 3, true, { niveau: 5 });
+  const c = s.cellules[Math.floor(s.cellules.length / 2)];
+  assert.equal(resteCellule(s, "aspirer", c), c.poussiere);
+  assert.equal(resteCellule(s, "produit", c), COUVERTURE_VISEE);
+  assert.equal(resteCellule(s, "rincer", c), 0);
+  rendreTenace(s, 2);
+  assert.ok(Math.abs(resteCellule(s, "frotter", c, 0) - (c.tache - c.incruste)) < 1e-9, "brosse trop faible : le plancher ne compte pas");
+  assert.equal(resteCellule(s, "frotter", c, 2), c.tache);
+});
+
+test("0.14.0 : le calque de montage ne réécrit pas le DOM à chaque image (texte manquant sur des captures de fin)", () => {
+  const t = lire("src/presentation/ui/tournage.js");
+  assert.ok(t.includes("el.dataset.h !== html") && t.includes("const changer = (el, prop, v)"), "réécriture seulement si le texte change");
+  assert.ok(t.includes("fondFlou(") && t.includes("resteCellule("), "fond flou et règle du domaine");
+});

@@ -196,13 +196,15 @@ class Camera:
         self.fps = fps
         self.boite = boite
         self.centre = ((boite["x0"] + boite["x1"]) / 2, (boite["y0"] + boite["y1"]) / 2)
-        larg = max(boite["x1"] - boite["x0"], (boite["y1"] - boite["y0"]) * 1.15)
-        self.k_base = max(1.12, min(1.7, .9 * LARGEUR / (larg * LARGEUR / 400)))
+        # 0.14.0 : cadrage serré : l'objet remplit ~96 % de la largeur (ou ~58 % de la hauteur), sans jamais être coupé
+        w, h = boite["x1"] - boite["x0"], boite["y1"] - boite["y0"]
+        echelle = LARGEUR / 400
+        self.k_base = max(1.15, min(2.1, .96 * LARGEUR / (w * echelle), .58 * HAUTEUR / (h * echelle)))
         self.pos = list(self.centre)
         self.vit = [0.0, 0.0]
         self.premiere = True
         self.k = self.k_base
-        self.ecran = (LARGEUR / 2, HAUTEUR * .54)
+        self.ecran = (LARGEUR / 2, HAUTEUR * .55)
 
     def suivre(self, cible, k, suivi=.35, raideur=2.6):
         """cible : point d'action (repère du jeu) ou None ; k : zoom voulu ; suivi : part de la main dans le cadrage."""
@@ -387,7 +389,7 @@ def tourner(navigateur, url, plan, langue, sortie, textes_tous, appel, dossier_i
     page.goto(url + "index.html?tournage=1" + (THEMES[theme]["url"] if theme else ""))
     page.wait_for_function("window.__tournagePret")
     page.evaluate("window.__tournagePret")
-    page.evaluate("__tournage.imageParImage(true); __tournage.densite(1.6)")
+    page.evaluate("__tournage.imageParImage(true); __tournage.densite(1.8); __tournage.fondFlou(true)")
     image_seule = os.path.join(temp, "image.mp4")
     enc = Encodeur(image_seule, FPS)
     pl = Plateau(page, enc, FPS)
@@ -408,36 +410,36 @@ def tourner(navigateur, url, plan, langue, sortie, textes_tous, appel, dossier_i
 
     # 1. ACCROCHE + aspirateur : gros plan crasseux, la main déjà en mouvement dès la 1re image
     pl_t0 = pl.t
-    dz = rng.choice([1.38, 1.45])
+    dz = rng.choice([1.03, 1.05])   # léger zoom de départ : gros plan sans couper l'objet
     duree = tourner_outil(pl, cam, main, "aspirer", rng, rythme, {
-        "preroll": 8, "suivi": .6, "cle": "1-accroche", "t_cle": .9,
-        "zoom": lambda t: kb * (dz - (dz - 1.04) * doux(t / 2.6)),
+        "preroll": 8, "suivi": .25, "cle": "1-accroche", "t_cle": .9,
+        "zoom": lambda t: kb * (dz - (dz - 1.0) * doux(t / 2.6)),
         "vitesse": lambda t: 1.0 + .45 * doux((t - 1.6) / 1.0),
         "textes": lambda t: [anim_texte("acc", puce(accroche), "t-haut t-puce", t, .12, 2.5)]})
     t_acc_fin = pl.t
     # 2. MOUSSE : zigzags rapides
     t1 = pl.t
     tourner_outil(pl, cam, main, "produit", rng, rythme, {
-        "suivi": .4, "zoom": lambda t: kb * (1.04 + .05 * doux(t / 2.5)),
+        "suivi": .4, "zoom": lambda t: kb * (1.0 + .03 * doux(t / 2.5)),
         "vitesse": lambda t: 1.35 + .9 * doux((t - .4) / .7), "visible_max": 2.9})
     pl.js("__tournage.effacer('acc')")
     # 3. BROSSE : on insiste sur la grosse tache (léger ralenti), puis accéléré
     tourner_outil(pl, cam, main, "frotter", rng, rythme, {
-        "suivi": .55, "zoom": lambda t: kb * (1.22 - .16 * doux((t - 1.2) / 1.5)),
+        "suivi": .55, "zoom": lambda t: kb * (1.12 - .12 * doux((t - 1.2) / 1.5)),
         "vitesse": lambda t: .8 + 1.2 * doux((t - 1.0) / 1.0), "duree_max": 30, "visible_max": 2.3,
         "cle": "2-brosse", "t_cle": .8,
         "textes": lambda t: [anim_texte("rel", puce(t_rel), "t-haut t-puce", t, .35, 9)]})
     pl.js("__tournage.effacer('rel')")
     # 4. HAUTE PRESSION : le jet démarre pile sur la coupe
     tourner_outil(pl, cam, main, "rincer", rng, rythme, {
-        "suivi": .4, "zoom": lambda t: kb * (1.12 - .08 * doux(t / 3)),
+        "suivi": .4, "zoom": lambda t: kb * (1.06 - .06 * doux(t / 3)),
         "vitesse": lambda t: .85 + .7 * doux((t - .7) / 1.0), "cle": "3-haute-pression", "t_cle": 1.0,
         "textes": lambda t: [anim_texte("hp", puce(textes["outils"]["rincer"]), "t-haut t-puce", t, .1, 1.6)]})
     pl.js("__tournage.effacer('hp')")
     # 5. SÉCHAGE → « À NEUF ! » (le jeu fait briller l'objet), punch-in léger puis on recule
     t_s = pl.t
     tourner_outil(pl, cam, main, "secher", rng, rythme, {
-        "suivi": .3, "zoom": lambda t: kb * (1.06 - .04 * doux(t / 2)), "queue": .05,
+        "suivi": .3, "zoom": lambda t: kb * (1.02 - .02 * doux(t / 2)), "queue": .05,
         "vitesse": lambda t: 1.4 + .6 * doux((t - .4) / .8)})
     t_aneuf = pl.t
     n = round((2 * B if B > .6 else 3 * B) * FPS)
