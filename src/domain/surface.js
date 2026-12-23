@@ -110,6 +110,21 @@ export function creerSurface(id, graine, varier = true, options = {}) {
     }
   }
 
+  // 0.15.0 : cellules du BORD de la silhouette et leurs voisines intérieures. Au rendu, les pixels juste hors de
+  // l'objet recopient leur voisine la plus couverte (salissures.js, etendreBords) : une cellule de bord sans mousse
+  // à côté d'une cellule couverte paraît couverte. La mesure du produit suit ce que l'on voit.
+  for (const c of cellules) {
+    const voisins = [];
+    let bord = false;
+    for (let dl = -1; dl <= 1; dl++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dl && !dc) continue;
+      const l = c.ligne + dl, k = c.col + dc;
+      const v = l >= 0 && l < RANGS && k >= 0 && k < COLS ? grille[l * COLS + k] : null;
+      if (v) voisins.push(v); else bord = true;
+    }
+    if (bord) c.voisins = voisins;
+  }
+
   return {
     id, definition, props, silhouette, graine, varier, niveau, grille, cellules,
     poussiereInitiale, tachesInitiales,
@@ -244,14 +259,16 @@ export function prolonger(trait, de, vers, modifiees) {
 // 0.15.0 (retour bêta de Jack : « 100 % avant que tout soit couvert ») : chaque étape se mesure CELLULE PAR CELLULE,
 // avec les seuils de VISIBILITÉ du rendu (salissures.js) : une cellule « à traiter » qui se voit encore empêche le 100 %.
 //  - aspirer : cellules poussiéreuses au départ ; traitée quand les grains ne se dessinent plus (≤ .035) ;
-//  - produit : TOUT l'objet ; traitée quand la mousse se voit franchement (couverture ≥ .3) ;
+//  - produit : TOUT l'objet ; traitée quand la mousse se voit franchement (couverture ≥ .22 ; une cellule du bord
+//    est aussi couverte à l'œil quand sa voisine intérieure l'est, voir creerSurface) ;
 //  - frotter : cellules tachées au départ ; traitée quand la tache n'est plus visible (≤ .05) ;
 //  - rincer : cellules qui ont reçu du produit ; traitée quand il n'y reste plus de mousse visible (≤ .05) ;
 //  - secher : cellules mouillées ; traitée quand l'humidité ne se voit plus (≤ .06).
 export const VISIBLE = { poussiere: .035, couverture: .22, tache: .05, mousse: .05, eau: .06 };
 const REGLES_ETAPES = {
   aspirer: { concernee: c => c.poussiereDepart > VISIBLE.poussiere, faite: c => c.poussiere <= VISIBLE.poussiere },
-  produit: { concernee: () => true, faite: c => c.couverture >= VISIBLE.couverture },
+  produit: { concernee: () => true,
+    faite: c => c.couverture >= VISIBLE.couverture || (c.voisins?.some(v => !v.voisins && v.couverture >= VISIBLE.couverture) ?? false) },
   frotter: { concernee: c => c.initiale > VISIBLE.tache, faite: c => c.tache <= VISIBLE.tache },
   rincer: { concernee: c => c.couverture > .02 || c.mousse > VISIBLE.mousse, faite: c => c.mousse <= VISIBLE.mousse },
   secher: { concernee: c => c.eauMax > VISIBLE.eau || c.eau > VISIBLE.eau, faite: c => c.eau <= VISIBLE.eau }

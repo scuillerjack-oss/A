@@ -12,7 +12,7 @@
 // Les identifiants d'outil sont enregistrés dans les sauvegardes : ne jamais les renommer.
 import { OUTILS, MATERIEL, DECALAGE_IMPACT } from "./outils.js";
 
-export const EFFICACITE = { excellent: 1.4, correct: 1, deconseille: .5 };
+export const EFFICACITE = { excellent: 1.6, correct: 1, deconseille: .5 };
 export const NIVEAUX_EFFICACITE = ["excellent", "correct", "deconseille"];
 // Marques laissées par un outil déconseillé : au plus MARQUES_MAX points de note en moins.
 export const MARQUES_MAX = 4;

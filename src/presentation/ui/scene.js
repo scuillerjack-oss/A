@@ -74,14 +74,18 @@ export class Scene {
 
   dessinerRestantes(ctx, temps) {
     if (!this.restantes?.length || !this.o.peutJouer()) return false;
-    const a = .38 + .3 * Math.sin(temps / 240);
+    const k = .5 + .5 * Math.sin(temps / 230);
+    const r = 4.5 + 2.5 * k;
     ctx.save();
+    // halo doux + anneau laiton qui respire : bien visibles, sans cacher la saleté restante
     ctx.beginPath();
-    for (const c of this.restantes) { ctx.moveTo(c.x + 4.2, c.y); ctx.arc(c.x, c.y, 4.2, 0, Math.PI * 2); }
-    ctx.fillStyle = `rgba(255, 214, 102, ${a * .55})`;
+    for (const c of this.restantes) { ctx.moveTo(c.x + r + 3, c.y); ctx.arc(c.x, c.y, r + 3, 0, Math.PI * 2); }
+    ctx.fillStyle = `rgba(255, 221, 120, ${.07 + .09 * k})`;
     ctx.fill();
+    ctx.beginPath();
+    for (const c of this.restantes) { ctx.moveTo(c.x + r, c.y); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); }
     ctx.lineWidth = 1.1;
-    ctx.strokeStyle = `rgba(217, 169, 63, ${a + .2})`;
+    ctx.strokeStyle = `rgba(240, 186, 60, ${.3 + .45 * k})`;
     ctx.stroke();
     ctx.restore();
     return true;

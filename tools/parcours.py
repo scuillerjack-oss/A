@@ -79,6 +79,61 @@ def nettoyer_objet(page, doigt, capture_mousse=None):
 
 ASTUCES_VUES = []
 
+def fermer_annonce(page):
+    # 0.15.0 : annonce « Nouveaux outils débloqués ! » après un agrandissement
+    if page.is_visible("#nouveaux-outils"):
+        page.click("#nouveaux-plus-tard"); page.wait_for_timeout(200); return True
+    return False
+
+def centre(page, sel):
+    r = page.eval_on_selector(sel, "e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }")
+    return (r[0], r[1])
+
+def verifier_v015(page, doigt, nom, langue):
+    """0.15.0 : barre d'outils instantanée (pointerdown, latence mesurée), tiroir d'outils, son continu hors de l'objet."""
+    page.evaluate("""() => { window.__lat = []; let t0 = 0;
+      window.addEventListener('pointerdown', () => { t0 = performance.now(); }, true);
+      new MutationObserver(ms => { for (const m of ms) if (m.target.getAttribute('aria-pressed') === 'true' && t0) { __lat.push(performance.now() - t0); t0 = 0; } })
+        .observe(document.getElementById('outils'), { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] }); }""")
+    for cat in ["frotter", "secher", "produit"]:
+        x, y = centre(page, f'.outil[data-outil="{cat}"]')
+        doigt.ev("touchStart", [(x, y)])
+        page.wait_for_timeout(60)
+        choisi_avant_relacher = page.evaluate("__aNeuf.selection()") == cat
+        doigt.ev("touchEnd", [])
+        page.wait_for_timeout(120)
+        ok(choisi_avant_relacher, f"outil « {cat} » choisi dès le toucher, avant de relâcher (pointerdown)")
+    lat = page.evaluate("__lat")
+    ok(len(lat) == 3 and max(lat) < 50, f"latence de la barre d'outils < 50 ms ({[round(v, 1) for v in lat]} ms)")
+    taille = page.eval_on_selector('.outil[data-outil="frotter"]', "e => { const b = e.getBoundingClientRect(); return Math.min(b.width, b.height); }")
+    ok(taille >= 48, f"zone tactile d'un outil ≥ 48 px ({round(taille)} px)")
+    ok(page.evaluate("__aNeuf.tiroir()") == "produit", "le tiroir de la catégorie s'ouvre")
+    if nom == "portrait" and langue == "fr":
+        page.screenshot(path=f"{OUT}/v015-tiroir-outils.png")
+    # choix d'un outil dans le tiroir (au relâcher, sans glisser)
+    x, y = centre(page, '.carte-outil[data-instrument="savon-doux"]')
+    doigt.ev("touchStart", [(x, y)]); doigt.ev("touchEnd", []); page.wait_for_timeout(200)
+    ok(page.evaluate("__aNeuf.outil('produit')") == "savon-doux" and page.evaluate("__aNeuf.tiroir()") is None, "outil choisi dans le tiroir, tiroir refermé")
+    x, y = centre(page, '.outil[data-outil="produit"]')
+    doigt.ev("touchStart", [(x, y)]); doigt.ev("touchEnd", []); page.wait_for_timeout(150)
+    x, y = centre(page, '.carte-outil[data-instrument="shampoing-textile"]')
+    doigt.ev("touchStart", [(x, y)]); doigt.ev("touchEnd", []); page.wait_for_timeout(150)
+    ok(page.evaluate("__aNeuf.outil('produit')") == "shampoing-textile", "dernier outil choisi mémorisé")
+    # son : le doigt sort de l'objet sans se lever → le bruit continue (atténué) ; lever → silence
+    x, y = centre(page, '.outil[data-outil="frotter"]')
+    doigt.ev("touchStart", [(x, y)]); doigt.ev("touchEnd", []); page.wait_for_timeout(150)
+    b = page.evaluate("__aNeuf.boite()")
+    p1 = logique_vers_ecran(page, (b["x0"] + b["x1"]) / 2, (b["y0"] + b["y1"]) / 2)
+    p2 = logique_vers_ecran(page, 6, 8)  # coin de l'établi, hors de l'objet
+    doigt.ev("touchStart", [p1]); page.wait_for_timeout(120)
+    for k in range(1, 9): doigt.ev("touchMove", [(p1[0] + (p2[0] - p1[0]) * k / 8, p1[1] + (p2[1] - p1[1]) * k / 8)])
+    page.wait_for_timeout(400)
+    s1 = page.evaluate("__aNeuf.son()")
+    doigt.ev("touchEnd", []); page.wait_for_timeout(200)
+    s2 = page.evaluate("__aNeuf.son()")
+    ok(s1["geste"] and s1["boucle"] and 0 < s1["intensite"] < 1, f"doigt posé HORS de l'objet : le bruit continue, atténué ({s1})")
+    ok(not s2["geste"] and not s2["boucle"], "doigt levé : le bruit s'arrête")
+
 def parcours(p, largeur, hauteur, nom, langue="fr"):
     print(f"\n=== {nom} {largeur}×{hauteur} — {langue} ===")
     T = TEXTES[langue]
@@ -135,6 +190,7 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.click("#suivante"); page.wait_for_timeout(500)
     ok(page.evaluate("__aNeuf.etat().numero") == 1, "commande suivante")
     ok(page.evaluate("__aNeuf.tuto()") is None, "tutoriel terminé")
+    verifier_v015(page, doigt, nom, langue)
     ok(nettoyer_objet(page, doigt), "coussin nettoyé à 100 %")
     ok("pression" in ASTUCES_VUES, f"astuce haute pression affichée une fois ({ASTUCES_VUES})")
     page.wait_for_timeout(500)
@@ -175,11 +231,15 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.click("#fermer-magasin"); page.wait_for_timeout(500)
     vues = fermer_astuce(page)
     ok("agrandir" in vues, f"astuce agrandir (maison) quand on a de quoi ({vues})")
+    ok(page.is_visible("#agrandir-bas") and "pret" in (page.get_attribute("#agrandir-bas", "class") or ""), "bouton Agrandir en bas, avec badge quand c'est abordable")
     page.screenshot(path=f"{OUT}/{nom}-11-atelier-decore.png")
     # 0.7.0 : la rue et l'agrandissement de l'atelier
     page.evaluate("__aNeuf.etat().solde = 400")
     page.click("#ouvrir-rue"); page.wait_for_timeout(1300)
-    page.click("#agrandir"); page.wait_for_timeout(1200)
+    page.click("#agrandir"); page.wait_for_timeout(1500)
+    ok(page.is_visible("#nouveaux-outils") and page.locator("#nouveaux-liste li").count() >= 3, "annonce « Nouveaux outils débloqués ! » à l'agrandissement")
+    if nom == "portrait" and langue == "fr": page.wait_for_timeout(500); page.screenshot(path=f"{OUT}/v015-annonce-outils.png")
+    fermer_annonce(page)
     e = page.evaluate("__aNeuf.etat()")
     ok(e["boutique"] == 2 and e["solde"] == 400 - 250, f"atelier agrandi en maisonnette (reste {e['solde']})")
     ok(page.evaluate("__aNeuf.musique()")["ambiance"] == "boutique", "l'ambiance musicale change avec l'atelier")
@@ -192,7 +252,8 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     ok(e["decorations"] == ["jardinieres", "velo"] and e["solde"] == 1100 - 300 - 700, f"décorations achetées ({e['decorations']}, reste {e['solde']})")
     ok(page.is_disabled('button[data-decoration="fontaine"]'), "décoration de la grande enseigne verrouillée")
     page.screenshot(path=f"{OUT}/{nom}-12-rue.png", full_page=True)
-    page.click("#fermer-rue"); page.wait_for_timeout(300)
+    page.click("#fermer-rue"); page.wait_for_timeout(900)
+    fermer_annonce(page)  # boutique passée à 3 par le test : l'annonce du niveau 3 s'affiche une fois
     # missions du jour
     page.click("#ouvrir-missions"); page.wait_for_timeout(300)
     ok(page.locator("#liste-missions li").count() == 3, "3 missions du jour affichées")
