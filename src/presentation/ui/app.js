@@ -47,7 +47,7 @@ const stockage = {
   ecrire(cle, v) { try { localStorage.setItem(cle, v); return true; } catch { return false; } }
 };
 
-// Outils de bêta (compteur de fluidité, forçage d'événement, tournage) : présents sur le site et dans l'APK de bêta,
+// Outils de bêta (compteur de fluidité, forçage d’événement, vidéos) : présents sur le site et dans l'APK de bêta,
 // RETIRÉS du build Google Play (scripts/build.js remplace la valeur ci-dessous quand ANEUF_PLAY_BUILD est défini).
 const OUTILS_BETA = "__OUTILS_BETA__" !== "non";
 // 0.14.1 : événement FORCÉ (bêta : réglage caché ou ?evenement=…) → partie de TEST séparée (clés préfixées) ;
