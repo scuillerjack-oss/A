@@ -1,4 +1,6 @@
-/* Habillage des événements (0.13.0). Chargé seulement pendant un événement (decor-evenement.js).
+/* Habillage des événements (0.13.0). Chargé TOUTE L'ANNÉE par decor-evenement.js (la catégorie d'événement de la
+   collection et la récompense de la rue en ont besoin) ; le thème ne s'applique que pendant un événement, via
+   l'attribut html[data-evenement] posé par appliquerHabillage().
    Saint-Valentin : framboise et rose poudré sur le noyer de l'atelier, filets dorés. Discret : seuls les accents
    changent (bouton principal, cadres, guirlande sous la barre) ; la lisibilité et la zone de jeu restent intactes. */
 html[data-evenement="saint-valentin"] {

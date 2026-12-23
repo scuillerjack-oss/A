@@ -27,7 +27,7 @@ const creerObjetsPour = n => creerObjetsDomaine(n, etat.collection);
 import { AMELIORATIONS, bonusAtelier } from "../../domain/atelier.js";
 import { charger, enregistrer } from "../../domain/sauvegarde.js";
 import { Audio, vibrer } from "../audio.js";
-import { evenementActif, deciderEvenement } from "../../domain/evenements.js";
+import { evenementActif, deciderEvenement, stockageDeTest } from "../../domain/evenements.js";
 import { decorAvecEvenement, dessinerRueEvenement } from "../rendu/decor-evenement.js";
 import { appliquerHabillage, sectionsCollection, carteRecompenseRue, afficherLigneBilan, lireForcage, installerReglageBeta } from "./decor-evenement.js";
 // langue : choix des réglages, sinon celle du téléphone (français si français, anglais sinon)
@@ -47,9 +47,17 @@ const stockage = {
   ecrire(cle, v) { try { localStorage.setItem(cle, v); return true; } catch { return false; } }
 };
 
+// Outils de bêta (compteur de fluidité, forçage d'événement, tournage) : présents sur le site et dans l'APK de bêta,
+// RETIRÉS du build Google Play (scripts/build.js remplace la valeur ci-dessous quand ANEUF_PLAY_BUILD est défini).
+const OUTILS_BETA = "__OUTILS_BETA__" !== "non";
+// 0.14.1 : événement FORCÉ (bêta : réglage caché ou ?evenement=…) → partie de TEST séparée (clés préfixées) ;
+// la vraie partie (collection, éditions, arche) n'est jamais touchée. Sinon le calendrier décide, sur la vraie partie.
+const evenementForceBeta = OUTILS_BETA ? lireForcage(stockage) : null;
+const stockagePartie = evenementForceBeta ? stockageDeTest(stockage) : stockage;
+
 let chargement;
 try {
-  chargement = charger(stockage);
+  chargement = charger(stockagePartie);
 } catch {
   // Filet de sécurité : jamais d'écran noir. On joue en mémoire sans toucher au stockage.
   chargement = { etat: nouvellePartie(), origine: "secours", lectureSeule: true };
@@ -59,7 +67,7 @@ let alerteStockage = false;
 function sauver() {
   // Stockage plein et copie de secours impossible : on n'écrase pas l'ancienne sauvegarde.
   if (chargement.lectureSeule) return;
-  if (!enregistrer(stockage, etat) && !alerteStockage) {
+  if (!enregistrer(stockagePartie, etat) && !alerteStockage) {
     alerteStockage = true;
     setTimeout(() => toast(t("jeu.stockage.plein")), 400);
   }
@@ -646,7 +654,7 @@ function afficherRue() {
     g.setTransform(cv.width / 400, 0, 0, cv.height / 300, 0, 0);
     // 0.13.0 : décor d'événement et récompense dans le plan de la rue (ils suivent le zoom et la parallaxe)
     dessinerRue(g, niveauAffiche, t, { zoom: 1 + 1.5 * (1 - e), decorations: etat.decorations,
-      apres: gr => dessinerRueEvenement(gr, t, { actif: Boolean(evenementActif()), recompenses: etat.recompensesEvenement ?? [] }) });
+      apres: (gr, px) => dessinerRueEvenement(gr, t, { actif: Boolean(evenementActif()), recompenses: etat.recompensesEvenement ?? [], px }) });
     if (k >= 1 && !suivantPrepare && niveauAffiche < 5) { suivantPrepare = true; preparerRue(g, niveauAffiche + 1); }
     if (poufDebut) {
       const p = (t - poufDebut) / 900;
@@ -1024,6 +1032,7 @@ $("jouer").addEventListener("click", () => {
   if (chargement.origine === "secours") toast(t("lancement.secours"));
   if (chargement.lectureSeule) toast(t("lancement.lecture.seule"));
   if (chargement.origine === "v2-commande-recreee") toast(t("lancement.recreee"));
+  if (evenementForceBeta) toast(t("evt.partie.test"));
   demanderConsentement();
 });
 
@@ -1054,9 +1063,6 @@ dessinerVitrine();
 
 // ---------- Compteur de performance caché (?fps=1, ou 5 appuis sur la version dans les réglages) ----------
 const CLE_FPS = "a-neuf-compteur-fps";
-// Outils de bêta (compteur de fluidité) : présents sur le site et dans l'APK de bêta, RETIRÉS du build Google Play
-// (scripts/build.js remplace la valeur ci-dessous quand ANEUF_PLAY_BUILD est défini).
-const OUTILS_BETA = "__OUTILS_BETA__" !== "non";
 let compteurFps = null;
 // enregistrer : faux pour ?fps=1 (affichage ponctuel), vrai pour les 5 appuis (réglage gardé, pratique dans l'APK).
 function basculerCompteurFps(actif, enregistrer = true) {
@@ -1100,10 +1106,8 @@ if (OUTILS_BETA) {
 
 // ---------- Événements à thème (0.13.0) ----------
 // Forçage réservé à la bêta (réglage caché, ou ?evenement=saint-valentin pour les vidéos) ; sinon le calendrier décide.
-if (OUTILS_BETA) {
-  lireForcage(stockage);
-  installerReglageBeta(stockage, () => { appliquerHabillage({ qualiteReduite: () => etat.reglages.qualite === "reduite" }); dessinerVitrine(); });
-}
+// Le réglage caché recharge la page : on bascule ainsi entre la vraie partie et la partie de test.
+if (OUTILS_BETA) installerReglageBeta(stockage, () => location.reload());
 appliquerHabillage({ qualiteReduite: () => etat.reglages.qualite === "reduite" });
 if (evenementActif()) dessinerVitrine();
 

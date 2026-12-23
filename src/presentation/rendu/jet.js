@@ -7,6 +7,12 @@
 // version allégée en qualité réduite.
 const PLAFOND = { haute: 260, reduite: 80 };
 
+// Teinte d'une coulure : la crasse diluée dans l'eau (mélangée à un gris-bleu clair), jamais un trait sombre.
+export function eauGrise(c) {
+  const eau = [196, 214, 224];
+  return c.map((v, i) => Math.round(v * .45 + eau[i] * .55));
+}
+
 // Sprite de brume (disque flou blanc bleuté, opacité pleine au centre), peint une seule fois.
 let brume = null;
 function spriteBrume() {
@@ -185,7 +191,7 @@ export class EauHautePression {
       if (Math.random() >= Math.min(1, nc)) continue;
       const p = sur(Math.random() * 2 - 1, hw * .2);
       if (dans(p.x, p.y)) this.ajouter({ type: "coulure", x: p.x, y: p.y, vy: .6 + Math.random() * .8, phase: Math.random() * 6,
-        duree: 50 + Math.random() * 40, largeur: 2.2 + Math.random() * (2 + palier * .8), points: [], sale: grise, dans });
+        duree: 32 + Math.random() * 22, largeur: 1.8 + Math.random() * (1.4 + palier * .5), points: [], sale: eauGrise(grise), dans });
     }
     // la mousse fond : paquets décollés aux deux bouts de la ligne d'impact, qui glissent et se dissolvent
     if (Math.random() < d.mousse * pas * (reduite ? .4 : 1)) {
@@ -279,21 +285,26 @@ export class EauHautePression {
           break;
         }
         case "coulure": {
-          p.y += p.vy * pas; p.vy = Math.min(1.9, p.vy + .016 * pas);
-          p.x += Math.sin(p.vie * .12 + p.phase) * .13 * pas;
+          // 0.14.1 (retour de relecture : « traits sombres verticaux ») : filet d'eau court, translucide, ondulé,
+          // qui s'affine et s'efface vers la queue ; la tête est une goutte claire
+          p.y += p.vy * pas; p.vy = Math.min(1.5, p.vy + .012 * pas);
+          p.x += Math.sin(p.vie * .2 + p.phase) * .32 * pas;
           p.points.push([p.x, p.y]);
-          if (p.points.length > 18) p.points.shift();
-          const a = Math.min(1, (1 - t) * 1.5);
+          if (p.points.length > 10) p.points.shift();
+          const a = Math.min(1, (1 - t) * 1.6);
           const [r, gg, b] = p.sale;
-          ctx.lineCap = "round"; ctx.lineJoin = "round";
-          ctx.strokeStyle = `rgba(${r},${gg},${b},${.72 * a})`; ctx.lineWidth = p.largeur;
-          ctx.beginPath(); p.points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
-          ctx.strokeStyle = `rgba(255,255,255,${.5 * a})`; ctx.lineWidth = p.largeur * .28;
-          ctx.beginPath(); p.points.forEach(([x, y], i) => i ? ctx.lineTo(x - p.largeur * .25, y) : ctx.moveTo(x - p.largeur * .25, y)); ctx.stroke();
-          ctx.fillStyle = `rgba(${r},${gg},${b},${.78 * a})`;
-          ctx.beginPath(); ctx.ellipse(p.x, p.y + .5, p.largeur * .72, p.largeur * .95, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = `rgba(255,255,255,${.7 * a})`;
-          ctx.beginPath(); ctx.arc(p.x - p.largeur * .25, p.y, p.largeur * .22, 0, Math.PI * 2); ctx.fill();
+          const n = p.points.length;
+          ctx.lineCap = "round";
+          for (let i = 1; i < n; i++) {
+            const k = i / (n - 1 || 1);
+            ctx.strokeStyle = `rgba(${r},${gg},${b},${.34 * a * k})`;
+            ctx.lineWidth = p.largeur * (.3 + .7 * k);
+            ctx.beginPath(); ctx.moveTo(...p.points[i - 1]); ctx.lineTo(...p.points[i]); ctx.stroke();
+          }
+          ctx.fillStyle = `rgba(${r},${gg},${b},${.42 * a})`;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y + .4, p.largeur * .62, p.largeur * .82, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(255,255,255,${.55 * a})`;
+          ctx.beginPath(); ctx.arc(p.x - p.largeur * .22, p.y - p.largeur * .1, p.largeur * .2, 0, Math.PI * 2); ctx.fill();
           // sortie de l'objet : la goutte tombe sur l'établi
           if (!p.dans(p.x, p.y) && !p.tombee) {
             p.tombee = true;

@@ -24,6 +24,6 @@ test("jet : la brume est un sprite pré-peint (plus de dégradé radial créé p
 });
 
 test("rue : le décor d'événement est dessiné dans le plan de la rue (suit le zoom), via l'option apres", () => {
-  assert.ok(lire("src/presentation/rendu/rue.js").includes("apres?.(g);"));
-  assert.ok(/apres: gr => dessinerRueEvenement\(gr, t/.test(lire("src/presentation/ui/app.js")));
+  assert.ok(lire("src/presentation/rendu/rue.js").includes("apres?.(g, pxRue);"));
+  assert.ok(/apres: \(gr, px\) => dessinerRueEvenement\(gr, t, \{[^}]*px \}/.test(lire("src/presentation/ui/app.js")));
 });

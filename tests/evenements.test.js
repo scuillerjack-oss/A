@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { OBJETS, IDS_OBJETS, IDS_PERMANENTS } from "../src/domain/objets.js";
 import { OBJETS_VALENTIN, IDS_VALENTIN, FOYERS_SUP_VALENTIN } from "../src/domain/objets-valentin.js";
 import {
+  stockageDeTest, PREFIXE_TEST,
   EVENEMENTS, enPeriode, evenementActif, forcerEvenement, editionDe, joursRestants, deciderEvenement, noterRestaurations,
   decisionValide, progressionValide, recompensesValides, estObjetEvenement
 } from "../src/domain/evenements.js";
@@ -230,9 +231,30 @@ test("sauvegarde : anciennes parties sans champs d'événement intactes ; donné
 test("forçage réservé à la bêta : app.js ne lit ?evenement / le réglage caché que si les outils de bêta sont actifs", async () => {
   const { readFileSync } = await import("node:fs");
   const app = readFileSync(new URL("../src/presentation/ui/app.js", import.meta.url), "utf8");
-  const bloc = app.match(/if \(OUTILS_BETA\) \{\n  lireForcage\(stockage\);[\s\S]*?\n\}/);
-  assert.ok(bloc, "lireForcage dans un bloc if (OUTILS_BETA)");
+  assert.ok(app.includes("const evenementForceBeta = OUTILS_BETA ? lireForcage(stockage) : null;"), "forçage lu seulement en bêta");
+  assert.ok(app.includes("const stockagePartie = evenementForceBeta ? stockageDeTest(stockage) : stockage;"), "partie de test séparée");
+  assert.ok(app.includes("charger(stockagePartie)") && app.includes("enregistrer(stockagePartie, etat)"));
+  assert.ok(!/charger\(stockage\)|enregistrer\(stockage,/.test(app), "la sauvegarde passe toujours par stockagePartie");
+  assert.ok(app.indexOf("const OUTILS_BETA") < app.indexOf("charger(stockagePartie)"));
   assert.equal(app.match(/lireForcage\(/g).length, 1);
   assert.equal(app.match(/installerReglageBeta\(/g).length, 1);
   assert.equal(app.match(/"__OUTILS_BETA__"/g).length, 1, "un seul marqueur (remplacé par scripts/build.js)");
+});
+
+test("événement forcé en bêta : la partie de test vit dans des clés séparées, la vraie partie n'est jamais touchée", () => {
+  const st = stockageMemoire();
+  const vraie = nouvellePartie(); vraie.solde = 123;
+  enregistrer(st, vraie);
+  const avant = [...st.m.entries()];
+  const test = stockageDeTest(st);
+  const { etat, origine } = charger(test);
+  assert.equal(origine, "neuve", "la partie de test ne lit pas la vraie");
+  etat.recompensesEvenement = ["arche-roses"]; etat.evenements = { "saint-valentin-2027": ["bouquet"] };
+  enregistrer(test, etat);
+  for (const [k, v] of avant) assert.equal(st.m.get(k), v, `${k} inchangée`);
+  assert.ok([...st.m.keys()].some(k => k.startsWith(PREFIXE_TEST)));
+  const relue = charger(st).etat;
+  assert.equal(relue.solde, 123);
+  assert.deepEqual(relue.recompensesEvenement, []);
+  assert.deepEqual(charger(test).etat.recompensesEvenement, ["arche-roses"]);
 });

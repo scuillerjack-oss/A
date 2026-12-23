@@ -137,6 +137,10 @@ def parcours(p, orientation):
     page.goto(BASE); page.wait_for_timeout(1000)
     ok(page.evaluate("!document.documentElement.dataset.evenement && !document.getElementById('petales-evenement') && !document.getElementById('bandeau-evenement')"),
        f"{orientation} : hors événement, aucun habillage")
+    # 0.14.1 : tout ce qui précède s'est joué dans la partie de TEST ; la vraie partie est intacte
+    vraie = page.evaluate("__aNeuf.etat()")
+    ok(vraie["numero"] == 0 and not vraie["recompensesEvenement"] and not vraie["evenements"]
+       and not any(vraie["collection"].get(v) for v in valentin), f"{orientation} : vraie partie intacte (forçage = partie de test séparée)")
     page.click("#jouer"); page.wait_for_timeout(400)
     page.click("#ouvrir-collection"); page.wait_for_timeout(600)
     ok(page.is_visible(".collection-evenement"), f"{orientation} : la catégorie reste dans la collection après l'événement")
@@ -144,13 +148,18 @@ def parcours(p, orientation):
     # réglage caché de bêta
     page.click("#ouvrir-reglages"); page.wait_for_timeout(300)
     ok(page.is_visible("#r-evenement"), f"{orientation} : réglage caché « Forcer la Saint-Valentin (bêta) »")
-    page.click("#r-evenement"); page.wait_for_timeout(300)
+    with page.expect_navigation(): page.click("#r-evenement")  # le réglage recharge la page
+    page.wait_for_timeout(900)
     ok(page.evaluate("document.documentElement.dataset.evenement") == "saint-valentin", f"{orientation} : le réglage active l'habillage")
+    ok(page.evaluate("__aNeuf.etat().recompensesEvenement")[0:1] == ["arche-roses"], f"{orientation} : le réglage rouvre la partie de test")
     page.reload(); page.wait_for_timeout(900)
     ok(page.evaluate("document.documentElement.dataset.evenement") == "saint-valentin", f"{orientation} : réglage gardé au rechargement")
     page.click("#jouer"); page.wait_for_timeout(300)
-    page.click("#ouvrir-reglages"); page.wait_for_timeout(300); page.click("#r-evenement"); page.wait_for_timeout(300)
+    page.click("#ouvrir-reglages"); page.wait_for_timeout(300)
+    with page.expect_navigation(): page.click("#r-evenement")
+    page.wait_for_timeout(900)
     ok(not page.evaluate("document.documentElement.dataset.evenement"), f"{orientation} : réglage désactivé, habillage retiré")
+    ok(page.evaluate("__aNeuf.etat().numero") == 0, f"{orientation} : retour sur la vraie partie")
     ok(not msgs, f"{orientation} : aucune erreur dans la console ({msgs[:3]})")
     ctx.close()
 

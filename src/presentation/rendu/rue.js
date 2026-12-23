@@ -273,7 +273,7 @@ function vivants(g, anim, t) {
 // g : contexte dont la transformation de base envoie le repère 400 × 300 sur toute la toile.
 // options.zoom : 1 = plan large ; > 1 = rapproché sur la porte (dézoom animé, avec parallaxe).
 // options.decorations : décorations achetées (dessinées dans le plan de la rue, elles suivent le zoom).
-// options.apres(g) (0.13.0) : dessin supplémentaire dans le plan de la rue (décor d'événement), après les décorations.
+// options.apres(g, px) (0.13.0) : dessin supplémentaire dans le plan de la rue (décor d'événement), après les décorations.
 export function dessinerRue(g, niveau, t = 0, { zoom = 1, decorations = null, apres = null } = {}) {
   const base = echelle(g);
   const plan = (f, peindre) => {
@@ -300,7 +300,7 @@ export function dessinerRue(g, niveau, t = 0, { zoom = 1, decorations = null, ap
     g.drawImage(rue, 0, 0, W, H);
     vivants(g, rue.anim, t);
     if (decorations?.length) dessinerDecorations(g, decorations, t);
-    apres?.(g);
+    apres?.(g, pxRue);
   });
 }
 

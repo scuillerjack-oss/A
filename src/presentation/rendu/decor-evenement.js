@@ -61,12 +61,40 @@ export function peindreEtabliEvenement(g, decor = []) {
 }
 
 // ---------- Rue ----------
-// t : temps en ms (pétales qui volent) ; actif : événement en cours ; recompenses : décorations exclusives gagnées.
 // Appelé DANS le plan de la rue (option `apres` de dessinerRue) : suit le zoom et la parallaxe.
-export function dessinerRueEvenement(g, t = 0, { actif = false, recompenses = [] } = {}) {
-  if (recompenses.includes("arche-roses")) archeDeRoses(g);
+// t : temps en ms (pétales) ; px : largeur en pixels du plan de rue en cache ; actif : événement en cours ;
+// recompenses : décorations exclusives gagnées. 0.14.1 : l'arche et les fanions (immobiles) sont peints UNE fois dans
+// un calque transparent en cache, à la taille du plan de rue ; seuls les pétales sont redessinés à chaque image.
+export function dessinerRueEvenement(g, t = 0, { actif = false, recompenses = [], px = 560 } = {}) {
+  const arche = recompenses.includes("arche-roses");
+  if (arche || actif) g.drawImage(calqueRue(px, actif, arche), 0, 0, 400, 300);
   if (!actif) return;
-  // fanions à cœurs tendus en haut de la rue, au-dessus des toits (0.13.1 : réalignés sur la rue de la 0.11.0)
+  // pétales portés par le vent
+  for (let k = 0; k < 9; k++) {
+    const p = ((t / 9000) + k / 9) % 1;
+    const x = (k * 47 + p * 460) % 440 - 20, y = 60 + p * 180 + Math.sin(t / 700 + k) * 8;
+    petale(g, x, y, 2.6 + (k % 3) * .7, t / 900 + k, ROSES[k % 4]);
+  }
+}
+
+// Calques en cache (au plus 2 : la taille courante suffit ; une rotation d'écran en crée un nouveau).
+const calques = new Map();
+export function calqueRue(px, actif, arche) {
+  const cle = `${px}|${actif ? 1 : 0}|${arche ? 1 : 0}`;
+  if (calques.has(cle)) return calques.get(cle);
+  if (calques.size >= 2) calques.delete(calques.keys().next().value);
+  const c = document.createElement("canvas");
+  c.width = px; c.height = Math.round(px * .75);
+  const g = c.getContext("2d");
+  g.scale(px / 400, c.height / 300);
+  if (arche) archeDeRoses(g);
+  if (actif) fanions(g);
+  calques.set(cle, c);
+  return c;
+}
+
+// fanions à cœurs tendus en haut de la rue, au-dessus des toits (0.13.1 : réalignés sur la rue de la 0.11.0)
+function fanions(g) {
   const nb = 20, pts = [];
   for (let k = 0; k <= nb; k++) { const u = k / nb; pts.push([-6 + u * 412, 26 + Math.sin(u * Math.PI) * 14]); }
   trait(g, pts, "rgba(70,40,30,.7)", .8);
@@ -77,12 +105,6 @@ export function dessinerRueEvenement(g, t = 0, { actif = false, recompenses = []
     remplir(g, `M${xa + 1} ${ya} L${xb - 1} ${yb} L${mx} ${my + 14} Z`, "rgba(40,10,10,.18)");
     remplir(g, `M${xa + 1} ${ya - 1} L${xb - 1} ${yb - 1} L${mx} ${my + 12} Z`, c);
     coeur(g, mx, my + 3.5, 2.3, k % 4 === 0 ? "#fffaf0" : "#c8384f");
-  }
-  // pétales portés par le vent
-  for (let k = 0; k < 9; k++) {
-    const p = ((t / 9000) + k / 9) % 1;
-    const x = (k * 47 + p * 460) % 440 - 20, y = 60 + p * 180 + Math.sin(t / 700 + k) * 8;
-    petale(g, x, y, 2.6 + (k % 3) * .7, t / 900 + k, ROSES[k % 4]);
   }
 }
 
