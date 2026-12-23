@@ -399,6 +399,74 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.11.0 (équipe VISUEL : retours de Jack du 23/12, « ça se voit que c'est fait par une IA d'il y a 2 ans »)
+- **Rue et bâtiments entièrement redessinés** (`rendu/rue.js`, nouveaux `rendu/rue-batiments.js` et `rendu/rue-pinceaux.js`).
+  Direction artistique : une petite rue provençale en fin d'après-midi (soleil bas en haut à gauche, ombres violacées,
+  jamais noires), palette accordée à l'atelier (noyer, crème, sauge, laiton). Vue légèrement plongeante cohérente pour tous
+  les volumes (façade + flanc droit à l'ombre + dessus des toits). Matières peintes : planches veinées à nœuds, tôle ondulée
+  rouillée, enduit à la chaux nuancé avec éclats, tuiles canal et génoise, briques nuancées, pierre de taille, ardoises,
+  verrières. Décor commun : ciel dégradé avec halo du soleil, nuages peints, oiseaux, collines et village au loin avec clocher
+  à campanile (perspective atmosphérique), maisons voisines, muret de pierres sèches, olivier, cyprès, platane au premier plan,
+  trottoir de dalles, rue pavée avec ombre longue, flaque, feuilles, pigeons.
+  - Niv. 1 **cabane** : planches, tôle, tuyau de poêle qui fume, enseigne clouée de travers, porte vert d'eau écaillée,
+    lanterne, fil à linge avec un tapis et un doudou qui sèchent, caisses, chat errant (il devient le chat de l'atelier).
+  - Niv. 2 **maisonnette** : enduit ocre, chaînes d'angle, génoise, cheminée, persiennes, jardinières, porte cintrée sauge,
+    glycine, lavandes.
+  - Niv. 3 **boutique** : devanture en bois peint sauge, lettres dorées, vitrine éclairée avec les objets du jeu (canard,
+    théière, tapis, chat endormi…), auvent rayé festonné, balconnets en fer forgé, enseigne-drapeau au canard doré.
+  - Niv. 4 **atelier de quartier** : brique, toit en sheds vitrés, grande verrière d'atelier (établi, suspensions allumées),
+    porte cochère ouverte sur l'atelier éclairé (la lumière déborde sur le trottoir), guirlande, enseigne peinte.
+  - Niv. 5 **grande enseigne** : pierre de taille, toit à la Mansart avec lucarnes, girouette au canard doré, balcon filant,
+    devanture laquée vert sapin aux arcades dorées, enseigne lumineuse, buis, lanternes, drapeaux.
+  - **Éléments vivants** : fumées, lueurs des lanternes qui vacillent, guirlande, enseigne qui luit, queue du chat, nuages.
+  - **Dézoom refait** (1,8 s, départ ×2,5 sur la porte) avec **parallaxe** en trois plans (ciel ×0,08, lointain ×0,35, rue ×1) ;
+    éclat d'agrandissement repensé (voile lumineux, nuage de poussière, étoiles dorées).
+  - **Les 10 décorations repeintes** dans le même style (chat roux, réverbère avec halo, guinguette, fontaine, statue…).
+  - **Performance** : chaque plan est peint une seule fois dans une image en cache (≈ 250 ms dans Chromium de test, à
+    l'ouverture de la rue et avant de lancer l'horloge du dézoom ; le niveau suivant est pré-peint dès la fin du dézoom) ;
+    ensuite seuls les éléments vivants sont dessinés. Ombres floues par `shadowBlur` (pas de `ctx.filter` sur toute la toile).
+    Toile de la rue en 1200 × 900 (au lieu de 800 × 600) pour la netteté.
+- **Haute pression qui « envoie »** (nouveau `rendu/jet.js`) : jet épais et continu en cône (cœur blanc, bords translucides
+  réfractés, filets d'eau qui défilent, légère vibration du jet), brume, nappe d'eau qui s'étale à l'impact, éclaboussures qui
+  rebondissent (sales quand ça nettoie), **coulures d'eau sale** qui descendent sur l'objet et tombent sur l'établi,
+  **flaques** sur l'établi qui sèchent. La buse est maintenant juste au-dessus du doigt (le pistolet dépasse en dessous) :
+  le jet est long et visible au lieu d'un petit « pschitt » caché sous le doigt. Paliers compact / pro / expert : débit
+  visiblement croissant. Le jet s'affiche dès que la gâchette est tenue (aussi hors de l'objet). **Son** plus puissant :
+  sifflement + souffle + éclaboussure + grondement de pompe à piston, plus grave et plus fort aux paliers supérieurs.
+  **Vibration** légère continue (si le réglage vibration est activé). Particules plafonnées (240, 70 en qualité réduite).
+  Identifiant `rincer`, impact décalé et durées de nettoyage : inchangés (tests de durée verts).
+- **Audit de cohérence visuelle** (ce qui faisait encore « daté ») :
+  1. ✅ émojis 📋 🏠 ⚙ dans la barre du haut → **icônes dessinées** (bloc-notes, maison, engrenage) dans la palette du jeu ;
+     astuces reformulées (« le bloc-notes, en haut », « la maison, en haut »).
+  2. ✅ fond de page en fausses planches à rayures régulières → **noyer au grain fin** + lumière de lampe d'atelier + vignettage.
+  3. ✅ rue « formes géométriques plates » → refonte complète (ci-dessus) ; cadre de la rue avec liseré et ombre douce.
+  4. ✅ jet « pulvérisateur » → refonte complète (ci-dessus).
+  5. ⏳ (pas corrigé) magasin dense en portrait (3 cartes par ligne, textes de 0,7 rem) ; boutons crème au dégradé générique ;
+     écran titre très vide autour du canard ; fenêtres Réglages / Missions sans illustration. Pistes pour une prochaine passe.
+- Outils : `tools/apercu-rue.html` (5 niveaux, `?deco=1`, `?z=2.4`, `?pouf=0.4`) et `tools/captures-visuel.py` (rue aux 5
+  niveaux + haute pression aux 3 paliers en plein jet, mode tournage). Tests : `tests/visuel.test.js` (débit croissant par
+  palier, plafond de particules, flaques bornées, son, modules en cache, toile HD, plus d'émojis dans la barre).
+- Captures avant / après : `docs/assets/rue-niveau-1..5-avant.jpg` → `rue-niveau-1..5.jpg` ;
+  `docs/assets/haute-pression-avant.jpg` → `haute-pression-compact.jpg`, `-pro.jpg`, `-expert.jpg` (et `haute-pression.jpg`).
+- À regarder par Jack sur son Xiaomi : temps d'ouverture de l'écran de la rue (peinture du décor) et fluidité du jet Expert.
+
+## Réalisé — 0.11.1 (retour du coordinateur : le jet Expert restait un filet fin, il faut voir la QUANTITÉ d'eau)
+- `rendu/jet.js` refait en **buse à jet plat** : éventail d'eau dense et opaque blanc-bleuté (≈ 30°) dont la largeur
+  à l'impact suit le rayon de l'outil (demi-largeur ≈ 17 / 27 / 39 au lieu de 5,5 / 8 / 11 : ×3 à ×3,5), filets d'eau
+  qui défilent, bourrelet blanc sur la ligne d'impact, **gerbe de rebond** épaisse (nappe + brume + grosses gouttes),
+  écume qui bouillonne ; **zone mouillée qui brille** derrière le jet (film d'eau assombri + reflets, dans la
+  silhouette de l'objet) ; **coulures nombreuses d'eau grise** (crasse + mousse) ; **paquets de mousse qui fondent**
+  et glissent aux bords du jet. Plafond 260 particules (80 en qualité réduite), coulures ≤ 70, mousse ≤ 40 ;
+  ce sont les éclaboussures et la brume qui cèdent la place en premier.
+- Captures : `docs/assets/haute-pression-{compact,pro,expert}-0.11.0.jpg` (avant) → `haute-pression-{compact,pro,expert}.jpg`.
+  Test ajouté dans `tests/visuel.test.js`.
+
+## Reprise (mise à jour 0.11.0)
+- Branche `mission/v0.11.0`, PR vers `main` (pas fusionnée : accord de Jack + relecture indépendante).
+- Vérifier : `npm test` ; `python3 -m http.server PORT` puis `python3 -I tools/parcours.py http://localhost:PORT/index.html docs/assets` ;
+  `python3 -I tools/captures-visuel.py http://localhost:PORT/index.html /tmp/captures` ; `tools/apercu-rue.html?densite=3`.
+- Suite possible : point 5 de l'audit ; les vidéos (`tools/videos/generer.py`) profitent directement de la nouvelle rue et du jet.
+
 ## Réalisé — 0.12.0 (équipe VIDÉOS v2 : vidéo de référence, retour de Jack du 23/12)
 Retour de Jack sur la 1re vidéo : rythme correct, mais « ça se voit que c'est fait par une IA d'il y a 2 ans » : gestes
 trop géométriques (diagonales parfaites) et pourtant des zones loupées, pas assez fluide. Objectif : UNE vidéo de

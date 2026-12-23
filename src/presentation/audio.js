@@ -56,11 +56,14 @@ export class Audio {
         { type: "bandpass", f: 1700 * k, q: 1.1, g: .9 },
         { type: "highpass", f: 4200, q: .4, g: .25 }
       ], rythme: 8 + palier * 3, volume: .3 };
+      // 0.11.0 (Jack : « ça doit envoyer ») : sifflement aigu + souffle du jet + éclaboussure à l'impact
+      // + grondement de la pompe à piston ; plus fort et plus grave aux paliers Pro / Expert.
       case "rincer": return { couches: [
-        { type: "highpass", f: 1600, q: .5, g: .6 },
-        { type: "bandpass", f: 3000 * k, q: .6, g: .7 },
-        { type: "lowpass", f: 380, q: .5, g: .45 }
-      ], moteur: { type: "square", f: 52, g: .025, filtre: 300, vibrato: 0 }, rythme: 23, profondeur: .12, volume: .3 };
+        { type: "highpass", f: 3600, q: .4, g: .5 },
+        { type: "bandpass", f: 1700 * k, q: .5, g: .85 },
+        { type: "bandpass", f: 650, q: .8, g: .6 },
+        { type: "lowpass", f: 200 + palier * 30, q: .7, g: .95 }
+      ], moteur: { type: "sawtooth", f: 46 + palier * 4, g: .05, filtre: 260, vibrato: 6 }, rythme: 28, profondeur: .16, volume: .42 };
       case "secher": return { couches: [{ type: "bandpass", f: 1100 * k, q: .65, g: 1 }],
         moteur: { type: "sine", f: 300 * k, g: .05, filtre: 2000, vibrato: 0 }, volume: .2 };
     }

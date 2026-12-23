@@ -9,7 +9,8 @@ import { fondObjet } from "../rendu/etabli.js";
 import { cheminObjet } from "../rendu/objets.js";
 import { CoucheSalete, COULEURS_SALETE } from "../rendu/salissures.js";
 import { Particules } from "../rendu/particules.js";
-import { dessinerOutil, dessinerJet } from "../rendu/outils.js";
+import { dessinerOutil } from "../rendu/outils.js";
+import { dessinerJet, EauHautePression } from "../rendu/jet.js";
 
 export class Scene {
   constructor(canvas, options) {
@@ -21,6 +22,8 @@ export class Scene {
     this.geste = null;
     this.curseur = null;
     this.particules = new Particules();
+    this.eau = new EauHautePression(); // 0.11.0 : eau du nettoyeur haute pression
+    this.dernierVibre = 0;
     this.image = 0;
     this.dernierTemps = 0;
     this.derniereMesure = 0;
@@ -38,6 +41,7 @@ export class Scene {
     if (qualite && qualite !== this.qualite) {
       this.qualite = qualite;
       this.particules.actif = qualite !== "reduite";
+      this.eau.qualite = qualite === "reduite" ? "reduite" : "haute";
       if (this.surface) this.couche = new CoucheSalete(this.surface, cheminObjet(this.surface.id), { qualite });
       this.dimensionner(true);
     }
@@ -48,6 +52,7 @@ export class Scene {
     this.surface = surface;
     this.couche = new CoucheSalete(surface, cheminObjet(surface.id), { qualite: this.qualite });
     this.particules.liste = [];
+    this.eau.vider();
     this.brillance = null;
     this.etapesValidees = { ...mesurer(surface).etapes };
     this.demander();
@@ -114,6 +119,15 @@ export class Scene {
       } else this.brillance = null;
     }
 
+    if (this.eau.vivante) {
+      // la zone que le jet vient de balayer brille (film d'eau), dans la silhouette de l'objet
+      ctx.save();
+      ctx.clip(cheminObjet(this.surface.id), "evenodd");
+      this.eau.dessinerTrainee(ctx);
+      ctx.restore();
+      this.eau.dessiner(ctx, pas);
+      encore = true;
+    }
     if (this.particules.vivantes) {
       this.particules.dessiner(ctx, pas);
       encore = true;
@@ -134,11 +148,20 @@ export class Scene {
       ctx.lineWidth = 1;
       ctx.stroke();
       if (outil === "rincer") {
-        // pistolet tenu au doigt, buse orientée vers l'impact ; le jet part de la buse
-        const angle = Math.atan2(c.y - doigt.y, c.x - doigt.x) || -Math.PI / 2;
-        const buse = { x: doigt.x + Math.cos(angle) * 34 - Math.sin(angle) * -8, y: doigt.y + Math.sin(angle) * 34 + Math.cos(angle) * -8 };
-        if (this.geste && this.surface.silhouette.dans(c.x, c.y)) { dessinerJet(ctx, buse, c, temps, palier); encore = true; }
-        dessinerOutil(ctx, outil, palier, doigt.x, doigt.y, 1, angle);
+        // 0.11.0 : la buse est juste au-dessus du doigt (le pistolet dépasse en dessous, à droite) : le jet est long
+        // et bien visible jusqu'au point d'impact, au lieu d'un petit « pschitt » caché sous le doigt.
+        const buse = { x: doigt.x + 7, y: Math.max(c.y + 8, doigt.y - 10) };
+        const angle = Math.atan2(c.y - buse.y, c.x - buse.x) || -Math.PI / 2;
+        const bout = 34 + palier * 3; // bout de la lance dans le dessin du pistolet (repère local : x = bout, y = -8)
+        const prise = { x: buse.x - Math.cos(angle) * bout + Math.sin(angle) * -8, y: buse.y - Math.sin(angle) * bout - Math.cos(angle) * -8 };
+        if (this.geste) {
+          dessinerJet(ctx, buse, c, temps, palier, this.qualite, art.rayon);
+          const sale = this.dernierTravail && temps - this.dernierTravailImage < 200 ? COULEURS_SALETE[this.surface.props.salete]?.tache : null;
+          this.eau.emettre({ ...c, ox: buse.x, oy: buse.y }, palier, pas, (x, y) => this.surface.silhouette.dans(x, y), sale, sale ? .01 : 0, art.rayon);
+          if (temps - this.dernierVibre > 140) { this.dernierVibre = temps; this.o.vibrer?.(10 + palier * 4); }
+          encore = true;
+        }
+        dessinerOutil(ctx, outil, palier, prise.x, prise.y, 1, angle);
       } else {
         const x = limite(c.x + 24, 27, W - 27);
         const y = limite(c.y - 25, 28, H - 29);
@@ -306,11 +329,8 @@ export class Scene {
     } else if (!surObjet) {
       this.o.audio.arreter();
     }
-    if (outil === "rincer" && surObjet && bouge && travail <= .003) {
-      this.particules.emettre("rincer", p.x, p.y, this.geste.trait.article.rayon * .5, .2); // le jet éclabousse toujours
-    }
-    if (travail > .003) {
-      this.dernierTravail = maintenant;
+    if (travail > .003) this.dernierTravail = this.dernierTravailImage = maintenant;
+    if (travail > .003 && outil !== "rincer") { // l'eau de la haute pression est gérée par EauHautePression (0.11.0)
       const couleur = COULEURS_SALETE[this.surface.props.salete]?.tache ?? [90, 60, 35];
       this.particules.emettre(this.geste.trait.outil, p.x, p.y, this.geste.trait.article.rayon * .6, travail * (1 + this.geste.palier * .6), couleur);
     }
