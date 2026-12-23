@@ -19,13 +19,14 @@ const CLIENTS = ["Sam", "Nina", "Robin", "Léa", "Amir", "Zoé", "Lou", "Sacha",
   "Romane", "Éli", "Maël", "Iris", "Jade", "Hugo", "Camille", "Tom", "Anaïs", "Malo"];
 
 // atelierMin (0.7.0, facultatif dans la fiche) : niveau de boutique minimal pour recevoir cet objet.
+// 0.13.0 : les objets d'un événement (champ `evenement`) n'entrent jamais dans le tirage normal (voir evenements.js).
 export function disponibles(numero, boutique = 1) {
-  return Object.keys(OBJETS).filter(id => OBJETS[id].debloque <= numero && (OBJETS[id].atelierMin ?? 1) <= boutique);
+  return Object.keys(OBJETS).filter(id => !OBJETS[id].evenement && OBJETS[id].debloque <= numero && (OBJETS[id].atelierMin ?? 1) <= boutique);
 }
 
 // Objets qui deviennent disponibles exactement à cette commande.
 export function nouveautes(numero, boutique = 1) {
-  return Object.keys(OBJETS).filter(id => OBJETS[id].debloque === numero && (OBJETS[id].atelierMin ?? 1) <= boutique);
+  return Object.keys(OBJETS).filter(id => !OBJETS[id].evenement && OBJETS[id].debloque === numero && (OBJETS[id].atelierMin ?? 1) <= boutique);
 }
 
 export function tailleCommande(numero, rand) {
@@ -76,14 +77,25 @@ export function tenacePour(numero, objets, niveau = niveauDifficulte(numero), pr
 
 // options (0.7.0) : { boutique, tenace } — niveau de boutique au moment de la commande (valeur, taille) et crasse
 // incrustée DÉCIDÉE à la création de la commande (partie.js, enregistrée dans la sauvegarde).
+// 0.13.0 : options.evenement — objets d'événement DÉCIDÉS à la création de la commande (evenements.js, enregistrés).
 export function commande(numero, collection = null, options = {}) {
   const boutique = options.boutique ?? 1;
-  let c = avecRare(commandeSansRare(numero, collection, boutique));
+  let c = avecRare(avecEvenement(commandeSansRare(numero, collection, boutique), options.evenement));
   const valeur = infosNiveau(boutique).valeur;
   if (!c.guidee && valeur !== 1) c = { ...c, prix: Math.round(c.prix * valeur), boutique };
   const t = options.tenace;
   if (!c.guidee && t && t.numero === numero && c.objets[t.index] === t.objet) c = { ...c, tenace: t };
   return c;
+}
+
+// Remplace les objets désignés par la décision d'événement ({ id, numero, objets: [[index, idObjet], …] }).
+function avecEvenement(c, e) {
+  if (c.guidee || !e || e.numero !== c.numero || !Array.isArray(e.objets)) return c;
+  const objets = [...c.objets];
+  for (const [index, id] of e.objets) if (index < objets.length && OBJETS[id] && !objets.includes(id)) objets[index] = id;
+  if (objets.join() === c.objets.join()) return c;
+  return { ...c, objets, prix: prixDe(objets, c.numero), evenement: e.id,
+    decouverte: objets.includes(c.decouverte) ? c.decouverte : undefined };
 }
 
 function commandeSansRare(numero, collection, boutique = 1) {

@@ -399,6 +399,54 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.13.0 (équipe SAINT-VALENTIN : premier événement à thème, demande de Jack du 23/12)
+- **Système d'événements générique** (`src/domain/evenements.js`, pur, testé sous Node) : une fiche par événement
+  (période en **dates locales** répétée chaque année, part d'objets, liste d'objets, récompense) ; Pâques, Halloween, Noël =
+  une fiche + leurs objets (une période peut enjamber le 1er janvier). Saint-Valentin : **du 1er au 16 février inclus**.
+  Forçage **bêta seulement** : réglage caché « Forcer la Saint-Valentin (bêta) » (sous « Afficher la fluidité », gardé hors
+  sauvegarde de partie, clé `a-neuf-evenement-force`) et `?evenement=saint-valentin` (ex. `?tournage=1&evenement=saint-valentin`
+  pour les vidéos). Le forçage n'est lu que si `OUTILS_BETA` (donc jamais dans l'AAB, test). Rien de payant.
+- **10 objets Saint-Valentin** (`src/domain/objets-valentin.js`, dessins `src/presentation/rendu/objets-valentin.js`) :
+  bouquet de roses en plastique, écrin à bijoux en velours (bague solitaire), peluche cœur, cadre photo doré (portrait de
+  mariage sépia), bougeoir en cristal (bougie rouge), boîte de chocolats en métal, carte musicale vintage, coussin cœur en
+  satin à volant de dentelle, tourne-disque valise et son slow, cadenas d'amour rouillé (initiales gravées). 7 matières,
+  `atelierMin` 1 pour tous (tous les niveaux d'atelier en profitent ; la valeur suit le niveau), versions plus sales aux
+  niveaux 2 à 5 (foyers en plus, type de crasse différent à chaque niveau : cire, suie, vert-de-gris sur la dorure…).
+  Chacun se nettoie à 100 % à chaque niveau (tests communs à tout le catalogue + test dédié). Textes FR et EN.
+- **Commandes** : les objets d'événement ne sont JAMAIS dans le tirage normal (`disponibles` les filtre). Pendant
+  l’événement, environ **1 objet sur 3** des commandes générées est un objet Saint-Valentin (mesuré : 33 % à chaque
+  niveau d'atelier), jamais dans le tutoriel ; la 1re commande de l'édition en contient toujours un ; on propose d'abord
+  ceux pas encore restaurés cette année (les 10 en 8 à 13 commandes réussies selon le niveau). Décision prise à la création de la commande et
+  **enregistrée** (`etat.evenement`, comme la crasse incrustée) : la commande se reconstruit à l'identique au rechargement,
+  même après le 16 février. Hors événement : commandes strictement identiques à avant (test).
+- **Collection** : catégorie « ♥ Saint-Valentin · n / 10 » sous les objets permanents (le compte principal reste sur
+  les 40). Objets gardés pour toujours, ils reviennent chaque année. **Récompense** : les 10 restaurés pendant une même
+  édition (année) → **arche de roses** sur la petite place devant l'atelier, gardée pour toujours (`recompensesEvenement`),
+  annoncée au bilan (« ♥ Saint-Valentin : 3 / 10 objets restaurés ») et dans la rue.
+- **Décor non interactif** (`src/presentation/rendu/decor-evenement.js`, `src/presentation/ui/decor-evenement.js`,
+  `evenement.css`) : guirlande de cœurs sous la barre de l'atelier et en haut de l'établi (hors étiquette, plaque et lampe),
+  pétales posés sur les coins de l'établi, pétales qui tombent doucement dans les marges (calque `pointer-events: none`,
+  jamais sur la zone de nettoyage, les cartes, les boutons ni la bulle ; aucun en mouvement réduit ou qualité réduite),
+  bouton principal framboise, cadres liserés de rose poudré, jauge rose, bandeau « Saint-Valentin à l'atelier » sur l'écran
+  titre (la vitrine présente la peluche cœur), fanions à cœurs au-dessus de la rue et pétales au vent.
+- Sauvegarde : 3 champs ajoutés (`evenement`, `evenements`, `recompensesEvenement`), validés à la lecture ; les anciennes
+  parties se relisent sans changement (test). Clés et identifiants existants inchangés.
+- Tests : `tests/evenements.test.js` (période, forçage, 1 sur 3, tutoriel, hors événement, collection, récompense unique,
+  année suivante, sauvegardes) ; suite complète aussi jouée en faisant croire qu'on est le 10 février 2027.
+  Parcours réel `tools/parcours-evenement.py` (événement forcé, portrait + paysage, anglais, tournage). Captures
+  `docs/assets/valentin-*.jpg` et `valentin-objets-propres.jpg` / `valentin-objets-sales.jpg`.
+
+## Reprise (mise à jour 0.13.0)
+- Branche `mission/saint-valentin`, PR vers `main` (NON fusionnée : relecture indépendante + accord de Jack). Équipes en
+  parallèle : VISUEL (0.11.0, rue redessinée) et VIDÉOS v2 : après la fusion de VISUEL, intégrer `main` (merge, jamais de
+  force-push) et réaligner le décor de la rue (fanions, arche) sur les nouveaux bâtiments.
+- Vérifier : `npm test` ; serveur `python3 -m http.server PORT` puis `python3 -I tools/parcours.py http://localhost:PORT/index.html docs/assets`
+  et `python3 -I tools/parcours-evenement.py http://localhost:PORT/index.html docs/assets` ; objets :
+  `tools/apercu-objets.html?ids=bouquet,ecrin,coeur,cadre,bougeoir,chocolats,carte,satin,vinyle,cadenas&col=5` (`&sale=0`).
+- Ajouter un événement : une fiche dans `EVENEMENTS` (evenements.js), ses objets (fiches avec `evenement: "id"`,
+  `atelierMin`, foyers et crasses par niveau, textes EN), leurs dessins, les clés `evt.<id>.*` (textes-evenements.js), son
+  habillage dans `evenement.css` et `decor-evenement.js` (établi, rue), sa récompense.
+
 ## Reprise (mise à jour 0.9.0)
 - Branche `mission/v0.9.0`, PR vers `main` (pas fusionnée : accord de Jack + relecture indépendante).
 - Vérifier : `npm test` ; `python3 -m http.server PORT` puis `python3 -I tools/parcours.py http://localhost:PORT/index.html docs/assets`
