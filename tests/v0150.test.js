@@ -239,7 +239,7 @@ test("pourcentage honnête : le Produit n'atteint 100 % que quand TOUT l'objet e
   // on finit : 100 % = chaque cellule couverte
   for (let k = 0; k < 20 && !mesurer(s).etapes.produit; k++) balayer(s, "produit", art);
   assert.ok(mesurer(s).etapes.produit);
-  assert.ok(s.cellules.every(c => celluleFaite("produit", c)));
+  assert.ok(s.cellules.every(c => celluleFaite("produit", c, s.cellules)));
   assert.ok(s.cellules.filter(c => !c.voisins).every(c => c.couverture >= VISIBLE.couverture), "intérieur : chaque cellule couverte");
   assert.equal(cellulesRestantes(s, "produit").length, 0);
 });
@@ -303,4 +303,12 @@ test("FR et EN : tous les nouveaux textes existent dans les deux langues", () =>
   assert.equal(nomInstrument("plumeau"), "Feather duster");
   definirLangue("fr");
   assert.equal(nomInstrument("plumeau"), "Plumeau");
+});
+
+test("l'état de la partie reste un arbre simple (aucune référence entre cellules : sérialisable par les outils de test)", () => {
+  const e = nouvellePartie();
+  for (const s of e.objets) for (const c of s.cellules) {
+    for (const v of Object.values(c)) assert.ok(v === null || typeof v !== "object" || (Array.isArray(v) && v.every(x => typeof x === "number")));
+  }
+  assert.doesNotThrow(() => JSON.stringify(e.objets[0].cellules));
 });

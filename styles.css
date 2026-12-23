@@ -401,7 +401,8 @@ dialog .actions { margin-top: .8rem; }
 
 /* ---------- 0.15.0 : magasin des outils par matière ---------- */
 .famille h4 { font-size: .85rem; margin: .55rem 0 .3rem; color: var(--doux); }
-.rayon-outils { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); gap: .4rem; }
+.rayon-outils { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.3rem, 1fr)); gap: .35rem; }
+.outil-magasin .nom { min-height: 0; }
 .outil-magasin { position: relative; }
 .outil-magasin .ideal { font-size: .64rem; font-weight: 700; color: #2f7a4d; }
 .outil-magasin.verrou { opacity: .6; }

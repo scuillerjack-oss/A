@@ -120,9 +120,9 @@ export function creerSurface(id, graine, varier = true, options = {}) {
       if (!dl && !dc) continue;
       const l = c.ligne + dl, k = c.col + dc;
       const v = l >= 0 && l < RANGS && k >= 0 && k < COLS ? grille[l * COLS + k] : null;
-      if (v) voisins.push(v); else bord = true;
+      if (v) voisins.push(v.i); else bord = true;
     }
-    if (bord) c.voisins = voisins;
+    if (bord) c.voisins = voisins; // indices (pas de références : l'état reste sérialisable)
   }
 
   return {
@@ -268,18 +268,19 @@ export const VISIBLE = { poussiere: .035, couverture: .22, tache: .05, mousse: .
 const REGLES_ETAPES = {
   aspirer: { concernee: c => c.poussiereDepart > VISIBLE.poussiere, faite: c => c.poussiere <= VISIBLE.poussiere },
   produit: { concernee: () => true,
-    faite: c => c.couverture >= VISIBLE.couverture || (c.voisins?.some(v => !v.voisins && v.couverture >= VISIBLE.couverture) ?? false) },
+    faite: (c, cellules) => c.couverture >= VISIBLE.couverture ||
+      (c.voisins?.some(i => !cellules[i].voisins && cellules[i].couverture >= VISIBLE.couverture) ?? false) },
   frotter: { concernee: c => c.initiale > VISIBLE.tache, faite: c => c.tache <= VISIBLE.tache },
   rincer: { concernee: c => c.couverture > .02 || c.mousse > VISIBLE.mousse, faite: c => c.mousse <= VISIBLE.mousse },
   secher: { concernee: c => c.eauMax > VISIBLE.eau || c.eau > VISIBLE.eau, faite: c => c.eau <= VISIBLE.eau }
 };
 export const celluleConcernee = (etape, c) => REGLES_ETAPES[etape]?.concernee(c) ?? false;
-export const celluleFaite = (etape, c) => REGLES_ETAPES[etape]?.faite(c) ?? true;
+export const celluleFaite = (etape, c, cellules = []) => REGLES_ETAPES[etape]?.faite(c, cellules) ?? true;
 
 // Cellules encore à traiter pour une étape (surlignage des zones restantes en fin d'étape).
 export function cellulesRestantes(surface, etape) {
   const r = REGLES_ETAPES[etape];
-  return r ? surface.cellules.filter(c => r.concernee(c) && !r.faite(c)) : [];
+  return r ? surface.cellules.filter(c => r.concernee(c) && !r.faite(c, surface.cellules)) : [];
 }
 
 // Petites marques d'un outil déconseillé : 0 à MARQUES_MAX points de note.
@@ -307,7 +308,7 @@ export function mesurer(surface) {
     initiaux[coin] += c.initiale;
     for (const e in REGLES_ETAPES) {
       const r = REGLES_ETAPES[e];
-      if (r.concernee(c)) { concernees[e]++; if (r.faite(c)) faites[e]++; }
+      if (r.concernee(c)) { concernees[e]++; if (r.faite(c, surface.cellules)) faites[e]++; }
     }
   }
 

@@ -1020,7 +1020,6 @@ function sectionOutils() {
       carte.className = `article outil-magasin${e.choisi ? " equipe" : ""}${e.debloque || e.possede ? "" : " verrou"}`;
       carte.dataset.instrument = i.id;
       const nom = document.createElement("span"); nom.className = "nom"; nom.textContent = nomInstrument(i.id);
-      const effet = document.createElement("span"); effet.className = "effet"; effet.textContent = effetInstrument(i.id);
       const ideal = document.createElement("span"); ideal.className = "ideal";
       ideal.textContent = t("magasin.ideal", { matieres: i.e.map(m => nomMatiere(m)).join(", ") || "—" });
       const prix = document.createElement("span"); prix.className = "prix";
@@ -1045,7 +1044,8 @@ function sectionOutils() {
       const vignette = vignetteInstrument(i.id, etat.equipes[outil], 56);
       carte.append(vignette, nom);
       if (matiere && (e.possede || e.debloque)) carte.append(pastille(efficacite(i.id, matiere)));
-      carte.append(ideal, effet, prix, action);
+      carte.title = effetInstrument(i.id);
+      carte.append(ideal, prix, action);
       liste.append(carte);
     }
     famille.append(titre, liste);
