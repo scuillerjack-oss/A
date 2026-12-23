@@ -18,6 +18,7 @@ import { commande, graineObjet } from "./commandes.js";
 import { encoderOctets, decoderOctets } from "./util.js";
 import { atelierValide } from "./atelier.js";
 import { decoration } from "./decorations.js";
+import { decisionValide, progressionValide, recompensesValides } from "./evenements.js";
 
 export const CLE = "a-neuf-sauvegarde-v2";
 export const CLE_SECOURS = "a-neuf-sauvegarde-v2-secours"; // préfixe : -1 (la plus récente), -2, -3
@@ -78,6 +79,7 @@ export function serialiser(etat) {
     boutique: etat.boutique, boutiqueCommande: etat.boutiqueCommande, tenace: etat.tenace, niveauTenaceVu: etat.niveauTenaceVu,
     journal: etat.journal, pub: etat.pub, sansPub: etat.sansPub, refusPub: etat.refusPub, reglages: etat.reglages,
     consentementPub: etat.consentementPub ?? null, decorations: etat.decorations ?? [],
+    evenement: etat.evenement ?? null, evenements: etat.evenements ?? {}, recompensesEvenement: etat.recompensesEvenement ?? [],
     stats: etat.stats, bilan: etat.bilan,
     objets: etat.objets.map(s => ({
       id: s.id, ordre: s.ordre, essuye: s.essuye, seche: s.seche,
@@ -219,7 +221,8 @@ function deserialiserBrut(texte) {
   const t = data.tenace;
   const tenace = t && t.numero === data.numero && Number.isInteger(t.index) && Number.isInteger(t.palier) && t.palier >= 1 && t.palier <= 2 &&
     typeof t.objet === "string" && Object.hasOwn(OBJETS, t.objet) && t.outil === "frotter" ? { ...t } : null;
-  const options = { boutique: boutiqueCommande, tenace };
+  const evenementCommande = decisionValide(data.evenement, data.numero); // 0.13.0
+  const options = { boutique: boutiqueCommande, tenace, evenement: evenementCommande };
   let restauree = null;
   try {
     restauree = restaurerCommande(data, collection, options);
@@ -246,6 +249,9 @@ function deserialiserBrut(texte) {
       astuces: Array.isArray(data.tutoriel?.astuces) ? [...new Set(data.tutoriel.astuces.filter(a => typeof a === "string"))] : [] },
     consentementPub: ["accepte", "refuse"].includes(data.consentementPub) ? data.consentementPub : null,
     decorations: Array.isArray(data.decorations) ? [...new Set(data.decorations.filter(id => typeof id === "string" && decoration(id)))] : [],
+    evenement: evenementCommande,
+    evenements: progressionValide(data.evenements),
+    recompensesEvenement: recompensesValides(data.recompensesEvenement),
     reglages: reglagesValides(data.reglages),
     stats: statsValides(data.stats, base.stats),
     bilan: data.livree ? bilanValide(data.bilan) : null

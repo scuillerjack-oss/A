@@ -7,6 +7,7 @@ import {
   grain, tissage, grainCuir, fibres, brosse, veinesBois, motif, eclairage, reflet, couture
 } from "./peinture.js";
 import { DESSINS_LOT2 } from "./objets-lot2.js";
+import { DESSINS_VALENTIN } from "./objets-valentin.js";
 import { langue } from "../../domain/i18n.js";
 // 0.9.0 : le paillasson dit « WELCOME » en anglais (décor peint, le reste des inscriptions est d'époque)
 const motPaillasson = () => (langue() === "en" ? "WELCOME" : "BIENVENUE");
@@ -969,7 +970,7 @@ function generique(g, chemin, fiche) {
   finition(g, chemin, { volume: 16 });
 }
 
-const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe, trousse, jante, casque, tableau, fauteuil, ...DESSINS_LOT2 };
+const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe, trousse, jante, casque, tableau, fauteuil, ...DESSINS_LOT2, ...DESSINS_VALENTIN };
 
 export function aUnDessinDedie(id) {
   return Boolean(DESSINS[id]);

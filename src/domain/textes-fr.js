@@ -2,6 +2,8 @@
 // (un test le vérifie, avec les mêmes paramètres {nom}). Une valeur peut être une fonction (pluriels).
 // Les noms d'objets, matières, outils, matériel, niveaux… restent dans leurs fiches (src/domain/*.js) : en français,
 // i18n.js les lit directement ; en anglais, il lit les tables de textes-en.js.
+import { FR_EVENEMENTS } from "./textes-evenements.js";
+
 export const FR = {
   // Page et écran titre
   "page.titre": "À neuf ! — L’atelier",
@@ -243,3 +245,6 @@ export const FR = {
   // Divers
   "fps.ligne": "{fps} i/s · pire {pire} ms · rendu {rendu} ms · {qualite} · ×{dpr}"
 };
+
+// 0.13.0 : textes des événements à thème
+Object.assign(FR, FR_EVENEMENTS);

@@ -6,6 +6,22 @@
 // Purement visuel : les règles (`rincer`, durées testées) ne changent pas. Particules plafonnées,
 // version allégée en qualité réduite.
 const PLAFOND = { haute: 260, reduite: 80 };
+
+// Sprite de brume (disque flou blanc bleuté, opacité pleine au centre), peint une seule fois.
+let brume = null;
+function spriteBrume() {
+  if (brume) return brume;
+  if (typeof document === "undefined") return null;
+  brume = document.createElement("canvas");
+  brume.width = brume.height = 64;
+  const g = brume.getContext("2d");
+  const d = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  d.addColorStop(0, "rgba(242,250,255,1)");
+  d.addColorStop(1, "rgba(242,250,255,0)");
+  g.fillStyle = d;
+  g.fillRect(0, 0, 64, 64);
+  return brume;
+}
 const MAX_TYPE = { coulure: 70, mousse: 40 };
 
 // Débit visuel par palier (largeur = demi-largeur de l'éventail à l'impact, en part du rayon de l'outil).
@@ -241,9 +257,16 @@ export class EauHautePression {
         }
         case "brume": {
           p.x += p.vx * pas; p.y += p.vy * pas; p.vx *= .96; p.vy *= .96;
-          const r = p.taille * (1 + t * 1.3);
-          ctx.fillStyle = radial(ctx, p.x, p.y, 0, r, [[0, `rgba(242,250,255,${.5 * Math.sin(Math.PI * t)})`], [1, "rgba(242,250,255,0)"]]);
-          ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+          // relecture 0.11.1 : un sprite de brume pré-peint, posé avec une opacité, au lieu d'un dégradé par particule
+          const r = p.taille * (1 + t * 1.3), sprite = spriteBrume();
+          if (sprite) {
+            ctx.globalAlpha = .5 * Math.sin(Math.PI * t);
+            ctx.drawImage(sprite, p.x - r, p.y - r, r * 2, r * 2);
+            ctx.globalAlpha = 1;
+          } else { // sans DOM (tests sous Node) : l'ancien dégradé
+            ctx.fillStyle = radial(ctx, p.x, p.y, 0, r, [[0, `rgba(242,250,255,${.5 * Math.sin(Math.PI * t)})`], [1, "rgba(242,250,255,0)"]]);
+            ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+          }
           break;
         }
         case "mousse": {

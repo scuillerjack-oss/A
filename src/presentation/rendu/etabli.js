@@ -4,6 +4,7 @@ import { peindreObjet, cheminObjet } from "./objets.js";
 import { OBJETS } from "../../domain/objets.js";
 import { forme } from "../../domain/geometrie.js";
 import { hasard } from "../../domain/util.js";
+import { peindreEtabliEvenement } from "./decor-evenement.js";
 
 const ECHELLE = 2; // les fonds sont peints en 800 × 600 pour rester nets sur les écrans denses
 
@@ -142,6 +143,7 @@ function peindreDecor(g, decor) {
     g.fillText("À NEUF !", 200, 8.5);
     ellipse(g, 176.5, 8, 1.2, 1.2, "#5a3e0c"); ellipse(g, 223.5, 8, 1.2, 1.2, "#5a3e0c");
   }
+  peindreEtabliEvenement(g, decor); // 0.13.0 : décor d'événement (Saint-Valentin), purement décoratif
 }
 
 // Édition dorée (objet rare, 0.3.0) : même dessin, teinté or, liseré et éclats.

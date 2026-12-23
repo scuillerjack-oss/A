@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nouvellePartie, evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle } from "../src/domain/partie.js";
 import { commande, GUIDEES, disponibles } from "../src/domain/commandes.js";
-import { OBJETS, IDS_OBJETS } from "../src/domain/objets.js";
+import { OBJETS, IDS_OBJETS, IDS_PERMANENTS } from "../src/domain/objets.js";
 import { MATERIEL, OUTILS } from "../src/domain/outils.js";
 import { nettoyer } from "./helpers/robot.js";
 
@@ -24,17 +24,19 @@ test("les commandes générées sont reproductibles, sans doublon et n'utilisent
     assert.ok(c.prix > 0);
   }
   // 0.8.0 : les objets à `atelierMin` > 1 n'arrivent qu'avec une boutique assez grande
-  assert.equal(disponibles(500, 5).length, IDS_OBJETS.length);
+  // 0.13.0 : les objets d'événement (Saint-Valentin) ne sont jamais tirés hors de leur événement
+  assert.equal(disponibles(500, 5).length, IDS_PERMANENTS.length);
+  assert.ok(IDS_PERMANENTS.length < IDS_OBJETS.length);
   assert.ok(disponibles(500, 1).every(id => (OBJETS[id].atelierMin ?? 1) === 1));
 });
 
 test("chaque objet du catalogue apparaît dans les 50 premières commandes (56 pour la grande enseigne)", () => {
   const cabane = new Set();
   for (let n = 0; n < 50; n++) commande(n).objets.forEach(id => cabane.add(id));
-  assert.deepEqual([...cabane].sort(), IDS_OBJETS.filter(id => (OBJETS[id].atelierMin ?? 1) === 1).sort());
+  assert.deepEqual([...cabane].sort(), IDS_PERMANENTS.filter(id => (OBJETS[id].atelierMin ?? 1) === 1).sort());
   const enseigne = new Set();
   for (let n = 0; n < 56; n++) commande(n, null, { boutique: 5 }).objets.forEach(id => enseigne.add(id));
-  assert.deepEqual([...enseigne].sort(), [...IDS_OBJETS].sort());
+  assert.deepEqual([...enseigne].sort(), [...IDS_PERMANENTS].sort());
 });
 
 test("commande nettoyée à fond : acceptée, payée, collection mise à jour, puis commande suivante", () => {
@@ -137,7 +139,7 @@ test("découverte : un joueur déjà loin rencontre chaque nouvel objet jamais r
     if (c.decouverte) decouverts.push(c.decouverte);
     toutNettoyer(etat);
     livrer(etat);
-    commandeSuivante(etat);
+    commandeSuivante(etat, new Date(2027, 2, 10)); // 0.13.0 : date fixe hors événement (le test ne dépend pas du jour)
   }
   for (const id of ["basket", "valise", "sac", "arrosoir", "vase"]) assert.ok(etat.collection[id], `${id} jamais proposé`);
   assert.equal(new Set(decouverts).size, decouverts.length, "chaque découverte une seule fois");

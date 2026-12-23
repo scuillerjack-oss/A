@@ -11,6 +11,7 @@
 //
 // Les cinq premiers objets reprennent les silhouettes et foyers du prototype de Jack.
 import { OBJETS_LOT2 } from "./objets-lot2.js";
+import { OBJETS_VALENTIN } from "./objets-valentin.js";
 
 export const OBJETS = {
   paillasson: {
@@ -221,7 +222,12 @@ Object.assign(OBJETS, {
 // ---- Objets 26 à 40 (lot 2, 0.8.0) : fiches dans objets-lot2.js ----
 Object.assign(OBJETS, OBJETS_LOT2);
 
+// ---- Objets d'événement (0.13.0) : fiches dans objets-valentin.js, hors du tirage normal (champ `evenement`) ----
+Object.assign(OBJETS, OBJETS_VALENTIN);
+
 export const IDS_OBJETS = Object.keys(OBJETS);
+// Objets du tirage normal des commandes (sans les objets d'événement).
+export const IDS_PERMANENTS = IDS_OBJETS.filter(id => !OBJETS[id].evenement);
 
 export function fiche(id) {
   const f = OBJETS[id];

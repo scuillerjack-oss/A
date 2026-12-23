@@ -1,6 +1,6 @@
 // Démarrage et écrans d'À neuf ! (atelier, bilan, magasin, collection, réglages, tutoriel).
 import { ETAPES, OUTILS, MATERIEL, PALIERS, puissance } from "../../domain/outils.js";
-import { OBJETS } from "../../domain/objets.js";
+import { OBJETS, IDS_PERMANENTS } from "../../domain/objets.js";
 import { MATIERES } from "../../domain/matieres.js";
 import { commande, graineObjet } from "../../domain/commandes.js";
 import { creerSurface, mesurer, etapeSuivante } from "../../domain/surface.js";
@@ -27,6 +27,9 @@ const creerObjetsPour = n => creerObjetsDomaine(n, etat.collection);
 import { AMELIORATIONS, bonusAtelier } from "../../domain/atelier.js";
 import { charger, enregistrer } from "../../domain/sauvegarde.js";
 import { Audio, vibrer } from "../audio.js";
+import { evenementActif, deciderEvenement } from "../../domain/evenements.js";
+import { decorAvecEvenement, dessinerRueEvenement } from "../rendu/decor-evenement.js";
+import { appliquerHabillage, sectionsCollection, carteRecompenseRue, afficherLigneBilan, lireForcage, installerReglageBeta } from "./decor-evenement.js";
 // langue : choix des réglages, sinon celle du téléphone (français si français, anglais sinon)
 const languesTelephone = () => (navigator.languages?.length ? [...navigator.languages] : [navigator.language]);
 import { Scene } from "./scene.js";
@@ -111,7 +114,7 @@ const palierSelection = () => etat.equipes[selection];
 
 const scene = new Scene($("surface"), {
   audio,
-  decor: () => etat.atelier,
+  decor: () => decorAvecEvenement(etat.atelier, evenementActif()?.id), // 0.13.0 : décor d'événement
   outil: () => selection,
   palier: palierSelection,
   article: () => articleEquipe(etat, selection),
@@ -195,7 +198,8 @@ function changerVue(nouvelle) {
 function afficherJeu() {
   const c = commandeEnCours(etat);
   $("numero").textContent = t("jeu.commande", { n: etat.numero + 1 }) + (c.guidee ? t("jeu.guidee") : "") +
-    (c.decouverte ? t("jeu.nouvel") : "") + (c.rare ? t("jeu.doree") : "") + (c.tenace ? t("jeu.incrustee") : "");
+    (c.decouverte ? t("jeu.nouvel") : "") + (c.rare ? t("jeu.doree") : "") + (c.tenace ? t("jeu.incrustee") : "") +
+    (c.evenement ? t("evt.jeu", { nom: t(`evt.${c.evenement}.nom`) }) : "");
   $("alerte").hidden = true;
   if (c.tenace && etat.equipes[c.tenace.outil] < c.tenace.palier) {
     setTimeout(() => vue === "jeu" && toast(t("jeu.attention", { client: c.client, objet: nomObjet(c.tenace.objet).toLowerCase() })), 500);
@@ -440,6 +444,7 @@ function afficherBilan() {
   $("recompense").textContent = b.accepte
     ? t("bilan.gain", { n: b.pieces }) + (details.length ? t("bilan.dont", { details: details.join(t("bilan.et")) }) : "")
     : t("bilan.aucune");
+  afficherLigneBilan($("recompense"), b.evenement); // 0.13.0 : progression de la collection d'événement
   const onglets = $("bilan-objets");
   onglets.hidden = etat.objets.length < 2;
   onglets.replaceChildren(...etat.objets.map((s, i) => {
@@ -618,6 +623,8 @@ function afficherDecorations() {
     liste.append(carte);
   }
   zone.replaceChildren(h3, aide, liste);
+  const recompense = carteRecompenseRue(etat); // 0.13.0 : décoration exclusive d'événement (non achetable)
+  if (recompense) zone.append(recompense);
 }
 
 function afficherRue() {
@@ -637,7 +644,9 @@ function afficherRue() {
     const k = Math.min(1, Math.max(0, (t - debut) / 1800));
     const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     g.setTransform(cv.width / 400, 0, 0, cv.height / 300, 0, 0);
-    dessinerRue(g, niveauAffiche, t, { zoom: 1 + 1.5 * (1 - e), decorations: etat.decorations });
+    // 0.13.0 : décor d'événement et récompense dans le plan de la rue (ils suivent le zoom et la parallaxe)
+    dessinerRue(g, niveauAffiche, t, { zoom: 1 + 1.5 * (1 - e), decorations: etat.decorations,
+      apres: gr => dessinerRueEvenement(gr, t, { actif: Boolean(evenementActif()), recompenses: etat.recompensesEvenement ?? [] }) });
     if (k >= 1 && !suivantPrepare && niveauAffiche < 5) { suivantPrepare = true; preparerRue(g, niveauAffiche + 1); }
     if (poufDebut) {
       const p = (t - poufDebut) / 900;
@@ -830,29 +839,33 @@ $("ouvrir-collection").addEventListener("click", () => { audio.jouer("clic"); re
 $("fermer-collection").addEventListener("click", () => { audio.jouer("clic"); changerVue(retourDepuis === "bilan" ? "bilan" : "jeu"); });
 
 function afficherCollection() {
-  const ids = Object.keys(OBJETS);
+  // 0.13.0 : les objets d'événement ont leur propre catégorie (sectionsCollection), hors du compte principal
+  const ids = IDS_PERMANENTS;
   const connus = ids.filter(id => etat.collection[id]);
   $("compte-collection").textContent = `${connus.length} / ${ids.length}`;
-  $("vitrines").replaceChildren(...ids.map(id => {
-    const f = OBJETS[id];
-    const fiche = etat.collection[id];
-    const d = document.createElement("article");
-    d.className = `vitrine-objet${fiche ? "" : " inconnu"}`;
-    const c = document.createElement("canvas");
-    c.width = 280; c.height = 210;
-    c.getContext("2d").drawImage(objetSeul(id, Boolean(fiche?.rare)), 0, 0, 280, 210);
-    const nom = document.createElement("strong");
-    nom.textContent = fiche ? `${fiche.rare ? "✦ " : ""}${nomObjet(id)}` : "???";
-    const info = document.createElement("span");
-    info.textContent = fiche
-      ? t("collection.info", { matiere: nomMatiere(f.matiere), note: fiche.meilleure, n: fiche.restaurations })
-      : t("collection.arrive", { matiere: nomMatiere(f.matiere), n: Math.max(1, f.debloque + 1) });
-    const h = document.createElement("span");
-    h.className = "histoire";
-    h.textContent = fiche ? `${histoireObjet(id)}${fiche.rare ? t("collection.doree") : ""}` : t("collection.inconnu");
-    d.append(c, nom, info, h);
-    return d;
-  }));
+  $("vitrines").replaceChildren(...ids.map(id => carteCollection(id)), ...sectionsCollection(etat, carteCollection));
+}
+
+// arrivee : texte d'un objet pas encore restauré (par défaut : la commande où il arrive)
+function carteCollection(id, arrivee = null) {
+  const f = OBJETS[id];
+  const fiche = etat.collection[id];
+  const d = document.createElement("article");
+  d.className = `vitrine-objet${fiche ? "" : " inconnu"}`;
+  const c = document.createElement("canvas");
+  c.width = 280; c.height = 210;
+  c.getContext("2d").drawImage(objetSeul(id, Boolean(fiche?.rare)), 0, 0, 280, 210);
+  const nom = document.createElement("strong");
+  nom.textContent = fiche ? `${fiche.rare ? "✦ " : ""}${nomObjet(id)}` : "???";
+  const info = document.createElement("span");
+  info.textContent = fiche
+    ? t("collection.info", { matiere: nomMatiere(f.matiere), note: fiche.meilleure, n: fiche.restaurations })
+    : arrivee ?? t("collection.arrive", { matiere: nomMatiere(f.matiere), n: Math.max(1, f.debloque + 1) });
+  const h = document.createElement("span");
+  h.className = "histoire";
+  h.textContent = fiche ? `${histoireObjet(id)}${fiche.rare ? t("collection.doree") : ""}` : t("collection.inconnu");
+  d.append(c, nom, info, h);
+  return d;
 }
 
 // ---------- Réglages ----------
@@ -975,16 +988,19 @@ function dessinerVitrine() {
   const cv = $("vitrine");
   const g = cv.getContext("2d");
   g.setTransform(2, 0, 0, 2, 0, 0);
-  g.drawImage(fondObjet("canard"), 0, 0, W, H);
-  const s = creerSurface("canard", 4242, false);
+  // 0.13.0 : pendant la Saint-Valentin, la vitrine présente la peluche cœur sur l'établi décoré
+  const ev = evenementActif();
+  const vedette = ev ? "coeur" : "canard";
+  g.drawImage(fondObjet(vedette, decorAvecEvenement([], ev?.id)), 0, 0, W, H);
+  const s = creerSurface(vedette, 4242, false);
   s.cellules.forEach(c => { if (c.x > 205) { c.tache = 0; } else { c.tache = Math.max(c.tache, .25 + .2 * Math.sin(c.y / 9)); c.poussiere = c.grain * .5; } });
-  const couche = new CoucheSalete(s, cheminObjet("canard"));
+  const couche = new CoucheSalete(s, cheminObjet(vedette));
   couche.dessiner(g);
   g.save();
   g.globalCompositeOperation = "lighter";
   const gr = g.createLinearGradient(200, 0, 300, 60);
   gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, "rgba(255,250,220,.35)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-  g.clip(cheminObjet("canard"), "evenodd");
+  g.clip(cheminObjet(vedette), "evenodd");
   g.fillStyle = gr; g.fillRect(205, 0, 200, 300);
   g.restore();
 }
@@ -1082,6 +1098,15 @@ if (OUTILS_BETA) {
   $("ouvrir-reglages").addEventListener("click", () => { if ($("r-fps")) $("r-fps").checked = Boolean(compteurFps); });
 }
 
+// ---------- Événements à thème (0.13.0) ----------
+// Forçage réservé à la bêta (réglage caché, ou ?evenement=saint-valentin pour les vidéos) ; sinon le calendrier décide.
+if (OUTILS_BETA) {
+  lireForcage(stockage);
+  installerReglageBeta(stockage, () => { appliquerHabillage({ qualiteReduite: () => etat.reglages.qualite === "reduite" }); dessinerVitrine(); });
+}
+appliquerHabillage({ qualiteReduite: () => etat.reglages.qualite === "reduite" });
+if (evenementActif()) dessinerVitrine();
+
 /*TOURNAGE*/
 // Mode « tournage » caché (0.10.0) : vidéos publicitaires (tools/videos/). Bêta seulement (?tournage=1) ;
 // le module est retiré du build Google Play (scripts/build.js) et ce code n'y est jamais exécuté.
@@ -1109,5 +1134,10 @@ window.__aNeuf = {
   pubDerniere: () => etat.pub.derniereMs,
   allerA: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.livree = false; etat.tutoriel.fini = true;
     etat.objets = creerObjetsPour(n); etat.actif = 0; selection = premiereEtape(); changerVue("jeu"); },
-  fps: () => scene.dernierFps ?? null
+  fps: () => scene.dernierFps ?? null,
+  // bêta/tests seulement (0.13.0) : préparer la commande n comme en jeu, avec la décision d'événement
+  preparerCommande: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.livree = false; etat.tutoriel.fini = true;
+    etat.boutiqueCommande = etat.boutique; etat.tenace = null; etat.evenement = deciderEvenement(etat, n);
+    etat.objets = creerObjetsDomaine(n, etat.collection, optionsCommande(etat)); etat.actif = 0; selection = premiereEtape(); changerVue("jeu"); },
+  evenement: () => evenementActif()?.id ?? null
 };
