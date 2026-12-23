@@ -13,6 +13,7 @@ Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffre
 | Graphismes, sons, musique | 0 € : tout est dessiné et synthétisé par le code, musique d’ambiance comprise (0.9.0, générée en direct, aucun fichier ni droit à payer) |
 | Traduction anglaise | 0 € : faite dans le jeu (0.9.0), fiche Play anglaise prête |
 | Polices | 0 € : polices du téléphone (aucune police téléchargée) |
+| Vidéos publicitaires (TikTok / Reels / Shorts) | 0 € : générées sur l'ordinateur à partir du vrai jeu (0.10.0, `tools/videos/`), musique et bruitages du jeu ; publication sur ses propres comptes (gratuit) |
 | Temps de Jack | non payé : le seul vrai coût |
 
 **Seuil de rentabilité : 1 joueur.** Le jeu ne peut pas perdre d’argent tant que ces coûts restent à 0 €.

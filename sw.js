@@ -42,6 +42,7 @@ const ASSETS = [
   './src/presentation/rendu/outils.js',
   './src/presentation/rendu/particules.js',
   './src/presentation/ui/scene.js',
+  './src/presentation/ui/tournage.js',
   './src/presentation/ui/app.js'
 ];
 const VERSION = '__VERSION__';
