@@ -293,6 +293,21 @@ export function mesurer(surface) {
   };
 }
 
+// 0.14.0 : ce qu'il reste à faire sur une cellule pour un outil (0 = rien de visible), avec les mêmes règles que tampon()
+// et mesurer() : plancher de crasse incrustée si la brosse est trop faible, mousse visée = couverture du produit.
+// Sert au générateur de vidéos (gestes planifiés sur la vraie carte de saleté).
+export const COUVERTURE_VISEE = .75;
+export function resteCellule(surface, outil, c, palierBrosse = 0) {
+  switch (outil) {
+    case "aspirer": return c.poussiere;
+    case "produit": return Math.max(0, COUVERTURE_VISEE - c.couverture);
+    case "frotter": return Math.max(0, c.tache - (surface.tenace > palierBrosse ? c.incruste : 0));
+    case "rincer": return c.mousse;
+    case "secher": return c.eau;
+    default: return 0;
+  }
+}
+
 // Prochaine étape conseillée non validée (ou null si tout est fait).
 export function etapeSuivante(surface, mesure = mesurer(surface)) {
   return surface.props.etapes.find(o => !mesure.etapes[o]) ?? null;

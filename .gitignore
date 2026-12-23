@@ -3,3 +3,4 @@ dist/
 android/
 *.log
 /videos/
+__pycache__/

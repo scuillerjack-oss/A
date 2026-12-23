@@ -78,3 +78,44 @@ test("vidéos : la fin par défaut dit « Bientôt sur Google Play » (jamais «
   assert.match(g, /"--appel", choices=\[[^\]]*\], default="bientot"/);
   assert.ok(!/default="gratuit"/.test(g));
 });
+
+// 0.12.0 (vidéos v2, retour de Jack : « on loupe des endroits », « les diagonales sont parfaites »)
+test("vidéos v2 : gestes humains et couverture complète (aucune cellule sale oubliée, simulation de la règle du jeu)", () => {
+  const sortie = execFileSync("python3", ["-I", join(racine, "tools/videos/verifier_gestes.py")], { encoding: "utf8" });
+  const lignes = sortie.trim().split("\n").map(l => JSON.parse(l));
+  assert.ok(lignes.length >= 46, "toutes les vérifications ont tourné");
+  for (const l of lignes) assert.ok(l.ok, JSON.stringify(l));
+});
+
+test("vidéos v2 : 60 i/s, plus de rond de doigt, sons recalés sur les accélérés, option --theme, carte de saleté du jeu", () => {
+  const g = lire("tools/videos/generer.py");
+  assert.match(g, /"--fps", type=int, choices=\[30, 60\], default=60/);
+  assert.ok(g.includes('"--theme"') && g.includes("saint-valentin"));
+  assert.ok(!g.includes("__tournage.doigt("), "plus de rond de doigt dessiné par-dessus le jeu");
+  assert.ok(g.includes("__tournage.carte(") && g.includes("__tournage.peindre()"));
+  // bug trouvé pendant les itérations : la capture CDP brute sortait du 360 × 640 au lieu de 1080 × 1920
+  assert.ok(!g.includes("Page.captureScreenshot") && g.includes('self.page.screenshot(type="jpeg"'), "capture en vrais pixels de l'appareil");
+  const t = lire("src/presentation/ui/tournage.js");
+  for (const f of ["imageParImage(", "peindre()", "camera(", "carte(", "doigtPour(", "finAnimer("]) assert.ok(t.includes(f), f);
+  const d = JSON.parse(lire("tools/videos/accroches.json"));
+  assert.ok(d.accroches_saint_valentin.length >= 5);
+  for (const a of d.accroches_saint_valentin) assert.ok(a.fr && a.en && a.fr.length <= 70 && a.en.length <= 70, JSON.stringify(a));
+});
+
+test("0.14.0 : resteCellule (domaine) suit les règles du jeu : plancher incrusté si la brosse est trop faible", async () => {
+  const { creerSurface, resteCellule, rendreTenace, COUVERTURE_VISEE } = await import("../src/domain/surface.js");
+  const s = creerSurface("canard", 3, true, { niveau: 5 });
+  const c = s.cellules[Math.floor(s.cellules.length / 2)];
+  assert.equal(resteCellule(s, "aspirer", c), c.poussiere);
+  assert.equal(resteCellule(s, "produit", c), COUVERTURE_VISEE);
+  assert.equal(resteCellule(s, "rincer", c), 0);
+  rendreTenace(s, 2);
+  assert.ok(Math.abs(resteCellule(s, "frotter", c, 0) - (c.tache - c.incruste)) < 1e-9, "brosse trop faible : le plancher ne compte pas");
+  assert.equal(resteCellule(s, "frotter", c, 2), c.tache);
+});
+
+test("0.14.0 : le calque de montage ne réécrit pas le DOM à chaque image (texte manquant sur des captures de fin)", () => {
+  const t = lire("src/presentation/ui/tournage.js");
+  assert.ok(t.includes("el.dataset.h !== html") && t.includes("const changer = (el, prop, v)"), "réécriture seulement si le texte change");
+  assert.ok(t.includes("fondFlou(") && t.includes("resteCellule("), "fond flou et règle du domaine");
+});
