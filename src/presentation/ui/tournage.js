@@ -6,8 +6,8 @@
 // Il ne touche JAMAIS à la sauvegarde du joueur (sauvegarde bloquée en lecture seule dès l'activation).
 // Les bruitages ne sont pas joués en direct : chaque appel est noté avec l'heure du jeu, pour être rejoué hors ligne
 // par le générateur (tools/videos/bande-son.html) avec les MÊMES synthés que le jeu.
-import { creerSurface, mesurer, preparerTrait, tampon, W, H } from "../../domain/surface.js";
-import { article } from "../../domain/outils.js";
+import { creerSurface, mesurer, preparerTrait, tampon, resteCellule, W, H } from "../../domain/surface.js";
+import { article, pointImpact } from "../../domain/outils.js";
 import { OBJETS } from "../../domain/objets.js";
 
 const STYLE = `
@@ -15,18 +15,27 @@ body.tournage #bulle, body.tournage .barre, body.tournage #indice, body.tournage
 body.tournage #objets, body.tournage #alerte, body.tournage #pub-test, body.tournage #compteur-fps,
 body.tournage #rue .actions, body.tournage #rue-suivant, body.tournage #rue-decorations,
 body.tournage #rue .bourse { display: none !important; }
-body.tournage { overflow: hidden; }
+html, body.tournage { overflow: hidden !important; }
+body.tournage #app { contain: paint; } /* le zoom de la caméra ne doit jamais agrandir la page (sinon le téléphone simulé dézoome tout) */
+body.tournage .commande, body.tournage #outils, body.tournage #nom-objet { visibility: hidden !important; } /* 0.12.0 : cadre recadré sur l'action */
 body.tournage #jeu .zone-jeu { padding-top: var(--tournage-haut, 128px); }
 body.tournage #rue { padding-top: 150px; }
-body.tournage #app { transform-origin: 50% 45%; will-change: transform; }
+body.tournage #app { transform-origin: 0 0; will-change: transform; }
+#tournage-fond { position: fixed; inset: -6%; width: 112%; height: 112%; z-index: -1; pointer-events: none;
+  filter: blur(14px) brightness(.5) saturate(1.15); display: none; }
 #tournage-calque { position: fixed; inset: 0; pointer-events: none; z-index: 9999; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-#tournage-calque .t-texte { position: absolute; left: 5%; right: 5%; text-align: center; color: #fffdf3; font-weight: 900;
-  line-height: 1.12; letter-spacing: .01em; text-shadow: 0 2px 0 #3a2414, 0 0 14px rgba(0,0,0,.65);
-  -webkit-text-stroke: 1.2px #3a2414; paint-order: stroke fill; transition: none; }
-#tournage-calque .t-haut { top: 6.5%; font-size: 27px; }
-#tournage-calque .t-bas { bottom: 9%; font-size: 25px; }
-#tournage-calque .t-centre { top: 40%; font-size: 46px; color: #ffe27a; }
-#tournage-calque .t-bandeau { background: rgba(43,28,17,.82); border-radius: 16px; padding: 10px 14px; -webkit-text-stroke: 0; text-shadow: none; }
+#tournage-calque .t-texte { position: absolute; left: 7%; right: 7%; text-align: center; color: #fffdf3; font-weight: 800;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; line-height: 1.18; letter-spacing: -.01em;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35); transition: none; transform-origin: 50% 100%; }
+#tournage-calque .t-haut { top: 12.5%; font-size: 21px; }
+#tournage-calque .t-bas { top: 66%; font-size: 21px; }
+#tournage-calque .t-centre { top: 44%; font-size: 36px; color: #fff3c4; }
+/* 0.12.0 : « puces » façon texte natif TikTok/Reels (fond blanc par ligne, texte sombre), plus de contour épais */
+#tournage-calque .t-puce { color: #1c1410; text-shadow: none; line-height: 1.62; }
+#tournage-calque .t-puce span { background: #fffdf6; padding: .16em .5em; border-radius: .38em; box-shadow: 0 3px 10px rgba(0,0,0,.18);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+#tournage-calque .t-sobre { font-weight: 700; color: #fff8e6; text-shadow: 0 2px 12px rgba(0,0,0,.55); letter-spacing: .02em; }
+#tournage-calque .t-bandeau { background: rgba(43,28,17,.82); border-radius: 16px; padding: 10px 14px; text-shadow: none; }
 #tournage-doigt { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.75), rgba(255,255,255,.35) 60%, rgba(255,255,255,.1));
   border: 2px solid rgba(255,255,255,.85); box-shadow: 0 2px 8px rgba(0,0,0,.35); display: none; }
@@ -35,15 +44,19 @@ body.tournage #app { transform-origin: 50% 45%; will-change: transform; }
 #tournage-avant { position: absolute; display: none; overflow: hidden; }
 #tournage-avant img { position: absolute; left: 0; top: 0; }
 #tournage-ligne { position: absolute; width: 4px; margin-left: -2px; background: #fffdf3; box-shadow: 0 0 10px rgba(0,0,0,.5); display: none; }
-#tournage-calque .t-etiquette { position: absolute; padding: 4px 10px; border-radius: 10px; font-weight: 900; font-size: 15px;
-  color: #fffdf3; background: rgba(43,28,17,.8); letter-spacing: .06em; }
+#tournage-calque .t-etiquette { position: absolute; padding: 5px 11px; border-radius: 999px; font-weight: 800; font-size: 13px;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: #1c1410; background: rgba(255,253,246,.94); letter-spacing: .08em;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2); left: auto; right: auto; text-shadow: none; }
 #tournage-fin { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-  background: radial-gradient(circle at 50% 40%, #6b4527, #2b1c11 75%); color: #fffdf3; text-align: center; }
+  background: radial-gradient(circle at 50% 42%, rgba(107,69,39,.86), rgba(31,20,12,.94) 78%); color: #fffdf3; text-align: center;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+#tournage-fin > * { will-change: transform, opacity; }
 #tournage-fin img { width: 150px; height: 150px; border-radius: 34px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
 #tournage-fin .logo { font-family: Georgia, "Times New Roman", serif; font-size: 58px; font-weight: 700; }
 #tournage-fin .logo span { color: #e9b341; }
-#tournage-fin .appel { font-size: 24px; font-weight: 800; background: #2f7a5f; padding: 12px 22px; border-radius: 999px; box-shadow: 0 4px 0 #1d4d3c; }
-#tournage-fin .petit { font-size: 15px; opacity: .8; max-width: 80%; }
+#tournage-fin .appel { font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 22px; font-weight: 800; background: #2f7a5f; padding: 12px 22px; border-radius: 999px; box-shadow: 0 4px 0 #1d4d3c; }
+#tournage-fin .petit { font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 13px; opacity: .7; max-width: 80%; letter-spacing: .02em; }
+body.tournage #toast { display: none !important; }
 `;
 
 // Les cinq gestes du jeu : on balaie la boîte de l'objet avec les VRAIES règles (tampon), sans écran.
@@ -73,7 +86,7 @@ export function installerTournage(jeu) {
   scene.dimensionner = function (force = false) {
     const { width, height } = this.canvas.getBoundingClientRect();
     if (!width || !height) return;
-    const densite = window.devicePixelRatio || 1;
+    const densite = (window.devicePixelRatio || 1) * (this.__densite || 1);
     const l = Math.round(width * densite), h = Math.round(height * densite);
     if (force || this.canvas.width !== l || this.canvas.height !== h) {
       this.terminerGeste(); this.canvas.width = l; this.canvas.height = h;
@@ -99,6 +112,10 @@ export function installerTournage(jeu) {
     <div id="tournage-fin"><img src="icons/icon-512.png" alt=""><div class="logo">À neuf<span>&nbsp;!</span></div>
     <div class="appel"></div><div class="petit"></div></div><div id="tournage-flash"></div>`;
   document.body.append(calque);
+  // 0.14.0 : fond flou (l'établi agrandi et flouté remplit le haut et le bas de l'image verticale, comme au montage)
+  const fond = document.createElement("canvas");
+  fond.id = "tournage-fond"; fond.width = 72; fond.height = 128;
+  document.body.prepend(fond);
   const textes = {};
   const app = $("app");
   const rectSurface = () => $("surface").getBoundingClientRect();
@@ -139,13 +156,14 @@ export function installerTournage(jeu) {
     versEcran(x, y) { const r = rectSurface(); return [r.left + x * r.width / W, r.top + y * r.height / H]; },
     briller() { scene.briller(); },
     zoom(k = 1, dx = 0, dy = 0) { app.style.transform = k === 1 && !dx && !dy ? "" : `translate(${dx}px, ${dy}px) scale(${k})`; },
-    texte(id, html, classe = "t-haut", opacite = 1) {
+    texte(id, html, classe = "t-haut", opacite = 1, mouvement = null, flou = 0) {
       let el = textes[id];
       if (!el) { el = textes[id] = document.createElement("div"); calque.append(el); }
-      el.className = `t-texte ${classe}`;
-      el.innerHTML = html;
+      if (el.dataset.c !== classe) { el.className = `t-texte ${classe}`; el.dataset.c = classe; }
+      if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
       el.style.opacity = opacite;
-      el.style.transform = `scale(${.85 + .15 * Math.min(1, opacite)})`;
+      el.style.transform = mouvement ?? `scale(${.85 + .15 * Math.min(1, opacite)})`;
+      el.style.filter = flou ? `blur(${flou}px)` : "";
     },
     effacer(id) { if (id) { textes[id]?.remove(); delete textes[id]; } else for (const k of Object.keys(textes)) api.effacer(k); },
     flash(v) { $("tournage-flash").style.opacity = v; },
@@ -168,27 +186,88 @@ export function installerTournage(jeu) {
       Object.assign(ligne.style, { left: `${x}px`, top: `${r.top}px`, height: `${r.height}px` });
       api.texte("lib-avant", libelles[0], "t-etiquette", k < .97 ? 1 : 0);
       api.texte("lib-apres", libelles[1], "t-etiquette", k > .03 ? 1 : 0);
-      Object.assign(textes["lib-avant"].style, { right: `${innerWidth - r.right + 8}px`, top: `${r.top + 8}px`, left: "auto", transform: "none" });
-      Object.assign(textes["lib-apres"].style, { left: `${r.left + 8}px`, top: `${r.top + 8}px`, right: "auto", transform: "none" });
+      // 0.12.0 : étiquettes gardées dans l'écran visible même quand la caméra zoome (le canvas dépasse alors de l'écran)
+      const haut = Math.max(r.top, 0) + 12, gauche = Math.max(r.left, 0) + 14, droite = Math.max(innerWidth - r.right, 0) + 14;
+      Object.assign(textes["lib-avant"].style, { right: `${droite}px`, top: `${haut}px`, left: "auto", transform: "none" });
+      Object.assign(textes["lib-apres"].style, { left: `${gauche}px`, top: `${haut}px`, right: "auto", transform: "none" });
       if (k >= 1 || k <= 0) { api.effacer(k >= 1 ? "lib-avant" : "lib-apres"); }
     },
     finAvantApres() { api.avantApres(1); api.effacer("lib-apres"); },
     fin(visible, appel = "", petit = "", opacite = 1, anglais = false) {
       const f = $("tournage-fin");
-      f.querySelector(".logo").innerHTML = anglais ? "À neuf<span>!</span>" : "À neuf<span>&nbsp;!</span>";
+      // 0.14.0 : le DOM n'est réécrit que si le texte change (réécrit à chaque image, le texte manquait sur certaines captures)
+      const changer = (el, prop, v) => { if (el.dataset.v !== v) { el[prop] = v; el.dataset.v = v; } };
+      changer(f.querySelector(".logo"), "innerHTML", anglais ? "À neuf<span>!</span>" : "À neuf<span>&nbsp;!</span>");
       f.style.display = visible ? "flex" : "none";
       f.style.opacity = opacite;
-      f.querySelector(".appel").textContent = appel;
-      f.querySelector(".petit").textContent = petit;
+      changer(f.querySelector(".appel"), "textContent", appel);
+      changer(f.querySelector(".petit"), "textContent", petit);
+    },
+    // 0.12.0 : carte de fin animée élément par élément ([opacité, décalage vertical px, échelle] pour icône, logo, appel, petit)
+    finAnimer(parties) {
+      const f = $("tournage-fin");
+      [...f.children].forEach((el, i) => {
+        const [o, dy, k] = parties[i] ?? [1, 0, 1];
+        el.style.opacity = o; el.style.transform = `translateY(${dy}px) scale(${k})`;
+      });
     },
     // Rue : l'atelier vu de dehors, au niveau donné ; agrandir() = le vrai bouton du jeu (pièces fictives, sauvegarde bloquée)
     rue(niveau = 1) { const e = jeu.etat(); e.boutique = niveau; e.solde = 99999; jeu.changerVue("rue"); },
     agrandir() { jeu.etat().solde = 99999; $("agrandir").click(); return jeu.etat().boutique; },
     // objets du jeu : étapes et niveau d'atelier minimal (le générateur tire ses objets là-dedans)
     catalogue() {
-      return Object.keys(OBJETS).map(id => ({ id, atelierMin: OBJETS[id].atelierMin ?? 1, etapes: creerSurface(id, 1).props.etapes }));
+      return Object.keys(OBJETS).map(id => ({ id, atelierMin: OBJETS[id].atelierMin ?? 1, etapes: creerSurface(id, 1).props.etapes,
+        evenement: OBJETS[id].evenement ?? OBJETS[id].theme ?? null })); // 0.12.0 : objets d'un événement (--theme)
     },
     journalSon() { return journal.splice(0); },
+    // ---- 0.12.0 (vidéos v2) ----
+    // Peinture image par image : plus de requestAnimationFrame pour la surface, le générateur peint une fois par image
+    // (aucune image dupliquée, ralentis possibles : l'horloge simulée peut avancer de moins de 16 ms).
+    imageParImage(actif = true) {
+      if (actif && !scene.__demanderOriginal) {
+        scene.__demanderOriginal = scene.demander;
+        scene.demander = function () { this.sale = true; };
+      } else if (!actif && scene.__demanderOriginal) {
+        scene.demander = scene.__demanderOriginal; delete scene.__demanderOriginal;
+      }
+    },
+    peindre() {
+      if (scene.surface) { scene.image = 0; scene.peindre(performance.now()); }
+      if (fond.style.display === "block" && !$("jeu").hidden) {
+        const g = fond.getContext("2d"), src = scene.canvas;
+        const k = Math.max(fond.width / src.width, fond.height / src.height);
+        const l = src.width * k, h = src.height * k;
+        g.drawImage(src, (fond.width - l) / 2, (fond.height - h) / 2, l, h);
+      }
+    },
+    fondFlou(actif = true) { fond.style.display = actif ? "block" : "none"; },
+    // Densité du canvas (netteté quand la caméra zoome) : multiple de la densité de l'écran simulé.
+    densite(k = 1) { scene.__densite = k; scene.dimensionner(true); },
+    // Caméra : zoom k, puis le point (gx, gy) du jeu (repère 400 × 300) placé au point (sx, sy) de l'écran (px CSS).
+    camera(k, gx, gy, sx, sy) {
+      app.style.transform = "";
+      const r = rectSurface();
+      const lx = r.left + gx * r.width / W, ly = r.top + gy * r.height / H;
+      app.style.transform = `translate(${sx - k * lx}px, ${sy - k * ly}px) scale(${k})`;
+    },
+    // Carte de ce qui reste à faire pour un outil : cellules [col, ligne, reste] (reste > seuil), repère 400 × 300, maille 5.
+    carte(outil, seuil = .02) {
+      const e = jeu.etat(); const s = e.objets[e.actif];
+      const palier = e.equipes.frotter ?? 0;
+      const out = [];
+      for (const c of s.cellules) { const v = resteCellule(s, outil, c, palier); if (v > seuil) out.push([c.col, c.ligne, Math.round(v * 1000) / 1000]); }
+      return out;
+    },
+    // Où mettre le doigt pour que l'outil agisse en (x, y) (la haute pression agit au-dessus du doigt) : vraie règle du jeu.
+    doigtPour(outil, x, y) {
+      const p0 = pointImpact(outil, x, y, H);
+      if (p0.x === x && p0.y === y) return [x, y];
+      let a = y, b = y + H;
+      for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (pointImpact(outil, x, m, H).y < y) a = m; else b = m; }
+      return [x, (a + b) / 2];
+    },
+    cellules() { const e = jeu.etat(); return e.objets[e.actif].cellules.map(c => [c.col, c.ligne, 1]); },
+    rayon(outil) { const e = jeu.etat(); return article(outil, e.equipes[outil]).rayon; },
     maintenant() { return performance.now(); }
   };
   window.__tournage = api;

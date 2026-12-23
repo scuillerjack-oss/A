@@ -29,8 +29,8 @@ function wavBase64(buf) {
   return btoa(bin);
 }
 
-// params : { duree (s), evenements: [{ t (s), m, args }], musique: [{ t (s), niveau }], graine, volumeMusique, volumeSons }
-window.rendre = async ({ duree, evenements, musique, graine = 1, volumeMusique = .8, volumeSons = .8 }) => {
+// params : { duree (s), evenements: [{ t (s), m, args }], musique: [{ t (s), niveau }], graine, volumeMusique, volumeSons, depart (s) }
+window.rendre = async ({ duree, evenements, musique, graine = 1, volumeMusique = .8, volumeSons = .8, depart = .05 }) => {
   const sr = 48000;
   const ctx = new OfflineAudioContext(2, Math.ceil(sr * duree), sr);
   let horloge = 0;
@@ -71,7 +71,7 @@ window.rendre = async ({ duree, evenements, musique, graine = 1, volumeMusique =
     for (const s of musique ?? []) if (s.t <= t) niveau = s.niveau;
     return ambiancePour(niveau);
   };
-  let prochaine = .05, mesure = 0;
+  let prochaine = depart, mesure = 0; // depart = 0 : la grille de la musique est celle des coupes du générateur
   while (prochaine < duree) {
     const nom = ambianceA(prochaine);
     const temps = 60 / AMBIANCES[nom].tempo;

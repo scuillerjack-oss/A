@@ -1,5 +1,5 @@
 {
-  "_lisez_moi": "Accroches des vidéos publicitaires (tools/videos/generer.py). Une accroche = la première phrase à l'écran (1re seconde). 'objets' (facultatif) : la vidéo commence alors par l'un de ces objets, pour que la phrase soit vraie à l'image. Ajoutez-en librement : même format, FR et EN. Règle : jamais de fausse promesse sur le jeu (pas d'argent à gagner, pas de cadeau, pas de fonctionnalité qui n'existe pas).",
+  "_lisez_moi": "Accroches des vidéos publicitaires (tools/videos/generer.py). Une accroche = la première phrase à l'écran (1re seconde). 'objets' (facultatif) : la vidéo commence alors par l'un de ces objets, pour que la phrase soit vraie à l'image. Ajoutez-en librement : même format, FR et EN. Règle : jamais de fausse promesse sur le jeu (pas d'argent à gagner, pas de cadeau, pas de fonctionnalité qui n'existe pas). 'accroches_saint_valentin' : celles de l'option --theme saint-valentin (la vidéo prend alors un objet de l'événement).",
   "accroches": [
     { "fr": "Ce tapis n’a pas été lavé depuis 10 ans…", "en": "This rug hasn’t been washed in 10 years…", "objets": ["tapis", "persan"] },
     { "fr": "Ce paillasson a vu passer toute la rue…", "en": "This doormat has seen the whole street…", "objets": ["paillasson"] },
@@ -8,7 +8,8 @@
     { "fr": "Ce jukebox dormait dans une cave…", "en": "This jukebox was sleeping in a basement…", "objets": ["jukebox"] },
     { "fr": "Ces baskets ont fait trois festivals boueux…", "en": "These sneakers survived three muddy festivals…", "objets": ["basket"] },
     { "fr": "Cette jante n’avait jamais vu une éponge.", "en": "This wheel rim had never met a sponge.", "objets": ["jante"] },
-    { "fr": "Le doudou préféré… après une saison au jardin.", "en": "The favourite plushie… after a season in the garden.", "objets": ["doudou", "peluche", "canard"] },
+    { "fr": "Le doudou préféré… après une saison au jardin.", "en": "The favourite plushie… after a season in the garden.", "objets": ["doudou", "peluche"] },
+    { "fr": "Ce canard de bain a passé 20 ans dans une cave…", "en": "This rubber duck spent 20 years in a basement…", "objets": ["canard"] },
     { "fr": "Trouvé en brocante pour 2 €. Regarde bien.", "en": "Found at a flea market for $2. Watch this.", "objets": ["lanterne", "trophee", "gramophone", "telephone", "theiere", "arrosoir", "selle"] },
     { "fr": "Attends la fin, le résultat est fou.", "en": "Wait for the end, the result is crazy." },
     { "fr": "Le son de l’aspirateur… tellement satisfaisant.", "en": "That vacuum sound… so satisfying." },
@@ -26,10 +27,19 @@
     { "fr": "Ce vitrail n’a pas vu la lumière depuis un siècle.", "en": "This stained glass hasn’t seen light in a century.", "objets": ["vitrail"] },
     { "fr": "Les clients apportent le pire. Toi, tu rends à neuf.", "en": "Customers bring the worst. You make it good as new." }
   ],
+  "accroches_saint_valentin": [
+    { "fr": "Pour la Saint-Valentin, on rend tout à neuf.", "en": "For Valentine’s Day, we make everything good as new." },
+    { "fr": "Le cadeau parfait… après un bon nettoyage.", "en": "The perfect gift… after a good clean." },
+    { "fr": "Un souvenir d’amour, couvert de poussière…", "en": "A love keepsake, covered in dust…" },
+    { "fr": "Saint-Valentin : l’amour du travail bien fait.", "en": "Valentine’s Day: love for a job well done." },
+    { "fr": "Elle l’a gardé 20 ans. On lui rend son éclat.", "en": "She kept it for 20 years. We bring back the shine." },
+    { "fr": "Un cadeau qui compte… et qui brille à nouveau.", "en": "A gift that matters… shining again." }
+  ],
   "textes": {
     "fr": {
       "outils": { "aspirer": "Aspirateur", "produit": "Mousse", "frotter": "Brosse", "rincer": "Haute pression !", "secher": "Séchage" },
       "aneuf": "À NEUF !",
+    "suspense": ["Attends la fin…", "Regarde bien…", "Le meilleur arrive…", "Presque…"],
       "rue": "Ton atelier s’agrandit…",
       "rue_fin": "…de la cabane à la grande enseigne !",
       "avant_apres": ["AVANT", "APRÈS"],
@@ -41,6 +51,7 @@
     "en": {
       "outils": { "aspirer": "Vacuum", "produit": "Foam", "frotter": "Scrub", "rincer": "Pressure washer!", "secher": "Dry" },
       "aneuf": "GOOD AS NEW!",
+    "suspense": ["Wait for it…", "Watch closely…", "Here comes the best part…", "Almost there…"],
       "rue": "Your workshop grows…",
       "rue_fin": "…from a shack to a big store!",
       "avant_apres": ["BEFORE", "AFTER"],
