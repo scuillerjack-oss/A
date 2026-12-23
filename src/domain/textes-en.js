@@ -222,10 +222,10 @@ export const EN = {
   "tuto.nettoyer.secher": "Dry the blue areas that are still wet.",
   "tuto.livrer": "Good as new! Tap “Deliver” to give the doormat back to Mila.",
   "tuto.bilan": "Well done! Slide the picture to compare before/after. Spend your coins on better gear in the Shop.",
-  "astuce.missions": "Tip: every day, 3 missions earn you extra coins. Tap 📋 to see them.",
+  "astuce.missions": "Tip: every day, 3 missions earn you extra coins. Tap the clipboard at the top to see them.",
   "astuce.pression": "Pressure washer: your finger holds the gun, the jet cleans a little above it. Go below the item to rinse its bottom.",
   "astuce.incrustee": "Stubborn grime! Your current brush can’t beat it. Buy a better brush in the Shop, or postpone the order with no penalty.",
-  "astuce.agrandir": "You can afford to expand your workshop! Tap 🏠: better-paid orders… and dirtier items.",
+  "astuce.agrandir": "You can afford to expand your workshop! Tap the house at the top: better-paid orders… and dirtier items.",
 
   "fps.ligne": "{fps} fps · worst {pire} ms · render {rendu} ms · {qualite} · ×{dpr}"
 };

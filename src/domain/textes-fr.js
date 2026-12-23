@@ -237,10 +237,10 @@ export const FR = {
   "tuto.nettoyer.secher": "Sèche les zones bleues encore humides.",
   "tuto.livrer": "C’est à neuf ! Appuie sur « Livrer » pour rendre le paillasson à Mila.",
   "tuto.bilan": "Bravo ! Fais glisser l’image pour comparer avant/après. Tes pièces servent à acheter du meilleur matériel au Magasin.",
-  "astuce.missions": "Astuce : chaque jour, 3 missions te rapportent des pièces en plus. Appuie sur 📋 pour les voir.",
+  "astuce.missions": "Astuce : chaque jour, 3 missions te rapportent des pièces en plus. Appuie sur le bloc-notes, en haut, pour les voir.",
   "astuce.pression": "Haute pression : ton doigt tient le pistolet, le jet nettoie un peu au-dessus. Descends sous l’objet pour rincer le bas.",
   "astuce.incrustee": "Crasse incrustée ! Ta brosse actuelle n’en vient pas à bout. Achète une meilleure brosse au Magasin, ou reporte la commande sans pénalité.",
-  "astuce.agrandir": "Tu as de quoi agrandir ton atelier ! Appuie sur 🏠 : commandes mieux payées… et objets plus sales.",
+  "astuce.agrandir": "Tu as de quoi agrandir ton atelier ! Appuie sur la maison, en haut : commandes mieux payées… et objets plus sales.",
 
   // Divers
   "fps.ligne": "{fps} i/s · pire {pire} ms · rendu {rendu} ms · {qualite} · ×{dpr}"

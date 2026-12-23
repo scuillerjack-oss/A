@@ -61,17 +61,14 @@ export function peindreEtabliEvenement(g, decor = []) {
 }
 
 // ---------- Rue ----------
-// t : temps en ms (pétales qui volent) ; actif : événement en cours ; recompenses : décorations exclusives gagnées ;
-// zoom : facteur du dézoom d'arrivée (1 = vue finale). L'arche, au premier plan, n'apparaît qu'en fin de dézoom :
-// le bas du canevas n'est pas repeint pendant l'animation (traînées sinon).
-export function dessinerRueEvenement(g, t = 0, { actif = false, recompenses = [], zoom = 1 } = {}) {
-  if (recompenses.includes("arche-roses") && zoom < 1.06) {
-    g.save(); g.globalAlpha = Math.min(1, (1.06 - zoom) / .06); archeDeRoses(g); g.restore();
-  }
+// t : temps en ms (pétales qui volent) ; actif : événement en cours ; recompenses : décorations exclusives gagnées.
+// Appelé DANS le plan de la rue (option `apres` de dessinerRue) : suit le zoom et la parallaxe.
+export function dessinerRueEvenement(g, t = 0, { actif = false, recompenses = [] } = {}) {
+  if (recompenses.includes("arche-roses")) archeDeRoses(g);
   if (!actif) return;
-  // fanions à cœurs tendus en haut de la rue, au-dessus des façades (n'en cachent ni l'enseigne ni les vitrines)
+  // fanions à cœurs tendus en haut de la rue, au-dessus des toits (0.13.1 : réalignés sur la rue de la 0.11.0)
   const nb = 20, pts = [];
-  for (let k = 0; k <= nb; k++) { const u = k / nb; pts.push([-6 + u * 412, 46 + Math.sin(u * Math.PI) * 20]); }
+  for (let k = 0; k <= nb; k++) { const u = k / nb; pts.push([-6 + u * 412, 26 + Math.sin(u * Math.PI) * 14]); }
   trait(g, pts, "rgba(70,40,30,.7)", .8);
   for (let k = 0; k < nb; k++) {
     const [xa, ya] = pts[k], [xb, yb] = pts[k + 1];

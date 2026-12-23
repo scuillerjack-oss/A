@@ -13,7 +13,7 @@ import { agrandir, prochainNiveau, infosNiveau, NIVEAU_MAX } from "../../domain/
 import { actualiserJournal, reclamerMission, jourDe } from "../../domain/journalier.js";
 import { PUB, peutAfficherPubImposee, peutDoublerGain, peutBonusPieces, peutAfficherMaintenant, pubPersonnalisee,
   doitDemanderConsentement, repondreConsentement } from "../../domain/pub.js";
-import { dessinerRue, dessinerPouf, dessinerDecorations } from "../rendu/rue.js";
+import { dessinerRue, dessinerPouf, preparerRue } from "../rendu/rue.js";
 import { DECORATIONS, etatDecoration, acheterDecoration } from "../../domain/decorations.js";
 import {
   t, definirLangue, langue, langueEffective, nomObjet, histoireObjet, nomMatiere, nomEtape, aideEtape, nomArticle,
@@ -120,6 +120,7 @@ const scene = new Scene($("surface"), {
   article: () => articleEquipe(etat, selection),
   peutJouer: () => vue === "jeu" && !etat.livree && !document.querySelector("dialog[open]") && !tutoBloque(),
   qualiteAuto: () => etat.reglages.qualite === "auto",
+  vibrer: ms => vibrer(etat.reglages.vibration, ms), // légère vibration continue du nettoyeur haute pression
   onQualiteReduite: () => toast(t("jeu.qualite.reduite")),
   onProgres: m => afficherMesure(m),
   onEtape: (etape, m) => etapeValidee(etape, m),
@@ -630,23 +631,27 @@ function afficherRue() {
   niveauAffiche = etat.boutique;
   poufDebut = 0;
   majTextesRue();
-  // dézoom : on part de la porte de l'atelier et on recule jusqu'à voir la rue
-  const debut = performance.now();
+  // 0.11.0 : dézoom de la porte de l'atelier jusqu'à la rue entière (1,8 s, parallaxe ciel / lointain / rue)
   cancelAnimationFrame(animationRue);
   const cv = $("rue-canvas");
   const g = cv.getContext("2d");
+  g.setTransform(cv.width / 400, 0, 0, cv.height / 300, 0, 0);
+  preparerRue(g, niveauAffiche); // le décor est peint avant de lancer l'horloge : pas d'à-coup au départ
+  const debut = performance.now();
+  let suivantPrepare = false;
   const boucle = t => {
     if (vue !== "rue") return;
-    const k = Math.min(1, (t - debut) / 1000);
-    const z = 1 + 2.2 * Math.pow(1 - k, 3);
-    g.setTransform(2 * z, 0, 0, 2 * z, 400 - 2 * z * 200, 300 - 2 * z * 200 * .95);
-    dessinerRue(g, niveauAffiche, t);
-    dessinerDecorations(g, etat.decorations, t);
-    dessinerRueEvenement(g, t, { actif: Boolean(evenementActif()), recompenses: etat.recompensesEvenement ?? [], zoom: z });
+    const k = Math.min(1, Math.max(0, (t - debut) / 1800));
+    const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    g.setTransform(cv.width / 400, 0, 0, cv.height / 300, 0, 0);
+    // 0.13.0 : décor d'événement et récompense dans le plan de la rue (ils suivent le zoom et la parallaxe)
+    dessinerRue(g, niveauAffiche, t, { zoom: 1 + 1.5 * (1 - e), decorations: etat.decorations,
+      apres: gr => dessinerRueEvenement(gr, t, { actif: Boolean(evenementActif()), recompenses: etat.recompensesEvenement ?? [] }) });
+    if (k >= 1 && !suivantPrepare && niveauAffiche < 5) { suivantPrepare = true; preparerRue(g, niveauAffiche + 1); }
     if (poufDebut) {
-      const p = (t - poufDebut) / 800;
+      const p = (t - poufDebut) / 900;
       if (p >= .4 && niveauAffiche !== etat.boutique) niveauAffiche = etat.boutique;
-      if (p < 1) dessinerPouf(g, p); else poufDebut = 0;
+      if (p < 1) dessinerPouf(g, Math.max(0, p)); else poufDebut = 0;
     }
     animationRue = requestAnimationFrame(boucle);
   };
