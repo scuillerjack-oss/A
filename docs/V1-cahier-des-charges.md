@@ -519,12 +519,14 @@ référence « vrai joueur talentueux + vrai monteur », puis des variantes de m
    Limites honnêtes : l'aspirateur change peu l'image (poussière fine sur une crasse épaisse : l'accroche repose surtout
    sur le gros plan crasseux + le texte) ; le jet de haute pression est encore fin (c'est la 0.11.0 qui le renforce) ;
    la mousse est coupée à 2,9 s (petit saut de progression à la coupe, assumé comme un montage).
+7. **It. 7 = référence finale, après intégration de `main` 0.11.1** (même commande, 22,6 s) : le jet de haute pression
+   en éventail envoie enfin (retour de Jack « on dirait un pschitt »). À surveiller : les coulures grises du rinçage
+   ressemblent par moments à des traits sombres verticaux (effet de la 0.11.1, pas du générateur).
 
 ### Reprise (vidéos v2)
 - Branche `mission/videos-v2`, PR vers `main` (NE PAS fusionner sans relecture + accord de Jack).
-- Quand la PR 0.11.0 (haute pression plus puissante, bâtiments redessinés) est fusionnée : `git merge origin/main`, puis
-  regénérer la référence (`--graine 2027 --objet canard --images /tmp/img`), recopier mp4 + 4 images `v2-*`, et tester
-  `--rue` (le plan de la rue n'est pas dans la référence tant que la cabane n'est pas redessinée).
+- `main` 0.11.1 intégré et référence regénérée (it. 7). Reste à juger `--rue` avec les bâtiments redessinés avant de
+  l'ajouter par défaut.
 - Quand l'événement Saint-Valentin est fusionné : vérifier que ses objets ont `evenement: "saint-valentin"` dans leur
   fiche (sinon adapter `catalogue()` de `tournage.js`), puis `--theme saint-valentin`.
 - Prochaines pistes : variantes par objet coloré (canard, tirelire, valise, jukebox, vitrail, tapis persan : meilleurs
