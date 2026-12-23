@@ -74,7 +74,7 @@ function lancerPetales() {
     if (maintenant - majZones > 400) {
       majZones = maintenant;
       // zones interdites : plateau de nettoyage, cartes de texte, boîtes de dialogue, bulle du tutoriel
-      zones = [...document.querySelectorAll("#surface, .ecran:not([hidden]) .carte, .ecran:not([hidden]) button, .outils, .etapes, #bulle:not([hidden]), .alerte:not([hidden]), #toast:not([hidden])")]
+      zones = [...document.querySelectorAll("#surface, .ecran:not([hidden]) .carte, .ecran:not([hidden]) button, .outils, .etapes, #indice, #bulle:not([hidden]), .alerte:not([hidden]), #toast:not([hidden])")]
         .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -186,8 +186,7 @@ export function installerReglageBeta(stockage, surChangement) {
   caseA.checked = evenementForce() === "saint-valentin";
   caseA.addEventListener("change", () => {
     stockage.ecrire(CLE_FORCAGE, caseA.checked ? "saint-valentin" : "");
-    forcerEvenement(caseA.checked ? "saint-valentin" : null);
-    surChangement();
+    surChangement(); // app.js recharge la page : partie de test ↔ vraie partie
   });
   ligne.append(texte, caseA);
   ancre.after(ligne);

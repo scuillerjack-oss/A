@@ -14,7 +14,8 @@ export const FR_EVENEMENTS = {
   "evt.bilan": "♥ {nom} : {n} / {total} objets restaurés",
   "evt.bilan.recompense": "Collection complète ! Une arche de roses orne maintenant ta rue.",
   "evt.recompense.arche-roses": "Arche de roses",
-  "evt.reglage": "Forcer la Saint-Valentin (bêta)"
+  "evt.reglage": "Forcer la Saint-Valentin (bêta)",
+  "evt.partie.test": "Partie de test (événement forcé) : ta vraie partie n’est pas touchée."
 };
 
 export const EN_EVENEMENTS = {
@@ -30,5 +31,6 @@ export const EN_EVENEMENTS = {
   "evt.bilan": "♥ {nom}: {n} / {total} items restored",
   "evt.bilan.recompense": "Collection complete! A rose arch now decorates your street.",
   "evt.recompense.arche-roses": "Rose arch",
-  "evt.reglage": "Force Valentine’s Day (beta)"
+  "evt.reglage": "Force Valentine’s Day (beta)",
+  "evt.partie.test": "Test game (event forced): your real game is not touched."
 };

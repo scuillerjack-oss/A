@@ -112,6 +112,15 @@ export function noterRestaurations(etat, ids) {
   return { id: ev.id, edition: decision.edition, nouveaux, restaures: restaures.length, total: ev.objets.length, recompense };
 }
 
+// ---------- Partie de test (0.14.1) ----------
+// Quand un événement est FORCÉ en bêta, le jeu enregistre dans des clés séparées (préfixe) : la vraie partie du joueur
+// n'est ni lue ni écrite (pas d'arche ni d'édition gagnées « pour de faux »). Les réglages d'outils (fps, forçage) restent
+// dans le stockage normal.
+export const PREFIXE_TEST = "a-neuf-test-evenement:";
+export function stockageDeTest(stockage) {
+  return { lire: cle => stockage.lire(PREFIXE_TEST + cle), ecrire: (cle, v) => stockage.ecrire(PREFIXE_TEST + cle, v) };
+}
+
 // ---------- Validation à la lecture d'une sauvegarde (sauvegarde.js) ----------
 const RECOMPENSES = new Set(Object.values(EVENEMENTS).map(ev => ev.recompense));
 
