@@ -19,8 +19,8 @@ ordinateur (la vidéo reste parfaitement fluide : le temps du jeu est avancé im
 Options utiles :
 - `--langue en` (anglais) ou `--langue tout` (chaque vidéo en FR **et** en EN, mêmes images) ;
 - `--graine 2027` : refaire exactement les mêmes vidéos (sinon, nouvelle graine à chaque fois) ;
-- `--appel bientot` : fin « Bientôt sur Google Play » au lieu de « Gratuit sur Google Play » —
-  **à utiliser tant que le jeu n'est pas en ligne** (voir les règles) ;
+- par défaut, la fin dit « Bientôt sur Google Play » ; **`--appel gratuit`** (« Gratuit sur Google Play ») seulement
+  **une fois le jeu en ligne** (voir les règles) ;
 - `--doigt oui` / `--doigt non` : montrer (ou pas) le rond du doigt sur l'écran (par défaut : 7 vidéos sur 10) ;
 - `--images DOSSIER` : 3 images clés par vidéo (pour une miniature ou un post Instagram).
 
@@ -33,7 +33,7 @@ Il faut : Python 3, Playwright avec Chromium (`pip install playwright` puis `pla
 4. **L'atelier grandit** (7 vidéos sur 10) : la vraie vue de la rue, de la cabane à la grande enseigne ;
    sinon un 2e « à neuf » sur un autre objet.
 5. **Avant / après** de l'objet de l'accroche (volet qui glisse).
-6. **Carte de fin** : icône, « À neuf ! », « Gratuit sur Google Play », « Images réelles du jeu ».
+6. **Carte de fin** : icône, « À neuf ! », « Bientôt sur Google Play » (ou « Gratuit sur Google Play » avec `--appel gratuit`, jeu en ligne), « Images réelles du jeu ».
 
 Les accroches sont dans `tools/videos/accroches.json` (24 en FR et EN). Tu peux en ajouter : une ligne
 `{ "fr": "…", "en": "…" }`, et `"objets": ["tapis"]` si la phrase parle d'un objet précis (la vidéo commence alors par lui).
@@ -57,8 +57,8 @@ Les textes importants sont au centre de l'image (jamais dans les 15 % du bas ni 
 leurs boutons).
 
 **Légende** (exemples) :
-- FR : « Tu tiendrais jusqu'à l'avant/après ? 🧽✨ À neuf ! — gratuit sur Google Play »
-- EN : « Can you watch until the before/after? 🧽✨ À neuf! — free on Google Play »
+- FR : « Tu tiendrais jusqu'à l'avant/après ? 🧽✨ À neuf ! — bientôt sur Google Play » (après la sortie : « gratuit sur Google Play »)
+- EN : « Can you watch until the before/after? 🧽✨ À neuf! — coming soon to Google Play » (after release: « free on Google Play »)
 
 **Hashtags** (5 à 8 par vidéo, en mélangeant) :
 - FR : `#satisfaisant #nettoyage #asmr #jeumobile #avantapres #jeuandroid #relaxant #restauration`
@@ -74,7 +74,7 @@ refais-en d'autres dans le même esprit (ajoute des accroches proches dans `accr
 - **Pas de fausse promesse** : pas d'argent à gagner, pas de cadeau, pas de fonctionnalité future présentée comme déjà là.
   Le matériel Pro/Expert et les grands niveaux d'atelier montrés existent vraiment dans le jeu (ils se débloquent en
   jouant : ne pas écrire « dès le début »).
-- **« Gratuit sur Google Play » seulement quand le jeu est en ligne** : d'ici là, `--appel bientot`.
+- **« Gratuit sur Google Play » seulement quand le jeu est en ligne** : d'ici là, garder le réglage par défaut (« Bientôt »), puis `--appel gratuit`.
 - Le jeu affichera des pubs : ne jamais écrire « sans pub ».
 - Musique et bruitages : ceux du jeu, synthétisés par le code (aucun droit à payer). Si tu ajoutes un son tendance
   de TikTok, utilise seulement ceux que l'appli propose (licence de la plateforme), jamais un MP3 trouvé ailleurs.

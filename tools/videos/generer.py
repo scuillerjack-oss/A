@@ -6,7 +6,7 @@
 #
 # Usage (depuis la racine du dépôt) :
 #   python3 -I tools/videos/generer.py --nombre 5 --langue fr
-# Options : --langue fr|en|tout   --graine N (mêmes vidéos à chaque fois)   --appel gratuit|bientot
+# Options : --langue fr|en|tout   --graine N (mêmes vidéos à chaque fois)   --appel bientot|gratuit (par défaut « bientôt » ; « gratuit » une fois le jeu en ligne)
 #           --doigt oui|non|auto  --sortie videos   --images DOSSIER (3 images clés par vidéo)   --url http://…/index.html
 import argparse, base64, functools, json, math, os, random, shutil, subprocess, sys, tempfile, threading, time
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -411,8 +411,8 @@ def main():
     ap.add_argument("--nombre", type=int, default=1)
     ap.add_argument("--langue", choices=["fr", "en", "tout"], default="fr")
     ap.add_argument("--graine", type=int, default=None, help="même graine = mêmes vidéos")
-    ap.add_argument("--appel", choices=["gratuit", "bientot"], default="gratuit",
-                    help="texte de fin : « Gratuit sur Google Play » (jeu en ligne) ou « Bientôt sur Google Play »")
+    ap.add_argument("--appel", choices=["bientot", "gratuit"], default="bientot",
+                    help="texte de fin : « Bientôt sur Google Play » (par défaut) ; --appel gratuit une fois le jeu en ligne")
     ap.add_argument("--doigt", choices=["auto", "oui", "non"], default="auto")
     ap.add_argument("--sortie", default=os.path.join(RACINE, "videos"))
     ap.add_argument("--images", default=None, help="dossier où copier 3 images clés par vidéo")

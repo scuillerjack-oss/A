@@ -385,12 +385,19 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
   captures JPEG envoyées directement à ffmpeg (un MP4 H.264 `veryfast` par plan, collage sans réencodage).
   Vidéo ~30 s, 1080 × 1920, 30 i/s : accroche sur un objet très sale → 2-3 plans (aspirateur, mousse, brosse, haute
   pression) → « À NEUF ! » qui brille → atelier qui passe de la cabane à la grande enseigne (7 sur 10) → avant/après →
-  carte de fin « À neuf ! — Gratuit sur Google Play » (`--appel bientot` avant la sortie). FR et EN.
+  carte de fin « À neuf ! — Bientôt sur Google Play » par défaut (`--appel gratuit` une fois le jeu en ligne). FR et EN.
 - **Son** : la musique générative et les bruitages DU JEU, rendus hors ligne (`tools/videos/bande-son.html`, classes
   `Audio` et `Musique` du jeu dans un `OfflineAudioContext`, appels notés pendant le tournage) ; aucun fichier sous licence.
 - `python3 -I tools/videos/generer.py --nombre 5 --langue fr` : N vidéos différentes (graine) dans `videos/` (ignoré
   par git) ; 24 accroches FR/EN dans `tools/videos/accroches.json`. Mode d'emploi et conseils : `docs/VIDEOS-PUB.md`.
 - Exemples : 3 vidéos FR + 1 EN générées, 3 images clés chacune dans `docs/assets/videos/`.
+
+## Réalisé — 0.10.1 (relecture de la 0.10.0)
+- BLOQUANT corrigé : la fin des vidéos vaut maintenant « Bientôt sur Google Play » PAR DÉFAUT (avant, « Gratuit sur
+  Google Play » : fausse promesse avant la sortie) ; `--appel gratuit` une fois le jeu en ligne. Test sur la valeur par
+  défaut ; vidéo d'exemple `docs/assets/videos/exemple-a-neuf-fr.mp4` régénérée (graine 2029, « Bientôt »).
+- La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
+- Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
 ## Reprise (mise à jour 0.9.0)
 - Branche `mission/v0.9.0`, PR vers `main` (pas fusionnée : accord de Jack + relecture indépendante).

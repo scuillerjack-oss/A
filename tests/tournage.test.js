@@ -17,8 +17,9 @@ test("tournage : chargé seulement avec ?tournage=1 ET les outils de bêta (jama
   assert.ok(!/^import .*tournage/m.test(app), "jamais importé statiquement");
   const garde = app.slice(app.lastIndexOf("if (", i), i);
   assert.ok(garde.includes("OUTILS_BETA") && garde.includes('get("tournage") === "1"'), garde);
-  assert.ok(app.includes("bloquerSauvegarde: () => { chargement = { ...chargement, lectureSeule: true }; }"),
-    "la sauvegarde du joueur est bloquée en mode tournage");
+  const bloc = app.slice(app.indexOf("/*TOURNAGE*/"), app.indexOf("/*/TOURNAGE*/"));
+  assert.ok(bloc.indexOf("lectureSeule: true") > 0 && bloc.indexOf("lectureSeule: true") < bloc.indexOf('import("./tournage.js")'),
+    "la sauvegarde du joueur est bloquée AVANT le chargement du module");
 });
 
 test("tournage : la page de jeu normale ne contient aucun élément du mode tournage", () => {
@@ -38,6 +39,7 @@ test("tournage : totalement absent du build Google Play (module supprimé, retir
     assert.ok(!sw.includes("tournage"), "plus listé dans le cache hors ligne de l'AAB");
     const app = readFileSync(join(copie, "dist/src/presentation/ui/app.js"), "utf8");
     assert.ok(app.includes('const OUTILS_BETA = "non" !== "non"'), "garde désactivée dans l'AAB");
+    assert.ok(!app.includes("tournage") && !app.includes("TOURNAGE"), "bloc tournage retiré de app.js dans l'AAB");
     // chaque fichier listé dans le cache de l'AAB existe (sinon l'installation hors ligne échouerait)
     for (const m of sw.matchAll(/'\.\/([^']+)'/g)) if (m[1]) assert.ok(existsSync(join(copie, "dist", m[1])), m[1]);
     execFileSync("node", ["scripts/build.js", "test"], { cwd: copie, env: { ...process.env, ANEUF_PLAY_BUILD: "" }, stdio: "pipe" });
@@ -69,4 +71,10 @@ test("vidéos : au moins 20 accroches FR/EN, objets existants, textes complets, 
     assert.ok(t.appel.gratuit && t.appel.bientot && t.avant_apres.length === 2 && t.relance.length >= 1);
   }
   assert.ok(/^\/?videos\/?$/m.test(lire(".gitignore")), "videos/ dans .gitignore");
+});
+
+test("vidéos : la fin par défaut dit « Bientôt sur Google Play » (jamais « Gratuit » avant la sortie)", () => {
+  const g = lire("tools/videos/generer.py");
+  assert.match(g, /"--appel", choices=\[[^\]]*\], default="bientot"/);
+  assert.ok(!/default="gratuit"/.test(g));
 });

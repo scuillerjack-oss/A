@@ -38,6 +38,10 @@ if (process.env.ANEUF_PLAY_BUILD) {
   writeFileSync(appPath, app.replace('"__OUTILS_BETA__"', '"non"'));
   // 0.10.0 : le mode « tournage » (vidéos publicitaires) n'existe pas dans l'AAB : module supprimé et retiré du cache.
   rmSync(join(out, 'src', 'presentation', 'ui', 'tournage.js'));
+  const appPlay = readFileSync(appPath, 'utf8');
+  const sansTournage = appPlay.replace(/\/\*TOURNAGE\*\/[\s\S]*?\/\*\/TOURNAGE\*\/\n?/g, '');
+  if (sansTournage === appPlay || sansTournage.includes('tournage.js')) throw new Error('app.js : bloc TOURNAGE mal balisé');
+  writeFileSync(appPath, sansTournage);
   const swPath = join(out, 'sw.js');
   const sw = readFileSync(swPath, 'utf8');
   if (!sw.includes("  './src/presentation/ui/tournage.js',\n")) throw new Error('sw.js : tournage.js absent de ASSETS');
