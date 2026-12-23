@@ -1,159 +1,208 @@
-// Nettoyeur haute pression (0.11.0, retour de Jack : « ça doit ENVOYER », pas un pulvérisateur) :
-// jet épais et continu en cône (cœur blanc brillant, bords translucides, filets d'eau qui défilent),
-// brume et gerbes à l'impact, éclaboussures qui rebondissent, coulures d'eau sale qui descendent en
-// emportant la crasse, gouttes qui tombent et laissent des flaques sur l'établi.
-// Paliers compact / pro / expert : débit visiblement croissant (largeur, densité, quantité d'eau).
+// Nettoyeur haute pression (0.11.0 puis 0.11.1, retours de Jack : « ça doit ENVOYER », c'est la QUANTITÉ d'eau
+// qui doit se voir) : buse à jet plat — un ÉVENTAIL d'eau dense et opaque (≈ 30°) qui s'écrase en ligne sur
+// l'objet, une nappe qui balaie la surface et la fait briller, une gerbe de rebond épaisse (brume + grosses
+// gouttes), de nombreuses coulures d'eau grise qui emportent la mousse et la crasse, la mousse qui fond.
+// La largeur de l'éventail suit le rayon d'action de l'outil (compact 24, pro 36, expert 50) : le débit se voit.
 // Purement visuel : les règles (`rincer`, durées testées) ne changent pas. Particules plafonnées,
 // version allégée en qualité réduite.
-const PLAFOND = { haute: 240, reduite: 70 };
+const PLAFOND = { haute: 260, reduite: 80 };
+const MAX_TYPE = { coulure: 70, mousse: 40 };
 
-// Débit visuel par palier.
+// Débit visuel par palier (largeur = demi-largeur de l'éventail à l'impact, en part du rayon de l'outil).
 export const DEBIT = [
-  { largeur: 5.5, gouttes: 3, coulure: .16, brume: .5, filets: 5 },
-  { largeur: 8, gouttes: 5, coulure: .26, brume: .75, filets: 7 },
-  { largeur: 11, gouttes: 8, coulure: .38, brume: 1, filets: 9 }
+  { largeur: .7, gouttes: 6, coulure: .55, brume: .8, filets: 14, mousse: .5 },
+  { largeur: .74, gouttes: 10, coulure: .85, brume: 1.2, filets: 20, mousse: .8 },
+  { largeur: .78, gouttes: 15, coulure: 1.2, brume: 1.7, filets: 26, mousse: 1.1 }
 ];
+const RAYON_DEFAUT = [24, 36, 50];
 
-function bruit(t, k) { return Math.sin(t * 12.9898 + k * 78.233) * 43758.5453 % 1; }
-
-// Corps du jet, de la buse (origine) au point d'impact (cible).
-export function dessinerJet(g, origine, cible, temps, palier = 0, qualite = "haute") {
-  const d = DEBIT[palier] ?? DEBIT[0];
-  const dx = cible.x - origine.x, dy = cible.y - origine.y;
-  const L = Math.hypot(dx, dy) || 1;
-  const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
-  // le jet vibre très légèrement (pression)
-  const tremble = Math.sin(temps / 23) * .5 + Math.sin(temps / 7.3) * .3;
-  const c = { x: cible.x + nx * tremble, y: cible.y + ny * tremble };
-  const w0 = 1.8 + palier * .6, w1 = d.largeur;
-  const cone = (a, b) => {
-    g.beginPath();
-    g.moveTo(origine.x + nx * a, origine.y + ny * a);
-    g.lineTo(c.x + nx * b, c.y + ny * b);
-    g.quadraticCurveTo(c.x + ux * b * .6, c.y + uy * b * .6, c.x - nx * b, c.y - ny * b);
-    g.lineTo(origine.x - nx * a, origine.y - ny * a);
-    g.closePath();
-  };
-  g.save();
-  // brume autour du jet et de l'impact
-  g.fillStyle = radial(g, c.x, c.y, 0, w1 * 3.4, [[0, `rgba(235,248,255,${.32 + palier * .06})`], [1, "rgba(235,248,255,0)"]]);
-  g.fillRect(c.x - w1 * 3.6, c.y - w1 * 3.6, w1 * 7.2, w1 * 7.2);
-  // halo translucide, corps, cœur blanc
-  cone(w0 * 2.2, w1 * 1.55);
-  g.fillStyle = "rgba(190,228,250,.2)"; g.fill();
-  cone(w0, w1);
-  const corps = g.createLinearGradient(origine.x, origine.y, c.x, c.y);
-  corps.addColorStop(0, "rgba(240,252,255,.85)");
-  corps.addColorStop(1, "rgba(200,236,255,.5)");
-  g.fillStyle = corps; g.fill();
-  g.strokeStyle = "rgba(110,170,215,.45)"; g.lineWidth = .45; g.stroke(); // bords réfractés : l'eau se lit sur fond clair
-  cone(w0 * .5, w1 * .34);
-  const coeur = g.createLinearGradient(origine.x, origine.y, c.x, c.y);
-  coeur.addColorStop(0, "rgba(255,255,255,1)");
-  coeur.addColorStop(1, "rgba(255,255,255,.7)");
-  g.fillStyle = coeur; g.fill();
-  // filets d'eau qui défilent à toute vitesse dans le jet
-  if (qualite !== "reduite") {
-    g.lineCap = "round";
-    for (let i = 0; i < d.filets; i++) {
-      const e = ((i * .618) % 1 - .5) * 1.6;
-      g.strokeStyle = i % 3 ? "rgba(255,255,255,.75)" : "rgba(150,205,240,.55)";
-      g.lineWidth = .45 + (i % 2) * .25;
-      g.setLineDash([3 + (i % 3) * 2, 4 + (i % 4) * 2]);
-      g.lineDashOffset = -(temps * (.9 + (i % 3) * .2)) - i * 7;
-      g.beginPath();
-      g.moveTo(origine.x + nx * e * w0, origine.y + ny * e * w0);
-      g.lineTo(c.x + nx * e * w1, c.y + ny * e * w1);
-      g.stroke();
-    }
-    g.setLineDash([]);
-  }
-  // éclat à la buse
-  disque(g, origine.x, origine.y, 1.6 + palier * .4, 1.2 + palier * .3, "rgba(255,255,255,.95)");
-  // impact : l'eau s'écrase et s'étale en NAPPE vers l'avant et sur les côtés (pas une étoile)
-  const t = temps / 1000;
-  const nappe = (cote, k) => {
-    const ang = Math.atan2(uy, ux) + cote * (.9 + .25 * Math.sin(t * 9 + k));
-    const r = w1 * (1.9 + palier * .25 + .35 * Math.sin(t * 13 + k * 2));
-    const ex = c.x + Math.cos(ang) * r, ey = c.y + Math.sin(ang) * r * .8;
-    const mx = c.x + Math.cos(ang - cote * .5) * r * .9, my = c.y + Math.sin(ang - cote * .5) * r * .75;
-    g.beginPath();
-    g.moveTo(c.x - nx * cote * w1 * .2, c.y - ny * cote * w1 * .2);
-    g.quadraticCurveTo(mx, my, ex, ey);
-    g.quadraticCurveTo((c.x + ex) / 2 + ux * w1 * .5, (c.y + ey) / 2 + uy * w1 * .5, c.x + ux * w1 * .3, c.y + uy * w1 * .3);
-    g.closePath();
-  };
-  for (const cote of [-1, 1]) for (let k = 0; k < 2; k++) {
-    nappe(cote, k * 3.1);
-    g.fillStyle = k ? "rgba(235,248,255,.32)" : "rgba(215,238,252,.22)"; g.fill();
-    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = .5; g.stroke();
-  }
-  // mousse blanche à l'impact
-  g.fillStyle = radial(g, c.x, c.y, 0, w1 * 1.3, [[0, "rgba(255,255,255,.95)"], [.55, "rgba(240,250,255,.6)"], [1, "rgba(240,250,255,0)"]]);
-  g.beginPath(); g.ellipse(c.x, c.y, w1 * 1.3, w1, Math.atan2(uy, ux), 0, Math.PI * 2); g.fill();
-  if (qualite !== "reduite") for (let i = 0; i < 6 + palier * 3; i++) {
-    const a = bruit(Math.floor(temps / 40), i) * Math.PI * 2, r = w1 * (.4 + Math.abs(bruit(Math.floor(temps / 40), i + 7)) * .9);
-    disque(g, c.x + Math.cos(a) * r, c.y + Math.sin(a) * r * .7, .9 + palier * .2, .7 + palier * .15, "rgba(255,255,255,.85)");
-  }
-  g.restore();
-}
-
+function bruit(t, k) { const v = Math.sin(t * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }
 function radial(g, x, y, r0, r1, arrets) {
   const d = g.createRadialGradient(x, y, r0, x, y, r1);
   for (const [k, c] of arrets) d.addColorStop(k, c);
   return d;
 }
-function disque(g, x, y, rx, ry, c) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); }
+function disque(g, x, y, rx, ry, c, rot = 0) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, Math.max(.01, rx), Math.max(.01, ry), rot, 0, Math.PI * 2); g.fill(); }
 
-// Eau projetée : éclaboussures, brume, coulures sales, gouttes qui tombent, flaques sur l'établi.
+// Demi-largeur de l'éventail à l'impact.
+export function demiLargeur(palier, rayon) { return (rayon ?? RAYON_DEFAUT[palier] ?? 24) * (DEBIT[palier] ?? DEBIT[0]).largeur; }
+
+// Repère du jet : u = direction buse → impact, n = normale (le long de la ligne d'impact).
+function repere(origine, cible) {
+  const dx = cible.x - origine.x, dy = cible.y - origine.y;
+  const L = Math.hypot(dx, dy) || 1;
+  return { L, ux: dx / L, uy: dy / L, nx: -dy / L, ny: dx / L };
+}
+
+// L'éventail d'eau, de la buse à la ligne d'impact.
+export function dessinerJet(g, origine, cible, temps, palier = 0, qualite = "haute", rayon) {
+  const d = DEBIT[palier] ?? DEBIT[0];
+  const { L, ux, uy, nx, ny } = repere(origine, cible);
+  const hw = demiLargeur(palier, rayon);
+  const w0 = 2 + palier * .6;
+  const ond = Math.sin(temps / 29) * .8; // la pression fait légèrement onduler l'éventail
+  const c = { x: cible.x + nx * ond, y: cible.y + ny * ond };
+  const pt = (t, e) => { // t : 0 buse → 1 impact ; e : -1 … 1 en travers
+    const w = w0 + (hw - w0) * Math.pow(t, .9);
+    return [origine.x + (c.x - origine.x) * t + nx * e * w, origine.y + (c.y - origine.y) * t + ny * e * w];
+  };
+  const eventail = (k, avance = 0) => {
+    g.beginPath();
+    g.moveTo(...pt(0, -k)); g.lineTo(...pt(1, -k));
+    g.quadraticCurveTo(c.x + ux * hw * avance, c.y + uy * hw * avance, ...pt(1, k)); // bord avant bombé
+    g.lineTo(...pt(0, k)); g.closePath();
+  };
+  g.save();
+  // 1. halo de brume autour de l'éventail
+  eventail(1.35, .5);
+  g.fillStyle = "rgba(205,232,250,.22)"; g.fill();
+  // 2. volume d'eau opaque blanc-bleuté
+  eventail(1, .25);
+  const corps = g.createLinearGradient(origine.x, origine.y, c.x, c.y);
+  corps.addColorStop(0, "rgba(250,254,255,.96)");
+  corps.addColorStop(.55, "rgba(226,243,253,.86)");
+  corps.addColorStop(1, "rgba(205,234,252,.8)");
+  g.fillStyle = corps; g.fill();
+  g.strokeStyle = "rgba(95,155,205,.55)"; g.lineWidth = .6; g.stroke(); // bords réfractés : l'eau se lit sur fond clair
+  // 3. épaisseur de la nappe (bords bleutés, cœur blanc) et filets d'eau qui filent
+  g.save(); eventail(1, .25); g.clip();
+  const [ax, ay] = pt(1, -1), [bx, by] = pt(1, 1);
+  const travers = g.createLinearGradient(ax, ay, bx, by);
+  travers.addColorStop(0, "rgba(140,190,230,.35)"); travers.addColorStop(.45, "rgba(255,255,255,0)");
+  travers.addColorStop(.6, "rgba(255,255,255,.35)"); travers.addColorStop(1, "rgba(120,175,220,.3)");
+  g.fillStyle = travers; g.fillRect(Math.min(origine.x, c.x) - hw * 2, Math.min(origine.y, c.y) - hw * 2, L + hw * 4, L + hw * 4);
+  const n = qualite === "reduite" ? Math.round(d.filets / 2) : d.filets;
+  g.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    const e = (i / (n - 1)) * 2 - 1 + (bruit(i, 3) - .5) * .08;
+    g.strokeStyle = i % 3 === 0 ? "rgba(120,180,225,.5)" : "rgba(255,255,255,.85)";
+    g.lineWidth = .5 + bruit(i, 7) * .6;
+    if (qualite !== "reduite") { g.setLineDash([4 + bruit(i, 1) * 6, 3 + bruit(i, 2) * 5]); g.lineDashOffset = -temps * (1 + bruit(i, 4) * .6); }
+    g.beginPath(); g.moveTo(...pt(0, e)); g.lineTo(...pt(1, e)); g.stroke();
+  }
+  g.setLineDash([]);
+  g.restore();
+  // 4. éclat à la buse
+  disque(g, origine.x, origine.y, w0 * 1.1, w0 * .8, "rgba(255,255,255,1)");
+  // 5. ligne d'impact : l'eau s'écrase en bourrelet blanc éblouissant
+  const ang = Math.atan2(ny, nx);
+  g.fillStyle = radial(g, c.x, c.y, 0, hw * 1.25, [[0, "rgba(255,255,255,.98)"], [.7, "rgba(240,250,255,.75)"], [1, "rgba(240,250,255,0)"]]);
+  g.beginPath(); g.ellipse(c.x, c.y, hw * 1.25, hw * .38 + 2, ang, 0, Math.PI * 2); g.fill();
+  // 6. gerbe de rebond : nappe d'eau qui repart vers l'avant et sur les côtés
+  const tt = temps / 1000;
+  for (const [k, a] of [[1.25, .3], [1, .42]]) {
+    const av = hw * (.55 + .12 * Math.sin(tt * 11 + k));
+    g.beginPath();
+    g.moveTo(...pt(1, -k * .9));
+    g.bezierCurveTo(c.x - nx * hw * k * 1.15 + ux * av, c.y - ny * hw * k * 1.15 + uy * av,
+      c.x + nx * hw * k * 1.15 + ux * av, c.y + ny * hw * k * 1.15 + uy * av, ...pt(1, k * .9));
+    g.closePath();
+    g.fillStyle = `rgba(232,246,255,${a})`; g.fill();
+  }
+  // écume qui bouillonne sur la ligne d'impact
+  const m = qualite === "reduite" ? 6 : 10 + palier * 6;
+  const f = Math.floor(temps / 45);
+  for (let i = 0; i < m; i++) {
+    const e = bruit(f, i) * 2 - 1, av = (bruit(f, i + 40) - .3) * hw * .5;
+    disque(g, c.x + nx * e * hw + ux * av, c.y + ny * e * hw + uy * av, 1 + bruit(f, i + 9) * (1.4 + palier * .4), .8 + bruit(f, i + 5), "rgba(255,255,255,.9)");
+  }
+  g.restore();
+}
+
+// Eau projetée : nappe brillante qui suit le jet, éclaboussures, brume, mousse qui fond, coulures grises,
+// gouttes qui tombent et flaques sur l'établi.
 export class EauHautePression {
   constructor() {
     this.liste = [];
     this.flaques = [];
+    this.trainee = []; // passages récents du jet (zone mouillée qui brille)
     this.qualite = "haute";
     this.attente = 0;
   }
 
-  get vivante() { return this.liste.length > 0 || this.flaques.length > 0; }
+  get vivante() { return this.liste.length > 0 || this.flaques.length > 0 || this.trainee.length > 0; }
 
-  vider() { this.liste = []; this.flaques = []; }
+  vider() { this.liste = []; this.flaques = []; this.trainee = []; }
 
   ajouter(p) {
     const max = PLAFOND[this.qualite] ?? PLAFOND.haute;
-    while (this.liste.length >= max) this.liste.shift();
+    if (MAX_TYPE[p.type] && this.liste.filter(q => q.type === p.type).length >= MAX_TYPE[p.type] * (this.qualite === "reduite" ? .4 : 1)) return;
+    while (this.liste.length >= max) {
+      // on sacrifie d'abord une éclaboussure ou de la brume (les coulures et la mousse durent)
+      const i = this.liste.findIndex(q => q.type === "eclabousse" || q.type === "brume");
+      this.liste.splice(i >= 0 ? i : 0, 1);
+    }
     this.liste.push({ vie: 0, ...p });
   }
 
-  // À chaque image tant que le jet est ouvert. dans(x, y) : le point est-il sur l'objet ?
-  // sale : couleur [r, g, b] de la crasse emportée (ou null : eau claire) ; travail : quantité nettoyée.
-  emettre(c, palier, pas, dans, sale = null, travail = 0) {
+  // À chaque image tant que le jet est ouvert. c : impact (+ ox, oy : buse) ; dans(x, y) : sur l'objet ?
+  // sale : couleur [r, g, b] de la crasse emportée (ou null) ; travail : quantité nettoyée ; rayon : de l'outil.
+  emettre(c, palier, pas, dans, sale = null, travail = 0, rayon) {
     const d = DEBIT[palier] ?? DEBIT[0];
     const reduite = this.qualite === "reduite";
+    const hw = demiLargeur(palier, rayon);
+    const { ux, uy, nx, ny } = repere({ x: c.ox ?? c.x, y: c.oy ?? c.y + 40 }, c);
     const surObjet = dans(c.x, c.y);
-    this.attente += d.gouttes * pas * (reduite ? .4 : 1);
+    const sur = (e, av = 0) => ({ x: c.x + nx * e * hw + ux * av, y: c.y + ny * e * hw + uy * av });
+    // nappe mouillée : on garde la ligne d'impact des dernières images
+    if (surObjet) { this.trainee.push({ x: c.x, y: c.y, nx, ny, hw, vie: 0 }); if (this.trainee.length > 60) this.trainee.shift(); }
+    // eau grise : la crasse (si ça nettoie) mêlée à la mousse
+    const grise = sale ? [Math.round(sale[0] * .55 + 70), Math.round(sale[1] * .55 + 72), Math.round(sale[2] * .55 + 72)] : [150, 158, 160];
+    this.attente += d.gouttes * pas * (reduite ? .35 : 1);
     while (this.attente >= 1) {
       this.attente--;
-      const dir = Math.atan2(c.y - (c.oy ?? c.y + 40), c.x - (c.ox ?? c.x));
-      const a = dir + (Math.random() - .5) * Math.PI * 1.5;
-      const v = 2.2 + Math.random() * (3 + palier * 1.2);
-      this.ajouter({ type: "eclabousse", x: c.x + Math.cos(a) * d.largeur * .4, y: c.y + Math.sin(a) * d.largeur * .3,
-        vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - 1.4, duree: 16 + Math.random() * 16, taille: .7 + Math.random() * (1 + palier * .3),
-        sale: surObjet && sale && Math.random() < .5 ? sale : null, dans });
+      const p = sur(Math.random() * 2 - 1, (Math.random() - .3) * hw * .3);
+      const a = Math.atan2(uy, ux) + (Math.random() - .5) * Math.PI * 1.7; // rebond surtout vers l'avant et les côtés
+      const v = 2 + Math.random() * (3.4 + palier * 1.3);
+      this.ajouter({ type: "eclabousse", x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .75 - 1,
+        duree: 14 + Math.random() * 14, taille: .9 + Math.random() * (1.4 + palier * .5),
+        sale: surObjet && Math.random() < .45 ? grise : null, dans });
     }
-    if (!reduite && Math.random() < d.brume * pas * .6) {
-      this.ajouter({ type: "brume", x: c.x + (Math.random() - .5) * d.largeur, y: c.y + (Math.random() - .5) * d.largeur * .6,
-        vx: (Math.random() - .5) * .9, vy: -.25 - Math.random() * .5, duree: 26 + Math.random() * 18, taille: d.largeur * (.8 + Math.random() * .6) });
+    if (!reduite) for (let k = 0; k < 2; k++) if (Math.random() < d.brume * pas * .5) {
+      const p = sur(Math.random() * 2 - 1, hw * .2);
+      this.ajouter({ type: "brume", x: p.x, y: p.y, vx: ux * .6 + (Math.random() - .5) * .8, vy: uy * .6 - .3,
+        duree: 24 + Math.random() * 16, taille: hw * (.45 + Math.random() * .4) });
     }
-    // coulures : l'eau ruisselle vers le bas en emportant la saleté (plus foncée quand ça nettoie)
-    if (surObjet && Math.random() < d.coulure * pas * (reduite ? .5 : 1) * (travail > .003 ? 1.6 : 1)) {
-      this.ajouter({ type: "coulure", x: c.x + (Math.random() - .5) * d.largeur * 1.6, y: c.y + d.largeur * .4,
-        vy: .5 + Math.random() * .7, phase: Math.random() * 6, duree: 55 + Math.random() * 40,
-        largeur: 1.8 + Math.random() * (1.4 + palier * .6), points: [], sale: travail > .003 ? sale : null, dans });
+    if (!surObjet) return;
+    // coulures : l'eau grise ruisselle vers le bas en emportant mousse et crasse
+    for (let nc = d.coulure * pas * (reduite ? .4 : 1) * (travail > .003 ? 1.4 : 1); nc > 0; nc--) {
+      if (Math.random() >= Math.min(1, nc)) continue;
+      const p = sur(Math.random() * 2 - 1, hw * .2);
+      if (dans(p.x, p.y)) this.ajouter({ type: "coulure", x: p.x, y: p.y, vy: .6 + Math.random() * .8, phase: Math.random() * 6,
+        duree: 50 + Math.random() * 40, largeur: 2.2 + Math.random() * (2 + palier * .8), points: [], sale: grise, dans });
     }
+    // la mousse fond : paquets décollés aux deux bouts de la ligne d'impact, qui glissent et se dissolvent
+    if (Math.random() < d.mousse * pas * (reduite ? .4 : 1)) {
+      const e = Math.random() < .5 ? -1 : 1, p = sur(e * (.8 + Math.random() * .3), hw * (.1 + Math.random() * .2));
+      if (dans(p.x, p.y)) this.ajouter({ type: "mousse", x: p.x, y: p.y, vx: nx * e * (.4 + Math.random() * .5), vy: .3 + Math.random() * .4,
+        duree: 30 + Math.random() * 20, taille: 1.8 + Math.random() * (1.6 + palier * .5) });
+    }
+  }
+
+  // Zone mouillée qui brille derrière le jet (à dessiner dans la silhouette de l'objet).
+  dessinerTrainee(ctx) {
+    const tr = this.trainee; // vieillie dans dessiner()
+    if (tr.length < 2) return;
+    ctx.save();
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (let i = 1; i < tr.length; i++) {
+      const a = tr[i - 1], b = tr[i];
+      const k = 1 - b.vie / 80;
+      ctx.strokeStyle = `rgba(40,60,80,${.16 * k})`; ctx.lineWidth = b.hw * 2.1; // assombri : mouillé
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.strokeStyle = `rgba(235,248,255,${.3 * k})`; ctx.lineWidth = b.hw * 1.5; // film d'eau
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${.55 * k})`; ctx.lineWidth = .9; // reflets
+      for (const e of [-.55, .1, .6]) {
+        ctx.beginPath(); ctx.moveTo(a.x + a.nx * e * a.hw, a.y + a.ny * e * a.hw); ctx.lineTo(b.x + b.nx * e * b.hw, b.y + b.ny * e * b.hw); ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   // ctx dans le repère 400 × 300 ; pas = images écoulées.
   dessiner(ctx, pas = 1) {
+    this.trainee = this.trainee.filter(t => (t.vie += pas) < 80);
     // flaques sur l'établi (sous tout le reste)
     const flaques = [];
     for (const f of this.flaques) {
@@ -161,7 +210,7 @@ export class EauHautePression {
       if (f.vie >= f.duree) continue;
       flaques.push(f);
       const a = Math.min(1, f.vie / 8) * (1 - f.vie / f.duree);
-      ctx.fillStyle = `rgba(52,30,16,${.22 * a})`;
+      ctx.fillStyle = `rgba(52,30,16,${.24 * a})`;
       ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * .55, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = `rgba(255,255,255,${.35 * a})`;
       ctx.beginPath(); ctx.ellipse(f.x - f.r * .3, f.y - f.r * .2, f.r * .35, f.r * .12, 0, 0, Math.PI * 2); ctx.fill();
@@ -173,8 +222,8 @@ export class EauHautePression {
       const t = p.vie / p.duree;
       if (t >= 1) {
         // en retombant hors de l'objet, l'eau laisse une petite flaque
-        if (p.type !== "brume" && this.flaques.length < 40 && !(p.dans ?? (() => false))(p.x, p.y) && Math.random() < .35) {
-          this.flaques.push({ x: p.x, y: p.y, r: 1.6 + Math.random() * 2.4, vie: 0, duree: 200 + Math.random() * 120 });
+        if ((p.type === "eclabousse" || p.type === "coulure") && this.flaques.length < 40 && p.dans && !p.dans(p.x, p.y) && Math.random() < .35) {
+          this.flaques.push({ x: p.x, y: p.y, r: 1.8 + Math.random() * 2.8, vie: 0, duree: 200 + Math.random() * 120 });
         }
         continue;
       }
@@ -182,38 +231,46 @@ export class EauHautePression {
       switch (p.type) {
         case "eclabousse": {
           p.x += p.vx * pas; p.y += p.vy * pas; p.vy += .22 * pas; p.vx *= .96;
-          const a = .9 * (1 - t * t);
-          const col = p.sale ? `rgba(${p.sale[0]},${p.sale[1]},${p.sale[2]},${a * .85})` : `rgba(168,214,240,${a * .9})`;
-          ctx.strokeStyle = col; ctx.lineWidth = p.taille * .9; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .6, p.y - p.vy * .6); ctx.stroke();
-          ctx.fillStyle = col;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.taille * .75, 0, Math.PI * 2); ctx.fill();
+          const a = .92 * (1 - t * t);
+          const col = p.sale ? `rgba(${p.sale[0]},${p.sale[1]},${p.sale[2]},${a * .85})` : `rgba(190,226,248,${a})`;
+          ctx.strokeStyle = col; ctx.lineWidth = p.taille; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .7, p.y - p.vy * .7); ctx.stroke();
           ctx.fillStyle = `rgba(255,255,255,${a})`;
-          ctx.beginPath(); ctx.arc(p.x - p.taille * .25, p.y - p.taille * .25, p.taille * .3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x - p.taille * .2, p.y - p.taille * .2, p.taille * .32, 0, Math.PI * 2); ctx.fill();
           break;
         }
         case "brume": {
-          p.x += p.vx * pas; p.y += p.vy * pas; p.vx *= .97;
-          const r = p.taille * (1 + t * 1.4);
-          ctx.fillStyle = radial(ctx, p.x, p.y, 0, r, [[0, `rgba(240,250,255,${.42 * Math.sin(Math.PI * t)})`], [1, "rgba(240,250,255,0)"]]);
+          p.x += p.vx * pas; p.y += p.vy * pas; p.vx *= .96; p.vy *= .96;
+          const r = p.taille * (1 + t * 1.3);
+          ctx.fillStyle = radial(ctx, p.x, p.y, 0, r, [[0, `rgba(242,250,255,${.5 * Math.sin(Math.PI * t)})`], [1, "rgba(242,250,255,0)"]]);
           ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
           break;
         }
+        case "mousse": {
+          p.x += p.vx * pas; p.y += p.vy * pas; p.vx *= .95; p.vy = Math.min(1.2, p.vy + .02 * pas);
+          const s = p.taille * (1 - t * .8), a = 1 - t;
+          for (const [dx, dy, k] of [[0, 0, 1], [s * .8, s * .2, .7], [-s * .7, s * .3, .65], [s * .1, -s * .6, .6]]) {
+            disque(ctx, p.x + dx, p.y + dy, s * k, s * k * .85, `rgba(250,252,255,${.85 * a})`);
+            disque(ctx, p.x + dx - s * k * .3, p.y + dy - s * k * .3, s * k * .3, s * k * .25, `rgba(255,255,255,${a})`);
+          }
+          break;
+        }
         case "coulure": {
-          p.y += p.vy * pas; p.vy = Math.min(1.8, p.vy + .015 * pas);
-          p.x += Math.sin(p.vie * .12 + p.phase) * .12 * pas;
+          p.y += p.vy * pas; p.vy = Math.min(1.9, p.vy + .016 * pas);
+          p.x += Math.sin(p.vie * .12 + p.phase) * .13 * pas;
           p.points.push([p.x, p.y]);
-          if (p.points.length > 16) p.points.shift();
-          const a = Math.min(1, (1 - t) * 1.6);
-          const base = p.sale ? `rgba(${p.sale[0]},${p.sale[1]},${p.sale[2]},${.7 * a})` : `rgba(170,210,235,${.4 * a})`;
+          if (p.points.length > 18) p.points.shift();
+          const a = Math.min(1, (1 - t) * 1.5);
+          const [r, gg, b] = p.sale;
           ctx.lineCap = "round"; ctx.lineJoin = "round";
-          ctx.strokeStyle = base; ctx.lineWidth = p.largeur;
+          ctx.strokeStyle = `rgba(${r},${gg},${b},${.72 * a})`; ctx.lineWidth = p.largeur;
           ctx.beginPath(); p.points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
-          ctx.strokeStyle = `rgba(255,255,255,${.45 * a})`; ctx.lineWidth = p.largeur * .3;
+          ctx.strokeStyle = `rgba(255,255,255,${.5 * a})`; ctx.lineWidth = p.largeur * .28;
           ctx.beginPath(); p.points.forEach(([x, y], i) => i ? ctx.lineTo(x - p.largeur * .25, y) : ctx.moveTo(x - p.largeur * .25, y)); ctx.stroke();
-          // goutte en tête de coulure
-          ctx.fillStyle = p.sale ? `rgba(${p.sale[0]},${p.sale[1]},${p.sale[2]},${.7 * a})` : `rgba(190,225,245,${.7 * a})`;
-          ctx.beginPath(); ctx.ellipse(p.x, p.y + .4, p.largeur * .7, p.largeur * .9, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(${r},${gg},${b},${.78 * a})`;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y + .5, p.largeur * .72, p.largeur * .95, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(255,255,255,${.7 * a})`;
+          ctx.beginPath(); ctx.arc(p.x - p.largeur * .25, p.y, p.largeur * .22, 0, Math.PI * 2); ctx.fill();
           // sortie de l'objet : la goutte tombe sur l'établi
           if (!p.dans(p.x, p.y) && !p.tombee) {
             p.tombee = true;

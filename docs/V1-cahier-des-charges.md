@@ -450,6 +450,17 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
   `docs/assets/haute-pression-avant.jpg` → `haute-pression-compact.jpg`, `-pro.jpg`, `-expert.jpg` (et `haute-pression.jpg`).
 - À regarder par Jack sur son Xiaomi : temps d'ouverture de l'écran de la rue (peinture du décor) et fluidité du jet Expert.
 
+## Réalisé — 0.11.1 (retour du coordinateur : le jet Expert restait un filet fin, il faut voir la QUANTITÉ d'eau)
+- `rendu/jet.js` refait en **buse à jet plat** : éventail d'eau dense et opaque blanc-bleuté (≈ 30°) dont la largeur
+  à l'impact suit le rayon de l'outil (demi-largeur ≈ 17 / 27 / 39 au lieu de 5,5 / 8 / 11 : ×3 à ×3,5), filets d'eau
+  qui défilent, bourrelet blanc sur la ligne d'impact, **gerbe de rebond** épaisse (nappe + brume + grosses gouttes),
+  écume qui bouillonne ; **zone mouillée qui brille** derrière le jet (film d'eau assombri + reflets, dans la
+  silhouette de l'objet) ; **coulures nombreuses d'eau grise** (crasse + mousse) ; **paquets de mousse qui fondent**
+  et glissent aux bords du jet. Plafond 260 particules (80 en qualité réduite), coulures ≤ 70, mousse ≤ 40 ;
+  ce sont les éclaboussures et la brume qui cèdent la place en premier.
+- Captures : `docs/assets/haute-pression-{compact,pro,expert}-0.11.0.jpg` (avant) → `haute-pression-{compact,pro,expert}.jpg`.
+  Test ajouté dans `tests/visuel.test.js`.
+
 ## Reprise (mise à jour 0.11.0)
 - Branche `mission/v0.11.0`, PR vers `main` (pas fusionnée : accord de Jack + relecture indépendante).
 - Vérifier : `npm test` ; `python3 -m http.server PORT` puis `python3 -I tools/parcours.py http://localhost:PORT/index.html docs/assets` ;

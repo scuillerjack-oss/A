@@ -120,6 +120,11 @@ export class Scene {
     }
 
     if (this.eau.vivante) {
+      // la zone que le jet vient de balayer brille (film d'eau), dans la silhouette de l'objet
+      ctx.save();
+      ctx.clip(cheminObjet(this.surface.id), "evenodd");
+      this.eau.dessinerTrainee(ctx);
+      ctx.restore();
       this.eau.dessiner(ctx, pas);
       encore = true;
     }
@@ -150,9 +155,9 @@ export class Scene {
         const bout = 34 + palier * 3; // bout de la lance dans le dessin du pistolet (repère local : x = bout, y = -8)
         const prise = { x: buse.x - Math.cos(angle) * bout + Math.sin(angle) * -8, y: buse.y - Math.sin(angle) * bout - Math.cos(angle) * -8 };
         if (this.geste) {
-          dessinerJet(ctx, buse, c, temps, palier, this.qualite);
+          dessinerJet(ctx, buse, c, temps, palier, this.qualite, art.rayon);
           const sale = this.dernierTravail && temps - this.dernierTravailImage < 200 ? COULEURS_SALETE[this.surface.props.salete]?.tache : null;
-          this.eau.emettre({ ...c, ox: buse.x, oy: buse.y }, palier, pas, (x, y) => this.surface.silhouette.dans(x, y), sale, sale ? .01 : 0);
+          this.eau.emettre({ ...c, ox: buse.x, oy: buse.y }, palier, pas, (x, y) => this.surface.silhouette.dans(x, y), sale, sale ? .01 : 0, art.rayon);
           if (temps - this.dernierVibre > 140) { this.dernierVibre = temps; this.o.vibrer?.(10 + palier * 4); }
           encore = true;
         }
