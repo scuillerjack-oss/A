@@ -1,6 +1,6 @@
 {
   "name": "a-neuf",
-  "version": "0.13.1",
+  "version": "0.14.1",
   "private": true,
   "description": "À neuf ! — atelier de restauration 2D (JS GAMES), PWA mobile.",
   "type": "module",

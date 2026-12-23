@@ -399,6 +399,22 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.14.1 (retouches après la relecture de la 0.13.1)
+- Branche partie de `main` (979dc53) : la PR #17 (vidéos v2) n'était pas fusionnée au bout d'une heure d'attente.
+- **Événement forcé = partie de TEST séparée** : en bêta, quand la Saint-Valentin est forcée (réglage caché ou
+  `?evenement=…`), le jeu lit et enregistre dans des clés préfixées `a-neuf-test-evenement:` (`stockageDeTest`,
+  evenements.js). La vraie partie n'est jamais touchée : pas d'arche ni d'édition gagnées pour de faux. Le réglage caché
+  recharge la page pour passer d'une partie à l'autre, et un message le rappelle au lancement. Testé (Node + parcours :
+  vraie partie intacte après une session forcée).
+- Les pétales ne passent plus sur le texte d'aide des étapes (`#indice`).
+- `evenement.css` : commentaire corrigé (feuille chargée toute l'année, thème appliqué seulement pendant l'événement).
+- **Arche et fanions dans un calque en cache** à la taille du plan de rue (`calqueRue`, 2 calques au plus) : seuls les
+  pétales sont redessinés à chaque image.
+- **Jet haute pression** : les coulures ne font plus de traits sombres verticaux. Elles sont plus courtes (traîne de 10
+  points), translucides (opacité ≤ 0,42, qui s'efface vers la queue), plus ondulées, plus fines, et d'une couleur d'eau
+  grise claire (`eauGrise` : crasse diluée dans un gris-bleu).
+- Tests : `tests/v0141.test.js` + test de la partie de test dans `tests/evenements.test.js`.
+
 ## Réalisé — 0.13.1 (Saint-Valentin intégrée à la nouvelle rue de la 0.11.1)
 - `main` intégré par un merge (sans force-push), après la fusion de la PR #15 (VISUEL 0.11.1). Conflits résolus dans `app.js`
   (boucle de la rue), le cahier et `package*.json`.
