@@ -13,6 +13,12 @@ import { ETAPES, MATERIEL, PALIERS } from "./outils.js";
 import { infosNiveau } from "./boutique.js";
 import { amelioration } from "./atelier.js";
 import { decoration } from "./decorations.js";
+import { instrument } from "./instruments.js";
+import { FR_OUTILS, EN_OUTILS, FORMES_FR, INSTRUMENTS_EN } from "./textes-outils.js";
+
+// 0.15.0 : textes des outils par matière
+Object.assign(FR, FR_OUTILS);
+Object.assign(EN, EN_OUTILS);
 
 export const LANGUES = ["fr", "en"];
 export const DICTIONNAIRES = { fr: FR, en: EN };
@@ -71,7 +77,8 @@ const PROBLEMES = {
   "Poussière ou débris encore visibles": "pb.poussiere",
   "Quelques taches oubliées": "pb.oubliees",
   "Résidus de produit": "pb.produit",
-  "Encore humide": "pb.humide"
+  "Encore humide": "pb.humide",
+  "Petites marques (outil déconseillé)": "pb.marques"
 };
 export function traduireProbleme(texte) {
   if (PROBLEMES[texte]) return t(PROBLEMES[texte]);
@@ -79,3 +86,11 @@ export function traduireProbleme(texte) {
   if (m) return t("pb.taches", { vertical: t(`pb.${m[1]}`), horizontal: t(`pb.${m[2]}`) });
   return texte;
 }
+
+// 0.15.0 : outils par matière (instruments.js)
+export const nomInstrument = id => (en() && INSTRUMENTS_EN[id]?.[0]) || instrument(id)?.nom || id;
+export const effetInstrument = id => (en() && INSTRUMENTS_EN[id]?.[1]) || instrument(id)?.effet || "";
+// « le plumeau » / « de plumeau » (anglais : « the feather duster » / « feather duster »)
+export const instrumentLe = id => (en() ? `the ${nomInstrument(id).toLowerCase()}` : FORMES_FR[id]?.[0] ?? nomInstrument(id));
+export const instrumentDe = id => (en() ? nomInstrument(id).toLowerCase() : FORMES_FR[id]?.[1] ?? nomInstrument(id));
+export const matiereAvecArticle = m => t(`mat.${m}`);

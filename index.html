@@ -47,7 +47,7 @@
             <h2 id="client"></h2>
           </div>
           <div class="jauge">
-            <div class="jauge-haut"><span data-i18n="jeu.proprete">Propreté</span><strong id="pourcentage">0 %</strong></div>
+            <div class="jauge-haut"><span id="jauge-nom"></span><strong id="pourcentage">0 %</strong></div>
             <div class="jauge-fond"><div id="proprete" class="jauge-barre"></div></div>
           </div>
         </div>
@@ -71,9 +71,17 @@
       <div class="colonne-outils">
         <ol id="etapes" class="etapes" aria-label="Ordre de nettoyage conseillé" data-i18n-aria="jeu.etapes"></ol>
         <p id="indice" class="indice" role="status"></p>
-        <div id="outils" class="outils" role="group" aria-label="Outils de nettoyage" data-i18n-aria="jeu.outils"></div>
-        <div class="actions">
+        <div class="barre-outils">
+          <!-- 0.15.0 : tiroir des outils de la catégorie (adaptés aux matières) -->
+          <div id="tiroir" class="tiroir" role="region" aria-labelledby="tiroir-titre" hidden>
+            <div class="tiroir-haut"><h3 id="tiroir-titre"></h3><button id="tiroir-fermer" type="button" class="tiroir-fermer" aria-label="Fermer" data-i18n-aria="tiroir.fermer">×</button></div>
+            <div id="tiroir-liste" class="tiroir-liste"></div>
+          </div>
+          <div id="outils" class="outils" role="group" aria-label="Outils de nettoyage" data-i18n-aria="jeu.outils"></div>
+        </div>
+        <div class="actions actions-jeu">
           <button id="ouvrir-magasin" type="button" class="bouton" data-i18n="jeu.magasin">Magasin</button>
+          <button id="agrandir-bas" type="button" class="bouton bouton-agrandir" aria-label="Agrandir l’atelier" data-i18n-aria="jeu.agrandir.aria"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 11.6L12 4.2l8.6 7.4" fill="none" stroke="#b9643f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 10.4V20h12.8v-9.6" fill="#f6ecd8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 20v-5.2a2 2 0 0 1 4 0V20" fill="#2d604c" stroke="currentColor" stroke-width="1.4"/><rect x="15" y="4.6" width="2.4" height="3.6" fill="#b9643f"/></svg><span data-i18n="jeu.agrandir">Agrandir</span><i class="badge-agrandir" aria-hidden="true"></i></button>
           <button id="ouvrir-collection" type="button" class="bouton" data-i18n="jeu.collection">Collection</button>
           <button id="livrer" type="button" class="bouton primaire" data-i18n="jeu.livrer">Livrer</button>
         </div>
@@ -164,6 +172,17 @@
   <div class="actions">
     <button id="reprendre" type="button" class="bouton" autofocus data-i18n="livrer.reprendre">Reprendre</button>
     <button id="confirmer" type="button" class="bouton primaire" data-i18n="livrer.confirmer">Livrer quand même</button>
+  </div>
+</dialog>
+
+<dialog id="nouveaux-outils" class="annonce-outils" aria-labelledby="titre-nouveaux">
+  <div class="annonce-ruban" aria-hidden="true"></div>
+  <h2 id="titre-nouveaux" data-i18n="nouveaux.titre">Nouveaux outils débloqués !</h2>
+  <p class="petit-texte" data-i18n="nouveaux.texte">Ton atelier s’agrandit : de nouveaux outils t’attendent au magasin.</p>
+  <ul id="nouveaux-liste" class="nouveaux-liste"></ul>
+  <div class="actions">
+    <button id="nouveaux-plus-tard" type="button" class="bouton" data-i18n="nouveaux.plus.tard">Plus tard</button>
+    <button id="nouveaux-voir" type="button" class="bouton primaire" data-i18n="nouveaux.voir">Voir au magasin</button>
   </div>
 </dialog>
 

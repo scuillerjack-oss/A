@@ -1,0 +1,144 @@
+// Outils par matière (0.15.0, retour bêta de Jack) : chacune des 5 catégories (aspirer, produit, frotter, rincer,
+// sécher — identifiants inchangés) contient plusieurs OUTILS, adaptés aux matières. On n'aspire pas une théière :
+// on la dépoussière au plumeau. Module pur, sans DOM.
+//
+// - Efficacité d'un outil selon la matière : « excellent » (plus rapide), « correct », « deconseille » (lent, et il
+//   laisse de petites marques : quelques points de note en moins, jamais de refus à lui seul).
+// - La QUALITÉ (Standard / Pro / Expert, MATERIEL de outils.js, index 0 et 1 inchangés) est la gamme de la catégorie :
+//   elle s'applique à tous ses outils. Les achats des anciennes sauvegardes sont donc gardés tels quels.
+// - Le kit de départ (prix 0, atelier 1) donne dans CHAQUE catégorie au moins un outil correct pour CHAQUE matière :
+//   jamais de blocage, à aucun niveau (vérifié par un test). Les outils suivants se débloquent en agrandissant
+//   l'atelier et s'achètent au magasin : ce sont les outils « excellents » qui rendent le travail plus rapide.
+// Les identifiants d'outil sont enregistrés dans les sauvegardes : ne jamais les renommer.
+import { OUTILS, MATERIEL, DECALAGE_IMPACT } from "./outils.js";
+
+export const EFFICACITE = { excellent: 1.6, correct: 1, deconseille: .5 };
+export const NIVEAUX_EFFICACITE = ["excellent", "correct", "deconseille"];
+// Marques laissées par un outil déconseillé : au plus MARQUES_MAX points de note en moins.
+export const MARQUES_MAX = 4;
+
+const TEXTILES = ["tissu", "fibre", "laine"];
+const DURS = ["metal", "plastique", "ceramique", "verre"];
+
+// e : matières où l'outil excelle ; d : où il est déconseillé ; les autres : correct.
+// rayon / force : forme de l'outil (multiplie la gamme). dessin : vignette (rendu/outils.js). son : bruitage.
+export const INSTRUMENTS = {
+  aspirer: [
+    { id: "aspirateur-tapis", nom: "Aspirateur à tapis", atelier: 1, prix: 0, dessin: "aspirateur", son: "aspirer",
+      e: TEXTILES, d: DURS, effet: "Pour les tapis, tissus et paillassons." },
+    { id: "plumeau", nom: "Plumeau", atelier: 1, prix: 0, dessin: "plumeau", son: "plumeau", rayon: 1.1,
+      e: [...DURS, "bois"], d: ["fibre", "laine"], effet: "Pour le métal, le plastique, le verre, la céramique et le bois." },
+    { id: "aspirateur-main", nom: "Aspirateur à main", atelier: 2, prix: 90, dessin: "aspirateur-main", son: "aspirateur-main", rayon: .85, force: 1.15,
+      e: ["peluche", "tissu", "cuir"], d: ["metal", "verre", "ceramique"], effet: "Embout brosse : peluches, doudous et cuir." },
+    { id: "soufflette", nom: "Soufflette", atelier: 3, prix: 150, dessin: "soufflette", son: "souffle", rayon: 1.15,
+      e: ["bois", "metal", "ceramique", "cuir"], d: [], effet: "Chasse la poussière des recoins, sur tout." }
+  ],
+  produit: [
+    { id: "shampoing-textile", nom: "Shampoing textile", atelier: 1, prix: 0, dessin: "shampoing", son: "pschitt",
+      e: [...TEXTILES, "peluche"], d: ["bois", "metal"], effet: "Pour les tissus, la laine et les peluches." },
+    { id: "savon-doux", nom: "Savon doux", atelier: 1, prix: 0, dessin: "savon", son: "pschitt",
+      e: ["plastique", "verre", "ceramique"], d: [], effet: "Doux pour tout, idéal sur le plastique et le verre." },
+    { id: "degraissant", nom: "Dégraissant", atelier: 2, prix: 100, dessin: "degraissant", son: "pschitt",
+      e: ["plastique", "metal", "ceramique"], d: ["peluche", "tissu", "laine", "cuir", "bois"], effet: "Graisse et suie sur les objets durs." },
+    { id: "anticalcaire", nom: "Anticalcaire", atelier: 3, prix: 140, dessin: "anticalcaire", son: "pschitt",
+      e: ["verre", "ceramique"], d: ["peluche", ...TEXTILES, "cuir", "bois"], effet: "Calcaire et traces sur le verre et la céramique." },
+    { id: "produit-metaux", nom: "Produit métaux", atelier: 4, prix: 180, dessin: "metaux", son: "pschitt", force: 1.1,
+      e: ["metal"], d: ["peluche", ...TEXTILES, "cuir", "bois", "plastique"], effet: "Rouille et ternissure : fait briller le métal." },
+    { id: "cire-bois", nom: "Cire et cirage", atelier: 4, prix: 160, dessin: "cire", son: "chiffon",
+      e: ["bois", "cuir"], d: ["peluche", ...TEXTILES, "verre"], effet: "Nourrit le bois et le cuir." },
+    { id: "mousse-active", nom: "Mousse active", atelier: 5, prix: 220, dessin: "mousse", son: "pschitt", rayon: 1.25,
+      e: [...TEXTILES, "plastique", "ceramique"], d: [], effet: "Couvre très large, sur tout." }
+  ],
+  frotter: [
+    { id: "grosse-brosse", nom: "Grosse brosse", atelier: 1, prix: 0, dessin: "brosse", son: "frotter", rayon: 1.1,
+      e: ["fibre", "laine"], d: ["peluche", "verre"], effet: "Pour les tapis et les paillassons." },
+    { id: "eponge-douce", nom: "Éponge douce", atelier: 1, prix: 0, dessin: "eponge", son: "eponge",
+      e: ["plastique", "verre", "ceramique"], d: [], effet: "Douce pour tout, idéale sur le plastique et le verre." },
+    { id: "petite-brosse", nom: "Petite brosse", atelier: 2, prix: 110, dessin: "brosse-dents", son: "frotter", rayon: .75, force: 1.3,
+      e: ["peluche", "tissu", "cuir"], d: [], effet: "Précise : yeux des peluches, coutures, recoins." },
+    { id: "microfibre", nom: "Chiffon microfibre", atelier: 3, prix: 130, dessin: "microfibre", son: "chiffon",
+      e: ["verre", "metal", "bois"], d: ["fibre", "laine"], effet: "Fait briller le verre, le métal et le bois." },
+    { id: "paille-de-fer", nom: "Paille de fer", atelier: 4, prix: 170, dessin: "paille", son: "frotter", force: 1.2,
+      e: ["metal"], d: ["peluche", ...TEXTILES, "cuir", "bois", "plastique", "verre", "ceramique"], effet: "Arrache la rouille. Seulement sur le métal !" },
+    { id: "brosse-vapeur", nom: "Brosse vapeur", atelier: 5, prix: 240, dessin: "vapeur", son: "souffle", rayon: 1.15,
+      e: ["tissu", "cuir", "ceramique", "plastique", "bois"], d: [], effet: "La vapeur décolle tout, en douceur." }
+  ],
+  rincer: [
+    { id: "haute-pression", nom: "Haute pression", atelier: 1, prix: 0, dessin: "pistolet", son: "rincer", jet: "fort",
+      e: ["fibre", "laine", "plastique", "metal", "ceramique"], d: ["peluche"], effet: "Pour les objets robustes." },
+    { id: "douchette", nom: "Douchette douce", atelier: 1, prix: 0, dessin: "douchette", son: "douche", jet: "doux", mouille: 1.15,
+      e: ["peluche", "tissu"], d: [], effet: "Douce pour tout, idéale sur les peluches." },
+    { id: "chiffon-humide", nom: "Chiffon humide", atelier: 2, prix: 90, dessin: "chiffon", son: "chiffon", decalage: 0, mouille: .55,
+      e: ["bois", "cuir", "verre"], d: ["fibre", "laine"], effet: "Rince sans tremper : bois, cuir, verre." }
+  ],
+  secher: [
+    { id: "seche-cheveux", nom: "Sèche-cheveux", atelier: 1, prix: 0, dessin: "sechoir", son: "secher",
+      e: ["tissu", "peluche", "laine", "fibre"], d: [], effet: "Air chaud, idéal sur les textiles." },
+    { id: "serviette", nom: "Serviette", atelier: 1, prix: 0, dessin: "serviette", son: "chiffon",
+      e: ["plastique", "ceramique", "metal", "bois"], d: [], effet: "Essuie les objets durs." },
+    { id: "sechage-air", nom: "Ventilateur", atelier: 2, prix: 80, dessin: "ventilateur", son: "souffle", rayon: 1.4, force: .85,
+      e: ["laine", "cuir", "bois"], d: [], effet: "Séchage à l’air, large et en douceur." },
+    { id: "chamoisine", nom: "Chamoisine", atelier: 3, prix: 120, dessin: "chamoisine", son: "chiffon", force: 1.1,
+      e: ["verre", "metal", "cuir"], d: ["fibre", "laine", "peluche"], effet: "Sèche sans traces le verre et le métal." }
+  ]
+};
+
+const PAR_ID = {};
+for (const [categorie, liste] of Object.entries(INSTRUMENTS)) for (const i of liste) {
+  i.categorie = categorie;
+  i.rayon ??= 1; i.force ??= 1;
+  PAR_ID[i.id] = i;
+}
+export const instrument = id => PAR_ID[id] ?? null;
+export const IDS_INSTRUMENTS = Object.keys(PAR_ID);
+
+export function efficacite(id, matiere) {
+  const i = instrument(id);
+  if (!i) return "correct";
+  if (i.e.includes(matiere)) return "excellent";
+  if (i.d.includes(matiere)) return "deconseille";
+  return "correct";
+}
+
+// Kit de départ (gratuit) et outils débloqués par un niveau d'atelier.
+export const kitDepart = () => Object.fromEntries(OUTILS.map(o => [o, INSTRUMENTS[o].filter(i => i.prix === 0).map(i => i.id)]));
+export const choixDepart = () => Object.fromEntries(OUTILS.map(o => [o, INSTRUMENTS[o][0].id]));
+export const debloque = (id, niveauAtelier) => (instrument(id)?.atelier ?? 99) <= niveauAtelier;
+export const nouveauxOutils = niveau => IDS_INSTRUMENTS.filter(id => instrument(id).atelier === niveau);
+
+// Meilleur outil POSSÉDÉ pour une matière (excellent > correct > déconseillé ; à égalité, l'ordre de la liste).
+export function meilleurInstrument(possedes, categorie, matiere) {
+  const rang = id => NIVEAUX_EFFICACITE.indexOf(efficacite(id, matiere));
+  return INSTRUMENTS[categorie].map(i => i.id).filter(id => possedes?.includes(id))
+    .sort((a, b) => rang(a) - rang(b))[0] ?? null;
+}
+
+// Article réellement utilisé : gamme (palier de MATERIEL) × forme de l'outil × efficacité sur la matière.
+// Sans outil (robots de test, anciens appels), l'article de la gamme est rendu tel quel (efficacité « correcte »).
+export function articleEffectif(categorie, palier, idInstrument, matiere) {
+  const base = MATERIEL[categorie]?.[palier] ?? MATERIEL[categorie][0];
+  const i = instrument(idInstrument);
+  if (!i || i.categorie !== categorie) return base;
+  const niveau = efficacite(i.id, matiere);
+  return {
+    ...base,
+    rayon: Math.round(base.rayon * i.rayon),
+    force: base.force * i.force * EFFICACITE[niveau],
+    mouille: base.mouille != null ? base.mouille * (i.mouille ?? 1) : undefined,
+    decalage: i.decalage ?? DECALAGE_IMPACT[categorie] ?? 0,
+    instrument: i.id, efficacite: niveau, palier: base.palier
+  };
+}
+
+// Validation des données enregistrées (sauvegardes) : listes d'outils possédés et choix par catégorie.
+// Toute valeur inconnue est ignorée ; le kit de départ est toujours présent (jamais de perte).
+export function instrumentsValides(possedes) {
+  const kit = kitDepart();
+  return Object.fromEntries(OUTILS.map(o => {
+    const liste = Array.isArray(possedes?.[o]) ? possedes[o].filter(id => instrument(id)?.categorie === o) : [];
+    return [o, INSTRUMENTS[o].map(i => i.id).filter(id => kit[o].includes(id) || liste.includes(id))];
+  }));
+}
+export function choixValides(choix, possedes) {
+  return Object.fromEntries(OUTILS.map(o => [o, possedes[o].includes(choix?.[o]) ? choix[o] : possedes[o][0]]));
+}

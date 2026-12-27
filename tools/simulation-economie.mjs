@@ -8,7 +8,9 @@ import { MATERIEL, OUTILS } from "../src/domain/outils.js";
 import { DECORATIONS, acheterDecoration } from "../src/domain/decorations.js";
 import { AMELIORATIONS } from "../src/domain/atelier.js";
 import { acheterAmelioration } from "../src/domain/partie.js";
-import { nettoyer } from "../tests/helpers/robot.js";
+import { nettoyer, nettoyerAvecOutils } from "../tests/helpers/robot.js";
+import { INSTRUMENTS } from "../src/domain/instruments.js";
+import { acheterInstrument } from "../src/domain/partie.js";
 
 // decorer (0.9.0) : une fois la grande enseigne atteinte, achète améliorations d'atelier puis décorations de la rue.
 export function simuler({ commandes = 80, strategie = "strict", agrandirDesQuePossible = true, decorer = false } = {}) {
@@ -23,8 +25,15 @@ export function simuler({ commandes = 80, strategie = "strict", agrandirDesQuePo
     }
     const t = etat.tenace;
     if (t && etat.equipes[t.outil] < t.palier) acheterOuEquiper(etat, t.outil, t.palier);
-    etat.objets.forEach(s => nettoyer(s, etat.equipes));
+    // 0.15.0 : le joueur prend le meilleur outil possédé pour chaque matière ; on compte ses passes (durée)
+    let passes = 0;
+    etat.objets.forEach(s => { passes += nettoyerAvecOutils(s, etat).gestes; });
     const ev = livrer(etat, "2027-01-01");
+    ev.passes = passes;
+    // 0.15.0 : outils par matière débloqués par l'atelier : achetés dès que possible (stratégie « tout »)
+    if (strategie === "tout") for (const o of OUTILS) for (const i of INSTRUMENTS[o]) {
+      if (acheterInstrument(etat, i.id).ok) journal.push({ commande: n + 1, achat: i.nom, prix: i.prix });
+    }
     if (strategie === "tout") for (const o of OUTILS) for (const i of [1, 2]) {
       if (!etat.possedes[o].includes(i) && etat.solde >= MATERIEL[o][i].prix) { acheterOuEquiper(etat, o, i); journal.push({ commande: n + 1, achat: MATERIEL[o][i].nom }); }
     }
@@ -34,7 +43,7 @@ export function simuler({ commandes = 80, strategie = "strict", agrandirDesQuePo
       for (const a of AMELIORATIONS) if (!etat.atelier.includes(a.id) && etat.solde >= a.prix) { acheterAmelioration(etat, a.id); journal.push({ commande: n + 1, achat: a.nom }); }
       for (const d of DECORATIONS) if (acheterDecoration(etat, d.id).ok) journal.push({ commande: n + 1, decoration: d.nom, solde: etat.solde });
     }
-    journal.push({ commande: n + 1, pieces: ev.pieces, accepte: ev.accepte, solde: etat.solde });
+    journal.push({ commande: n + 1, pieces: ev.pieces, accepte: ev.accepte, solde: etat.solde, passes: ev.passes });
     commandeSuivante(etat);
   }
   return { etat, journal };

@@ -103,7 +103,23 @@ class Plateau:
                 self.cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
                 self.touche = False
             return
-        pt = [{"x": ecran[0], "y": ecran[1], "id": 1, "radiusX": 9, "radiusY": 9, "force": .8}]
+        # 0.15.0 : un identifiant de toucher NEUF à chaque pose du doigt (sinon Chrome pouvait ignorer une nouvelle pose
+        # avec l'identifiant d'un toucher qu'il croyait encore actif : la brosse ne frottait plus du tout)
+        if not self.touche:
+            self.id_toucher = getattr(self, "id_toucher", 0) + 1
+            # 0.15.0 : le doigt doit se POSER sur la surface de jeu. Un geste qui démarrait dans un coin arrondi du
+            # plateau (ou hors du cadre zoomé) touchait <html> : tout le geste était perdu (brosse sans effet à l'image).
+            ecran = self.page.evaluate("""(p) => {
+              const cv = document.getElementById('surface');
+              const r = cv.getBoundingClientRect();
+              const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+              for (let k = 0; k <= 20; k++) {
+                const x = p[0] + (cx - p[0]) * k / 20, y = p[1] + (cy - p[1]) * k / 20;
+                if (document.elementFromPoint(x, y) === cv) return [x, y];
+              }
+              return [cx, cy];
+            }""", list(ecran))
+        pt = [{"x": ecran[0], "y": ecran[1], "id": self.id_toucher, "radiusX": 9, "radiusY": 9, "force": .8}]
         self.cdp.send("Input.dispatchTouchEvent", {"type": "touchMove" if self.touche else "touchStart", "touchPoints": pt})
         self.touche = True
 

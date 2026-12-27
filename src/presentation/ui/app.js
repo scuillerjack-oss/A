@@ -7,8 +7,11 @@ import { creerSurface, mesurer, etapeSuivante } from "../../domain/surface.js";
 import {
   evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle, objetActif, articleEquipe, commandeEnCours,
   nouvellePartie, acheterAmelioration, reporterCommande, peutReporter, materielManquant,
-  doublerGain, bonusPiecesPub, optionsCommande
+  doublerGain, bonusPiecesPub, optionsCommande,
+  articleEnMain, instrumentChoisi, efficaciteEnMain, outilConseille, choisirInstrument, etatInstrument, acheterInstrument
 } from "../../domain/partie.js";
+import { INSTRUMENTS, instrument, efficacite, nouveauxOutils } from "../../domain/instruments.js";
+import { vignetteInstrument } from "../rendu/instruments.js";
 import { agrandir, prochainNiveau, infosNiveau, NIVEAU_MAX } from "../../domain/boutique.js";
 import { actualiserJournal, reclamerMission, jourDe } from "../../domain/journalier.js";
 import { PUB, peutAfficherPubImposee, peutDoublerGain, peutBonusPieces, peutAfficherMaintenant, pubPersonnalisee,
@@ -18,7 +21,7 @@ import { DECORATIONS, etatDecoration, acheterDecoration } from "../../domain/dec
 import {
   t, definirLangue, langue, langueEffective, nomObjet, histoireObjet, nomMatiere, nomEtape, aideEtape, nomArticle,
   effetArticle, nomPalier, nomNiveau, texteNiveau, nomAmelioration, effetAmelioration, nomDecoration, texteMission,
-  traduireProbleme
+  traduireProbleme, nomInstrument, effetInstrument, instrumentLe, instrumentDe, matiereAvecArticle
 } from "../../domain/i18n.js";
 import { Musique } from "../musique.js";
 import { bloqueParIncrustation } from "../../domain/surface.js";
@@ -125,7 +128,10 @@ const scene = new Scene($("surface"), {
   decor: () => decorAvecEvenement(etat.atelier, evenementActif()?.id), // 0.13.0 : décor d'événement
   outil: () => selection,
   palier: palierSelection,
-  article: () => articleEquipe(etat, selection),
+  article: () => articleEnMain(etat, selection),       // 0.15.0 : gamme × outil choisi × matière de l'objet
+  instrument: () => instrumentChoisi(etat, selection),
+  onDebutGeste: trait => { fermerTiroir(); conseillerOutil(trait); },
+  onRestantes: () => { if (!toastZonesVu.has(`${etat.numero}-${etat.actif}-${selection}`)) { toastZonesVu.add(`${etat.numero}-${etat.actif}-${selection}`); toast(t("jeu.zones.restantes")); } },
   peutJouer: () => vue === "jeu" && !etat.livree && !document.querySelector("dialog[open]") && !tutoBloque(),
   qualiteAuto: () => etat.reglages.qualite === "auto",
   vibrer: ms => vibrer(etat.reglages.vibration, ms), // légère vibration continue du nettoyeur haute pression
@@ -168,18 +174,23 @@ function bouton(texte, action, classe = "bouton") {
 }
 
 let minuterieToast;
-function toast(texte) {
+// 0.15.0 : un message long (conseil d'outil) reste plus longtemps et passe à la ligne.
+function toast(texte, duree = 1900) {
   const t = $("toast");
   t.hidden = true;
   void t.offsetWidth;
   t.textContent = texte;
+  t.classList.toggle("long", texte.length > 46);
+  t.style.animationDuration = `${duree - 100}ms`;
   t.hidden = false;
   clearTimeout(minuterieToast);
-  minuterieToast = setTimeout(() => (t.hidden = true), 1900);
+  minuterieToast = setTimeout(() => (t.hidden = true), duree);
 }
+const toastZonesVu = new Set();
 
 function majSolde(gain = false) {
   for (const id of ["solde", "solde-magasin", "solde-rue"]) $(id).textContent = etat.solde;
+  majBoutonAgrandir();
   if (gain) {
     document.querySelectorAll(".bourse").forEach(b => { b.classList.remove("gain"); void b.offsetWidth; b.classList.add("gain"); });
   }
@@ -187,6 +198,7 @@ function majSolde(gain = false) {
 
 function changerVue(nouvelle) {
   scene.terminerGeste();
+  fermerTiroir();
   audio.arreter();
   vue = nouvelle;
   $("app").dataset.vue = nouvelle;
@@ -222,6 +234,7 @@ function afficherJeu() {
   }));
   construireOutils();
   choisirObjet(etat.actif, false);
+  if (!etat.livree && etat.tutoriel.fini) setTimeout(() => { if (vue === "jeu" && !document.querySelector("dialog[open]")) annoncerNouveauxOutils(); }, 600);
   requestAnimationFrame(() => scene.dimensionner());
 }
 
@@ -253,42 +266,187 @@ function choisirObjet(index, enregistrerChoix = true) {
   afficherMesure(mesurer(s), true);
 }
 
+// ---------- Barre d'outils (0.15.0) : 5 catégories, chacune avec son tiroir d'outils adaptés aux matières ----------
+// Réponse instantanée (retour bêta : « il faut appuyer fort ») : l'outil est choisi au POINTERDOWN, pas au « click »
+// (qui attend le relâcher et s'annule si le doigt glisse un peu) ; retour visuel et vibration immédiats.
+const PASTILLES = { excellent: "✓", correct: "~", deconseille: "!" };
+let dernierAppuiOutil = 0;
+function surAppui(element, action) {
+  element.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault(); // pas de focus/clic fantôme, pas de délai
+    dernierAppuiOutil = performance.now();
+    action(e);
+  });
+  // clavier (Entrée, Espace) et lecteurs d'écran : le « click » sans pointeur
+  element.addEventListener("click", e => { if (performance.now() - dernierAppuiOutil > 700) action(e); });
+}
+
+// Cartes du tiroir : le tiroir défile au doigt, donc on choisit au RELÂCHER si le doigt n'a presque pas bougé
+// (< 12 px) ; pas de « click » (300 ms, annulé au moindre glissement).
+function surTape(element, action) {
+  let depart = null;
+  element.addEventListener("pointerdown", e => { depart = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+  element.addEventListener("pointerup", e => {
+    if (!depart || depart.id !== e.pointerId) return;
+    const bouge = Math.hypot(e.clientX - depart.x, e.clientY - depart.y);
+    depart = null;
+    if (bouge < 12) { dernierAppuiOutil = performance.now(); action(e); }
+  });
+  element.addEventListener("pointercancel", () => (depart = null));
+  element.addEventListener("click", e => { if (performance.now() - dernierAppuiOutil > 700) action(e); });
+}
+
+function pastille(niveau) {
+  const i = document.createElement("i");
+  i.className = `compat compat-${niveau}`;
+  i.textContent = PASTILLES[niveau];
+  i.setAttribute("aria-hidden", "true");
+  return i;
+}
+
 function construireOutils() {
   $("outils").replaceChildren(...OUTILS.map(outil => {
-    const b = bouton("", () => choisirOutil(outil), "outil");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "outil";
     b.dataset.outil = outil;
     const nom = document.createElement("span");
+    nom.className = "outil-nom";
     nom.textContent = nomEtape(outil);
-    const pastille = document.createElement("i");
-    pastille.className = "palier";
-    b.append(vignetteOutil(outil, etat.equipes[outil], 44), nom, pastille);
+    const precis = document.createElement("span");
+    precis.className = "outil-precis";
+    b.append(document.createElement("canvas"), nom, precis, pastille("correct"));
+    surAppui(b, () => appuiCategorie(outil));
     return b;
   }));
+}
+
+// Appui sur une catégorie : on la prend tout de suite ; le tiroir s'ouvre pour choisir l'outil adapté.
+// Un 2e appui sur la catégorie en main ouvre/ferme le tiroir.
+function appuiCategorie(outil) {
+  const b = $("outils").querySelector(`[data-outil="${outil}"]`);
+  if (b?.disabled) return;
+  vibrer(etat.reglages.vibration, 8);
+  audio.preparer();
+  audio.jouer("clic");
+  if (outil === selection) { basculerTiroir(outil); return; }
+  choisirOutil(outil);
+  if (etat.tutoriel.fini) ouvrirTiroir(outil); else fermerTiroir();
+}
+
+function majBoutonOutil(b) {
+  const o = b.dataset.outil;
+  const s = objetActif(etat);
+  const id = instrumentChoisi(etat, o);
+  const niveau = efficacite(id, s.definition.matiere);
+  const cle = `${id}-${etat.equipes[o]}`;
+  if (b.dataset.vignette !== cle) {
+    b.dataset.vignette = cle;
+    b.querySelector("canvas").replaceWith(vignetteInstrument(id, etat.equipes[o], 44));
+  }
+  b.querySelector(".outil-precis").textContent = nomInstrument(id);
+  const p = b.querySelector(".compat");
+  p.className = `compat compat-${niveau}`;
+  p.textContent = PASTILLES[niveau];
+  b.setAttribute("aria-pressed", String(o === selection));
+  b.setAttribute("aria-label", t("outil.aria", { categorie: nomEtape(o), outil: nomInstrument(id), efficacite: t(`efficacite.${niveau}`) }));
+  b.setAttribute("aria-expanded", String(tiroirOuvert === o));
+  b.title = `${nomInstrument(id)} · ${nomArticle(o, etat.equipes[o])}`;
+  b.disabled = !s.props.etapes.includes(o);
 }
 
 function choisirOutil(outil, son = true) {
   scene.terminerGeste();
   selection = outil;
-  const s = objetActif(etat);
-  for (const b of $("outils").children) {
-    const o = b.dataset.outil;
-    const nomArt = nomArticle(o, etat.equipes[o]);
-    b.setAttribute("aria-pressed", String(o === outil));
-    b.setAttribute("aria-label", `${nomEtape(o)} : ${nomArt}`);
-    b.title = nomArt;
-    b.querySelector(".palier").style.background = COULEURS_PALIER[etat.equipes[o]];
-    b.disabled = !s.props.etapes.includes(o);
-  }
+  for (const b of $("outils").children) majBoutonOutil(b);
   $("indice").textContent = aideEtape(outil);
   if (son) majTuto();
+  scene.majRestantes();
+  afficherMesure(mesurer(objetActif(etat)));
   scene.demander();
+}
+
+// ---------- Tiroir d'outils ----------
+let tiroirOuvert = null;
+function basculerTiroir(outil) { if (tiroirOuvert === outil) fermerTiroir(); else ouvrirTiroir(outil); }
+function fermerTiroir() {
+  if (!tiroirOuvert) return;
+  tiroirOuvert = null;
+  $("tiroir").hidden = true;
+  for (const b of $("outils").children) b.setAttribute("aria-expanded", "false");
+}
+function ouvrirTiroir(outil) {
+  tiroirOuvert = outil;
+  const s = objetActif(etat);
+  const palier = etat.equipes[outil];
+  $("tiroir-titre").textContent = t("tiroir.titre", { categorie: nomEtape(outil) });
+  $("tiroir-liste").replaceChildren(...INSTRUMENTS[outil].map(i => {
+    const e = etatInstrument(etat, i.id);
+    const niveau = efficacite(i.id, s.definition.matiere);
+    const carte = document.createElement("button");
+    carte.type = "button";
+    carte.className = `carte-outil${e.choisi ? " choisi" : ""}${e.possede ? "" : " absent"}`;
+    carte.dataset.instrument = i.id;
+    carte.setAttribute("aria-pressed", String(e.choisi));
+    const nom = document.createElement("span");
+    nom.className = "carte-outil-nom";
+    nom.textContent = nomInstrument(i.id);
+    const etiquette = document.createElement("span");
+    etiquette.className = `carte-outil-effet effet-${niveau}`;
+    etiquette.textContent = e.possede ? t(`efficacite.${niveau}`) : e.debloque ? t("tiroir.magasin") : t("tiroir.verrou", { n: i.atelier });
+    carte.append(vignetteInstrument(i.id, palier, 48), nom, etiquette);
+    if (e.possede) carte.append(pastille(niveau));
+    carte.setAttribute("aria-label", `${nomInstrument(i.id)} : ${etiquette.textContent}`);
+    surTape(carte, () => {
+      if (!e.possede) {
+        toast(e.debloque ? t("tiroir.magasin.toast", { outil: nomInstrument(i.id), prix: i.prix })
+          : t("tiroir.verrou.toast", { outil: nomInstrument(i.id), n: i.atelier }), 2600);
+        return;
+      }
+      choisirInstrument(etat, i.id);
+      vibrer(etat.reglages.vibration, 12);
+      audio.jouer("clic");
+      sauver();
+      fermerTiroir();
+      choisirOutil(outil, false);
+      toast(t("outil.choisi", { outil: nomInstrument(i.id) }));
+    });
+    return carte;
+  }));
+  $("tiroir").hidden = false;
+  $("tiroir").dataset.categorie = outil;
+  for (const b of $("outils").children) b.setAttribute("aria-expanded", String(b.dataset.outil === outil));
+}
+$("tiroir-fermer").addEventListener("click", fermerTiroir);
+document.addEventListener("keydown", e => { if (e.key === "Escape") fermerTiroir(); });
+
+// Outil déconseillé pour cette matière : message bienveillant (une fois par objet et par outil), jamais de blocage.
+const conseilsVus = new Set();
+function conseillerOutil(trait) {
+  if (trait.article?.efficacite !== "deconseille") return;
+  const s = trait.surface;
+  const cle = `${etat.numero}-${s.id}-${trait.article.instrument}`;
+  if (conseilsVus.has(cle)) return;
+  conseilsVus.add(cle);
+  const conseil = outilConseille(etat, trait.outil, s);
+  const matiere = matiereAvecArticle(s.definition.matiere);
+  toast(conseil && conseil !== trait.article.instrument
+    ? t("outil.deconseille", { de: instrumentDe(trait.article.instrument), matiere, le: instrumentLe(conseil) })
+    : t("outil.deconseille.seul", { outil: nomInstrument(trait.article.instrument), matiere }), 3600);
+  vibrer(etat.reglages.vibration, [10, 40, 10]);
 }
 
 function afficherMesure(m, tous = false) {
   const s = objetActif(etat);
-  $("pourcentage").textContent = `${m.pourcentage} %`;
-  $("proprete").style.width = `${m.pourcentage}%`;
-  $("proprete").classList.toggle("fini", m.fini);
+  // 0.15.0 : la jauge montre l'étape de l'outil en main, mesurée cellule par cellule (100 % = tout est traité)
+  const etapeJauge = s.props.etapes.includes(selection) ? selection : etapeSuivante(s, m);
+  const valeur = m.fini ? 100 : Math.floor((m.progression?.[etapeJauge] ?? 0) * 100);
+  $("jauge-nom").textContent = m.fini ? t("jeu.aneuf.jauge") : nomEtape(etapeJauge);
+  $("pourcentage").textContent = `${valeur} %`;
+  $("proprete").style.width = `${valeur}%`;
+  $("proprete").classList.toggle("fini", m.fini || valeur >= 100);
+  $("proprete").dataset.etape = m.fini ? "fini" : etapeJauge;
   const suivante = etapeSuivante(s, m);
   for (const li of $("etapes").children) {
     const ok = m.etapes[li.dataset.etape];
@@ -302,7 +460,7 @@ function afficherMesure(m, tous = false) {
     b.setAttribute("aria-pressed", String(ici));
     if (!ici && !tous) return;
     const r = ici ? m : mesurer(etat.objets[i]);
-    b.lastElementChild.textContent = r.fini ? t("jeu.aneuf") : `${r.pourcentage} %`;
+    b.lastElementChild.textContent = r.fini ? t("jeu.aneuf") : `${r.avancement} %`;
   });
 }
 
@@ -579,6 +737,14 @@ function majTextesRue() {
     const valeur = langue() === "fr" ? String(suivant.valeur).replace(".", ",") : String(suivant.valeur);
     e.textContent = `${t("rue.paye", { valeur })}${suivant.objetsEnPlus ? t("rue.plus.objets") : ""}. ${texteNiveau(suivant.niveau)}`;
     zone.append(titre, e);
+    const outilsSuivants = nouveauxOutils(suivant.niveau);
+    if (outilsSuivants.length) {
+      const o = document.createElement("span");
+      o.className = "rue-outils";
+      const liste = outilsSuivants.map(nomInstrument).join(", ");
+      o.textContent = outilsSuivants.length > 1 ? t("rue.outils", { n: outilsSuivants.length, liste }) : t("rue.outils.un", { liste });
+      zone.append(o);
+    }
     if (suivant.difficulte > infosNiveau(etat.boutique).difficulte) {
       const a = document.createElement("span");
       a.className = "alerte-outil";
@@ -666,6 +832,42 @@ function afficherRue() {
   animationRue = requestAnimationFrame(boucle);
 }
 $("ouvrir-rue").addEventListener("click", () => { audio.jouer("clic"); retourDepuis = vue; changerVue("rue"); });
+// 0.15.0 (Jack : « en bas, à côté de Magasin ») : bouton Agrandir dans la barre du bas, avec un badge qui pulse
+// quand le niveau suivant est abordable.
+surAppui($("agrandir-bas"), () => { audio.jouer("clic"); vibrer(etat.reglages.vibration, 8); retourDepuis = vue; changerVue("rue"); });
+function majBoutonAgrandir() {
+  const suivant = prochainNiveau(etat);
+  const pret = Boolean(suivant && etat.solde >= suivant.prix);
+  for (const id of ["agrandir-bas", "ouvrir-rue"]) {
+    $(id)?.classList.toggle("pret", pret);
+  }
+  $("agrandir-bas").setAttribute("aria-label", pret ? t("jeu.agrandir.pret") : t("jeu.agrandir.aria"));
+  $("agrandir-bas").hidden = !suivant;
+}
+
+// Annonce « Nouveaux outils débloqués ! » (à l'agrandissement, et une fois pour les sauvegardes d'avant la 0.15.0)
+function annoncerNouveauxOutils() {
+  const niveau = etat.boutique ?? 1;
+  const vus = etat.nouveauxOutilsVus ?? 1;
+  if (niveau <= vus) return false;
+  const ids = [];
+  for (let n = vus + 1; n <= niveau; n++) ids.push(...nouveauxOutils(n));
+  etat.nouveauxOutilsVus = niveau;
+  sauver();
+  if (!ids.length) return false;
+  $("nouveaux-liste").replaceChildren(...ids.map((id, k) => {
+    const li = document.createElement("li");
+    li.style.animationDelay = `${.15 + k * .09}s`;
+    const nom = document.createElement("strong"); nom.textContent = nomInstrument(id);
+    const cat = document.createElement("span"); cat.textContent = nomEtape(instrument(id).categorie);
+    li.append(vignetteInstrument(id, etat.equipes[instrument(id).categorie], 52), nom, cat);
+    return li;
+  }));
+  $("nouveaux-outils").showModal();
+  return true;
+}
+$("nouveaux-voir").addEventListener("click", () => { $("nouveaux-outils").close(); audio.jouer("clic"); ouvrirMagasin(); requestAnimationFrame(() => $("magasin-outils")?.scrollIntoView({ block: "start" })); });
+$("nouveaux-plus-tard").addEventListener("click", () => { $("nouveaux-outils").close(); audio.jouer("clic"); });
 $("fermer-rue").addEventListener("click", () => { audio.jouer("clic"); changerVue(retourDepuis === "bilan" ? "bilan" : "jeu"); });
 $("agrandir").addEventListener("click", () => {
   const r = agrandir(etat);
@@ -677,6 +879,7 @@ $("agrandir").addEventListener("click", () => {
   setTimeout(majTextesRue, 350);
   toast(t("rue.agrandi", { nom: nomNiveau(r.niveau.niveau) }));
   lancerMusique(); // l'ambiance suit le niveau de l'atelier
+  setTimeout(() => { if (vue === "rue") annoncerNouveauxOutils(); }, 1100); // après l'éclat du bâtiment
 });
 
 // ---------- Missions du jour (0.7.0) ----------
@@ -740,7 +943,7 @@ function afficherMagasin() {
     const famille = document.createElement("section");
     famille.className = "famille";
     const h3 = document.createElement("h3");
-    h3.textContent = nomEtape(outil);
+    h3.textContent = t("magasin.gamme", { categorie: nomEtape(outil) });
     const paliers = document.createElement("div");
     paliers.className = "paliers";
     MATERIEL[outil].forEach((a, index) => {
@@ -791,7 +994,63 @@ function afficherMagasin() {
     }, "bouton pub-recompense");
     extras.push(b);
   }
-  $("articles").replaceChildren(...extras, ...famillesHtml, sectionAtelier());
+  $("articles").replaceChildren(...extras, sectionOutils(), ...famillesHtml, sectionAtelier());
+}
+
+// 0.15.0 : outils par matière, débloqués par le niveau d'atelier, rangés par catégorie.
+function sectionOutils() {
+  const famille = document.createElement("section");
+  famille.className = "famille outils-matiere";
+  famille.id = "magasin-outils";
+  const h3 = document.createElement("h3");
+  h3.textContent = t("magasin.outils");
+  const aide = document.createElement("p");
+  aide.className = "petit-texte";
+  aide.textContent = t("magasin.outils.aide");
+  famille.append(h3, aide);
+  const matiere = objetActif(etat)?.definition.matiere;
+  for (const outil of OUTILS) {
+    const titre = document.createElement("h4");
+    titre.textContent = nomEtape(outil);
+    const liste = document.createElement("div");
+    liste.className = "rayon-outils";
+    for (const i of INSTRUMENTS[outil]) {
+      const e = etatInstrument(etat, i.id);
+      const carte = document.createElement("article");
+      carte.className = `article outil-magasin${e.choisi ? " equipe" : ""}${e.debloque || e.possede ? "" : " verrou"}`;
+      carte.dataset.instrument = i.id;
+      const nom = document.createElement("span"); nom.className = "nom"; nom.textContent = nomInstrument(i.id);
+      const ideal = document.createElement("span"); ideal.className = "ideal";
+      ideal.textContent = t("magasin.ideal", { matieres: i.e.map(m => nomMatiere(m)).join(", ") || "—" });
+      const prix = document.createElement("span"); prix.className = "prix";
+      if (i.prix) { const p = document.createElement("span"); p.className = "piece"; prix.append(p, String(i.prix)); }
+      else prix.textContent = t("magasin.inclus");
+      const texte = e.choisi ? t("magasin.en.main") : e.possede ? t("magasin.prendre") : !e.debloque ? t("magasin.verrou", { n: i.atelier })
+        : e.manque > 0 ? t("magasin.manque", { n: e.manque }) : t("magasin.acheter");
+      const action = bouton(texte, () => {
+        if (e.possede) { choisirInstrument(etat, i.id); sauver(); afficherMagasin(); return; }
+        const r = acheterInstrument(etat, i.id);
+        if (!r.ok) return;
+        sauver();
+        audio.jouer("achat");
+        vibrer(etat.reglages.vibration, 20);
+        $("message-magasin").textContent = t("magasin.outil.achete", { outil: nomInstrument(i.id), categorie: nomEtape(outil) });
+        majSolde();
+        afficherMagasin();
+      }, `bouton${!e.possede && e.debloque && e.manque <= 0 ? " primaire" : ""}`);
+      action.disabled = e.choisi || (!e.possede && (!e.debloque || e.manque > 0));
+      action.dataset.instrument = i.id;
+      action.setAttribute("aria-label", t("magasin.aria", { action: texte, article: nomInstrument(i.id) }));
+      const vignette = vignetteInstrument(i.id, etat.equipes[outil], 56);
+      carte.append(vignette, nom);
+      if (matiere && (e.possede || e.debloque)) carte.append(pastille(efficacite(i.id, matiere)));
+      carte.title = effetInstrument(i.id);
+      carte.append(ideal, prix, action);
+      liste.append(carte);
+    }
+    famille.append(titre, liste);
+  }
+  return famille;
 }
 
 function sectionAtelier() {
@@ -935,7 +1194,7 @@ function astuceCourante() {
   const pas = id => !vues.includes(id);
   if (pas("incrustee") && !$("alerte").hidden) return { astuce: "incrustee", texte: t("astuce.incrustee"), cible: $("alerte-magasin"), ok: true };
   const suivant = prochainNiveau(etat);
-  if (pas("agrandir") && suivant && etat.boutique === 1 && etat.solde >= suivant.prix) return { astuce: "agrandir", texte: t("astuce.agrandir"), cible: $("ouvrir-rue"), ok: true };
+  if (pas("agrandir") && suivant && etat.boutique === 1 && etat.solde >= suivant.prix) return { astuce: "agrandir", texte: t("astuce.agrandir"), cible: $("agrandir-bas"), ok: true };
   if (pas("missions") && etat.numero >= 2) return { astuce: "missions", texte: t("astuce.missions"), cible: $("ouvrir-missions"), ok: true };
   if (pas("pression") && selection === "rincer" && etat.numero >= 1) return { astuce: "pression", texte: t("astuce.pression"), cible: $("surface"), ok: true, haut: true };
   return null;
@@ -1143,5 +1402,12 @@ window.__aNeuf = {
   preparerCommande: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.livree = false; etat.tutoriel.fini = true;
     etat.boutiqueCommande = etat.boutique; etat.tenace = null; etat.evenement = deciderEvenement(etat, n);
     etat.objets = creerObjetsDomaine(n, etat.collection, optionsCommande(etat)); etat.actif = 0; selection = premiereEtape(); changerVue("jeu"); },
-  evenement: () => evenementActif()?.id ?? null
+  evenement: () => evenementActif()?.id ?? null,
+  // 0.15.0
+  progression: () => mesurer(objetActif(etat)).progression,
+  avancement: () => mesurer(objetActif(etat)).avancement,
+  outil: categorie => instrumentChoisi(etat, categorie ?? selection),
+  tiroir: () => tiroirOuvert,
+  restantes: () => scene.restantes?.length ?? 0,
+  son: () => ({ geste: Boolean(scene.geste), boucle: Boolean(audio.boucle), intensite: scene.geste?.intensiteSon ?? 0 })
 };

@@ -100,7 +100,7 @@ export function creerSurface(id, graine, varier = true, options = {}) {
         i: cellules.length, col, ligne, x, y,
         poussiere, tache, initiale: tache, poussiereDepart: poussiere, foyer,
         incruste: 0, // part de tache qu'un matériel trop faible ne peut pas retirer (voir rendreTenace)
-        mousse: 0, eau: 0, couverture: 0, boost: 1,
+        mousse: 0, eau: 0, couverture: 0, boost: 1, eauMax: 0,
         dx: (rand() - .5) * MAILLE, dy: (rand() - .5) * MAILLE, grain: rand()
       };
       grille[ligne * COLS + col] = c;
@@ -110,10 +110,26 @@ export function creerSurface(id, graine, varier = true, options = {}) {
     }
   }
 
+  // 0.15.0 : cellules du BORD de la silhouette et leurs voisines intérieures. Au rendu, les pixels juste hors de
+  // l'objet recopient leur voisine la plus couverte (salissures.js, etendreBords) : une cellule de bord sans mousse
+  // à côté d'une cellule couverte paraît couverte. La mesure du produit suit ce que l'on voit.
+  for (const c of cellules) {
+    const voisins = [];
+    let bord = false;
+    for (let dl = -1; dl <= 1; dl++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dl && !dc) continue;
+      const l = c.ligne + dl, k = c.col + dc;
+      const v = l >= 0 && l < RANGS && k >= 0 && k < COLS ? grille[l * COLS + k] : null;
+      if (v) voisins.push(v.i); else bord = true;
+    }
+    if (bord) c.voisins = voisins; // indices (pas de références : l'état reste sérialisable)
+  }
+
   return {
     id, definition, props, silhouette, graine, varier, niveau, grille, cellules,
     poussiereInitiale, tachesInitiales,
     ordre: true, essuye: false, seche: false,
+    abime: 0, // 0.15.0 : travail fait avec un outil déconseillé pour cette matière (petites marques)
     tenace: 0 // palier minimal de brosse pour finir les foyers incrustés (0 = aucun)
   };
 }
@@ -198,6 +214,7 @@ export function tampon(trait, x, y, modifiees) {
           const jet = dose * .25 * article.mouille * props.eau;
           const avant = c.eau;
           c.eau = limite(Math.max(c.eau, Math.min(.5, c.eau + jet)) + gain * article.mouille * props.eau);
+          if (c.eau > c.eauMax) c.eauMax = c.eau;
           if (c.eau > avant) modifiees?.add(c);
           if (gain > 0) surface.essuye = true;
           if (c.mousse < .001) c.boost = 1;
@@ -211,6 +228,7 @@ export function tampon(trait, x, y, modifiees) {
       }
 
       if (gain > 0) {
+        if (article.efficacite === "deconseille") surface.abime = (surface.abime ?? 0) + gain;
         travail += gain;
         modifiees?.add(c);
       }
@@ -238,10 +256,46 @@ export function prolonger(trait, de, vers, modifiees) {
   return travail;
 }
 
+// 0.15.0 (retour bêta de Jack : « 100 % avant que tout soit couvert ») : chaque étape se mesure CELLULE PAR CELLULE,
+// avec les seuils de VISIBILITÉ du rendu (salissures.js) : une cellule « à traiter » qui se voit encore empêche le 100 %.
+//  - aspirer : cellules poussiéreuses au départ ; traitée quand les grains ne se dessinent plus (≤ .035) ;
+//  - produit : TOUT l'objet ; traitée quand la mousse se voit franchement (couverture ≥ .22 ; une cellule du bord
+//    est aussi couverte à l'œil quand sa voisine intérieure l'est, voir creerSurface) ;
+//  - frotter : cellules tachées au départ ; traitée quand la tache n'est plus visible (≤ .05) ;
+//  - rincer : cellules qui ont reçu du produit ; traitée quand il n'y reste plus de mousse visible (≤ .05) ;
+//  - secher : cellules mouillées ; traitée quand l'humidité ne se voit plus (≤ .06).
+export const VISIBLE = { poussiere: .035, couverture: .22, tache: .05, mousse: .05, eau: .06 };
+const REGLES_ETAPES = {
+  aspirer: { concernee: c => c.poussiereDepart > VISIBLE.poussiere, faite: c => c.poussiere <= VISIBLE.poussiere },
+  produit: { concernee: () => true,
+    faite: (c, cellules) => c.couverture >= VISIBLE.couverture ||
+      (c.voisins?.some(i => !cellules[i].voisins && cellules[i].couverture >= VISIBLE.couverture) ?? false) },
+  frotter: { concernee: c => c.initiale > VISIBLE.tache, faite: c => c.tache <= VISIBLE.tache },
+  rincer: { concernee: c => c.couverture > .02 || c.mousse > VISIBLE.mousse, faite: c => c.mousse <= VISIBLE.mousse },
+  secher: { concernee: c => c.eauMax > VISIBLE.eau || c.eau > VISIBLE.eau, faite: c => c.eau <= VISIBLE.eau }
+};
+export const celluleConcernee = (etape, c) => REGLES_ETAPES[etape]?.concernee(c) ?? false;
+export const celluleFaite = (etape, c, cellules = []) => REGLES_ETAPES[etape]?.faite(c, cellules) ?? true;
+
+// Cellules encore à traiter pour une étape (surlignage des zones restantes en fin d'étape).
+export function cellulesRestantes(surface, etape) {
+  const r = REGLES_ETAPES[etape];
+  return r ? surface.cellules.filter(c => r.concernee(c) && !r.faite(c, surface.cellules)) : [];
+}
+
+// Petites marques d'un outil déconseillé : 0 à MARQUES_MAX points de note.
+export const MARQUES_MAX = 4;
+export function marques(surface) {
+  const ratio = (surface.abime ?? 0) / Math.max(1, surface.cellules.length);
+  return ratio > .002 ? Math.min(MARQUES_MAX, Math.ceil(ratio * 8)) : 0;
+}
+
 export function mesurer(surface) {
   let poussiere = 0, taches = 0, mousse = 0, eau = 0, couverture = 0;
   const coins = [0, 0, 0, 0];
   const initiaux = [0, 0, 0, 0];
+  const concernees = { aspirer: 0, produit: 0, frotter: 0, rincer: 0, secher: 0 };
+  const faites = { aspirer: 0, produit: 0, frotter: 0, rincer: 0, secher: 0 };
 
   for (const c of surface.cellules) {
     poussiere += c.poussiere;
@@ -252,6 +306,10 @@ export function mesurer(surface) {
     const coin = (c.y >= H / 2 ? 2 : 0) + (c.x >= W / 2 ? 1 : 0);
     coins[coin] += c.tache;
     initiaux[coin] += c.initiale;
+    for (const e in REGLES_ETAPES) {
+      const r = REGLES_ETAPES[e];
+      if (r.concernee(c)) { concernees[e]++; if (r.faite(c, surface.cellules)) faites[e]++; }
+    }
   }
 
   const reference = Math.max(12, surface.tachesInitiales);
@@ -261,31 +319,47 @@ export function mesurer(surface) {
   eau = limite(eau / reference);
   couverture = surface.tachesInitiales ? couverture / surface.tachesInitiales : 1;
 
+  // progression de chaque étape, de 0 à 1 ; 1 = toutes les cellules concernées réellement traitées
+  const ratio = e => (concernees[e] ? faites[e] / concernees[e] : 1);
+  const progression = {
+    aspirer: ratio("aspirer"),
+    produit: ratio("produit"),
+    frotter: ratio("frotter"),
+    rincer: concernees.rincer ? ratio("rincer") : (surface.essuye ? 1 : 0),
+    secher: concernees.secher ? ratio("secher") : (surface.seche ? 1 : 0)
+  };
   const etapes = {
-    aspirer: poussiere <= SEUILS.poussiere,
-    produit: couverture >= SEUILS.couverture,
-    frotter: taches <= SEUILS.taches,
-    rincer: surface.essuye && mousse <= SEUILS.mousse,
-    secher: surface.seche && eau <= SEUILS.eau
+    aspirer: progression.aspirer >= 1,
+    produit: progression.produit >= 1,
+    frotter: progression.frotter >= 1,
+    rincer: surface.essuye && progression.rincer >= 1,
+    secher: surface.seche && progression.secher >= 1
   };
 
-  const proprete = Math.floor(limite(1 - .35 * poussiere - .65 * taches) * 100 + .5 - 1e-9);
-  const note = Math.max(0, Math.round(100 - 30 * poussiere - 55 * taches - 20 * mousse - 22 * eau));
+  let proprete = Math.floor(limite(1 - .35 * poussiere - .65 * taches) * 100 + .5 - 1e-9);
+  // 0.15.0 : jamais « 100 % » tant qu'une poussière ou une tache se voit encore
+  if (proprete >= 100 && (progression.aspirer < 1 || progression.frotter < 1)) proprete = 99;
+  const penalite = marques(surface);
+  const note = Math.max(0, Math.round(100 - 30 * poussiere - 55 * taches - 20 * mousse - 22 * eau) - penalite);
   const problemes = [];
-  if (poussiere > SEUILS.poussiere) problemes.push("Poussière ou débris encore visibles");
+  if (poussiere > SEUILS.poussiere || progression.aspirer < 1) problemes.push("Poussière ou débris encore visibles");
   if (taches > SEUILS.taches) {
     const coin = coins.indexOf(Math.max(...coins));
     problemes.push(`Taches en ${coin < 2 ? "haut" : "bas"} à ${coin % 2 ? "droite" : "gauche"}`);
-  } else if (taches > SEUIL_IMPECCABLE) {
+  } else if (taches > SEUIL_IMPECCABLE || progression.frotter < 1) {
     problemes.push("Quelques taches oubliées");
   }
   if (mousse > SEUILS.mousse) problemes.push("Résidus de produit");
   if (eau > SEUILS.eau) problemes.push("Encore humide");
+  if (penalite) problemes.push("Petites marques (outil déconseillé)");
 
   const foyerOublie = coins.some((masse, i) => initiaux[i] > 4 && masse / initiaux[i] > .55);
   const fini = surface.props.etapes.every(o => etapes[o]);
+  const suivies = surface.props.etapes;
+  const avancement = fini ? 100
+    : Math.min(99, Math.floor(suivies.reduce((t, e) => t + progression[e], 0) / suivies.length * 100));
   return {
-    etapes, proprete, note, problemes, fini,
+    etapes, proprete, note, problemes, fini, progression, avancement, marques: penalite,
     niveaux: { poussiere, taches, mousse, eau, couverture },
     // Pourcentage = saleté réellement retirée (0.6.0) : il ne saute plus à 100 % au séchage.
     pourcentage: proprete,

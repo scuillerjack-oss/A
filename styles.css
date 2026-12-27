@@ -137,6 +137,7 @@ button { font: inherit; color: inherit; }
   font-weight: 700; font-size: .85rem; pointer-events: none; white-space: nowrap;
   animation: toast 1.8s ease forwards;
 }
+.toast.long { white-space: normal; width: max-content; max-width: 92%; text-align: center; border-radius: 14px; line-height: 1.25; }
 @keyframes toast { 0% { opacity: 0; transform: translate(-50%, 8px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 
 .colonne-outils { display: grid; gap: .5rem; align-content: start; }
@@ -157,15 +158,70 @@ button { font: inherit; color: inherit; }
 
 .outils { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
 .outil {
-  position: relative; display: grid; justify-items: center; gap: .1rem;
+  position: relative; display: grid; justify-items: center; gap: .05rem; min-height: 64px; color: var(--encre);
+  touch-action: manipulation; -webkit-touch-callout: none;
   background: linear-gradient(180deg, #fffdf7, var(--creme)); border: 1px solid var(--bord);
   border-radius: 14px; padding: .3rem .1rem .35rem; cursor: pointer; font-size: .7rem; font-weight: 800;
   box-shadow: 0 3px 0 rgba(60, 35, 15, .45);
-  transition: transform .1s ease;
+  transition: transform .06s ease, box-shadow .06s ease;
 }
-.outil canvas { width: 44px; height: 44px; }
+.outil canvas { width: 44px; height: 44px; pointer-events: none; }
 .outil[aria-pressed="true"] { transform: translateY(-4px); border-color: var(--sauge); box-shadow: 0 0 0 2px var(--sauge), 0 6px 0 rgba(30, 60, 45, .5); }
-.outil .palier { position: absolute; top: 3px; right: 4px; width: 9px; height: 9px; border-radius: 50%; }
+/* 0.15.0 : retour visuel IMMÉDIAT au toucher (pointerdown), sans attendre le relâcher */
+.outil:active { transform: translateY(1px) scale(.96); box-shadow: 0 1px 0 rgba(60, 35, 15, .45); filter: brightness(.96); }
+.outil:disabled { opacity: .45; filter: grayscale(.5); }
+.outil-nom { line-height: 1.05; }
+.outil-precis { font-size: .58rem; font-weight: 700; color: var(--doux); line-height: 1.08; max-width: 100%; overflow: hidden; text-align: center; padding: 0 .15rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.16em; }
+.outil:focus-visible, .carte-outil:focus-visible, .bouton:focus-visible { outline: 3px solid var(--laiton); outline-offset: 2px; }
+
+/* Pastille de compatibilité outil / matière : vert idéal, laiton correct, corail déconseillé (+ symbole) */
+.compat {
+  position: absolute; top: 3px; right: 3px; width: 17px; height: 17px; border-radius: 50%;
+  display: grid; place-items: center; font: 900 .66rem/1 system-ui, sans-serif; font-style: normal; color: #fff;
+  box-shadow: 0 0 0 2px #fffdf7, 0 1px 2px rgba(0,0,0,.35); pointer-events: none;
+}
+.compat-excellent { background: #3d8a5c; }
+.compat-correct { background: #c9952e; }
+.compat-deconseille { background: #c4493a; }
+
+/* ---------- Tiroir d'outils (0.15.0) : un tiroir d'établi en noyer qui sort au-dessus de la barre ---------- */
+.barre-outils { position: relative; }
+.tiroir {
+  position: absolute; left: -.2rem; right: -.2rem; bottom: calc(100% + .45rem); z-index: 8;
+  background: linear-gradient(180deg, #5a3d27, #3d2a1c 70%); border: 1px solid #1f140c;
+  border-top: 3px solid var(--laiton); border-radius: 16px 16px 14px 14px; padding: .35rem .5rem .45rem;
+  box-shadow: 0 -10px 24px rgba(10, 5, 2, .45), inset 0 1px 0 rgba(255, 230, 180, .15);
+  transform-origin: bottom center; animation: tiroir .16s cubic-bezier(.2, .9, .3, 1.2);
+}
+@keyframes tiroir { from { transform: translateY(14px) scaleY(.85); opacity: 0; } }
+.tiroir::after { /* la poignée en laiton du tiroir */
+  content: ""; position: absolute; left: 50%; top: -9px; width: 42px; height: 6px; margin-left: -21px;
+  border-radius: 6px 6px 0 0; background: var(--laiton); box-shadow: inset 0 1px 0 #f6d98c;
+}
+.tiroir-haut { display: flex; justify-content: space-between; align-items: center; color: #f6e6c8; margin-bottom: .2rem; }
+.tiroir-haut h3 { font-size: .88rem; }
+.tiroir-fermer {
+  width: 48px; height: 32px; margin: -.3rem -.35rem -.3rem 0; border: 0; background: none; color: #f6e6c8;
+  font-size: 1.5rem; line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+.tiroir-liste { display: flex; gap: .4rem; overflow-x: auto; scroll-snap-type: x proximity; padding: .1rem .05rem .2rem; scrollbar-width: none; }
+.tiroir-liste::-webkit-scrollbar { display: none; }
+.carte-outil {
+  position: relative; flex: 0 0 5.4rem; min-height: 84px; scroll-snap-align: start; display: grid; justify-items: center;
+  align-content: start; gap: .1rem; padding: .3rem .25rem .35rem; border-radius: 12px; cursor: pointer;
+  background: linear-gradient(180deg, #fffdf7, var(--creme)); border: 1px solid var(--bord); color: var(--encre);
+  box-shadow: 0 3px 0 rgba(20, 10, 4, .5); touch-action: manipulation; transition: transform .06s ease;
+}
+.carte-outil:active { transform: translateY(2px) scale(.97); box-shadow: 0 1px 0 rgba(20, 10, 4, .5); }
+.carte-outil canvas { width: 42px; height: 42px; pointer-events: none; }
+.carte-outil.choisi { border-color: var(--sauge); box-shadow: 0 0 0 2px var(--sauge), 0 3px 0 rgba(20, 10, 4, .5); background: linear-gradient(180deg, #f4faf3, var(--sauge-clair)); }
+.carte-outil.absent { background: #e7dcc6; }
+.carte-outil.absent canvas { filter: grayscale(.85) opacity(.55); }
+.carte-outil-nom { font-size: .7rem; font-weight: 800; line-height: 1.1; text-align: center; }
+.carte-outil-effet { font-size: .62rem; font-weight: 800; color: var(--doux); }
+.carte-outil:not(.absent) .effet-excellent { color: #2f7a4d; }
+.carte-outil:not(.absent) .effet-correct { color: #8f6a1c; }
+.carte-outil:not(.absent) .effet-deconseille { color: #b23f31; }
 .outil.conseille::after {
   content: ""; position: absolute; inset: -3px; border-radius: 16px; border: 2px dashed var(--laiton); pointer-events: none;
   animation: pulse 1.4s ease-in-out infinite;
@@ -173,6 +229,19 @@ button { font: inherit; color: inherit; }
 @keyframes pulse { 50% { opacity: .35; } }
 
 .actions { display: flex; gap: .45rem; justify-content: space-between; }
+/* 0.15.0 : barre du bas de l'atelier : Magasin · Agrandir · Collection · Livrer */
+.actions-jeu { gap: .35rem; }
+.actions-jeu .bouton { padding: .55rem .35rem; font-size: .9rem; min-height: 48px; touch-action: manipulation; }
+.bouton-agrandir { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+.bouton-agrandir .icone { width: 20px; height: 20px; flex: none; }
+.bouton-agrandir.pret { border-color: var(--laiton); background: linear-gradient(180deg, #fff6da, #f3dd9e); box-shadow: 0 0 0 2px rgba(217,169,63,.55), 0 2px 0 rgba(90,60,30,.25); }
+.badge-agrandir, #ouvrir-rue.pret::after {
+  position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--corail); box-shadow: 0 0 0 2px #fffdf7; display: none;
+}
+#ouvrir-rue.pret::after { content: ""; display: block; top: 0; right: 0; }
+.bouton-agrandir.pret .badge-agrandir { display: block; animation: badge 1.6s ease-in-out infinite; }
+@keyframes badge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); box-shadow: 0 0 0 5px rgba(217, 115, 78, .25); } }
 .actions .bouton { flex: 1; }
 .actions .primaire { flex: 1.4; }
 
@@ -329,3 +398,43 @@ dialog .actions { margin-top: .8rem; }
 #consentement { max-width: min(92vw, 30rem); }
 #consentement p { margin: .4rem 0; line-height: 1.45; }
 #consentement a { color: inherit; }
+
+/* ---------- 0.15.0 : magasin des outils par matière ---------- */
+.famille h4 { font-size: .85rem; margin: .55rem 0 .3rem; color: var(--doux); }
+.rayon-outils { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.3rem, 1fr)); gap: .35rem; }
+.outil-magasin .nom { min-height: 0; }
+.outil-magasin { position: relative; }
+.outil-magasin .ideal { font-size: .64rem; font-weight: 700; color: #2f7a4d; }
+.outil-magasin.verrou { opacity: .6; }
+.outil-magasin.verrou canvas { filter: grayscale(.8); }
+.outil-magasin .compat { top: 6px; right: 6px; }
+.rue-outils { display: block; color: var(--sauge); font-weight: 700; margin-top: .25rem; }
+
+/* ---------- 0.15.0 : annonce « Nouveaux outils débloqués ! » ---------- */
+.annonce-outils { text-align: center; overflow: visible; border-top: 4px solid var(--laiton); }
+.annonce-ruban {
+  height: 10px; margin: -1rem -1rem .7rem; border-radius: 18px 18px 0 0;
+  background: repeating-linear-gradient(135deg, var(--laiton) 0 10px, #e9c46a 10px 20px);
+}
+.nouveaux-liste { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .45rem; }
+.nouveaux-liste li {
+  display: grid; justify-items: center; gap: .1rem; padding: .45rem .3rem; border-radius: 12px; background: var(--creme);
+  border: 1px solid var(--bord); font-size: .72rem; animation: apparition .35s cubic-bezier(.2, .9, .3, 1.3) both;
+}
+.nouveaux-liste canvas { width: 52px; height: 52px; }
+.nouveaux-liste strong { font-size: .8rem; }
+.nouveaux-liste span { color: var(--doux); }
+@keyframes apparition { from { transform: scale(.6) translateY(8px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tiroir, .nouveaux-liste li, .bouton-agrandir.pret .badge-agrandir { animation: none; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .outil { min-height: 54px; }
+  .outil-precis { display: none; }
+  /* couché : le tiroir sort SOUS la barre du bas (place libre), sans cacher le bandeau du haut */
+  .tiroir { bottom: auto; top: calc(100% + 3.6rem); animation-name: tiroir-bas; transform-origin: top center; }
+  @keyframes tiroir-bas { from { transform: translateY(-14px) scaleY(.85); opacity: 0; } }
+  .actions-jeu .bouton { font-size: .78rem; min-height: 44px; }
+  .bouton-agrandir .icone { width: 18px; height: 18px; }
+}

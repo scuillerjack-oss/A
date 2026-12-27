@@ -7,7 +7,9 @@
 // Les bruitages ne sont pas joués en direct : chaque appel est noté avec l'heure du jeu, pour être rejoué hors ligne
 // par le générateur (tools/videos/bande-son.html) avec les MÊMES synthés que le jeu.
 import { creerSurface, mesurer, preparerTrait, tampon, resteCellule, W, H } from "../../domain/surface.js";
-import { article, pointImpact } from "../../domain/outils.js";
+import { pointImpact } from "../../domain/outils.js";
+import { articleEnMain } from "../../domain/partie.js";
+import { INSTRUMENTS, meilleurInstrument } from "../../domain/instruments.js";
 import { OBJETS } from "../../domain/objets.js";
 
 const STYLE = `
@@ -60,9 +62,9 @@ body.tournage #toast { display: none !important; }
 `;
 
 // Les cinq gestes du jeu : on balaie la boîte de l'objet avec les VRAIES règles (tampon), sans écran.
-function balayer(surface, outil, palier, fraction = 1, pas = 8) {
+function balayer(surface, outil, art, fraction = 1, pas = 8) {
   const b = surface.silhouette.boite;
-  const trait = preparerTrait(surface, outil, article(outil, palier));
+  const trait = preparerTrait(surface, outil, art);
   const xMax = b.x0 + (b.x1 - b.x0) * fraction;
   for (let y = b.y0; y <= b.y1; y += pas) for (let x = b.x0; x <= xMax; x += pas) tampon(trait, x, y);
 }
@@ -77,6 +79,7 @@ export function installerTournage(jeu) {
   etat.reglages.vibration = false;
   etat.reglages.qualite = "haute";   // l'horloge du tournage est simulée : jamais de baisse de qualité automatique
   etat.tutoriel.fini = true;
+  etat.nouveauxOutilsVus = 5;        // 0.15.0 : jamais l'annonce « Nouveaux outils débloqués ! » à l'image
   etat.tutoriel.astuces = ["incrustee", "agrandir", "missions", "pression"];
   etat.consentementPub = "refuse"; etat.refusPub = true; // aucune fenêtre de consentement, aucune pub
   musique.regler({ actif: false });
@@ -125,7 +128,7 @@ export function installerTournage(jeu) {
     // Prépare une scène : un objet, son niveau de saleté (1 à 5 = niveau d'atelier), le matériel, le décor.
     preparer({ objet, niveau = 1, atelier = niveau, paliers = {}, ameliorations = [], numero = 12, graine = 1 }) {
       const e = jeu.etat();
-      e.boutique = atelier; e.boutiqueCommande = atelier; e.numero = numero; e.livree = false; e.tenace = null;
+      e.boutique = atelier; e.boutiqueCommande = atelier; e.nouveauxOutilsVus = 5; e.numero = numero; e.livree = false; e.tenace = null;
       e.atelier = ameliorations;
       for (const [o, p] of Object.entries(paliers)) {
         e.equipes[o] = p;
@@ -133,6 +136,13 @@ export function installerTournage(jeu) {
       }
       e.objets = [creerSurface(objet, graine, true, { niveau })];
       e.actif = 0;
+      // 0.15.0 : à l'écran, le BON outil pour la matière (le plumeau sur la théière) ; le rinçage reste à la haute
+      // pression (le jet qui « envoie », et doigtPour() suit son décalage)
+      const matiere = e.objets[0].definition.matiere;
+      for (const [o, liste] of Object.entries(INSTRUMENTS)) {
+        e.instruments[o] = liste.map(i => i.id);
+        e.outilsChoisis[o] = o === "rincer" ? "haute-pression" : meilleurInstrument(e.instruments[o], o, matiere);
+      }
       jeu.changerVue("jeu");
       scene.dimensionner(true);
       const s = e.objets[0];
@@ -143,7 +153,7 @@ export function installerTournage(jeu) {
       const e = jeu.etat();
       const s = e.objets[e.actif];
       for (let k = 0; k < 40; k++) {
-        balayer(s, outil, e.equipes[outil], fraction);
+        balayer(s, outil, articleEnMain(e, outil, s), fraction);
         if (fraction < 1 || mesurer(s).etapes[outil]) break;
       }
       jeu.choisirObjet(e.actif, false);
@@ -260,14 +270,16 @@ export function installerTournage(jeu) {
     },
     // Où mettre le doigt pour que l'outil agisse en (x, y) (la haute pression agit au-dessus du doigt) : vraie règle du jeu.
     doigtPour(outil, x, y) {
-      const p0 = pointImpact(outil, x, y, H);
+      const e = jeu.etat();
+      const decalage = articleEnMain(e, outil).decalage;
+      const p0 = pointImpact(outil, x, y, H, decalage);
       if (p0.x === x && p0.y === y) return [x, y];
       let a = y, b = y + H;
-      for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (pointImpact(outil, x, m, H).y < y) a = m; else b = m; }
+      for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (pointImpact(outil, x, m, H, decalage).y < y) a = m; else b = m; }
       return [x, (a + b) / 2];
     },
     cellules() { const e = jeu.etat(); return e.objets[e.actif].cellules.map(c => [c.col, c.ligne, 1]); },
-    rayon(outil) { const e = jeu.etat(); return article(outil, e.equipes[outil]).rayon; },
+    rayon(outil) { const e = jeu.etat(); return articleEnMain(e, outil).rayon; },
     maintenant() { return performance.now(); }
   };
   window.__tournage = api;

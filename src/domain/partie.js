@@ -9,6 +9,7 @@ import { creerSurface, mesurer, rendreTenace } from "./surface.js";
 import { OBJETS } from "./objets.js";
 import { amelioration, bonusAtelier } from "./atelier.js";
 import { deciderEvenement, noterRestaurations } from "./evenements.js";
+import { kitDepart, choixDepart, instrument, debloque, articleEffectif, efficacite, meilleurInstrument } from "./instruments.js";
 
 // 0.9.0 : langue ("auto" = celle du téléphone), musique d'ambiance séparée des bruitages (son/volume).
 export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite: "auto", langue: "auto", musique: true, volumeMusique: .5 };
@@ -51,7 +52,11 @@ export function nouvellePartie() {
     // 0.13.0 : événements à thème (evenements.js)
     evenement: null,          // objets d'événement décidés pour la commande en cours ({ id, edition, numero, objets })
     evenements: {},           // objets d'événement restaurés par édition ({ "saint-valentin-2027": ["bouquet", …] })
-    recompensesEvenement: []  // décorations exclusives gagnées (["arche-roses"])
+    recompensesEvenement: [], // décorations exclusives gagnées (["arche-roses"])
+    // 0.15.0 : outils par matière (instruments.js) : possédés par catégorie, et dernier outil choisi par catégorie
+    instruments: kitDepart(),
+    outilsChoisis: choixDepart(),
+    nouveauxOutilsVus: 1      // plus haut niveau d'atelier dont l'annonce « Nouveaux outils » a été vue
   };
 }
 
@@ -102,6 +107,47 @@ export function commandeEnCours(etat) {
 }
 export const objetActif = etat => etat.objets[etat.actif];
 export const articleEquipe = (etat, outil) => article(outil, etat.equipes[outil]);
+
+// ---------- Outils par matière (0.15.0) ----------
+export const matiereActive = etat => objetActif(etat)?.definition?.matiere ?? null;
+export const instrumentChoisi = (etat, categorie) => etat.outilsChoisis?.[categorie] ?? etat.instruments?.[categorie]?.[0] ?? null;
+// Article réellement en main : gamme de la catégorie × outil choisi × efficacité sur la matière de l'objet actif.
+export function articleEnMain(etat, categorie, surface = objetActif(etat)) {
+  return articleEffectif(categorie, etat.equipes[categorie], instrumentChoisi(etat, categorie), surface?.definition?.matiere);
+}
+export function efficaciteEnMain(etat, categorie, surface = objetActif(etat)) {
+  return efficacite(instrumentChoisi(etat, categorie), surface?.definition?.matiere);
+}
+// Meilleur outil possédé pour l'objet actif (conseil du message bienveillant).
+export function outilConseille(etat, categorie, surface = objetActif(etat)) {
+  return meilleurInstrument(etat.instruments[categorie], categorie, surface?.definition?.matiere);
+}
+export function choisirInstrument(etat, id) {
+  const i = instrument(id);
+  if (!i || !etat.instruments[i.categorie]?.includes(id)) return { ok: false, raison: "non-possede" };
+  etat.outilsChoisis[i.categorie] = id;
+  return { ok: true, instrument: i };
+}
+export function etatInstrument(etat, id) {
+  const i = instrument(id);
+  const possede = Boolean(i && etat.instruments[i.categorie]?.includes(id));
+  const ouvert = Boolean(i && debloque(id, etat.boutique));
+  return { instrument: i, possede, debloque: ouvert, choisi: possede && instrumentChoisi(etat, i.categorie) === id,
+    abordable: possede || (ouvert && etat.solde >= i.prix), manque: i ? Math.max(0, i.prix - etat.solde) : 0 };
+}
+// Achat d'un outil débloqué par le niveau d'atelier ; il devient l'outil choisi de sa catégorie.
+export function acheterInstrument(etat, id) {
+  const e = etatInstrument(etat, id);
+  if (!e.instrument) return { ok: false, raison: "inconnu" };
+  if (e.possede) return { ok: false, raison: "deja" };
+  if (!e.debloque) return { ok: false, raison: "verrou" };
+  if (etat.solde < e.instrument.prix) return { ok: false, raison: "solde" };
+  etat.solde -= e.instrument.prix;
+  const cat = e.instrument.categorie;
+  etat.instruments[cat] = [...etat.instruments[cat], id];
+  etat.outilsChoisis[cat] = id;
+  return { ok: true, instrument: e.instrument };
+}
 
 export function etoilesPour(satisfaction, accepte) {
   if (!accepte) return 0;
