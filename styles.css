@@ -432,6 +432,9 @@ dialog .actions { margin-top: .8rem; }
 @media (orientation: landscape) and (max-height: 560px) {
   .outil { min-height: 54px; }
   .outil-precis { display: none; }
+  /* couché : le tiroir sort SOUS la barre du bas (place libre), sans cacher le bandeau du haut */
+  .tiroir { bottom: auto; top: calc(100% + 3.6rem); animation-name: tiroir-bas; transform-origin: top center; }
+  @keyframes tiroir-bas { from { transform: translateY(-14px) scaleY(.85); opacity: 0; } }
   .actions-jeu .bouton { font-size: .78rem; min-height: 44px; }
   .bouton-agrandir .icone { width: 18px; height: 18px; }
 }

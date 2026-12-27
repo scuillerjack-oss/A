@@ -399,6 +399,70 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.15.0 (équipe GAMEPLAY : retours bêta de Jack du 23/12, 18 h)
+1. **Son continu tant que le doigt touche l'écran** : le bruit démarre au toucher et ne s'arrête qu'au lever du doigt,
+   même immobile ou hors de l'objet (atténué : 25 % hors de l'objet, 45 % immobile, 60 % sur l'objet sans rien retirer,
+   100 % quand ça nettoie). Le produit continue ses « pschitt » (plus faibles hors de l'objet). Règle pure
+   `intensiteSon()` (audio.js) testée ; parcours : doigt sorti de l'objet sans se lever → son toujours là, lever → silence.
+2. **Pourcentage honnête** : chaque étape se mesure CELLULE PAR CELLULE avec les seuils de VISIBILITÉ du rendu
+   (`VISIBLE` dans surface.js : grains ≤ .035, mousse ≥ .22 sur TOUT l'objet, tache ≤ .05, mousse rincée ≤ .05,
+   humidité ≤ .06). 100 % d'une étape = toutes les cellules concernées traitées (fini le « 62 % de couverture moyenne »
+   validé à tort). Une cellule du bord de la silhouette compte comme couverte de produit quand sa voisine intérieure
+   l'est (le rendu étend la mousse au bord : on mesure ce que l'on voit). La jauge du haut montre l'étape de l'outil en
+   main (« Produit 95 % »), les onglets l'avancement de l'objet (100 % seulement quand tout est fini) ; la propreté est
+   plafonnée à 99 % tant qu'une poussière ou une tache se voit. **Fin pas pénible** : dès 85 % de l'étape, les zones
+   restantes sont cerclées de laiton qui respire (la saleté reste visible dessous) + message « Plus que quelques zones :
+   elles clignotent ! ». Pour ne pas rallonger le jeu, le produit et le rinçage de base passent de 0,24 à 0,30 de force
+   (robot : +9 % de passes au total au lieu de +30 %).
+3. **Outils par matière** (`src/domain/instruments.js`, identifiants des 5 catégories inchangés) : 24 outils.
+   Aspirer : aspirateur à tapis, plumeau, aspirateur à main, soufflette. Produit : shampoing textile, savon doux,
+   dégraissant, anticalcaire, produit métaux, cire et cirage, mousse active. Frotter : grosse brosse, éponge douce,
+   petite brosse, chiffon microfibre, paille de fer, brosse vapeur. Rincer : haute pression, douchette douce, chiffon
+   humide (agit sous le doigt). Sécher : sèche-cheveux, serviette, ventilateur, chamoisine. Efficacité par matière :
+   idéal (× 1,6), correct (× 1), déconseillé (× 0,5 et petites marques : 1 à 4 points de note, signalées au bilan,
+   jamais de refus à elles seules). Message bienveillant au 1er geste : « Pas d’aspirateur sur du métal… Prends le
+   plumeau : plus rapide, et sans marques ! ». Pastille verte ✓ / laiton ~ / corail ! sur chaque outil, selon l'objet posé.
+   **Jamais de blocage** : le kit de départ (2 outils gratuits par catégorie) a au moins un outil correct pour chaque
+   catégorie et chaque matière (test sur tous les objets, à chaque niveau). **Qualité** : Standard/Pro/Expert devient la
+   gamme de la catégorie (« Brosserie Pro »…), appliquée à tous ses outils : index 0 et 1 inchangés, sauvegardes
+   gardées telles quelles. **Tiroir** : appui sur une catégorie = elle passe en main tout de suite et un tiroir en noyer
+   s'ouvre au-dessus de la barre (outil dessiné + nom + pastille, outils pas encore achetés grisés avec « Atelier niv. N »
+   ou « Au magasin ») ; choix d'un toucher ; dernier outil mémorisé par catégorie ; le tiroir se ferme dès qu'on touche
+   l'objet. Pas de tiroir automatique pendant le tutoriel. 19 nouveaux dessins d'outils (`rendu/instruments.js`,
+   aperçu : `tools/apercu-outils.html`) et 6 nouveaux bruitages (plumeau, éponge, chiffon, souffle, douchette, aspirateur à main).
+4. **Déblocage par l'agrandissement** : niveau 2 = aspirateur à main, dégraissant, petite brosse, chiffon humide,
+   ventilateur ; niveau 3 = soufflette, anticalcaire, microfibre, chamoisine ; niveau 4 = produit métaux, cire, paille
+   de fer ; niveau 5 = mousse active, brosse vapeur (80 à 240 pièces, au magasin, rubrique « Outils par matière »).
+   Annonce « Nouveaux outils débloqués ! » à l'agrandissement (et une fois pour les sauvegardes d'avant la 0.15.0 déjà à
+   un niveau ≥ 2) ; la rue annonce les outils du niveau suivant. Simulation (`node tools/simulation-economie.mjs`) :
+   aucun blocage, aucune commande refusée ; joueur « tout acheter » : tous les outils en ~72 commandes.
+5. **Barre d'outils instantanée** (« on se croirait sur une PlayStation 1 ») : choix au `pointerdown` (plus au « click »,
+   qui attend le relâcher et s'annule au moindre glissement du doigt), `touch-action: manipulation`, retour visuel
+   `:active` et vibration de 8 ms immédiats, zones ≥ 48 px. Les cartes du tiroir se choisissent au relâcher si le doigt
+   a bougé de moins de 12 px (le tiroir défile au doigt). Clavier conservé. Parcours : outil choisi AVANT le relâcher,
+   latence mesurée < 50 ms (pointerdown → bouton enfoncé).
+6. **Bouton « Agrandir » dans la barre du bas** (Magasin · Agrandir · Collection · Livrer), maison dessinée + libellé,
+   fond laiton et pastille corail qui pulse quand le niveau suivant est abordable (même pastille sur la maison du haut,
+   gardée). L'astuce « agrandir » pointe vers ce bouton.
+- Vidéos : en tournage, l'objet héros est nettoyé avec le BON outil (plumeau sur la théière), le rinçage reste à la haute
+  pression ; `doigtPour`/`rayon` suivent l'outil en main.
+- Corrigé pendant le travail : textes « (Brosse pro) » du niveau 2 ; catégorie « Haute pression » renommée « Rincer »
+  à l'écran (identifiant `rincer` inchangé) ; tuto du produit : « couvre tout le paillasson ».
+- Tests : `tests/v0150.test.js` (19 tests : garanties, efficacité, marques, migrations 0.1 → 0.15 et 0.14 → 0.15,
+  sauvegarde abîmée, pourcentage honnête sur 6 objets × 5 étapes, son, économie, textes FR/EN) ; parcours
+  `tools/parcours.py` complété (latence, tiroir, son hors objet, annonce, badge). Captures : `docs/assets/v015-*`.
+
+### Reprise (0.15.0)
+- Branche `mission/v0.15.0`, PR vers `main` (NE PAS fusionner sans relecture indépendante + accord de Jack).
+- Vérifier : `npm test` ; `python3 -m http.server PORT` puis `python3 -I tools/parcours.py http://localhost:PORT/index.html docs/assets`
+  et `python3 -I tools/parcours-evenement.py …` ; `tools/apercu-outils.html` (tous les outils, 3 qualités) ;
+  `node tools/simulation-economie.mjs`.
+- Ajouter un outil : une fiche dans `INSTRUMENTS` (instruments.js, `atelier` = niveau de déblocage, `e`/`d` = matières),
+  ses formes FR (`FORMES_FR`) et sa traduction (`INSTRUMENTS_EN`) dans textes-outils.js, un dessin dans
+  `rendu/instruments.js` (sinon dessin de sa catégorie). Le test « jamais de blocage » vérifie le kit de départ.
+- À surveiller en bêta : longueur du magasin (3 rubriques), lisibilité des pastilles en plein soleil, équilibre
+  × 1,6 / × 0,5 (réglable dans `EFFICACITE`).
+
 ## Réalisé — 0.14.1 (retouches après la relecture de la 0.13.1)
 - Branche partie de `main` (979dc53) : la PR #17 (vidéos v2) n'était pas fusionnée au bout d'une heure d'attente ; `main`
   (0.14.0, 550e91a) intégré ensuite par un merge. Le tournage `?tournage=1&evenement=saint-valentin` des vidéos utilise

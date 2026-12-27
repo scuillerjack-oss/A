@@ -302,7 +302,7 @@ try:
     import glob, os
     # seulement les captures du parcours (les visuels boutique play-*.png, icône, présentation restent en PNG)
     for dossier in (OUT, OUT_EN):
-        for f in glob.glob(f"{dossier}/portrait-*.png") + glob.glob(f"{dossier}/paysage-*.png"):
+        for f in glob.glob(f"{dossier}/portrait-*.png") + glob.glob(f"{dossier}/paysage-*.png") + glob.glob(f"{dossier}/v015-*.png"):
             im = Image.open(f).convert("RGB")
             if im.width > 1000: im = im.resize((im.width * 2 // 5, im.height * 2 // 5), Image.LANCZOS)
             im.save(f[:-4] + ".jpg", quality=84); os.remove(f)

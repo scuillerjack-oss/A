@@ -312,3 +312,10 @@ test("l'état de la partie reste un arbre simple (aucune référence entre cellu
   }
   assert.doesNotThrow(() => JSON.stringify(e.objets[0].cellules));
 });
+
+test("vidéos (tournage) : jamais l'annonce « Nouveaux outils débloqués ! » à l'image (bug trouvé sur la vidéo de contrôle)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const lire = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  assert.match(lire("src/presentation/ui/tournage.js"), /nouveauxOutilsVus = 5/);
+  assert.match(lire("src/presentation/ui/app.js"), /function annoncerNouveauxOutils\(\) \{\n\s+if \(document\.body\.classList\.contains\("tournage"\)\) return false;/);
+});

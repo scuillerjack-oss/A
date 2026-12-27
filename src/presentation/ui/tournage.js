@@ -79,6 +79,7 @@ export function installerTournage(jeu) {
   etat.reglages.vibration = false;
   etat.reglages.qualite = "haute";   // l'horloge du tournage est simulée : jamais de baisse de qualité automatique
   etat.tutoriel.fini = true;
+  etat.nouveauxOutilsVus = 5;        // 0.15.0 : jamais l'annonce « Nouveaux outils débloqués ! » à l'image
   etat.tutoriel.astuces = ["incrustee", "agrandir", "missions", "pression"];
   etat.consentementPub = "refuse"; etat.refusPub = true; // aucune fenêtre de consentement, aucune pub
   musique.regler({ actif: false });
@@ -127,7 +128,7 @@ export function installerTournage(jeu) {
     // Prépare une scène : un objet, son niveau de saleté (1 à 5 = niveau d'atelier), le matériel, le décor.
     preparer({ objet, niveau = 1, atelier = niveau, paliers = {}, ameliorations = [], numero = 12, graine = 1 }) {
       const e = jeu.etat();
-      e.boutique = atelier; e.boutiqueCommande = atelier; e.numero = numero; e.livree = false; e.tenace = null;
+      e.boutique = atelier; e.boutiqueCommande = atelier; e.nouveauxOutilsVus = 5; e.numero = numero; e.livree = false; e.tenace = null;
       e.atelier = ameliorations;
       for (const [o, p] of Object.entries(paliers)) {
         e.equipes[o] = p;
