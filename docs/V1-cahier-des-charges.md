@@ -446,6 +446,13 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
    gardée). L'astuce « agrandir » pointe vers ce bouton.
 - Vidéos : en tournage, l'objet héros est nettoyé avec le BON outil (plumeau sur la théière), le rinçage reste à la haute
   pression ; `doigtPour`/`rayon` suivent l'outil en main.
+- **Vidéo de contrôle (théière, `--graine 2027 --objet theiere`)** : deux bugs trouvés et corrigés. (1) L'annonce
+  « Nouveaux outils débloqués ! » s'affichait par-dessus la vidéo (le tournage met maintenant `nouveauxOutilsVus = 5`).
+  (2) La brosse ne frottait plus du tout et l'« après » restait noir. Cause : un geste démarrait dans un coin arrondi du
+  plateau zoomé, le toucher partait sur `<html>` et tout le geste était perdu. Le bug était latent dans le générateur ;
+  la 0.15.0 l'a fait apparaître en changeant le tirage des gestes. Correctif dans `tools/videos/generer.py` : le doigt
+  est toujours posé sur `#surface` (il glisse vers le centre si besoin), avec un identifiant neuf à chaque pose.
+  Résultat vérifié : théière propre, plumeau à l'image pour dépoussiérer le métal.
 - Corrigé pendant le travail : textes « (Brosse pro) » du niveau 2 ; catégorie « Haute pression » renommée « Rincer »
   à l'écran (identifiant `rincer` inchangé) ; tuto du produit : « couvre tout le paillasson ».
 - Tests : `tests/v0150.test.js` (19 tests : garanties, efficacité, marques, migrations 0.1 → 0.15 et 0.14 → 0.15,
