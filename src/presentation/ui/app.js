@@ -847,7 +847,6 @@ function majBoutonAgrandir() {
 
 // Annonce « Nouveaux outils débloqués ! » (à l'agrandissement, et une fois pour les sauvegardes d'avant la 0.15.0)
 function annoncerNouveauxOutils() {
-  if (document.body.classList.contains("tournage")) return false; // vidéos : jamais de fenêtre à l'image
   const niveau = etat.boutique ?? 1;
   const vus = etat.nouveauxOutilsVus ?? 1;
   if (niveau <= vus) return false;
