@@ -59,6 +59,8 @@ const ASSETS = [
   './src/presentation/ui/scene.js',
   './src/presentation/ui/tournage.js',
   './src/domain/maj.js',
+  './src/domain/bords.js',
+  './src/presentation/ui/bords.js',
   './src/presentation/ui/maj.js',
   './src/presentation/ui/app.js'
 ];

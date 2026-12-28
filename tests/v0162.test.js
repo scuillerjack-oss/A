@@ -85,3 +85,29 @@ test("la partie est sauvegardée au passage en arrière-plan et à la fermeture 
 test("version 0.16.2", () => {
   assert.equal(JSON.parse(lire("package.json")).version, "0.16.2");
 });
+
+// ---------- 0.16.2 (2) : bug de Jack (Xiaomi) — le haut des pages passait sous la barre d'état Android ----------
+import { margeSecoursHaut, BORDS } from "../src/domain/bords.js";
+
+test("BUG barre d'état : marge de secours seulement sur Android bord à bord sans marge connue", () => {
+  assert.equal(margeSecoursHaut({ android: true, hauteurFenetre: 915, hauteurEcran: 915, hautConnu: 0 }), BORDS.secoursHautPx);
+  assert.ok(BORDS.secoursHautPx >= 28 && BORDS.secoursHautPx <= 32);
+  assert.equal(margeSecoursHaut({ android: true, hauteurFenetre: 915, hauteurEcran: 915, hautConnu: 36 }), 0, "Capacitor/env() connus : pas de doublon");
+  assert.equal(margeSecoursHaut({ android: true, hauteurFenetre: 851, hauteurEcran: 915, hautConnu: 0 }), 0, "fenêtre sous la barre (pas bord à bord)");
+  assert.equal(margeSecoursHaut({ android: false, hauteurFenetre: 915, hauteurEcran: 915, hautConnu: 0 }), 0, "navigateur d'ordinateur");
+  assert.equal(margeSecoursHaut({ android: true, hauteurFenetre: 0, hauteurEcran: 915, hautConnu: 0 }), 0);
+});
+
+test("BUG barre d'état : pages, en-têtes collants et fenêtres décalés de la zone sûre", () => {
+  const css = lire("styles.css");
+  assert.match(css, /--haut-sur: max\(var\(--safe-area-inset-top, 0px\), env\(safe-area-inset-top, 0px\), var\(--haut-secours, 0px\)\)/);
+  assert.match(css, /\.app \{ min-height: 100dvh; padding: var\(--haut-sur\) var\(--droite-sur\) var\(--bas-sur\) var\(--gauche-sur\); \}/);
+  assert.match(css, /position: sticky; top: var\(--haut-sur\)/);
+  assert.match(css, /\.app::before \{[^}]*height: var\(--haut-sur\); background: var\(--noyer\)/);
+  assert.match(css, /dialog:modal \{\s*inset: var\(--haut-sur\)/);
+  assert.ok(!/env\(safe-area-inset-[a-z]+\)(?!, 0px)/.test(css), "plus d'env() seul : toujours via les variables --*-sur");
+  assert.match(lire("index.html"), /viewport-fit=cover/);
+  assert.ok(lire("index.html").includes('<script type="module" src="src/presentation/ui/bords.js"></script>'));
+  const cap = JSON.parse(lire("capacitor.config.json"));
+  assert.deepEqual(cap.plugins.SystemBars, { insetsHandling: "css", style: "DARK", initialViewportFitValueHint: "cover" });
+});

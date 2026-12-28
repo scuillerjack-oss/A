@@ -18,6 +18,13 @@
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--encre);
   -webkit-tap-highlight-color: transparent;
+  /* 0.16.2 : marges de sécurité (barre d'état Android, encoche, barre de gestes). L'APK est bord à bord : Capacitor
+     injecte --safe-area-inset-* ; env() en navigateur ; --haut-secours (bords.js) si les deux valent 0 alors que la
+     page est bord à bord. max() : jamais compté deux fois. */
+  --haut-sur: max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px), var(--haut-secours, 0px));
+  --bas-sur: max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
+  --gauche-sur: max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px));
+  --droite-sur: max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px));
 }
 
 * { box-sizing: border-box; }
@@ -40,7 +47,9 @@ h2, h3, .logo { font-family: Georgia, "Times New Roman", serif; }
 button { font: inherit; color: inherit; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-.app { min-height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.app { min-height: 100dvh; padding: var(--haut-sur) var(--droite-sur) var(--bas-sur) var(--gauche-sur); }
+/* bandeau noyer derrière la barre d'état : rien ne défile sous l'heure, le Wi-Fi, la batterie */
+.app::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--haut-sur); background: var(--noyer); z-index: 30; pointer-events: none; }
 .ecran { width: min(100%, 46rem); margin: 0 auto; padding: .6rem .7rem 1rem; }
 
 /* ---------- Boutons ---------- */
@@ -71,7 +80,7 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--laiton); outline-offset: 2px; }
 
 /* ---------- Écran titre ---------- */
-.ecran-titre { min-height: 100dvh; display: grid; place-items: center; text-align: center; }
+.ecran-titre { min-height: calc(100dvh - var(--haut-sur) - var(--bas-sur)); display: grid; place-items: center; text-align: center; }
 .titre-contenu { display: grid; justify-items: center; gap: .6rem; }
 .studio { color: #e8cfa5; letter-spacing: .3em; font-size: .72rem; text-transform: uppercase; }
 .logo { color: #fff6e4; font-size: clamp(3rem, 15vw, 5rem); letter-spacing: -.04em; line-height: .95; text-shadow: 0 4px 0 #1a0f08, 0 10px 30px rgba(0,0,0,.5); white-space: nowrap; }
@@ -245,7 +254,7 @@ button { font: inherit; color: inherit; }
 .actions .primaire { flex: 1.4; }
 
 /* ---------- Cartes (bilan, magasin, collection) ---------- */
-.ecran-carte { min-height: 100dvh; display: grid; align-items: start; }
+.ecran-carte { min-height: calc(100dvh - var(--haut-sur) - var(--bas-sur)); display: grid; align-items: start; }
 .carte {
   background: var(--papier); border-radius: 20px; padding: 1rem; box-shadow: var(--ombre);
   display: grid; gap: .7rem; border: 1px solid var(--bord);
@@ -298,7 +307,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Tutoriel ---------- */
 .bulle {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 20;
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(1rem + var(--bas-sur)); z-index: 20;
   width: min(92vw, 26rem); background: var(--papier); border: 2px solid var(--laiton); border-radius: 16px;
   padding: .7rem .9rem; box-shadow: var(--ombre); display: grid; gap: .4rem; font-weight: 600;
 }
@@ -324,7 +333,7 @@ dialog .actions { margin-top: .8rem; }
 /* ---------- Paysage (téléphone couché) ---------- */
 @media (orientation: landscape) and (max-height: 560px) {
   .ecran { width: 100%; max-width: none; padding: .35rem .6rem; }
-  .ecran-jeu { height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+  .ecran-jeu { height: calc(100dvh - var(--haut-sur) - var(--bas-sur)); display: grid; grid-template-rows: auto 1fr; }
   .barre { margin-bottom: .3rem; }
   .logo.petit { font-size: 1.2rem; }
   .bourse { padding: .2rem .7rem .2rem .3rem; font-size: .95rem; }
@@ -450,7 +459,7 @@ dialog .actions { margin-top: .8rem; }
 .croix:focus-visible { outline: 3px solid var(--laiton); outline-offset: 2px; }
 /* l'en-tête (titre, pièces, croix) reste visible quand on fait défiler une longue page */
 .ecran-carte .entete-carte {
-  position: sticky; top: 0; z-index: 6; margin: -1rem -1rem 0; padding: .7rem 1rem .55rem;
+  position: sticky; top: var(--haut-sur); z-index: 6; margin: -1rem -1rem 0; padding: .7rem 1rem .55rem;
   background: linear-gradient(180deg, var(--papier) 82%, rgba(255, 250, 240, 0)); border-radius: 20px 20px 0 0;
 }
 .entete-carte > div:first-child { flex: 1; min-width: 0; }
@@ -527,3 +536,9 @@ dialog > .croix + h2 { padding-right: 3.4rem; }
 .nouveaux-resume .icones canvas { width: 30px; height: 30px; margin-right: -6px; }
 .nouveaux-resume strong { font-size: .95rem; line-height: 1.2; }
 @media (prefers-reduced-motion: reduce) { .nouveaux-resume li { animation: none; } }
+
+/* 0.16.2 : fenêtres (réglages, missions, confirmations) centrées dans la zone sûre, jamais sous la barre d'état */
+dialog:modal {
+  inset: var(--haut-sur) var(--droite-sur) var(--bas-sur) var(--gauche-sur);
+  max-height: calc(100dvh - var(--haut-sur) - var(--bas-sur) - 1rem); overflow: auto;
+}

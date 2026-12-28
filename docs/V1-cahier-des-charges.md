@@ -426,6 +426,21 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
   rien de ce qu'on publie ne peut l'atteindre. Il doit la fermer vraiment une fois (Forcer l'arrêt), ensuite c'est
   automatique.
 
+## Réalisé — 0.16.2 (suite : haut des pages sous la barre d'état Android, captures de Jack sur son Xiaomi)
+- **Cause** : l'APK (Capacitor 8, Android 15+) est bord à bord. Les marges ne s'appuyaient que sur `env()`,
+  souvent à 0 dans la WebView, et l'en-tête collant des pages (Magasin, Rue, Collection) collait à `top: 0`, sous
+  l'heure, le Wi-Fi et la batterie.
+- **Correctif** : variables `--haut-sur/--bas-sur/--gauche-sur/--droite-sur` = max(marges injectées par Capacitor
+  `--safe-area-inset-*`, `env()`, secours). Secours de 32 px en haut (`src/domain/bords.js`,
+  `src/presentation/ui/bords.js`) seulement sur Android quand la page occupe tout l'écran et qu'aucune marge n'est
+  connue. Elles s'appliquent à l'appli entière (écran de jeu, titre, bilan, pages), aux en-têtes collants
+  (`top: var(--haut-sur)`), aux fenêtres (`dialog:modal`) et à la bulle du tutoriel. Un bandeau noyer derrière la barre
+  d'état fait que rien ne défile dessous. Capacitor : `plugins.SystemBars` (`insetsHandling: css`, icônes claires
+  `DARK`, `initialViewportFitValueHint: cover`), pris en compte au prochain APK. Le CSS, lui, arrive par le site.
+- **Vérifié** : `tools/captures-bords.py` en 412×915 portrait (barre de 32 px) et en paysage (barre de 24 px, encoche
+  de 32 px à gauche), et en mode « rien d'injecté » (secours). 0 échec, contre 15 avant. Captures avant/après dans
+  `docs/assets/bords/`.
+
 ## Réalisé — 0.16.1 (relecture de la PR #21 : rien de bloquant, retouches du coordinateur)
 - Icône Collection (barre du haut) redessinée en **album ouvert** (étoile, petite photo) : elle ne ressemble plus à la
   maison du bas.
