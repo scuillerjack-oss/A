@@ -188,7 +188,9 @@ test("rue : « Améliorer la cabane » (le nom suit le niveau), avantages courts
   assert.equal(t("rue.ameliorer", { nom: nomNiveauPhrase(1) }), "Améliorer la cabane");
   assert.equal(t("rue.ameliorer", { nom: nomNiveauPhrase(2) }), "Améliorer la maisonnette");
   assert.equal(t("rue.ameliorer", { nom: nomNiveauPhrase(4) }), "Améliorer l’atelier de quartier");
-  assert.equal(t("rue.av.pieces", { valeur: "1,3" }), "Pièces ×1,3");
+  assert.equal(t("rue.av.pieces", { valeur: "1,5" }), "Pièces ×1,5");
+  // valeurs des niveaux (coordinateur, 0.16.0) : ×1,5 / ×2 / ×2,5 / ×3
+  assert.deepEqual(NIVEAUX_BOUTIQUE.slice(1).map(n => n.valeur), [1, 1.5, 2, 2.5, 3]);
   for (const [k, v] of Object.entries(FR_V016)) if (k.startsWith("rue.av.")) assert.ok(v.length <= 28 && !/client/i.test(v), k);
   definirLangue("en");
   assert.equal(t("rue.ameliorer", { nom: nomNiveauPhrase(1) }), "Upgrade the shack");
@@ -326,6 +328,17 @@ test("outils : pour CHAQUE objet, le jeu prend en main le meilleur outil posséd
   // la barre montre l'outil réellement en main (vignette de l'outil, pas celle de la catégorie)
   assert.match(lire("src/presentation/ui/app.js"), /vignetteInstrument\(id, etat\.equipes\[o\], 44\)/);
   assert.equal(IDS_INSTRUMENTS.length, 24);
+});
+
+test("annonce des nouveautés : résumée en 2 lignes au plus (gammes, outils) + bouton « Voir le magasin »", () => {
+  const app = lire("src/presentation/ui/app.js");
+  const f = app.slice(app.indexOf("function annoncerNouveauxOutils("), app.indexOf('$("nouveaux-voir")'));
+  assert.equal((f.match(/ ligne\(/g) ?? []).length, 2, "deux lignes au plus");
+  assert.doesNotMatch(lire("index.html"), /data-i18n="nouveaux.texte"/);
+  definirLangue("fr");
+  assert.equal(t("nouveaux.gammes.toutes", { palier: "Pro" }), "Gammes Pro débloquées au magasin");
+  assert.equal(t("nouveaux.outils.n", { n: 5 }), "5 nouveaux outils");
+  assert.equal(t("nouveaux.voir"), "Voir le magasin");
 });
 
 test("textes 0.16.0 : mêmes clés et mêmes {paramètres} en français et en anglais", () => {

@@ -926,18 +926,32 @@ function annoncerNouveauxOutils() {
   etat.nouveauxOutilsVus = niveau;
   sauver();
   if (!ids.length && !gammes.length) return false;
-  let k = 0;
-  const ligne = (vignette, nomTexte, catTexte) => {
+  // 0.16.0 (coordinateur : « trop long ») : résumé en 2 lignes au plus (gammes, outils), chacune avec une petite
+  // rangée d'icônes ; le détail est au magasin (bouton « Voir le magasin »).
+  const lignes = [];
+  const ligne = (vignettes, texte) => {
     const li = document.createElement("li");
-    li.style.animationDelay = `${.15 + k++ * .09}s`;
-    const nom = document.createElement("strong"); nom.textContent = nomTexte;
-    const cat = document.createElement("span"); cat.textContent = catTexte;
-    li.append(vignette, nom, cat);
-    return li;
+    li.style.animationDelay = `${.15 + lignes.length * .12}s`;
+    const icones = document.createElement("span");
+    icones.className = "icones";
+    icones.append(...vignettes.slice(0, 5));
+    const s = document.createElement("strong");
+    s.textContent = texte;
+    li.append(icones, s);
+    lignes.push(li);
   };
-  $("nouveaux-liste").replaceChildren(
-    ...gammes.map(g => ligne(vignetteOutil(g.outil, g.palier, 52), nomArticle(g.outil, g.palier), t("nouveaux.gamme", { palier: nomPalier(g.palier) }))),
-    ...ids.map(id => ligne(vignetteInstrument(id, etat.equipes[instrument(id).categorie], 52), nomInstrument(id), nomEtape(instrument(id).categorie))));
+  if (gammes.length) {
+    const palier = Math.max(...gammes.map(g => g.palier));
+    const memes = gammes.filter(g => g.palier === palier);
+    ligne(memes.map(g => vignetteOutil(g.outil, g.palier, 34)), memes.length >= OUTILS.length
+      ? t("nouveaux.gammes.toutes", { palier: nomPalier(palier) })
+      : t("nouveaux.gammes", { palier: nomPalier(palier), categories: memes.map(g => nomEtape(g.outil)).join(", ") }));
+  }
+  if (ids.length) {
+    ligne(ids.map(id => vignetteInstrument(id, etat.equipes[instrument(id).categorie], 34)),
+      ids.length === 1 ? t("nouveaux.outil.un", { outil: nomInstrument(ids[0]) }) : t("nouveaux.outils.n", { n: ids.length }));
+  }
+  $("nouveaux-liste").replaceChildren(...lignes);
   $("nouveaux-outils").showModal();
   return true;
 }

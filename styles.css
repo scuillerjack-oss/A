@@ -517,3 +517,14 @@ dialog > .croix + h2 { padding-right: 3.4rem; }
   .bouton-ameliorer { min-height: 54px; font-size: 1rem; }
 }
 #message-magasin:empty { display: none; }
+
+/* 0.16.0 : annonce des nouveautés résumée (2 lignes + bouton) */
+.nouveaux-resume { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .45rem; text-align: left; }
+.nouveaux-resume li {
+  display: flex; align-items: center; gap: .6rem; padding: .45rem .6rem; border-radius: 12px; background: var(--creme);
+  border: 1px solid var(--bord); animation: apparition .35s cubic-bezier(.2, .9, .3, 1.3) both;
+}
+.nouveaux-resume .icones { display: flex; flex: none; }
+.nouveaux-resume .icones canvas { width: 30px; height: 30px; margin-right: -6px; }
+.nouveaux-resume strong { font-size: .95rem; line-height: 1.2; }
+@media (prefers-reduced-motion: reduce) { .nouveaux-resume li { animation: none; } }

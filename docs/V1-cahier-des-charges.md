@@ -421,7 +421,7 @@ revérifié sur la 0.15.1 et corrigé là où il restait quelque chose.
 4. **Maison en bas, Collection en haut** : barre du bas = Magasin · Atelier (maison + badge quand on peut améliorer) ·
    Livrer ; la Collection devient une icône dessinée (vitrine) dans la barre du haut, à la place de la maison.
 5. **Page de la rue simplifiée** : plus de paragraphe ; sous la scène, 2-3 avantages en icônes + quelques mots
-   (« Pièces ×1,3 », « Nouveaux outils au magasin », « Plus d’objets par commande » / « Objets plus précieux » ; plus
+   (« Pièces ×1,5 », « Nouveaux outils au magasin », « Plus d’objets par commande » / « Objets plus précieux » ; plus
    jamais « clients »), puis un gros bouton « Améliorer la cabane » (le nom suit le niveau actuel) avec son prix ;
    « Encore N pièces » dessous s'il en manque. Le détail n'apparaît qu'à l'appui, dans une confirmation de 3 lignes
    (« Ton atelier devient : La maisonnette », crasses incrustées / objets plus sales, « Effet dès la prochaine commande »).
@@ -446,6 +446,12 @@ revérifié sur la 0.15.1 et corrigé là où il restait quelque chose.
    choix du joueur est gardé. La barre montre la vignette de l'outil réellement en main. Testé sur tous les objets,
    kit de départ et tout acheté (théière : plumeau / dégraissant… ; ourson : aspirateur à main / shampoing / petite brosse
    / douchette / sèche-cheveux). Les 24 outils couvrent déjà chaque matière avec un outil crédible : rien à ajouter.
+- **Ajustements du coordinateur (même version)** : valeur des niveaux **×1,5 / ×2 / ×2,5 / ×3** (maisonnette ×1,5 comme
+  l'exemple de Jack ; avant ×1,3 / 1,6 / 2 / 2,5) et prix recalés **250 / 700 / 1 450 / 2 700** (avant 250 / 600 / 1 200 /
+  2 200) pour garder le même rythme : joueur « strict » maisonnette 9e, boutique 23e, quartier 34e, enseigne 48e
+  commande (identique) ; « tout acheter » : enseigne 66e, fin de rue 97e ; aucun blocage. **Annonce des nouveautés**
+  résumée : titre + 2 lignes au plus (« Gammes Pro débloquées au magasin », « 5 nouveaux outils », avec une petite rangée
+  d'icônes) + bouton « Voir le magasin ».
 - Textes FR + EN : `src/domain/textes-v016.js` (mêmes clés, testé). Nouveaux modules ajoutés à `sw.js`.
 - Tests : `tests/v0160.test.js` (17 tests) ; tests 0.15 mis à jour (son plein, outils adaptés, achat Pro après la
   maisonnette, but de fin de partie = établi + rue). Parcours `tools/parcours.py` complété (croix, barres, verrous,
@@ -455,9 +461,8 @@ revérifié sur la 0.15.1 et corrigé là où il restait quelque chose.
 - Branche `mission/v0.16.0`, PR vers `main` : NE PAS fusionner sans relecture indépendante + accord de Jack.
 - Vérifier : `npm test` ; `python3 -m http.server PORT` puis `python3 -I tools/parcours.py http://localhost:PORT/index.html docs/assets`
   et `python3 -I tools/parcours-evenement.py …` ; `node tools/simulation-economie.mjs`.
-- À surveiller en bêta : agrément des nouveaux sons sur le haut-parleur du Xiaomi ; longueur de l'annonce des nouveaux
-  outils au niveau 2 (5 gammes Pro + 5 outils) ; valeur de la maisonnette (×1,3) : Jack citait « ×1,5 » en exemple,
-  réglable dans `NIVEAUX_BOUTIQUE` (boutique.js) si on veut un palier plus motivant.
+- À surveiller en bêta : agrément des nouveaux sons sur le haut-parleur du Xiaomi ; ressenti des nouveaux prix d'atelier
+  (`NIVEAUX_BOUTIQUE`, boutique.js).
 
 ## Réalisé — 0.15.1 (relecture de la PR #19 : rien de bloquant, retouches du coordinateur)
 - Aide de l'étape Produit : « Couvre tout l’objet de mousse : elle rend la brosse bien plus efficace. » (FR + EN).

@@ -260,7 +260,7 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.click("#agrandir-bas"); page.wait_for_timeout(1300)
     ok(page.inner_text("#agrandir-texte") == ("Améliorer la cabane" if langue == "fr" else "Upgrade the shack") and page.locator("#rue-avantages li").count() in (2, 3),
        f"rue : gros bouton « {page.inner_text('#agrandir-texte')} » et {page.locator('#rue-avantages li').count()} avantages courts")
-    ok("client" not in page.inner_text("#rue-avantages").lower() and ("×1,3" in page.inner_text("#rue-avantages") or "×1.3" in page.inner_text("#rue-avantages")), "avantages : « Pièces ×1,3 », pas de « clients »")
+    ok("client" not in page.inner_text("#rue-avantages").lower() and ("×1,5" in page.inner_text("#rue-avantages") or "×1.5" in page.inner_text("#rue-avantages")), "avantages : « Pièces ×1,5 », pas de « clients »")
     if nom == "portrait" and langue == "fr": page.screenshot(path=f"{OUT}/v016-rue.png")
     page.click("#agrandir"); page.wait_for_timeout(300)
     ok(page.is_visible("#confirmer-amelioration"), "confirmation avant d'améliorer (le détail en quelques mots)")
@@ -278,8 +278,8 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     ok(page.evaluate("__aNeuf.interactif()") and page.evaluate("__aNeuf.evolution()") is None and page.evaluate("__aNeuf.niveauAffiche()") == 2,
        "évolution finie (≈ 2,6 s) : maisonnette affichée, l'écran redevient interactif")
     page.wait_for_timeout(600)
-    ok(page.is_visible("#nouveaux-outils") and page.locator("#nouveaux-liste li").count() >= 3, "annonce « Nouveaux outils débloqués ! » à l'agrandissement")
-    if nom == "portrait" and langue == "fr": page.wait_for_timeout(500); page.screenshot(path=f"{OUT}/v015-annonce-outils.png")
+    ok(page.is_visible("#nouveaux-outils") and 1 <= page.locator("#nouveaux-liste li").count() <= 2, "annonce « Nouveaux outils débloqués ! » résumée (2 lignes + bouton)")
+    if nom == "portrait" and langue == "fr": page.wait_for_timeout(500); page.screenshot(path=f"{OUT}/v016-annonce-outils.png")
     fermer_annonce(page)
     e = page.evaluate("__aNeuf.etat()")
     ok(e["boutique"] == 2 and e["solde"] == 400 - 250, f"atelier agrandi en maisonnette (reste {e['solde']})")

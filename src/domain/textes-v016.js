@@ -30,6 +30,11 @@ export const FR_V016 = {
   "magasin.palier.verrou.aria": "{article} : débloqué avec {nom}",
   "nouveaux.texte": "Ton atelier est amélioré : de nouveaux outils t’attendent au magasin.",
   "nouveaux.gamme": "Gamme {palier}",
+  "nouveaux.gammes.toutes": "Gammes {palier} débloquées au magasin",
+  "nouveaux.gammes": "Gamme {palier} : {categories}",
+  "nouveaux.outils.n": "{n} nouveaux outils",
+  "nouveaux.outil.un": "Nouvel outil : {outil}",
+  "nouveaux.voir": "Voir le magasin",
   "tiroir.verrou.toast": "{outil} : se débloque en améliorant l’atelier (niveau {n})."
 };
 
@@ -62,5 +67,10 @@ export const EN_V016 = {
   "magasin.palier.verrou.aria": "{article}: unlocks with {nom}",
   "nouveaux.texte": "Your workshop is upgraded: new tools are waiting for you in the shop.",
   "nouveaux.gamme": "{palier} range",
+  "nouveaux.gammes.toutes": "{palier} ranges unlocked in the shop",
+  "nouveaux.gammes": "{palier} range: {categories}",
+  "nouveaux.outils.n": "{n} new tools",
+  "nouveaux.outil.un": "New tool: {outil}",
+  "nouveaux.voir": "See the shop",
   "tiroir.verrou.toast": "{outil}: unlocks when you upgrade the workshop (level {n})."
 };
