@@ -14,6 +14,8 @@ import { instrument } from "../../domain/instruments.js";
 import { intensiteSon } from "../audio.js";
 import { dessinerJet, EauHautePression } from "../rendu/jet.js";
 
+export const IMAGE_PULSATION_MS = 66; // ≈ 15 i/s
+
 export class Scene {
   constructor(canvas, options) {
     this.canvas = canvas;
@@ -130,7 +132,14 @@ export class Scene {
   }
 
   demander() {
+    clearTimeout(this.minuterie); this.minuterie = 0;
     if (!this.image) this.image = requestAnimationFrame(t => this.peindre(t));
+  }
+
+  // Prochaine image dans ms millisecondes (animation lente, sans réveiller l'écran à 60 i/s)
+  demanderDans(ms) {
+    if (this.image || this.minuterie) return;
+    this.minuterie = setTimeout(() => { this.minuterie = 0; this.demander(); }, ms);
   }
 
   briller() {
@@ -184,7 +193,8 @@ export class Scene {
       this.particules.dessiner(ctx, pas);
       encore = true;
     }
-    if (this.dessinerRestantes(ctx, temps)) encore = true;
+    // 0.15.1 : zones dorées seules à animer (doigt levé, rien d'autre ne bouge) : ~15 i/s suffisent (batterie)
+    const pulsation = this.dessinerRestantes(ctx, temps);
 
     if (this.curseur && this.o.peutJouer()) {
       const outil = this.geste?.trait.outil ?? this.o.outil();
@@ -234,6 +244,7 @@ export class Scene {
     this.majSon(temps);
     this.dureeRendu = performance.now() - debutRendu;
     if (encore || this.geste) this.demander();
+    else if (pulsation) this.demanderDans(IMAGE_PULSATION_MS);
   }
 
   mesurerFps(dt) {

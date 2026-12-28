@@ -5,7 +5,7 @@
 
 export const ETAPES = {
   aspirer: { nom: "Aspirer", verbe: "Aspire", aide: "Retire la poussière et les grains foncés : aspirateur pour les tissus, plumeau pour les objets durs." },
-  produit: { nom: "Produit", verbe: "Vaporise", aide: "Dépose le produit sur les taches : il rend la brosse bien plus efficace." },
+  produit: { nom: "Produit", verbe: "Vaporise", aide: "Couvre tout l’objet de mousse : elle rend la brosse bien plus efficace." },
   frotter: { nom: "Frotter", verbe: "Frotte", aide: "Frotte les taches brunes. Une passe les éclaircit, le produit accélère le travail." },
   // 0.5.0 : l'ancien « Essuyer » (chiffon) devient le nettoyeur haute pression. Identifiant `rincer` inchangé (sauvegardes).
   rincer: { nom: "Rincer", verbe: "Rince", aide: "Rince toute la mousse : haute pression, douchette ou chiffon humide." },

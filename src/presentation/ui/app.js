@@ -8,7 +8,7 @@ import {
   evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle, objetActif, articleEquipe, commandeEnCours,
   nouvellePartie, acheterAmelioration, reporterCommande, peutReporter, materielManquant,
   doublerGain, bonusPiecesPub, optionsCommande,
-  articleEnMain, instrumentChoisi, efficaciteEnMain, outilConseille, choisirInstrument, etatInstrument, acheterInstrument
+  articleEnMain, instrumentChoisi, adapterOutils, efficaciteEnMain, outilConseille, choisirInstrument, etatInstrument, acheterInstrument
 } from "../../domain/partie.js";
 import { INSTRUMENTS, instrument, efficacite, nouveauxOutils } from "../../domain/instruments.js";
 import { vignetteInstrument } from "../rendu/instruments.js";
@@ -150,7 +150,7 @@ const scene = new Scene($("surface"), {
     const fini = etat.objets.every(o => mesurer(o).fini);
     if (fini && !etat.livree) {
       $("indice").textContent = t("jeu.tout.fini");
-    } else if (trait.travail <= .01 && !etat.livree) {
+    } else if (trait.travail <= .01 && !etat.livree && !scene.restantes?.length) { // 0.15.1 : pas quand des zones sont surlignées
       $("indice").textContent = t("jeu.rien", { outil: nomEtape(trait.outil) });
     }
     sauver();
@@ -259,6 +259,15 @@ function choisirObjet(index, enregistrerChoix = true) {
     return li;
   }));
   scene.charger(s);
+  // 0.15.1 : outil mémorisé déconseillé pour cette matière → meilleur outil possédé, petit message discret
+  const changes = adapterOutils(etat, s);
+  if (changes.length) {
+    const matiere = t(`matle.${s.definition.matiere}`);
+    const noms = changes.map(c => nomInstrument(c.apres));
+    setTimeout(() => vue === "jeu" && toast(noms.length === 1 ? t("outil.auto.un", { outil: noms[0], matiere })
+      : t("outil.auto.plusieurs", { matiere, outils: noms.join(", ") }), 2400), 350);
+    enregistrerChoix = true;
+  }
   const suivante = etapeSuivante(s);
   if (suivante && !s.props.etapes.includes(selection)) selection = suivante;
   if (enregistrerChoix) sauver();

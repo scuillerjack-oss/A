@@ -279,7 +279,7 @@ export const DONNEES_EN = {
   },
   etapes: {
     aspirer: ["Dust", "Remove the dust and dark grit: vacuum for fabric, feather duster for hard items."],
-    produit: ["Cleaner", "Spray cleaner on the stains: it makes the brush much more effective."],
+    produit: ["Cleaner", "Cover the whole item in foam: it makes the brush much more effective."],
     frotter: ["Scrub", "Scrub the brown stains. One pass lightens them, the cleaner speeds things up."],
     rincer: ["Rinse", "Rinse off all the foam: pressure washer, gentle shower or damp cloth."],
     secher: ["Dry", "Dry the blue areas. They appear after rinsing off the foam."]
