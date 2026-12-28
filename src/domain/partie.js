@@ -56,6 +56,7 @@ export function nouvellePartie() {
     // 0.15.0 : outils par matière (instruments.js) : possédés par catégorie, et dernier outil choisi par catégorie
     instruments: kitDepart(),
     outilsChoisis: choixDepart(),
+    choixManuels: {},         // 0.16.1 : catégories où le joueur a choisi lui-même son outil
     nouveauxOutilsVus: 1      // plus haut niveau d'atelier dont l'annonce « Nouveaux outils » a été vue
   };
 }
@@ -123,9 +124,12 @@ export function efficaciteEnMain(etat, categorie, surface = objetActif(etat)) {
 export function outilConseille(etat, categorie, surface = objetActif(etat)) {
   return meilleurInstrument(etat.instruments[categorie], categorie, surface?.definition?.matiere);
 }
-// 0.15.1 / 0.16.0 (Jack : « le jeu te propose direct le bon outil ») : nouvel objet posé → dans chaque catégorie, si
-// un outil POSSÉDÉ est plus adapté à sa matière que l'outil mémorisé (idéal > correct > déconseillé), le jeu le prend
-// en main. Le joueur peut toujours rechanger dans le tiroir. Renvoie les outils changés.
+// 0.15.1 / 0.16.0 / 0.16.1 (Jack : « le jeu te propose direct le bon outil ») : nouvel objet posé → dans chaque catégorie :
+//  - tant que le joueur n'a PAS choisi lui-même (choix automatique), le jeu prend d'office le MEILLEUR outil possédé
+//    pour la matière (idéal > correct > déconseillé) ;
+//  - un choix MANUEL (tiroir, magasin, achat) est gardé s'il est correct ou idéal pour la nouvelle matière ; il n'est
+//    remplacé (par le meilleur) que s'il est DÉCONSEILLÉ, et la catégorie repasse alors en choix automatique.
+// Le joueur peut toujours rechanger dans le tiroir. Renvoie les outils changés.
 const RANG_EFFICACITE = { excellent: 0, correct: 1, deconseille: 2 };
 export function adapterOutils(etat, surface = objetActif(etat)) {
   const matiere = surface?.definition?.matiere;
@@ -134,22 +138,29 @@ export function adapterOutils(etat, surface = objetActif(etat)) {
   // toutes les catégories de l'objet, même celles où le joueur n'a encore rien choisi (outil par défaut du kit)
   etat.outilsChoisis = { ...choixDepart(), ...(etat.outilsChoisis ?? {}) };
   etat.instruments = etat.instruments ?? kitDepart();
+  etat.choixManuels = etat.choixManuels ?? {};
   for (const categorie of surface.props?.etapes ?? OUTILS) {
     const actuel = instrumentChoisi(etat, categorie);
+    const manuel = etat.choixManuels[categorie] === true;
+    if (manuel && efficacite(actuel, matiere) !== "deconseille") continue;
     const meilleur = meilleurInstrument(etat.instruments[categorie], categorie, matiere);
     if (meilleur && meilleur !== actuel &&
         RANG_EFFICACITE[efficacite(meilleur, matiere)] < RANG_EFFICACITE[efficacite(actuel, matiere)]) {
       etat.outilsChoisis[categorie] = meilleur;
+      delete etat.choixManuels[categorie];
       changes.push({ categorie, avant: actuel, apres: meilleur });
     }
   }
   return changes;
 }
 
-export function choisirInstrument(etat, id) {
+// manuel (0.16.1) : vrai quand c'est le joueur qui choisit (tiroir, magasin) ; voir adapterOutils.
+export function choisirInstrument(etat, id, { manuel = true } = {}) {
   const i = instrument(id);
   if (!i || !etat.instruments[i.categorie]?.includes(id)) return { ok: false, raison: "non-possede" };
   etat.outilsChoisis[i.categorie] = id;
+  etat.choixManuels = { ...(etat.choixManuels ?? {}) };
+  if (manuel) etat.choixManuels[i.categorie] = true; else delete etat.choixManuels[i.categorie];
   return { ok: true, instrument: i };
 }
 export function etatInstrument(etat, id) {
@@ -170,6 +181,7 @@ export function acheterInstrument(etat, id) {
   const cat = e.instrument.categorie;
   etat.instruments[cat] = [...etat.instruments[cat], id];
   etat.outilsChoisis[cat] = id;
+  etat.choixManuels = { ...(etat.choixManuels ?? {}), [cat]: true }; // acheté puis pris en main : choix du joueur
   return { ok: true, instrument: e.instrument };
 }
 

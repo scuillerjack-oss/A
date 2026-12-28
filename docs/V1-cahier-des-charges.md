@@ -399,6 +399,21 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.16.1 (relecture de la PR #21 : rien de bloquant, retouches du coordinateur)
+- Icône Collection (barre du haut) redessinée en **album ouvert** (étoile, petite photo) : elle ne ressemble plus à la
+  maison du bas.
+- **Choix d'outil manuel respecté** (`choixManuels`, partie.js, enregistré dans la sauvegarde) : tant que le joueur n'a
+  rien choisi dans une catégorie, le jeu prend d'office le meilleur outil pour chaque objet ; un choix fait par le joueur
+  (tiroir, magasin, achat) est gardé s'il est correct ou idéal pour la nouvelle matière, et remplacé seulement s'il est
+  déconseillé (la catégorie redevient alors automatique). Anciennes sauvegardes : tout est automatique.
+- Code mort retiré : `#ouvrir-rue` (styles.css), `id="rue-suivant"` (index.html ; le tournage masque `#rue .rue-suivant`).
+- **Oubli du cahier 0.16.0** : la force du **Rinçage de base** est passée de `.3` à `.38` (outils.js) pendant les essais de
+  durée du produit ; sans effet mesuré sur le robot (3 639 traits), le rinçage de base est simplement un peu plus rapide.
+  Gardé tel quel.
+- Capture `docs/assets/v016-evolution-apres.jpg` refaite APRÈS l'animation (annonce fermée, lignes de la rue à jour) ;
+  l'image prise pendant l'animation devient `v016-evolution-pendant.jpg`.
+- Tests : `tests/v0161.test.js`.
+
 ## Réalisé — 0.16.0 (équipe 0.16 : retours bêta de Jack du 28/12, sur son Xiaomi)
 Note : la capture de Jack montrait une version d'avant la 0.15 (sans bouton « Agrandir » en bas) ; chaque point a été
 revérifié sur la 0.15.1 et corrigé là où il restait quelque chose.

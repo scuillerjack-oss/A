@@ -15,7 +15,7 @@ import { OBJETS } from "../../domain/objets.js";
 const STYLE = `
 body.tournage #bulle, body.tournage .barre, body.tournage #indice, body.tournage #jeu .actions, body.tournage #etapes,
 body.tournage #objets, body.tournage #alerte, body.tournage #pub-test, body.tournage #compteur-fps,
-body.tournage #rue .actions, body.tournage #rue-suivant, body.tournage #rue-decorations,
+body.tournage #rue .actions, body.tournage #rue .rue-suivant, body.tournage #rue-decorations,
 body.tournage #rue .bourse { display: none !important; }
 html, body.tournage { overflow: hidden !important; }
 body.tournage #app { contain: paint; } /* le zoom de la caméra ne doit jamais agrandir la page (sinon le téléphone simulé dézoome tout) */

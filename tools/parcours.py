@@ -273,7 +273,7 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.wait_for_timeout(1250)
     if nom == "portrait" and langue == "fr": page.screenshot(path=f"{OUT}/v016-evolution-flash.png")
     page.wait_for_timeout(600)
-    if nom == "portrait" and langue == "fr": page.screenshot(path=f"{OUT}/v016-evolution-apres.png")
+    if nom == "portrait" and langue == "fr": page.screenshot(path=f"{OUT}/v016-evolution-pendant.png")
     page.wait_for_timeout(900)
     ok(page.evaluate("__aNeuf.interactif()") and page.evaluate("__aNeuf.evolution()") is None and page.evaluate("__aNeuf.niveauAffiche()") == 2,
        "évolution finie (≈ 2,6 s) : maisonnette affichée, l'écran redevient interactif")
@@ -281,6 +281,9 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     ok(page.is_visible("#nouveaux-outils") and 1 <= page.locator("#nouveaux-liste li").count() <= 2, "annonce « Nouveaux outils débloqués ! » résumée (2 lignes + bouton)")
     if nom == "portrait" and langue == "fr": page.wait_for_timeout(500); page.screenshot(path=f"{OUT}/v016-annonce-outils.png")
     fermer_annonce(page)
+    # 0.16.1 : capture « après » une fois l'animation terminée, l'annonce fermée et les lignes de la rue (avantages, bouton) à jour
+    page.wait_for_timeout(700)
+    if nom == "portrait" and langue == "fr": page.screenshot(path=f"{OUT}/v016-evolution-apres.png")
     e = page.evaluate("__aNeuf.etat()")
     ok(e["boutique"] == 2 and e["solde"] == 400 - 250, f"atelier agrandi en maisonnette (reste {e['solde']})")
     ok(page.evaluate("__aNeuf.musique()")["ambiance"] == "boutique", "l'ambiance musicale change avec l'atelier")
