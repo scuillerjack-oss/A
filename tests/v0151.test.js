@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { nouvellePartie, adapterOutils, choisirInstrument } from "../src/domain/partie.js";
-import { creerSurface } from "../src/domain/surface.js";
+import { creerSurface, marques, MARQUES_MAX as MARQUES_SURFACE } from "../src/domain/surface.js";
+import { MARQUES_MAX } from "../src/domain/instruments.js";
 import { ETAPES } from "../src/domain/outils.js";
 import { t, definirLangue, aideEtape } from "../src/domain/i18n.js";
 
@@ -27,6 +28,21 @@ test("nouvel objet : un outil mémorisé déconseillé est remplacé par le meil
   assert.equal(adapterOutils(e, creerSurface("tapis", 1)).some(c => c.categorie === "produit"), false);
 });
 
+test("nouveau joueur qui n'a JAMAIS choisi d'outil : objet en métal → plumeau d'office (et rien de mémorisé n'est requis)", () => {
+  const e = nouvellePartie();
+  assert.equal(adapterOutils(e, creerSurface("theiere", 1)).find(c => c.categorie === "aspirer")?.apres, "plumeau");
+  assert.equal(e.outilsChoisis.aspirer, "plumeau");
+  // état sans aucun choix mémorisé (champ absent ou vide) : on part du kit de départ
+  for (const vide of [undefined, {}]) {
+    const f = nouvellePartie();
+    f.outilsChoisis = vide;
+    adapterOutils(f, creerSurface("theiere", 1));
+    assert.equal(f.outilsChoisis.aspirer, "plumeau");
+    assert.equal(f.outilsChoisis.frotter, "grosse-brosse", "catégorie correcte : outil par défaut du kit, gardé");
+    assert.equal(Object.keys(f.outilsChoisis).length, 5);
+  }
+});
+
 test("textes : aide du Produit (tout l'objet) et message discret FR/EN", () => {
   assert.equal(ETAPES.produit.aide, "Couvre tout l’objet de mousse : elle rend la brosse bien plus efficace.");
   definirLangue("en");
@@ -36,9 +52,15 @@ test("textes : aide du Produit (tout l'objet) et message discret FR/EN", () => {
   assert.equal(t("outil.auto.un", { outil: "Plumeau", matiere: t("matle.metal") }), "Plumeau choisi pour le métal");
 });
 
-test("retouches : une seule définition de MARQUES_MAX, pas de « Rien à faire » avec des zones surlignées, pulsation à ~15 i/s", () => {
-  const defs = ["src/domain/instruments.js", "src/domain/surface.js"].map(f => (lire(f).match(/const MARQUES_MAX\s*=/g) ?? []).length);
-  assert.deepEqual(defs, [1, 0]);
+test("MARQUES_MAX : une seule valeur, et les marques ne la dépassent jamais", () => {
+  assert.equal(MARQUES_SURFACE, MARQUES_MAX);
+  const s = creerSurface("theiere", 1);
+  s.abime = 1e6;
+  assert.equal(marques(s), MARQUES_MAX);
+});
+
+// Écran (DOM, non testable sous Node) : garde-fous vérifiés dans le code ; le parcours Playwright les exerce.
+test("retouches d'écran : pas de « Rien à faire » avec des zones surlignées, pulsation à ~15 i/s", () => {
   assert.match(lire("src/presentation/ui/app.js"), /trait\.travail <= \.01 && !etat\.livree && !scene\.restantes\?\.length/);
   const scene = lire("src/presentation/ui/scene.js");
   assert.match(scene, /IMAGE_PULSATION_MS = 66/);

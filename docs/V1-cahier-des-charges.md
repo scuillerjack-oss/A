@@ -409,6 +409,8 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - Pulsation des zones dorées limitée à ~15 i/s quand rien d'autre ne bouge (`IMAGE_PULSATION_MS`, scene.js : minuterie
   au lieu de requestAnimationFrame).
 - Une seule définition de `MARQUES_MAX` (instruments.js, réexportée par surface.js).
+- Relecture de la PR #20 : `adapterOutils` parcourt toutes les catégories de l’objet, en partant du kit de départ
+  si rien n’est mémorisé (nouveau joueur : plumeau d’office sur la théière).
 - Tests : `tests/v0151.test.js`.
 
 ## Réalisé — 0.15.0 (équipe GAMEPLAY : retours bêta de Jack du 23/12, 18 h)

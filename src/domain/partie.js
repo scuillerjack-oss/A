@@ -128,7 +128,10 @@ export function adapterOutils(etat, surface = objetActif(etat)) {
   const matiere = surface?.definition?.matiere;
   if (!matiere) return [];
   const changes = [];
-  for (const categorie of Object.keys(etat.outilsChoisis ?? {})) {
+  // toutes les catégories de l'objet, même celles où le joueur n'a encore rien choisi (outil par défaut du kit)
+  etat.outilsChoisis = { ...choixDepart(), ...(etat.outilsChoisis ?? {}) };
+  etat.instruments = etat.instruments ?? kitDepart();
+  for (const categorie of surface.props?.etapes ?? OUTILS) {
     const actuel = instrumentChoisi(etat, categorie);
     if (efficacite(actuel, matiere) !== "deconseille") continue;
     const meilleur = meilleurInstrument(etat.instruments[categorie], categorie, matiere);
