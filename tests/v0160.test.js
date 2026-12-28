@@ -164,7 +164,7 @@ test("croix : en haut à droite de Magasin, Collection, Rue, Missions, Réglages
   for (const id of ["fermer-magasin", "fermer-collection", "fermer-rue", "fermer-missions", "fermer-reglages"]) assert.match(html, new RegExp(`id="${id}"`));
   const css = lire("styles.css");
   assert.match(css, /\.croix \{[^}]*width: 48px; height: 48px;/);
-  assert.match(css, /\.ecran-carte \.entete-carte \{[^}]*position: sticky; top: 0;/, "en-tête (et croix) toujours visible en défilant");
+  assert.match(css, /\.ecran-carte \.entete-carte \{[^}]*position: sticky; top: var\(--haut-sur\);/, "en-tête (et croix) toujours visible en défilant, sous la barre d'état (0.16.2)");
   assert.equal(FR_V016["fermer.croix"], "Fermer");
   assert.equal(EN_V016["fermer.croix"], "Close");
 });

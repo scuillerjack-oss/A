@@ -90,7 +90,8 @@ function lancerMusique() {
 }
 // Arrière-plan (appli réduite, écran éteint) : musique et sons coupés ; reprise au retour.
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { scene.terminerGeste(); audio.arreter(); musique.suspendre(); }
+  // 0.16.2 : sauvegarde au passage en arrière-plan (l'appli peut y être rechargée pour se mettre à jour, voir maj.js)
+  if (document.hidden) { scene.terminerGeste(); audio.arreter(); musique.suspendre(); sauver(); }
   else {
     // 0.9.1 (relecture) : toujours sortir de l'état « suspendue », même musique coupée ; sinon la réactiver plus tard
     // ne jouait plus rien
@@ -98,6 +99,8 @@ document.addEventListener("visibilitychange", () => {
     musique.revenir(etat.boutique);
   }
 });
+
+window.addEventListener("pagehide", () => sauver()); // 0.16.2 : rien de perdu si la page est rechargée
 
 // ---------- Traduction de la page (0.9.0) ----------
 function appliquerLangue() {

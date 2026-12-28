@@ -259,19 +259,10 @@
   </div>
 </dialog><!--/BETA-->
 
+<script type="module" src="src/presentation/ui/bords.js"></script>
 <script type="module" src="src/presentation/ui/app.js"></script>
-<script>
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
-    // updateViaCache « none » + vérification à chaque lancement : l'APK de bêta ne garde jamais une ancienne version.
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
-      .then(r => r.update()).catch(() => {}));
-    // Nouvelle version installée : on recharge seulement si le joueur est encore sur l'écran titre.
-    let dejaControle = Boolean(navigator.serviceWorker.controller);
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (dejaControle && document.getElementById("app")?.dataset.vue === "titre") location.reload();
-      dejaControle = true;
-    });
-  }
-</script>
+<!-- 0.16.2 : service worker + mise à jour garantie (version.txt lu sans cache au démarrage, au retour au premier plan
+     et toutes les 10 min ; rechargement à un moment sûr). Voir src/domain/maj.js. -->
+<script type="module" src="src/presentation/ui/maj.js"></script>
 </body>
 </html>
