@@ -84,6 +84,7 @@ export function serialiser(etat) {
     stats: etat.stats, bilan: etat.bilan,
     // 0.15.0 : outils par matière (absents des sauvegardes plus anciennes : kit de départ)
     instruments: etat.instruments, outilsChoisis: etat.outilsChoisis, nouveauxOutilsVus: etat.nouveauxOutilsVus ?? 1,
+    choixManuels: etat.choixManuels ?? {}, // 0.16.1
     objets: etat.objets.map(s => ({
       id: s.id, ordre: s.ordre, essuye: s.essuye, seche: s.seche, abime: Math.round((s.abime ?? 0) * 1000) / 1000,
       canaux: Object.fromEntries(CANAUX.map(([nom, echelle]) => [
@@ -262,6 +263,8 @@ function deserialiserBrut(texte) {
     recompensesEvenement: recompensesValides(data.recompensesEvenement),
     reglages: reglagesValides(data.reglages),
     instruments, outilsChoisis: choixValides(data.outilsChoisis, instruments),
+    // 0.16.1 : catégories choisies à la main (absent des sauvegardes plus anciennes : tout est automatique)
+    choixManuels: Object.fromEntries(OUTILS.filter(o => data.choixManuels?.[o] === true).map(o => [o, true])),
     nouveauxOutilsVus: Number.isInteger(data.nouveauxOutilsVus) && data.nouveauxOutilsVus >= 1 && data.nouveauxOutilsVus <= 5 ? data.nouveauxOutilsVus : 1,
     stats: statsValides(data.stats, base.stats),
     bilan: data.livree ? bilanValide(data.bilan) : null

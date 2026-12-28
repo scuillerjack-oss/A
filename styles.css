@@ -235,11 +235,10 @@ button { font: inherit; color: inherit; }
 .bouton-agrandir { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
 .bouton-agrandir .icone { width: 20px; height: 20px; flex: none; }
 .bouton-agrandir.pret { border-color: var(--laiton); background: linear-gradient(180deg, #fff6da, #f3dd9e); box-shadow: 0 0 0 2px rgba(217,169,63,.55), 0 2px 0 rgba(90,60,30,.25); }
-.badge-agrandir, #ouvrir-rue.pret::after {
+.badge-agrandir {
   position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border-radius: 50%;
   background: var(--corail); box-shadow: 0 0 0 2px #fffdf7; display: none;
 }
-#ouvrir-rue.pret::after { content: ""; display: block; top: 0; right: 0; }
 .bouton-agrandir.pret .badge-agrandir { display: block; animation: badge 1.6s ease-in-out infinite; }
 @keyframes badge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); box-shadow: 0 0 0 5px rgba(217, 115, 78, .25); } }
 .actions .bouton { flex: 1; }
