@@ -77,11 +77,12 @@ export class Audio {
         { type: "highpass", f: 4200, q: .3, g: .06 }
       ], moteur: { type: "triangle", f: 210 * k, g: .03, filtre: 700, vibrato: 4, harmoniques: [[2, .3]], montee: .25 }, volume: .32, eclat: 1100 };
       // 0.15.0 : un bruitage par famille d'outils (on n'entend pas un moteur d'aspirateur en passant le plumeau)
+      // 0.17.0 : aspirateur à main plus aigu que l'aspirateur à tapis (petit moteur, turbine qui siffle plus haut)
       case "aspirateur-main": return { couches: [
-        { type: "bandpass", f: 1500 * k, q: .8, g: .6 },
-        { type: "lowpass", f: 420, q: .5, g: .5 }
+        { type: "bandpass", f: 2200 * k, q: .8, g: .6 },
+        { type: "lowpass", f: 600, q: .5, g: .3 }
       ], moteur: { type: "sawtooth", f: 150 * k, g: .06, filtre: 1100, vibrato: 5, harmoniques: [[2.02, .35]],
-        sifflement: { f: 3100 * k, g: .014 }, montee: .25 }, volume: .36, eclat: 1900 };
+        sifflement: { f: 3800 * k, g: .014 }, montee: .25 }, volume: .36, eclat: 1900 };
       case "plumeau": return { couches: [
         { type: "bandpass", f: 2600 * k, q: .5, g: .7 },
         { type: "highpass", f: 5200, q: .3, g: .25 }
@@ -97,10 +98,75 @@ export class Audio {
       case "chiffon": return { couches: [
         { type: "bandpass", f: 1300 * k, q: .7, g: .8 }
       ], rythme: 3.4, profondeur: .5, volume: .19, eclat: 1800 };
+      // 0.17.0 (retour bêta de Jack : la douchette « ressemble énormément au jet haute pression ») : pomme de douche à
+      // faible pression : un bruissement doux et feutré (graves arrondis, pluie fine à peine audible), une lente houle,
+      // AUCUN sifflement aigu ni pompe. Deux fois moins fort que la haute pression.
       case "douche": return { couches: [
-        { type: "highpass", f: 2400, q: .3, g: .45 },
-        { type: "bandpass", f: 900, q: .5, g: .6 }
-      ], rythme: 14, profondeur: .12, volume: .28, eclat: 1600 };
+        { type: "lowpass", f: 1500, q: .3, g: .8 },
+        { type: "bandpass", f: 3600, q: .5, g: .16 }
+      ], rythme: .7, profondeur: .1, volume: .19, eclat: 900 };
+      // 0.17.0 : un bruitage PROPRE à chaque outil d'une même catégorie (voir docs/V1-cahier, « Réalisé 0.17.0 »)
+      // soufflette : air comprimé, sifflement d'air aigu et continu
+      case "soufflette": return { couches: [
+        { type: "highpass", f: 2600, q: .5, g: .8 },
+        { type: "bandpass", f: 5200, q: .7, g: .4 }
+      ], volume: .26, eclat: 5000 };
+      // ventilateur : souffle grave et large, ronron lent du moteur, battement des pales
+      case "ventilateur": return { couches: [
+        { type: "lowpass", f: 420, q: .4, g: .9 },
+        { type: "bandpass", f: 800, q: .4, g: .3 }
+      ], moteur: { type: "triangle", f: 55, g: .02, filtre: 300, harmoniques: [[2, .4]], montee: .6 },
+        rythme: 11, profondeur: .2, volume: .26, eclat: 800 };
+      // brosse vapeur : chuintement de vapeur aigu + petit gargouillis grave
+      case "vapeur": return { couches: [
+        { type: "highpass", f: 4500, q: .3, g: .6 },
+        { type: "bandpass", f: 300, q: 2, g: .5 }
+      ], rythme: 6.5, profondeur: .3, volume: .24, eclat: 4000 };
+      // petite brosse : poils fins, plus aigus et plus rapides que la grosse brosse, plus discrets
+      case "brosse-fine": return { couches: [
+        { type: "bandpass", f: 4200, q: 1.1, g: .8 },
+        { type: "highpass", f: 7000, q: .3, g: .25 }
+      ], rythme: 7.5 + palier, profondeur: .5, grain: 31, volume: .2, eclat: 5000 };
+      // paille de fer : grattement métallique rêche (résonances serrées), crissant
+      case "paille": return { couches: [
+        { type: "bandpass", f: 3300, q: 3, g: .9 },
+        { type: "bandpass", f: 6200, q: 2, g: .4 },
+        { type: "highpass", f: 8000, q: .3, g: .2 }
+      ], rythme: 5.2, profondeur: .6, grain: 41, volume: .26, eclat: 6000 };
+      // chiffon microfibre : glissement soyeux, lent
+      case "microfibre": return { couches: [
+        { type: "bandpass", f: 1900, q: .5, g: .7 }
+      ], rythme: 2.8, profondeur: .35, volume: .16, eclat: 2400 };
+      // chiffon humide : frottement mouillé, « squish » grave
+      case "chiffon-humide": return { couches: [
+        { type: "bandpass", f: 480, q: 1.6, g: .9 },
+        { type: "bandpass", f: 1400, q: .9, g: .35 }
+      ], rythme: 3, profondeur: .55, grain: 11, volume: .22, eclat: 700 };
+      // serviette : éponge épaisse, frottement sourd et lent
+      case "serviette": return { couches: [
+        { type: "lowpass", f: 700, q: .4, g: .8 },
+        { type: "bandpass", f: 1200, q: .6, g: .3 }
+      ], rythme: 2.2, profondeur: .45, volume: .18, eclat: 900 };
+      // chamoisine : peau qui couine un peu sur le verre (résonance étroite), va-et-vient marqué
+      case "chamoisine": return { couches: [
+        { type: "bandpass", f: 2400, q: 4, g: .9 },
+        { type: "bandpass", f: 900, q: 1, g: .3 }
+      ], rythme: 3.6, profondeur: .5, volume: .17, eclat: 2400 };
+      // mousse active : aérosol continu + crépitement de la mousse
+      case "aerosol": return { couches: [
+        { type: "highpass", f: 3800, q: .4, g: .7 },
+        { type: "bandpass", f: 7000, q: .8, g: .3 }
+      ], rythme: 9, profondeur: .25, grain: 37, volume: .22, eclat: 6000 };
+      // produit métaux : pâte à polir, frottement granuleux
+      case "pate": return { couches: [
+        { type: "bandpass", f: 1900, q: 1.1, g: .7 },
+        { type: "highpass", f: 4800, q: .3, g: .3 }
+      ], rythme: 3.2, profondeur: .55, grain: 19, volume: .22, eclat: 3000 };
+      // cire : frottement cireux, doux et grave
+      case "cire": return { couches: [
+        { type: "bandpass", f: 650, q: .9, g: .8 },
+        { type: "lowpass", f: 300, q: .5, g: .3 }
+      ], rythme: 2.4, profondeur: .5, volume: .2, eclat: 900 };
     }
     return null;
   }
@@ -110,7 +176,7 @@ export class Audio {
   // (« bouton appuyé = bruit », sur l'objet ou non, immobile ou non) ; seule une légère couleur de texture change quand
   // l'outil nettoie vraiment (voir texturer()). Une seule voix par geste : jamais de coupure ni de relance.
   tenir(outil, palier) {
-    if (!this.pret || outil === "produit" || outil === "pschitt") return;
+    if (!this.pret || outil === "produit" || estImpulsion(outil)) return;
     const cle = `${outil}-${palier}`;
     if (this.boucle?.cle === cle) return;
     this.arreter();
@@ -217,20 +283,24 @@ export class Audio {
   moduler(intensite) { this.texturer(intensite >= 1); }
 
   // « Pschitt » du pulvérisateur : jet court de bruit aigu (0.16.0 : même force partout, sur l'objet ou non).
-  pschitt(palier = 0, gain = 1) {
+  // 0.17.0 : `variante` (IMPULSIONS) : chaque flacon a son propre bruit (pompe du savon, gâchette du dégraissant…).
+  pschitt(palier = 0, gain = 1, variante = "pschitt") {
     if (!this.pret) return;
+    const v = IMPULSIONS[variante] ?? IMPULSIONS.pschitt;
     const a = this.ctx;
     const t = a.currentTime;
     const src = a.createBufferSource();
     src.buffer = this.bruit;
     const f = a.createBiquadFilter();
-    f.type = "highpass";
-    f.frequency.setValueAtTime(2600 + palier * 500, t);
-    f.frequency.exponentialRampToValueAtTime(5200 + palier * 600, t + .12);
+    f.type = v.type;
+    if (v.q) f.Q.value = v.q;
+    f.frequency.setValueAtTime(v.f0 + palier * 500, t);
+    f.frequency.exponentialRampToValueAtTime(v.f1 + palier * 600, t + .12);
     const b = a.createBiquadFilter();
-    b.type = "peaking"; b.frequency.value = 6000; b.gain.value = 6;
+    b.type = "peaking"; b.frequency.value = v.pic; b.gain.value = 6;
     const g = a.createGain();
-    const duree = .16 + palier * .04;
+    const duree = v.duree + palier * .04;
+    gain *= v.gain / .34;
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(.34 * gain, t + .008);
     g.gain.exponentialRampToValueAtTime(Math.max(.002, .12 * gain), t + duree * .6);
@@ -300,6 +370,16 @@ export class Audio {
     }
   }
 }
+
+// 0.17.0 : bruits courts répétés tant que le doigt est posé (produits en flacon), un par outil.
+//  type / f0 → f1 : filtre et balayage ; duree (s) ; gain ; pic : fréquence mise en avant ; periode (ms) entre deux.
+export const IMPULSIONS = {
+  pschitt: { type: "highpass", f0: 2600, f1: 5200, duree: .16, gain: .34, pic: 6000, periode: 230 }, // shampoing (vaporisateur)
+  pompe: { type: "bandpass", q: 1.2, f0: 1100, f1: 650, duree: .13, gain: .24, pic: 900, periode: 340 }, // savon : pompe doseuse
+  gachette: { type: "highpass", f0: 1800, f1: 4200, duree: .22, gain: .38, pic: 3500, periode: 270 }, // dégraissant : gâchette
+  brumisateur: { type: "highpass", f0: 5000, f1: 7500, duree: .28, gain: .22, pic: 8000, periode: 300 } // anticalcaire : brume fine
+};
+export const estImpulsion = son => Object.hasOwn(IMPULSIONS, son);
 
 // 0.15.0 puis 0.16.0 (retour bêta de Jack : « bouton appuyé = bruit, même si tu aspires rien ») : tant que le doigt
 // est posé, le bruit est à VOLUME PLEIN, sur l'objet ou non, immobile ou non. Il ne s'arrête qu'au lever du doigt.

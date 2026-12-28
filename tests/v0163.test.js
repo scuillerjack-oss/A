@@ -96,6 +96,7 @@ test("reprise : rechargé en arrière-plan pendant une partie → l'atelier se r
   assert.ok(app.lastIndexOf("reprendreApresMaj") > app.lastIndexOf("window.__aNeuf"));
 });
 
-test("version 0.16.3", () => {
-  assert.equal(JSON.parse(lire("package.json")).version, "0.16.3");
+test("version ≥ 0.16.3", () => {
+  const [a, b, c] = JSON.parse(lire("package.json")).version.split(".").map(Number);
+  assert.ok(a > 0 || b > 16 || (b === 16 && c >= 3));
 });

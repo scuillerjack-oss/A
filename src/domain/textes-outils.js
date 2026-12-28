@@ -139,7 +139,7 @@ export const INSTRUMENTS_EN = {
   "paille-de-fer": ["Steel wool", "Rips off rust. Metal only!"],
   "brosse-vapeur": ["Steam brush", "Steam lifts everything, gently."],
   "haute-pression": ["Pressure washer", "For sturdy items."],
-  douchette: ["Gentle shower", "Gentle on everything, ideal on plush toys."],
+  douchette: ["Gentle shower", "Soft rain: plush toys and delicate fabrics."],
   "chiffon-humide": ["Damp cloth", "Rinses without soaking: wood, leather, glass."],
   "seche-cheveux": ["Hair dryer", "Warm air, ideal on fabric."],
   serviette: ["Towel", "Wipes hard items dry."],

@@ -1,13 +1,14 @@
 # Vérification des bruitages tenus (0.16.0) : rendu hors ligne (OfflineAudioContext) de chaque outil pendant 2 s,
 # doigt posé, texture qui alterne ; affiche le niveau moyen, les creux/pics relatifs (aucune coupure : min > 0,4) et le
-# silence après le lever du doigt. Usage : python3 -I tools/verifier-sons.py http://localhost:PORT/index.html
+# silence après le lever du doigt. 0.17.0 : tous les bruitages d'outil + « brillance » (fréquence moyenne, Hz, par
+# passages à zéro) pour comparer les outils d'une même catégorie. Usage : python3 -I tools/verifier-sons.py http://localhost:PORT/index.html
 import sys, json
 from playwright.sync_api import sync_playwright
 URL = sys.argv[1]
 JS = """async () => {
   const { Audio } = await import('./src/presentation/audio.js');
   const res = {};
-  for (const outil of ['aspirer','frotter','rincer','secher','plumeau','eponge','chiffon','douche','souffle','aspirateur-main']) {
+  for (const outil of ['aspirer','frotter','rincer','secher','plumeau','eponge','chiffon','douche','souffle','aspirateur-main','soufflette','ventilateur','vapeur','brosse-fine','paille','microfibre','chiffon-humide','serviette','chamoisine','aerosol','pate','cire']) {
     const sr = 22050, duree = 2.4;
     const ctx = new OfflineAudioContext(1, sr * duree, sr);
     let horloge = 0;
@@ -22,7 +23,8 @@ JS = """async () => {
     for (let i = 0; i + fen <= x.length; i += fen) { let s = 0; for (let k = i; k < i + fen; k++) s += x[k] * x[k]; rms.push(Math.sqrt(s / fen)); }
     const tenu = rms.slice(8, 38); // 0,4 s → 1,9 s (après la montée en régime)
     const moy = tenu.reduce((p, q) => p + q, 0) / tenu.length;
-    res[outil] = { moyenne: +moy.toFixed(4), min: +(Math.min(...tenu) / moy).toFixed(2), max: +(Math.max(...tenu) / moy).toFixed(2), apres: +(rms.slice(-6).reduce((p,q)=>p+q,0)/6).toFixed(5), pic: +Math.max(...x.map(Math.abs)).toFixed(2) };
+    let zc = 0; for (let i = sr * .4; i < sr * 1.9; i++) if ((x[i] > 0) !== (x[i - 1] > 0)) zc++;
+    res[outil] = { brillance: Math.round(zc / 1.5 / 2), moyenne: +moy.toFixed(4), min: +(Math.min(...tenu) / moy).toFixed(2), max: +(Math.max(...tenu) / moy).toFixed(2), apres: +(rms.slice(-6).reduce((p,q)=>p+q,0)/6).toFixed(5), pic: +Math.max(...x.map(Math.abs)).toFixed(2) };
   }
   return res;
 }"""

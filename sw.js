@@ -39,6 +39,7 @@ const ASSETS = [
   './src/domain/i18n.js',
   './src/presentation/rendu/rue.js',
   './src/presentation/rendu/jet.js',
+  './src/presentation/rendu/douche.js',
   './src/presentation/rendu/rue-batiments.js',
   './src/presentation/rendu/rue-pinceaux.js',
   './src/presentation/audio.js',

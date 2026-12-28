@@ -11,10 +11,25 @@ import { CoucheSalete, COULEURS_SALETE } from "../rendu/salissures.js";
 import { Particules } from "../rendu/particules.js";
 import { dessinerInstrument } from "../rendu/instruments.js";
 import { instrument } from "../../domain/instruments.js";
-import { intensiteSon, textureSon } from "../audio.js";
+import { intensiteSon, textureSon, estImpulsion, IMPULSIONS } from "../audio.js";
 import { dessinerJet, EauHautePression } from "../rendu/jet.js";
+import { dessinerDouche, PluieDouce, pommeDouche, VIBRATION_JET } from "../rendu/douche.js";
 
 export const IMAGE_PULSATION_MS = 66; // ≈ 15 i/s
+
+// 0.17.0 : mouvement de la vignette pendant le geste. Brosses : vibration rapide ; chiffons, éponge, serviette, cire :
+// petits cercles d'essuyage ; plumeau : balancement ; sèche-cheveux, soufflette, aspirateur à main : léger tremblement
+// du moteur ; aspirateur à tapis, ventilateur, flacons : immobiles.
+export function mouvementOutil(i, outil, temps, palier = 0) {
+  const tremble = { "seche-cheveux": 1, soufflette: 1, "aspirateur-main": 1, "brosse-vapeur": 1 };
+  switch (i?.geste ?? (tremble[i?.id] ? "tremble" : outil === "frotter" ? "brosse" : null)) {
+    case "brosse": return { dx: Math.sin(temps / 30) * (1.5 + palier), dy: 0, rot: 0 };
+    case "chiffon": return { dx: Math.cos(temps / 160) * 3, dy: Math.sin(temps / 160) * 2, rot: Math.sin(temps / 160) * .06 };
+    case "plumeau": return { dx: Math.sin(temps / 90) * 2, dy: 0, rot: Math.sin(temps / 90) * .22 };
+    case "tremble": return { dx: Math.sin(temps / 11) * .5, dy: Math.cos(temps / 13) * .5, rot: 0 };
+  }
+  return { dx: 0, dy: 0, rot: 0 };
+}
 
 export class Scene {
   constructor(canvas, options) {
@@ -27,6 +42,7 @@ export class Scene {
     this.curseur = null;
     this.particules = new Particules();
     this.eau = new EauHautePression(); // 0.11.0 : eau du nettoyeur haute pression
+    this.pluie = new PluieDouce(); // 0.17.0 : eau de la douchette (pomme de douche douce)
     this.dernierVibre = 0;
     this.image = 0;
     this.dernierTemps = 0;
@@ -46,7 +62,7 @@ export class Scene {
     if (qualite && qualite !== this.qualite) {
       this.qualite = qualite;
       this.particules.actif = qualite !== "reduite";
-      this.eau.qualite = qualite === "reduite" ? "reduite" : "haute";
+      this.eau.qualite = this.pluie.qualite = qualite === "reduite" ? "reduite" : "haute";
       if (this.surface) this.couche = new CoucheSalete(this.surface, cheminObjet(this.surface.id), { qualite });
       this.dimensionner(true);
     }
@@ -58,6 +74,7 @@ export class Scene {
     this.couche = new CoucheSalete(surface, cheminObjet(surface.id), { qualite: this.qualite });
     this.particules.liste = [];
     this.eau.vider();
+    this.pluie.vider();
     this.brillance = null;
     this.etapesValidees = { ...mesurer(surface).etapes };
     this.majRestantes();
@@ -102,15 +119,21 @@ export class Scene {
     const nettoie = e.nettoie && temps - this.dernierTravail < 200;
     g.intensiteSon = intensiteSon({ doigtPose: true });
     g.textureSon = textureSon({ doigtPose: true, surObjet: e.surObjet, nettoie });
-    if (g.son === "pschitt") {
-      if (!this.dernierPschitt || temps - this.dernierPschitt > 230) {
-        this.o.audio.pschitt(g.palier, 1);
+    if (estImpulsion(g.son)) {
+      if (!this.dernierPschitt || temps - this.dernierPschitt > IMPULSIONS[g.son].periode) {
+        this.o.audio.pschitt(g.palier, 1, g.son);
         this.dernierPschitt = temps;
       }
     } else {
       this.o.audio.tenir(g.son, g.palier);
       this.o.audio.texturer(g.textureSon === 1);
     }
+  }
+
+  // Vibration pendant le rinçage (0.17.0) : franche pour la haute pression, à peine perceptible pour la douchette.
+  vibrerJet(temps, jet, palier) {
+    const v = VIBRATION_JET[jet] ?? VIBRATION_JET.fort;
+    if (temps - this.dernierVibre > v.periode) { this.dernierVibre = temps; this.o.vibrer?.(v.ms + palier * v.parPalier); }
   }
 
   // Après une modification extérieure (chargement de sauvegarde, etc.)
@@ -181,13 +204,13 @@ export class Scene {
       } else this.brillance = null;
     }
 
-    if (this.eau.vivante) {
+    for (const eau of [this.eau, this.pluie]) if (eau.vivante) {
       // la zone que le jet vient de balayer brille (film d'eau), dans la silhouette de l'objet
       ctx.save();
       ctx.clip(cheminObjet(this.surface.id), "evenodd");
-      this.eau.dessinerTrainee(ctx);
+      eau.dessinerTrainee(ctx);
       ctx.restore();
-      this.eau.dessiner(ctx, pas);
+      eau.dessiner(ctx, pas);
       encore = true;
     }
     if (this.particules.vivantes) {
@@ -213,7 +236,23 @@ export class Scene {
       ctx.strokeStyle = "rgba(41,78,67,.85)";
       ctx.lineWidth = 1;
       ctx.stroke();
-      if (outil === "rincer" && jet) {
+      if (outil === "rincer" && jet === "doux") {
+        // 0.17.0 : douchette = pomme de douche juste sous l'impact (cône large et court), poignée dans la main
+        const pomme = pommeDouche(doigt, c);
+        const angle = Math.atan2(c.y - pomme.y, c.x - pomme.x) || -Math.PI / 2;
+        if (this.geste) {
+          dessinerDouche(ctx, pomme, c, temps, palier, this.qualite, art.rayon);
+          const sale = this.dernierTravail && temps - this.dernierTravailImage < 200 ? COULEURS_SALETE[this.surface.props.salete]?.tache : null;
+          this.pluie.emettre({ ...c, ox: pomme.x, oy: pomme.y }, palier, pas, (x, y) => this.surface.silhouette.dans(x, y), sale, sale ? .01 : 0, art.rayon);
+          this.vibrerJet(temps, "doux", palier);
+          encore = true;
+        }
+        // la face percée de la pomme (repère local ≈ (1, -6), tournée vers -45°) regarde l'impact
+        const rot = angle + Math.PI / 4, e = .9, [lx, ly] = [1, -6];
+        const x = pomme.x - Math.cos(angle) * 3 - (lx * Math.cos(rot) - ly * Math.sin(rot)) * e;
+        const y = pomme.y - Math.sin(angle) * 3 - (lx * Math.sin(rot) + ly * Math.cos(rot)) * e;
+        dessinerInstrument(ctx, idOutil, palier, x, y, e, rot);
+      } else if (outil === "rincer" && jet) {
         // 0.11.0 : la buse est juste au-dessus du doigt (le pistolet dépasse en dessous, à droite) : le jet est long
         // et bien visible jusqu'au point d'impact, au lieu d'un petit « pschitt » caché sous le doigt.
         const buse = { x: doigt.x + 7, y: Math.max(c.y + 8, doigt.y - 10) };
@@ -224,16 +263,16 @@ export class Scene {
           dessinerJet(ctx, buse, c, temps, palier, this.qualite, art.rayon);
           const sale = this.dernierTravail && temps - this.dernierTravailImage < 200 ? COULEURS_SALETE[this.surface.props.salete]?.tache : null;
           this.eau.emettre({ ...c, ox: buse.x, oy: buse.y }, palier, pas, (x, y) => this.surface.silhouette.dans(x, y), sale, sale ? .01 : 0, art.rayon);
-          if (temps - this.dernierVibre > 140) { this.dernierVibre = temps; this.o.vibrer?.(10 + palier * 4); }
+          this.vibrerJet(temps, "fort", palier);
           encore = true;
         }
-        if (jet === "doux") dessinerInstrument(ctx, idOutil, palier, buse.x + 4, buse.y + 16, .9, angle + Math.PI / 2 + .5);
-        else dessinerInstrument(ctx, idOutil ?? "haute-pression", palier, prise.x, prise.y, 1, angle);
+        dessinerInstrument(ctx, idOutil ?? "haute-pression", palier, prise.x, prise.y, 1, angle);
       } else {
         const x = limite(c.x + 24, 27, W - 27);
         const y = limite(c.y - 25, 28, H - 29);
-        const vib = this.geste && outil === "frotter" ? Math.sin(temps / 30) * (1.5 + palier) : 0;
-        dessinerInstrument(ctx, idOutil, palier, x + vib, y, .9 + palier * .06, -.24);
+        // 0.17.0 : mouvement de l'outil en main selon sa nature (mouvementOutil)
+        const m = this.geste ? mouvementOutil(instrument(idOutil), outil, temps, palier) : { dx: 0, dy: 0, rot: 0 };
+        dessinerInstrument(ctx, idOutil, palier, x + m.dx, y + m.dy, .9 + palier * .06, -.24 + m.rot);
       }
     }
 
@@ -383,7 +422,7 @@ export class Scene {
     const idOutil = this.o.instrument?.() ?? null;
     const trait = preparerTrait(this.surface, outil, this.o.article());
     this.geste = { id, dernier: p, trait, palier: this.o.palier(), instrument: idOutil,
-      son: outil === "produit" && instrument(idOutil)?.son !== "chiffon" ? "pschitt" : (instrument(idOutil)?.son ?? outil) };
+      son: instrument(idOutil)?.categorie === outil ? instrument(idOutil).son : (outil === "produit" ? "pschitt" : outil) };
     this.curseur = p;
     this.dernierMouvement = performance.now();
     this.o.onDebutGeste?.(trait);
@@ -401,9 +440,14 @@ export class Scene {
     }
     this.geste.etatSon = { surObjet, nettoie: travail > .003 };
     if (travail > .003) this.dernierTravail = this.dernierTravailImage = maintenant;
-    if (travail > .003 && outil !== "rincer") { // l'eau de la haute pression est gérée par EauHautePression (0.11.0)
+    // l'eau des jets (haute pression, douchette) est gérée par EauHautePression / PluieDouce ; 0.17.0 : le chiffon
+    // humide (rincer sans jet) a ses propres gouttes, et chaque outil son propre effet (STYLE_OUTIL)
+    const idOutil = this.geste.instrument;
+    const jet = instrument(idOutil)?.jet ?? (outil === "rincer" && !idOutil ? "fort" : null);
+    if (travail > .003 && !(outil === "rincer" && jet)) {
       const couleur = COULEURS_SALETE[this.surface.props.salete]?.tache ?? [90, 60, 35];
-      this.particules.emettre(this.geste.trait.outil, p.x, p.y, this.geste.trait.article.rayon * .6, travail * (1 + this.geste.palier * .6), couleur);
+      this.particules.emettre(outil, p.x, p.y, this.geste.trait.article.rayon * .6, travail * (1 + this.geste.palier * .6), couleur,
+        instrument(idOutil)?.categorie === outil ? idOutil : null);
     }
   }
 
