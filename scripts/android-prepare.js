@@ -6,10 +6,13 @@
 //  4. signature « play » avec la clé d'importation Google Play UNIQUEMENT si ANEUF_PLAY_STORE_FILE est
 //     défini au build (workflow android-aab.yml, clé dans les secrets GitHub). Aucun secret dans ce fichier.
 //     Sans clé et avec ANEUF_AAB_NON_SIGNE=1 : AAB non signé (artefact de contrôle).
-//  5. vérifie que targetSdk respecte l'exigence Google Play (≥ TARGET_SDK_MINIMUM).
+//  5. vérifie l'identifiant d'application (0.16.3) : AAB Google Play = fr.jsgames.aneuf, APK de bêta =
+//     io.github.scuillerjackoss.aneuf (scripts/identifiants-appli.js) ;
+//  6. vérifie que targetSdk respecte l'exigence Google Play (≥ TARGET_SDK_MINIMUM).
 import { cpSync, readFileSync, writeFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { identifiantAttendu } from './identifiants-appli.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const app = join(root, 'android', 'app');
@@ -65,9 +68,18 @@ android {
 `;
   writeFileSync(gradleFile, gradle);
 }
-// 5. Exigence Google Play : nouvelles applis et mises à jour en targetSdk 35 minimum (Android 15) ; Capacitor 8 = 36.
+// 5. Identifiant d'application : celui de capacitor.config.json (remplacé par apk-beta-config.js pour la bêta) doit être
+// celui attendu pour CE build, et le projet généré doit le porter (applicationId ET namespace).
+const cfg = JSON.parse(readFileSync(join(root, 'capacitor.config.json'), 'utf8'));
+const attendu = process.env.ANEUF_ID_ATTENDU || identifiantAttendu(cfg);
+if (cfg.appId !== attendu) throw new Error(`capacitor.config.json : appId ${cfg.appId} ≠ ${attendu} attendu pour ce build`);
+const appId = (gradle.match(/applicationId\s+"([^"]+)"/) || [])[1];
+const namespace = (gradle.match(/namespace\s*=?\s*"([^"]+)"/) || [])[1];
+if (appId !== attendu) throw new Error(`build.gradle : applicationId ${appId} ≠ ${attendu}`);
+if (namespace && namespace !== attendu) throw new Error(`build.gradle : namespace ${namespace} ≠ ${attendu}`);
+// 6. Exigence Google Play : nouvelles applis et mises à jour en targetSdk 35 minimum (Android 15) ; Capacitor 8 = 36.
 export const TARGET_SDK_MINIMUM = 35;
 const variables = readFileSync(join(root, 'android', 'variables.gradle'), 'utf8');
 const target = Number((variables.match(/targetSdkVersion\s*=\s*(\d+)/) || [])[1]);
 if (!(target >= TARGET_SDK_MINIMUM)) throw new Error(`targetSdkVersion ${target} < ${TARGET_SDK_MINIMUM} exigé par Google Play`);
-console.log(`android/ personnalisé : icônes, version, signature ; targetSdk ${target}`);
+console.log(`android/ personnalisé : ${appId}, icônes, version, signature ; targetSdk ${target}`);

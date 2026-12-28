@@ -34,6 +34,10 @@ jobs:
       - run: node scripts/build.js "$GITHUB_SHA"
 
       - name: Générer et personnaliser le projet Android
+        env:
+          # L'APK de bêta GARDE son identifiant d'origine (sinon autre appli sur le téléphone : sauvegarde de bêta perdue).
+          # L'AAB Google Play, lui, est fr.jsgames.aneuf (android-aab.yml, scripts/identifiants-appli.js).
+          ANEUF_ID_ATTENDU: io.github.scuillerjackoss.aneuf
         run: |
           node scripts/apk-beta-config.js
           npx cap add android
@@ -63,6 +67,10 @@ jobs:
           "$APKSIGNER" verify --print-certs "$APK" | tee signature.txt
           # Empreinte attendue de android-debug/aneuf-debug.keystore (alias aneufdebug).
           grep -qi "aa83a189633b65741a3901567752561edbf369d1092f34877c3cf0701201248d" signature.txt
+          # Identifiant de la bêta inchangé (la mise à jour s'installe par-dessus, sauvegarde conservée)
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)"
+          "$AAPT" dump badging "$APK" | head -1 | tee paquet.txt
+          grep -q "package: name='io.github.scuillerjackoss.aneuf'" paquet.txt
           cp "$APK" a-neuf-beta.apk
 
       - name: Publier dans la pré-version « beta » (adresse fixe)

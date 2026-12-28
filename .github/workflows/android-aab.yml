@@ -56,7 +56,11 @@ jobs:
             echo "signe=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Générer et personnaliser le projet Android (jeu embarqué, targetSdk vérifié)
+      - name: Générer et personnaliser le projet Android (jeu embarqué, identifiant et targetSdk vérifiés)
+        env:
+          # Identifiant Google Play DÉFINITIF (décision de Jack du 28/12/2026, scripts/identifiants-appli.js).
+          # L'APK de bêta garde io.github.scuillerjackoss.aneuf (android-apk.yml).
+          ANEUF_ID_ATTENDU: fr.jsgames.aneuf
         run: |
           npx cap add android
           node scripts/android-prepare.js
@@ -104,6 +108,12 @@ jobs:
         run: |
           AAB=android/app/build/outputs/bundle/release/app-release.aab
           test -f "$AAB"
+          # Identifiant lu dans le manifeste de l'AAB (format protobuf : les chaînes y sont en clair)
+          unzip -p "$AAB" base/manifest/AndroidManifest.xml > manifeste.pb
+          if ! grep -aq 'fr.jsgames.aneuf' manifeste.pb || grep -aq 'scuillerjackoss' manifeste.pb; then
+            echo "::error::l'AAB ne porte pas l'identifiant Google Play fr.jsgames.aneuf"; exit 1
+          fi
+          echo "Identifiant de l'AAB : fr.jsgames.aneuf"
           if [ "$SIGNE" = "true" ]; then
             jarsigner -verify "$AAB" | tee verify.txt
             grep -q "jar verified" verify.txt
@@ -117,6 +127,7 @@ jobs:
           fi
           {
             echo "### AAB Google Play : $(cat dist/version.txt) (versionCode ${ANEUF_VERSION_CODE})"
+            echo "- Identifiant : fr.jsgames.aneuf (vérifié dans le manifeste)"
             if [ "$SIGNE" = "true" ]; then echo "- Signé avec la clé d'importation"; else echo "- NON signé (secrets PLAY_UPLOAD_* absents) : artefact de contrôle"; fi
           } >> "$GITHUB_STEP_SUMMARY"
 

@@ -57,4 +57,7 @@ depuis le site : chaque fusion met à jour l'appli déjà installée.
 - **Jamais de pub quand le joueur dit non** ; jamais pendant un geste ni dans le tutoriel ; jamais pour un « Sans pub ».
   **À neuf ! : décision de Jack du 22/12/2026, jeu en une session : pub au bilan toutes les 3 commandes dès la 5e,
   ≥ 3 min d'écart** (règles codées et testées dans `src/domain/pub.js` ; rien de réel tant que `PUB.active = false`).
+- **Identifiant d'application Google Play** : `fr.jsgames.<nom-du-jeu>` pour tous les jeux publiés (décision de Jack du
+  28/12/2026) ; à fixer avant la toute première publication, il ne change plus ensuite. À neuf ! : `fr.jsgames.aneuf`
+  (l'APK de bêta garde `io.github.scuillerjackoss.aneuf`, voir `scripts/identifiants-appli.js`).
 - Les documents de travail vivent dans `docs/`.

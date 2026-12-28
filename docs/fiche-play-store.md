@@ -4,7 +4,9 @@
 
 ## Identité
 - **Nom de l’application** (30 caractères max) : `À neuf ! L’atelier` (18)
-- **Identifiant du paquet** : `io.github.scuillerjackoss.aneuf` (définitif dès le premier envoi : ne plus le changer)
+- **Identifiant du paquet** : `fr.jsgames.aneuf` (décision de Jack du 28/12/2026, règle du studio `fr.jsgames.<nom-du-jeu>` ;
+  définitif dès le premier envoi : ne plus le changer). L'APK de bêta garde `io.github.scuillerjackoss.aneuf` (autre appli,
+  sauvegarde de bêta conservée) : voir `scripts/identifiants-appli.js`.
 - **Catégorie** : Jeux → **Simulation** (alternative : Occasionnel / Casual)
 - **Tags suggérés** : nettoyage, relaxant, restauration, satisfaisant
 - **Coordonnées** : e-mail de contact : `scuillerjack@gmail.com` (obligatoire) ; site facultatif : https://scuillerjack-oss.github.io/A/
