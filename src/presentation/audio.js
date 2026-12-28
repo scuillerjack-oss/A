@@ -43,59 +43,72 @@ export class Audio {
     if (!this.actif) this.arreter();
   }
 
-  // 0.5.0 (retour bêta) : l'aspirateur a un vrai moteur, le produit fait « pschitt » (jets courts, voir pschitt()),
-  // la brosse sonne en continu tant que le doigt bouge (plus fort sur une tache), le nettoyeur haute pression siffle.
+  // 0.16.0 (retour bêta de Jack : « bricolé ») : sons retravaillés, plus riches et plus vrais.
+  //  couches : bruits filtrés ; moteur : oscillateurs (fondamentale + harmoniques, montée en régime au démarrage) ;
+  //  rythme : va-et-vient de la texture (brosse, éponge…) ; volume : niveau CONSTANT tant que le doigt est posé.
   profil(outil, palier) {
     const k = [1, 1.18, 1.36][palier] ?? 1;
     switch (outil) {
+      // aspirateur : moteur grave + sifflement de turbine + souffle d'air aspiré, montée en régime (.35 s)
       case "aspirer": return { couches: [
-        { type: "bandpass", f: 1100 * k, q: .7, g: .55 },
-        { type: "lowpass", f: 320, q: .5, g: .7 }
-      ], moteur: { type: "sawtooth", f: 92 * k, g: .09, filtre: 650, vibrato: 5 }, volume: .32 };
+        { type: "bandpass", f: 950 * k, q: .6, g: .5 },
+        { type: "lowpass", f: 280, q: .6, g: .75 },
+        { type: "highpass", f: 5200, q: .3, g: .08 }
+      ], moteur: { type: "sawtooth", f: 98 * k, g: .07, filtre: 900, vibrato: 3.2, harmoniques: [[2.01, .45], [3.02, .2]],
+        sifflement: { f: 2350 * k, g: .018 }, montee: .35 }, volume: .46, eclat: 1500 };
+      // brosse : poils qui grattent, va-et-vient régulier (≈ 4,5 allers-retours par seconde) et grain fin
       case "frotter": return { couches: [
-        { type: "bandpass", f: 1700 * k, q: 1.1, g: .9 },
-        { type: "highpass", f: 4200, q: .4, g: .25 }
-      ], rythme: 8 + palier * 3, volume: .3 };
-      // 0.11.0 (Jack : « ça doit envoyer ») : sifflement aigu + souffle du jet + éclaboussure à l'impact
-      // + grondement de la pompe à piston ; plus fort et plus grave aux paliers Pro / Expert.
+        { type: "bandpass", f: 2600 * k, q: .9, g: .8 },
+        { type: "bandpass", f: 5200, q: .7, g: .35 },
+        { type: "lowpass", f: 520, q: .5, g: .18 }
+      ], rythme: 4.4 + palier * .6, profondeur: .55, grain: 23, volume: .3, eclat: 3000 };
+      // haute pression : sifflement aigu + souffle du jet + éclaboussure + grondement de la pompe à piston
       case "rincer": return { couches: [
         { type: "highpass", f: 3600, q: .4, g: .5 },
         { type: "bandpass", f: 1700 * k, q: .5, g: .85 },
         { type: "bandpass", f: 650, q: .8, g: .6 },
         { type: "lowpass", f: 200 + palier * 30, q: .7, g: .95 }
-      ], moteur: { type: "sawtooth", f: 46 + palier * 4, g: .05, filtre: 260, vibrato: 6 }, rythme: 28, profondeur: .16, volume: .42 };
-      case "secher": return { couches: [{ type: "bandpass", f: 1100 * k, q: .65, g: 1 }],
-        moteur: { type: "sine", f: 300 * k, g: .05, filtre: 2000, vibrato: 0 }, volume: .2 };
+      ], moteur: { type: "sawtooth", f: 46 + palier * 4, g: .055, filtre: 260, vibrato: 6, harmoniques: [[2, .35]], montee: .2 },
+        rythme: 28, profondeur: .14, volume: .44, eclat: 2200 };
+      // sèche-cheveux : souffle chaud et doux (graves arrondis), petit ronronnement de moteur
+      case "secher": return { couches: [
+        { type: "bandpass", f: 720 * k, q: .55, g: .95 },
+        { type: "lowpass", f: 1400, q: .4, g: .55 },
+        { type: "highpass", f: 4200, q: .3, g: .06 }
+      ], moteur: { type: "triangle", f: 210 * k, g: .03, filtre: 700, vibrato: 4, harmoniques: [[2, .3]], montee: .25 }, volume: .32, eclat: 1100 };
       // 0.15.0 : un bruitage par famille d'outils (on n'entend pas un moteur d'aspirateur en passant le plumeau)
       case "aspirateur-main": return { couches: [
         { type: "bandpass", f: 1500 * k, q: .8, g: .6 },
         { type: "lowpass", f: 420, q: .5, g: .5 }
-      ], moteur: { type: "sawtooth", f: 140 * k, g: .07, filtre: 900, vibrato: 7 }, volume: .26 };
+      ], moteur: { type: "sawtooth", f: 150 * k, g: .06, filtre: 1100, vibrato: 5, harmoniques: [[2.02, .35]],
+        sifflement: { f: 3100 * k, g: .014 }, montee: .25 }, volume: .36, eclat: 1900 };
       case "plumeau": return { couches: [
         { type: "bandpass", f: 2600 * k, q: .5, g: .7 },
         { type: "highpass", f: 5200, q: .3, g: .25 }
-      ], rythme: 5, profondeur: .45, volume: .14 };
+      ], rythme: 3.6, profondeur: .5, volume: .17, eclat: 3200 };
       case "souffle": return { couches: [
         { type: "bandpass", f: 900 * k, q: .45, g: .9 },
         { type: "highpass", f: 3000, q: .3, g: .3 }
-      ], volume: .2 };
+      ], volume: .22, eclat: 1400 };
       case "eponge": return { couches: [
         { type: "bandpass", f: 700 * k, q: 1.3, g: .9 },
         { type: "lowpass", f: 300, q: .6, g: .4 }
-      ], rythme: 6 + palier * 2, profondeur: .4, volume: .22 };
+      ], rythme: 3.8 + palier, profondeur: .45, grain: 14, volume: .24, eclat: 1000 };
       case "chiffon": return { couches: [
         { type: "bandpass", f: 1300 * k, q: .7, g: .8 }
-      ], rythme: 4, profondeur: .5, volume: .16 };
+      ], rythme: 3.4, profondeur: .5, volume: .19, eclat: 1800 };
       case "douche": return { couches: [
         { type: "highpass", f: 2400, q: .3, g: .45 },
         { type: "bandpass", f: 900, q: .5, g: .6 }
-      ], rythme: 14, profondeur: .12, volume: .26 };
+      ], rythme: 14, profondeur: .12, volume: .28, eclat: 1600 };
     }
     return null;
   }
 
   // Son tenu tant que le doigt TOUCHE l'écran (0.15.0) ; le produit utilise pschitt(). `outil` = bruitage de l'outil
-  // en main (aspirer, plumeau, eponge…, voir profil()).
+  // en main (aspirer, plumeau, eponge…, voir profil()). 0.16.0 : volume PLEIN et constant du toucher au lever du doigt
+  // (« bouton appuyé = bruit », sur l'objet ou non, immobile ou non) ; seule une légère couleur de texture change quand
+  // l'outil nettoie vraiment (voir texturer()). Une seule voix par geste : jamais de coupure ni de relance.
   tenir(outil, palier) {
     if (!this.pret || outil === "produit" || outil === "pschitt") return;
     const cle = `${outil}-${palier}`;
@@ -107,12 +120,15 @@ export class Audio {
     const t = a.currentTime;
     const sortie = a.createGain();
     const texture = a.createGain();
+    // légère couleur « ça travaille » : un peu plus de mordant dans les aigus quand l'outil retire de la saleté
+    const eclat = a.createBiquadFilter();
+    eclat.type = "peaking"; eclat.frequency.value = p.eclat ?? 2000; eclat.Q.value = .8; eclat.gain.value = 0;
     const sources = [];
-    const noeuds = [sortie, texture];
+    const noeuds = [sortie, texture, eclat];
     sortie.gain.setValueAtTime(0, t);
-    sortie.gain.linearRampToValueAtTime(p.volume * .6, t + .04);
+    sortie.gain.linearRampToValueAtTime(p.volume, t + .03); // attaque franche, puis niveau constant
     texture.gain.value = 1;
-    texture.connect(sortie).connect(this.maitre);
+    texture.connect(eclat).connect(sortie).connect(this.maitre);
     for (const c of p.couches) {
       const src = a.createBufferSource();
       src.buffer = this.bruit;
@@ -126,21 +142,40 @@ export class Audio {
       noeuds.push(src, f, gc);
     }
     if (p.moteur) {
-      const m = a.createOscillator();
-      m.type = p.moteur.type; m.frequency.value = p.moteur.f;
+      const m = p.moteur;
       const fm = a.createBiquadFilter();
-      fm.type = "lowpass"; fm.frequency.value = p.moteur.filtre;
-      const gm = a.createGain();
-      gm.gain.value = p.moteur.g;
-      m.connect(fm).connect(gm).connect(sortie);
-      sources.push(m);
-      noeuds.push(m, fm, gm);
-      if (p.moteur.vibrato) {
-        const v = a.createOscillator();
-        const pv = a.createGain();
-        v.frequency.value = p.moteur.vibrato; pv.gain.value = 3;
-        v.connect(pv).connect(m.frequency);
-        sources.push(v); noeuds.push(v, pv);
+      fm.type = "lowpass"; fm.frequency.value = m.filtre;
+      fm.connect(eclat);
+      noeuds.push(fm);
+      const montee = m.montee ?? 0;
+      // fondamentale + harmoniques légèrement désaccordées : un vrai moteur, pas un bip
+      for (const [mult, gain] of [[1, 1], ...(m.harmoniques ?? [])]) {
+        const o = a.createOscillator();
+        o.type = m.type;
+        const f = m.f * mult;
+        if (montee) { o.frequency.setValueAtTime(f * .55, t); o.frequency.exponentialRampToValueAtTime(f, t + montee); }
+        else o.frequency.value = f;
+        const g = a.createGain();
+        g.gain.value = m.g * gain;
+        o.connect(g).connect(fm);
+        sources.push(o); noeuds.push(o, g);
+        if (m.vibrato) {
+          const v = a.createOscillator();
+          const pv = a.createGain();
+          v.frequency.value = m.vibrato; pv.gain.value = 1.6 * mult;
+          v.connect(pv).connect(o.frequency);
+          sources.push(v); noeuds.push(v, pv);
+        }
+      }
+      if (m.sifflement) { // turbine
+        const s = a.createOscillator();
+        s.type = "sine";
+        if (montee) { s.frequency.setValueAtTime(m.sifflement.f * .5, t); s.frequency.exponentialRampToValueAtTime(m.sifflement.f, t + montee * 1.4); }
+        else s.frequency.value = m.sifflement.f;
+        const gs = a.createGain();
+        gs.gain.value = m.sifflement.g;
+        s.connect(gs).connect(sortie);
+        sources.push(s); noeuds.push(s, gs);
       }
     }
     if (p.rythme) {
@@ -152,27 +187,36 @@ export class Audio {
       sources.push(lfo);
       noeuds.push(lfo, prof);
     }
+    if (p.grain) { // grain fin des poils, par-dessus le va-et-vient
+      const lfo = a.createOscillator();
+      const prof = a.createGain();
+      lfo.type = "triangle"; lfo.frequency.value = p.grain;
+      prof.gain.value = .12;
+      lfo.connect(prof).connect(texture.gain);
+      sources.push(lfo); noeuds.push(lfo, prof);
+    }
     sources[0].onended = () => noeuds.forEach(n => n.disconnect());
-    this.boucle = { cle, sources, sortie, volume: p.volume };
+    this.boucle = { cle, sources, sortie, eclat, volume: p.volume };
     sources.forEach(src => src.start(t, src.buffer ? Math.random() * 1.5 : 0));
   }
 
-  // intensite : 0 = le doigt bouge sans rien nettoyer, 1 = il nettoie (tache, poussière…).
-  // Limité à ~30 mises à jour par seconde (les événements tactiles peuvent arriver bien plus vite), et seulement
-  // si la cible change : la file d'automatisation WebAudio ne grossit pas pendant un long geste.
-  moduler(intensite) {
+  // 0.16.0 : le VOLUME ne bouge plus pendant le geste ; seule la texture s'éclaircit un peu (+3 dB vers les aigus)
+  // quand l'outil nettoie vraiment. Limité à ~30 mises à jour par seconde, et seulement si la cible change.
+  texturer(nettoie) {
     if (!this.boucle || !this.ctx) return;
-    const cible = this.boucle.volume * (.35 + .65 * Math.min(1, intensite));
+    const cible = nettoie ? 3 : 0;
     const t = this.ctx.currentTime;
     const b = this.boucle;
     if (b.derniereCible === cible || (b.derniereModulation !== undefined && t - b.derniereModulation < 1 / 30)) return;
     b.derniereModulation = t;
     b.derniereCible = cible;
-    b.sortie.gain.cancelScheduledValues(t);
-    b.sortie.gain.setTargetAtTime(cible, t, .05);
+    b.eclat.gain.cancelScheduledValues(t);
+    b.eclat.gain.setTargetAtTime(cible, t, .08);
   }
+  // compatibilité (anciens appels) : l'intensité ne règle plus que la texture
+  moduler(intensite) { this.texturer(intensite >= 1); }
 
-  // « Pschitt » du pulvérisateur : jet court de bruit aigu. gain < 1 : atténué (doigt hors de l'objet, 0.15.0).
+  // « Pschitt » du pulvérisateur : jet court de bruit aigu (0.16.0 : même force partout, sur l'objet ou non).
   pschitt(palier = 0, gain = 1) {
     if (!this.pret) return;
     const a = this.ctx;
@@ -203,8 +247,8 @@ export class Audio {
     this.boucle = null;
     const t = this.ctx.currentTime;
     b.sortie.gain.cancelScheduledValues(t);
-    b.sortie.gain.setTargetAtTime(0, t, .015);
-    b.sources.forEach(src => src.stop(t + .08));
+    b.sortie.gain.setTargetAtTime(0, t, .025); // relâché : extinction courte et douce (pas de clic)
+    b.sources.forEach(src => src.stop(t + .14));
   }
 
   note(freq, debut, duree, { type = "sine", volume = .2 } = {}) {
@@ -233,20 +277,39 @@ export class Audio {
       case "piece": [1568, 2093].forEach((f, i) => this.note(f, t + i * .06, .25, { type: "square", volume: .05 })); break;
       case "achat": [523, 659, 784, 1047].forEach((f, i) => this.note(f, t + i * .06, .3, { type: "triangle", volume: .12 })); break;
       case "refus": [392, 311].forEach((f, i) => this.note(f, t + i * .14, .3, { type: "sine", volume: .12 })); break;
+      // 0.16.0 : montée de l'évolution de l'atelier (≈ 1,4 s) : arpège qui accélère + souffle qui enfle, puis
+      // « succes » au flash blanc
+      case "evolution": {
+        for (let i = 0; i < 14; i++) {
+          const debut = t + 1.42 * (1 - Math.pow(1 - i / 14, 1.5));
+          this.note(330 * Math.pow(2, i / 6), debut, .22, { type: "triangle", volume: .045 + i * .004 });
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.bruit;
+        const f = this.ctx.createBiquadFilter();
+        f.type = "bandpass"; f.Q.value = .9;
+        f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(4200, t + 1.45);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + 1.4); g.gain.exponentialRampToValueAtTime(.001, t + 1.75);
+        src.connect(f).connect(g).connect(this.maitre);
+        src.start(t, Math.random()); src.stop(t + 1.8);
+        src.onended = () => { src.disconnect(); f.disconnect(); g.disconnect(); };
+        break;
+      }
       case "succes": [523, 659, 784, 1047, 1319].forEach((f, i) => this.note(f, t + i * .09, .6, { type: "triangle", volume: .11 })); break;
     }
   }
 }
 
-// 0.15.0 (retour bêta de Jack : « le bruit doit continuer du moment que le doigt est en contact sur l'écran ») :
-// le son ne s'arrête QU'AU LEVER DU DOIGT. Il est plein quand l'outil nettoie, un peu plus bas quand il passe sur
-// l'objet sans rien retirer ou reste immobile, et atténué (jamais coupé) hors de l'objet.
-export const INTENSITE_SON = { nettoie: 1, surObjet: .6, immobile: .45, dehors: .25 };
-export function intensiteSon({ doigtPose, surObjet, nettoie, bouge = true }) {
-  if (!doigtPose) return 0;
-  if (!surObjet) return INTENSITE_SON.dehors;
-  if (nettoie) return INTENSITE_SON.nettoie;
-  return bouge ? INTENSITE_SON.surObjet : INTENSITE_SON.immobile;
+// 0.15.0 puis 0.16.0 (retour bêta de Jack : « bouton appuyé = bruit, même si tu aspires rien ») : tant que le doigt
+// est posé, le bruit est à VOLUME PLEIN, sur l'objet ou non, immobile ou non. Il ne s'arrête qu'au lever du doigt.
+// `texture` (0 ou 1) : légère couleur du son quand l'outil retire vraiment de la saleté (pas un changement de volume).
+export const INTENSITE_SON = { pose: 1, leve: 0 };
+export function intensiteSon({ doigtPose }) {
+  return doigtPose ? INTENSITE_SON.pose : INTENSITE_SON.leve;
+}
+export function textureSon({ doigtPose, surObjet, nettoie }) {
+  return doigtPose && surObjet && nettoie ? 1 : 0;
 }
 
 // Vibration facultative (réglage), très courte.

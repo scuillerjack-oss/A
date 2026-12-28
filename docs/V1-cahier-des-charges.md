@@ -399,6 +399,71 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.16.0 (équipe 0.16 : retours bêta de Jack du 28/12, sur son Xiaomi)
+Note : la capture de Jack montrait une version d'avant la 0.15 (sans bouton « Agrandir » en bas) ; chaque point a été
+revérifié sur la 0.15.1 et corrigé là où il restait quelque chose.
+1. **Son des outils (« bricolé »)** : volume PLEIN et constant du toucher au lever du doigt, sur l'objet ou non, même
+   immobile (« bouton appuyé = bruit ») ; plus aucune atténuation (`intensiteSon` vaut 1 dès que le doigt est posé).
+   Seule une légère couleur de texture (+3 dB d'aigus, `texturer()`) quand l'outil retire vraiment de la saleté. Une seule
+   voix par geste : jamais coupée ni relancée (test : 2 s doigt immobile hors objet). Sons retravaillés : aspirateur
+   = moteur avec harmoniques + turbine + montée en régime (.35 s) ; brosse = va-et-vient naturel (≈ 4,5 Hz) + grain fin
+   des poils ; séchoir = souffle chaud (graves arrondis) + petit moteur ; haute pression gardée (« ça envoie », 0.11) avec
+   pompe plus riche ; extinction douce au lever (pas de clic). Le produit garde ses « pschitt », même force partout.
+2. **Validation seulement à 100 %** : vérifié en vrai (doigt simulé, captures 96-98 % puis 100 % sur l'ourson et la
+   théière, 5 étapes). Aspirer, frotter, rincer, sécher : l'image correspondait déjà. **Produit : non** — à 100 %, le bas
+   de la théière restait visiblement moins mousseux (mousse à .28-.47 contre 1 ailleurs). Corrigé : une cellule compte
+   couverte à `.38` (avant `.22`) et le voile de mousse est plein dès `.42` au rendu (avant il fallait .94) : toute zone
+   validée est aussi blanche que le reste. Durée inchangée pour le robot (3 639 traits sur 20 objets, limite 3 664).
+   Tests : sur 10 objets × 5 étapes, jamais `etapes[e]` avant progression = 1 et zéro cellule restante ; la scène
+   n'annonce « terminé » (onEtape) qu'à 100 % exactement.
+3. **Croix de fermeture** (48 px, en haut à droite) sur Magasin, Collection, Rue, Missions, Réglages et la confirmation,
+   en plus du Retour du bas. Sur les pages longues, l'en-tête (titre, pièces, croix) reste collé en haut en défilant.
+4. **Maison en bas, Collection en haut** : barre du bas = Magasin · Atelier (maison + badge quand on peut améliorer) ·
+   Livrer ; la Collection devient une icône dessinée (vitrine) dans la barre du haut, à la place de la maison.
+5. **Page de la rue simplifiée** : plus de paragraphe ; sous la scène, 2-3 avantages en icônes + quelques mots
+   (« Pièces ×1,5 », « Nouveaux outils au magasin », « Plus d’objets par commande » / « Objets plus précieux » ; plus
+   jamais « clients »), puis un gros bouton « Améliorer la cabane » (le nom suit le niveau actuel) avec son prix ;
+   « Encore N pièces » dessous s'il en manque. Le détail n'apparaît qu'à l'appui, dans une confirmation de 3 lignes
+   (« Ton atelier devient : La maisonnette », crasses incrustées / objets plus sales, « Effet dès la prochaine commande »).
+   « Agrandir » disparaît des textes (FR « Améliorer », EN « Upgrade »).
+6. **Évolution « façon Pokémon »** (`ui/evolution.js`, dessin `dessinerEvolution` dans rendu/rue.js) : 2,6 s non
+   interactives (`#app` inert) : le bâtiment pulse de plus en plus vite, un flash blanc grossit jusqu'à tout couvrir, le
+   nouveau bâtiment apparaît dessous avec son nom en grand, étincelles dorées, montée sonore puis « succès », vibration ;
+   ensuite tout redevient tactile et l'annonce des nouveaux outils s'ouvre. Mouvement réduit : simple fondu de 0,9 s.
+   Filet de sécurité : la main est rendue même si l'animation ne tourne pas (onglet caché).
+7. **Gammes débloquées par l'atelier** (`NIVEAU_PALIER`, outils.js) : Standard dès la cabane ; **Pro** de toutes les
+   catégories avec la maisonnette ; **Expert** Aspirer + Produit avec la boutique (3), Frotter + Sécher avec l'atelier de
+   quartier (4), Rincer avec la grande enseigne (5). Au magasin : carte grisée + cadenas + « Débloqué avec la
+   maisonnette » (même présentation pour les outils par matière). Matériel déjà acheté = toujours utilisable (anciennes
+   sauvegardes). La première crasse incrustée n'arrive que si la brosse exigée est débloquée ET abordable. L'annonce
+   « Nouveaux outils débloqués ! » liste aussi les gammes qui s'ouvrent. Simulation : aucun blocage ; joueur « strict » :
+   maisonnette à la 9e commande, grande enseigne à la 48e ; joueur « tout acheter » : tout l'Expert à la 72e (Rinçage
+   Expert, dernier), fin de rue vers la 107e ; joueur qui améliore tout de suite : 1er Pro à la 12e, Expert à la 58e.
+   Les améliorations de l'établi (lampe…) restent achetables dès la cabane (puits de pièces du début).
+8. **Bons outils d'emblée** : à chaque nouvel objet, le jeu prend en main, pour chacune des 5 étapes, le MEILLEUR outil
+   possédé pour sa matière (idéal > correct > déconseillé ; avant, seulement si l'outil était déconseillé), avec un petit
+   message (« Outils adaptés pour le plastique : Plumeau, Savon doux, Éponge douce, Serviette »). À efficacité égale, le
+   choix du joueur est gardé. La barre montre la vignette de l'outil réellement en main. Testé sur tous les objets,
+   kit de départ et tout acheté (théière : plumeau / dégraissant… ; ourson : aspirateur à main / shampoing / petite brosse
+   / douchette / sèche-cheveux). Les 24 outils couvrent déjà chaque matière avec un outil crédible : rien à ajouter.
+- **Ajustements du coordinateur (même version)** : valeur des niveaux **×1,5 / ×2 / ×2,5 / ×3** (maisonnette ×1,5 comme
+  l'exemple de Jack ; avant ×1,3 / 1,6 / 2 / 2,5) et prix recalés **250 / 700 / 1 450 / 2 700** (avant 250 / 600 / 1 200 /
+  2 200) pour garder le même rythme : joueur « strict » maisonnette 9e, boutique 23e, quartier 34e, enseigne 48e
+  commande (identique) ; « tout acheter » : enseigne 66e, fin de rue 97e ; aucun blocage. **Annonce des nouveautés**
+  résumée : titre + 2 lignes au plus (« Gammes Pro débloquées au magasin », « 5 nouveaux outils », avec une petite rangée
+  d'icônes) + bouton « Voir le magasin ».
+- Textes FR + EN : `src/domain/textes-v016.js` (mêmes clés, testé). Nouveaux modules ajoutés à `sw.js`.
+- Tests : `tests/v0160.test.js` (17 tests) ; tests 0.15 mis à jour (son plein, outils adaptés, achat Pro après la
+  maisonnette, but de fin de partie = établi + rue). Parcours `tools/parcours.py` complété (croix, barres, verrous,
+  doigt immobile hors objet, confirmation, animation non interactive puis retour). Captures `docs/assets/v016-*`.
+
+### Reprise (0.16.0)
+- Branche `mission/v0.16.0`, PR vers `main` : NE PAS fusionner sans relecture indépendante + accord de Jack.
+- Vérifier : `npm test` ; `python3 -m http.server PORT` puis `python3 -I tools/parcours.py http://localhost:PORT/index.html docs/assets`
+  et `python3 -I tools/parcours-evenement.py …` ; `node tools/simulation-economie.mjs`.
+- À surveiller en bêta : agrément des nouveaux sons sur le haut-parleur du Xiaomi ; ressenti des nouveaux prix d'atelier
+  (`NIVEAUX_BOUTIQUE`, boutique.js).
+
 ## Réalisé — 0.15.1 (relecture de la PR #19 : rien de bloquant, retouches du coordinateur)
 - Aide de l'étape Produit : « Couvre tout l’objet de mousse : elle rend la brosse bien plus efficace. » (FR + EN).
 - **Outil adapté automatiquement** : quand un objet est posé et que l'outil mémorisé d'une catégorie est DÉCONSEILLÉ

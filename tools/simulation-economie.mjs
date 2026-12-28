@@ -35,7 +35,8 @@ export function simuler({ commandes = 80, strategie = "strict", agrandirDesQuePo
       if (acheterInstrument(etat, i.id).ok) journal.push({ commande: n + 1, achat: i.nom, prix: i.prix });
     }
     if (strategie === "tout") for (const o of OUTILS) for (const i of [1, 2]) {
-      if (!etat.possedes[o].includes(i) && etat.solde >= MATERIEL[o][i].prix) { acheterOuEquiper(etat, o, i); journal.push({ commande: n + 1, achat: MATERIEL[o][i].nom }); }
+      // 0.16.0 : une gamme ne s'achète qu'au niveau d'atelier requis (acheterOuEquiper refuse sinon)
+      if (!etat.possedes[o].includes(i) && etat.solde >= MATERIEL[o][i].prix && acheterOuEquiper(etat, o, i).ok) journal.push({ commande: n + 1, achat: MATERIEL[o][i].nom, boutique: undefined, niveau: etat.boutique });
     }
     const suivant = prochainNiveau(etat);
     if (agrandirDesQuePossible && suivant && etat.solde >= suivant.prix) { agrandir(etat); journal.push({ commande: n + 1, boutique: suivant.nom }); }

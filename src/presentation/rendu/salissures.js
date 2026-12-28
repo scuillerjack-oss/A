@@ -237,7 +237,9 @@ export class CoucheSalete {
     }
     const m = this.cartes.mousse.img.data;
     m[i] = 246; m[i + 1] = 250; m[i + 2] = 252;
-    m[i + 3] = Math.min(150, c.mousse * 160);
+    // 0.16.0 : le voile de mousse est plein dès ≈ .42 (avant : il fallait 0,94) ; une zone validée (≥ .38) se voit
+    // donc aussi blanche que le reste ; sous .05 (mousse rincée), il reste invisible comme avant.
+    m[i + 3] = Math.round(150 * Math.min(1, Math.max(0, c.mousse - .02) / .4));
   }
 
   // Cellules modifiées par un geste : mise à jour incrémentale.
@@ -269,7 +271,7 @@ export class CoucheSalete {
       }
     }
     if (c.mousse > .12) {
-      const a = Math.min(.9, c.mousse * 1.1);
+      const a = Math.min(.9, c.mousse * 2.4);
       const n = this.qualite === "reduite" ? 0 : (c.grain > .5 ? 2 : 1);
       for (let k = 0; k < n; k++) {
         const r = (1.1 + rand() * 1.9) * (.55 + c.mousse * .5);

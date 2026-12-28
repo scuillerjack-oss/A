@@ -330,6 +330,40 @@ export function dessinerPouf(g, k) {
   }
 }
 
+// Évolution du bâtiment « façon Pokémon » (0.16.0) : `ev` vient de phaseEvolution (ui/evolution.js).
+// Lueur blanche qui grossit depuis le bâtiment jusqu'à couvrir toute la scène, puis se retire en laissant des
+// étincelles dorées autour du nouveau bâtiment.
+const CENTRE_EVOLUTION = { x: 200, y: 178 };
+export function dessinerEvolution(g, ev) {
+  const { x, y } = CENTRE_EVOLUTION;
+  if (ev.flash > 0) {
+    g.save();
+    // halo qui grossit : plein blanc au centre, bord doux ; au maximum il couvre tout
+    const r = 40 + ev.rayon * 340;
+    const gr = g.createRadialGradient(x, y, r * .15, x, y, r);
+    gr.addColorStop(0, `rgba(255,255,255,${ev.flash})`);
+    gr.addColorStop(.6, `rgba(255,253,240,${ev.flash * .92})`);
+    gr.addColorStop(1, `rgba(255,248,225,${ev.flash * (ev.rayon > .98 ? .9 : 0)})`);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+    if (ev.flash > .9) { g.fillStyle = `rgba(255,255,255,${(ev.flash - .9) * 10})`; g.fillRect(0, 0, W, H); }
+    g.restore();
+  }
+  if (ev.etincelles > 0 && ev.etincelles < 1) {
+    const r = alea(11);
+    const k = ev.etincelles;
+    for (let i = 0; i < 22; i++) {
+      const a = r() * Math.PI * 2, d = 26 + k * (60 + r() * 110);
+      const ex = x + Math.cos(a) * d * 1.25, ey = y + Math.sin(a) * d * .75 - k * 14;
+      const taille = (2.4 + r() * 4.2) * Math.sin(Math.PI * Math.min(1, k * 1.15));
+      if (taille <= 0) continue;
+      g.fillStyle = i % 3 ? `rgba(255,222,120,${1 - k})` : `rgba(255,255,255,${1 - k})`;
+      g.beginPath(); g.moveTo(ex, ey - taille); g.quadraticCurveTo(ex, ey, ex + taille, ey); g.quadraticCurveTo(ex, ey, ex, ey + taille);
+      g.quadraticCurveTo(ex, ey, ex - taille, ey); g.quadraticCurveTo(ex, ey, ex, ey - taille); g.fill();
+    }
+  }
+}
+
 // ---------- Décorations de la rue (0.9.0, repeintes en 0.11.0) : le puits de pièces de fin de partie ----------
 // Chacune a une place fixe sur le trottoir (ou la petite place pavée au premier plan), devant tous les bâtiments.
 const ombreDeco = (g, x, l, y = SOL + 2) => { g.save(); g.globalAlpha = .3; disque(g, x, y, l, l * .18, "#3a2434"); g.restore(); };

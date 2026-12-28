@@ -33,7 +33,7 @@ export const MATERIEL = {
     { nom: "Brosserie Expert", prix: 280, rayon: 50, force: .9, fragile: 1.7, effet: "Vient à bout des taches tenaces." }
   ],
   rincer: [
-    { nom: "Rinçage de base", prix: 0, rayon: 24, force: .3, mouille: .62, effet: "Rince la mousse." },
+    { nom: "Rinçage de base", prix: 0, rayon: 24, force: .38, mouille: .62, effet: "Rince la mousse." },
     { nom: "Rinçage Pro", prix: 115, rayon: 36, force: .5, mouille: .37, effet: "Rince vite, 40 % d’eau en moins à sécher." },
     { nom: "Rinçage Expert", prix: 230, rayon: 50, force: .75, mouille: .22, effet: "Rince large, presque sans eau à sécher." }
   ],
@@ -43,6 +43,23 @@ export const MATERIEL = {
     { nom: "Séchage Expert", prix: 260, rayon: 58, force: .95, effet: "Sèche tout en quelques passes." }
   ]
 };
+
+// 0.16.0 (retour bêta de Jack : « chaque amélioration de l'atelier débloque une nouvelle amélioration ») : niveau
+// d'atelier requis pour ACHETER chaque gamme, par catégorie. Standard : dès la cabane ; Pro : la maisonnette ;
+// Expert réparti sur les niveaux 3 à 5. Le matériel déjà possédé reste utilisable (anciennes sauvegardes).
+// La Brosserie Pro (crasse incrustée du niveau 2) et la Brosserie Expert (niveau 4) sont ouvertes au niveau qui les exige.
+export const NIVEAU_PALIER = {
+  aspirer: [1, 2, 3],
+  produit: [1, 2, 3],
+  frotter: [1, 2, 4],
+  rincer: [1, 2, 5],
+  secher: [1, 2, 4]
+};
+export const niveauPalier = (outil, index) => NIVEAU_PALIER[outil]?.[index] ?? 1;
+// Gammes qui s'ouvrent à un niveau d'atelier donné : [{ outil, palier }]
+export const paliersDuNiveau = niveau => Object.entries(NIVEAU_PALIER)
+  .flatMap(([outil, niveaux]) => niveaux.map((n, palier) => ({ outil, palier, n })))
+  .filter(p => p.n === niveau && p.palier > 0).map(({ outil, palier }) => ({ outil, palier }));
 
 // Palier de chaque article (0 standard, 1 pro, 2 expert), utile aux règles de crasse incrustée.
 for (const liste of Object.values(MATERIEL)) liste.forEach((a, i) => { a.palier = i; });

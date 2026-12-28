@@ -260,12 +260,13 @@ export function prolonger(trait, de, vers, modifiees) {
 // 0.15.0 (retour bêta de Jack : « 100 % avant que tout soit couvert ») : chaque étape se mesure CELLULE PAR CELLULE,
 // avec les seuils de VISIBILITÉ du rendu (salissures.js) : une cellule « à traiter » qui se voit encore empêche le 100 %.
 //  - aspirer : cellules poussiéreuses au départ ; traitée quand les grains ne se dessinent plus (≤ .035) ;
-//  - produit : TOUT l'objet ; traitée quand la mousse se voit franchement (couverture ≥ .22 ; une cellule du bord
+//  - produit : TOUT l'objet ; traitée quand la mousse se voit franchement (couverture ≥ .38 depuis la 0.16.0, et le voile de mousse est plein dès .42 au rendu : à .22,
+//    le bas de la théière restait visiblement moins mousseux alors que l'étape était validée ; une cellule du bord
 //    est aussi couverte à l'œil quand sa voisine intérieure l'est, voir creerSurface) ;
 //  - frotter : cellules tachées au départ ; traitée quand la tache n'est plus visible (≤ .05) ;
 //  - rincer : cellules qui ont reçu du produit ; traitée quand il n'y reste plus de mousse visible (≤ .05) ;
 //  - secher : cellules mouillées ; traitée quand l'humidité ne se voit plus (≤ .06).
-export const VISIBLE = { poussiere: .035, couverture: .22, tache: .05, mousse: .05, eau: .06 };
+export const VISIBLE = { poussiere: .035, couverture: .38, tache: .05, mousse: .05, eau: .06 };
 const REGLES_ETAPES = {
   aspirer: { concernee: c => c.poussiereDepart > VISIBLE.poussiere, faite: c => c.poussiere <= VISIBLE.poussiere },
   produit: { concernee: () => true,

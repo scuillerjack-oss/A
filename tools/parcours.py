@@ -131,8 +131,16 @@ def verifier_v015(page, doigt, nom, langue):
     s1 = page.evaluate("__aNeuf.son()")
     doigt.ev("touchEnd", []); page.wait_for_timeout(200)
     s2 = page.evaluate("__aNeuf.son()")
-    ok(s1["geste"] and s1["boucle"] and 0 < s1["intensite"] < 1, f"doigt posé HORS de l'objet : le bruit continue, atténué ({s1})")
+    ok(s1["geste"] and s1["boucle"] and s1["intensite"] == 1, f"doigt posé HORS de l'objet : le bruit continue À VOLUME PLEIN ({s1})")
     ok(not s2["geste"] and not s2["boucle"], "doigt levé : le bruit s'arrête")
+    # 0.16.0 : doigt posé IMMOBILE hors de l'objet pendant 1,2 s : même voix, volume plein, jamais relancée
+    doigt.ev("touchStart", [p2]); page.wait_for_timeout(150)
+    cles = []
+    for _ in range(6):
+        page.wait_for_timeout(200); s3 = page.evaluate("__aNeuf.son()"); cles.append((s3["cle"], s3["intensite"], s3["boucle"]))
+    doigt.ev("touchEnd", []); page.wait_for_timeout(200)
+    ok(all(c[2] and c[1] == 1 for c in cles) and len({c[0] for c in cles}) == 1, f"doigt immobile hors de l'objet : son continu, volume plein, une seule voix ({cles[0]})")
+    ok(not page.evaluate("__aNeuf.son()")["boucle"], "lever du doigt : silence")
 
 def parcours(p, largeur, hauteur, nom, langue="fr"):
     print(f"\n=== {nom} {largeur}×{hauteur} — {langue} ===")
@@ -200,27 +208,41 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.screenshot(path=f"{OUT}/{nom}-06-magasin.png", full_page=True)
     # 0.6.0 : le matériel Pro coûte 110+ pièces ; on crédite des pièces de test pour vérifier l'achat
     page.evaluate("__aNeuf.etat().solde += 120"); solde += 120
-    page.click("#fermer-magasin"); page.wait_for_timeout(200); page.click("#bilan-magasin"); page.wait_for_timeout(300)
+    page.click("#croix-magasin"); page.wait_for_timeout(200)
+    ok(page.evaluate("__aNeuf.vue()") == "bilan", "croix du magasin : retour au bilan")
+    page.click("#bilan-magasin"); page.wait_for_timeout(300)
+    # 0.16.0 : à la cabane, la gamme Pro est grisée (cadenas, « Débloqué avec la maisonnette »)
+    ok(page.is_disabled('button[data-outil="aspirer"][data-palier="1"]') and page.locator('.article.verrou .cadenas').count() >= 10,
+       "cabane : gammes Pro et Expert grisées avec cadenas")
+    if nom == "portrait" and langue == "fr": page.screenshot(path=f"{OUT}/v016-magasin-verrou.png")
+    page.evaluate("__aNeuf.etat().boutique = 2"); page.click("#croix-magasin"); page.wait_for_timeout(200); page.click("#bilan-magasin"); page.wait_for_timeout(300)
     page.click('button[data-outil="aspirer"][data-palier="1"]'); page.wait_for_timeout(300)
     e = page.evaluate("__aNeuf.etat()")
     ok(e["possedes"]["aspirer"] == [0, 1] and e["equipes"]["aspirer"] == 1 and e["solde"] == solde - 110, f"Buse panoramique achetée ({solde} → {e['solde']})")
     ok(page.is_disabled('button[data-outil="aspirer"][data-palier="1"]'), "pas de double achat (bouton « Équipé » désactivé)")
     page.screenshot(path=f"{OUT}/{nom}-07-achat.png", full_page=True)
+    page.evaluate("__aNeuf.etat().boutique = 1")  # retour à la cabane (l'amélioration est testée plus loin, avec son annonce)
     # rechargement
     page.reload(); page.wait_for_timeout(1000)
     page.click("#jouer"); page.wait_for_timeout(600)
     e2 = page.evaluate("__aNeuf.etat()")
     ok(e2["solde"] == e["solde"] and e2["equipes"]["aspirer"] == 1 and e2["numero"] == 1 and e2["livree"], "sauvegarde rechargée à l'identique")
     ok(page.evaluate("__aNeuf.vue()") == "bilan", "reprise sur le bilan en attente")
+    page.evaluate("__aNeuf.etat().boutique = 1")  # la sauvegarde avait la maisonnette de test : retour à la cabane
     page.click("#suivante"); page.wait_for_timeout(500)
     vues = fermer_astuce(page)
     ok("missions" in vues, f"astuce missions (bloc-notes) à la 3e commande ({vues})")
+    ok(page.eval_on_selector("#ouvrir-collection", "e => e.closest('.barre') !== null") and page.eval_on_selector("#agrandir-bas", "e => e.closest('.actions-jeu') !== null"),
+       "Collection en haut, maison (atelier) en bas")
     page.click("#ouvrir-collection"); page.wait_for_timeout(400)
     page.screenshot(path=f"{OUT}/{nom}-08-collection.png", full_page=True)
-    page.click("#fermer-collection"); page.wait_for_timeout(400)
+    t48 = page.eval_on_selector("#croix-collection", "e => { const b = e.getBoundingClientRect(); return [Math.min(b.width, b.height), b.right, b.top]; }")
+    ok(t48[0] >= 48 and t48[2] < 120, f"croix de la collection en haut à droite, ≥ 48 px ({t48})")
+    page.click("#croix-collection"); page.wait_for_timeout(400)
+    ok(page.evaluate("__aNeuf.vue()") == "jeu", "croix de la collection : retour à l'atelier")
     page.screenshot(path=f"{OUT}/{nom}-09-commande-3.png")
     # Améliorations d'atelier (0.2.0) : on crédite des pièces de test, on achète tout, l'établi change.
-    page.evaluate("__aNeuf.etat().solde = 3000")
+    page.evaluate("() => { const e = __aNeuf.etat(); e.solde = 3000; e.boutique = 1; }")
     page.click("#ouvrir-magasin"); page.wait_for_timeout(300)
     for a in ["lampe", "plante", "outils", "radio", "enseigne"]:
         page.click(f'button[data-atelier="{a}"]'); page.wait_for_timeout(120)
@@ -235,17 +257,37 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.screenshot(path=f"{OUT}/{nom}-11-atelier-decore.png")
     # 0.7.0 : la rue et l'agrandissement de l'atelier
     page.evaluate("__aNeuf.etat().solde = 400")
-    page.click("#ouvrir-rue"); page.wait_for_timeout(1300)
-    page.click("#agrandir"); page.wait_for_timeout(1500)
-    ok(page.is_visible("#nouveaux-outils") and page.locator("#nouveaux-liste li").count() >= 3, "annonce « Nouveaux outils débloqués ! » à l'agrandissement")
-    if nom == "portrait" and langue == "fr": page.wait_for_timeout(500); page.screenshot(path=f"{OUT}/v015-annonce-outils.png")
+    page.click("#agrandir-bas"); page.wait_for_timeout(1300)
+    ok(page.inner_text("#agrandir-texte") == ("Améliorer la cabane" if langue == "fr" else "Upgrade the shack") and page.locator("#rue-avantages li").count() in (2, 3),
+       f"rue : gros bouton « {page.inner_text('#agrandir-texte')} » et {page.locator('#rue-avantages li').count()} avantages courts")
+    ok("client" not in page.inner_text("#rue-avantages").lower() and ("×1,5" in page.inner_text("#rue-avantages") or "×1.5" in page.inner_text("#rue-avantages")), "avantages : « Pièces ×1,5 », pas de « clients »")
+    if nom == "portrait" and langue == "fr": page.screenshot(path=f"{OUT}/v016-rue.png")
+    page.click("#agrandir"); page.wait_for_timeout(300)
+    ok(page.is_visible("#confirmer-amelioration"), "confirmation avant d'améliorer (le détail en quelques mots)")
+    if nom == "portrait" and langue == "fr": page.screenshot(path=f"{OUT}/v016-confirmation.png")
+    page.click("#amelioration-ok"); page.wait_for_timeout(250)
+    ok(not page.evaluate("__aNeuf.interactif()") and page.evaluate("__aNeuf.evolution()") is not None, "évolution : écran non interactif pendant l'animation")
+    # un appui sur la croix pendant l'animation ne fait rien
+    x, y = centre(page, "#croix-rue"); page.mouse.click(x, y); page.wait_for_timeout(100)
+    ok(page.evaluate("__aNeuf.vue()") == "rue", "évolution : la croix ne répond pas pendant l'animation")
+    page.wait_for_timeout(1250)
+    if nom == "portrait" and langue == "fr": page.screenshot(path=f"{OUT}/v016-evolution-flash.png")
+    page.wait_for_timeout(600)
+    if nom == "portrait" and langue == "fr": page.screenshot(path=f"{OUT}/v016-evolution-apres.png")
+    page.wait_for_timeout(900)
+    ok(page.evaluate("__aNeuf.interactif()") and page.evaluate("__aNeuf.evolution()") is None and page.evaluate("__aNeuf.niveauAffiche()") == 2,
+       "évolution finie (≈ 2,6 s) : maisonnette affichée, l'écran redevient interactif")
+    page.wait_for_timeout(600)
+    ok(page.is_visible("#nouveaux-outils") and 1 <= page.locator("#nouveaux-liste li").count() <= 2, "annonce « Nouveaux outils débloqués ! » résumée (2 lignes + bouton)")
+    if nom == "portrait" and langue == "fr": page.wait_for_timeout(500); page.screenshot(path=f"{OUT}/v016-annonce-outils.png")
     fermer_annonce(page)
     e = page.evaluate("__aNeuf.etat()")
     ok(e["boutique"] == 2 and e["solde"] == 400 - 250, f"atelier agrandi en maisonnette (reste {e['solde']})")
     ok(page.evaluate("__aNeuf.musique()")["ambiance"] == "boutique", "l'ambiance musicale change avec l'atelier")
     # 0.9.0 : décorations de la rue (puits de pièces)
-    page.evaluate("() => { const e = __aNeuf.etat(); e.solde = 1100; e.boutique = 3; }"); page.click("#fermer-rue"); page.wait_for_timeout(200)
-    page.click("#ouvrir-rue"); page.wait_for_timeout(1300)
+    page.evaluate("() => { const e = __aNeuf.etat(); e.solde = 1100; e.boutique = 3; }"); page.click("#croix-rue"); page.wait_for_timeout(200)
+    ok(page.evaluate("__aNeuf.vue()") == "jeu", "croix de la rue : retour à l'atelier")
+    page.click("#agrandir-bas"); page.wait_for_timeout(1300)
     page.click('button[data-decoration="jardinieres"]'); page.wait_for_timeout(300)
     page.click('button[data-decoration="velo"]'); page.wait_for_timeout(300)
     e = page.evaluate("__aNeuf.etat()")
@@ -257,7 +299,8 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     # missions du jour
     page.click("#ouvrir-missions"); page.wait_for_timeout(300)
     ok(page.locator("#liste-missions li").count() == 3, "3 missions du jour affichées")
-    page.click("#fermer-missions"); page.wait_for_timeout(200)
+    page.click("#croix-missions"); page.wait_for_timeout(200)
+    ok(not page.is_visible("#missions"), "croix des missions : fenêtre fermée")
     # pub de TEST au bilan de la 5e commande livrée (bêta seulement)
     page.evaluate("() => { const e = __aNeuf.etat(); e.stats.livrees = 4; e.pub.derniereMs = 0; e.objets.forEach(s => s.cellules.forEach(c => { c.poussiere = 0; c.tache = 0; c.mousse = 0; c.eau = 0; })); e.objets.forEach(s => { s.essuye = true; s.seche = true; }); }")
     page.click("#livrer"); page.wait_for_timeout(600)
@@ -281,7 +324,8 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.select_option("#r-langue", autre); page.wait_for_timeout(300)
     ok(page.evaluate("__aNeuf.langue()") == autre and page.inner_text("#titre-reglages") == ("Settings" if autre == "en" else "Réglages"), f"langue changée dans les réglages ({autre})")
     if langue == "fr": page.screenshot(path=f"{OUT}/{nom}-14-reglages.png")
-    page.click("#fermer-reglages"); page.wait_for_timeout(200)
+    page.click("#croix-reglages"); page.wait_for_timeout(200)
+    ok(not page.is_visible("#reglages"), "croix des réglages : fenêtre fermée")
     ok(page.inner_text("#ouvrir-magasin") == TEXTES[autre]["magasin"], "écran redessiné dans la nouvelle langue")
     page.reload(); page.wait_for_timeout(900)
     ok(page.evaluate("__aNeuf.langue()") == autre, "choix de langue gardé après rechargement")
@@ -302,7 +346,7 @@ try:
     import glob, os
     # seulement les captures du parcours (les visuels boutique play-*.png, icône, présentation restent en PNG)
     for dossier in (OUT, OUT_EN):
-        for f in glob.glob(f"{dossier}/portrait-*.png") + glob.glob(f"{dossier}/paysage-*.png") + glob.glob(f"{dossier}/v015-*.png"):
+        for f in glob.glob(f"{dossier}/portrait-*.png") + glob.glob(f"{dossier}/paysage-*.png") + glob.glob(f"{dossier}/v015-*.png") + glob.glob(f"{dossier}/v016-*.png"):
             im = Image.open(f).convert("RGB")
             if im.width > 1000: im = im.resize((im.width * 2 // 5, im.height * 2 // 5), Image.LANCZOS)
             im.save(f[:-4] + ".jpg", quality=84); os.remove(f)

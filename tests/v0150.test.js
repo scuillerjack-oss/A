@@ -130,6 +130,7 @@ test("la qualité (Standard/Pro/Expert) s'applique à l'outil choisi ; sans outi
   assert.ok(Math.abs(pro.force - MATERIEL.frotter[1].force * EFFICACITE.excellent) < 1e-9);
   const e = nouvellePartie();
   e.solde = 500;
+  e.boutique = 2; // 0.16.0 : gamme Pro débloquée avec la maisonnette
   acheterOuEquiper(e, "frotter", 1);
   assert.equal(articleEnMain(e, "frotter").palier, 1);
   assert.equal(articleEffectif("rincer", 0, "chiffon-humide", "bois").decalage, 0, "le chiffon agit sous le doigt");
@@ -273,14 +274,11 @@ test("avancement d'un objet : jamais 100 % avant la fin ; propreté plafonnée �
 });
 
 // ---------- 1. Son : il ne s'arrête qu'au lever du doigt ----------
-test("son : tant que le doigt touche l'écran, le bruit continue (atténué hors de l'objet) ; coupé au lever", () => {
+test("son : tant que le doigt touche l'écran, le bruit est à VOLUME PLEIN partout (0.16.0) ; coupé au lever", () => {
   assert.equal(intensiteSon({ doigtPose: false, surObjet: true, nettoie: true }), 0);
-  const dehors = intensiteSon({ doigtPose: true, surObjet: false, nettoie: false });
-  const dessus = intensiteSon({ doigtPose: true, surObjet: true, nettoie: false });
-  const nettoie = intensiteSon({ doigtPose: true, surObjet: true, nettoie: true });
-  const immobile = intensiteSon({ doigtPose: true, surObjet: true, nettoie: false, bouge: false });
-  assert.ok(dehors > 0, "hors de l'objet : atténué mais pas coupé");
-  assert.ok(dehors < dessus && dessus < nettoie && immobile > 0);
+  for (const surObjet of [true, false]) for (const nettoie of [true, false]) for (const bouge of [true, false]) {
+    assert.equal(intensiteSon({ doigtPose: true, surObjet, nettoie, bouge }), 1, JSON.stringify({ surObjet, nettoie, bouge }));
+  }
 });
 
 // ---------- 4. Économie : pas de blocage, progression motivante ----------
