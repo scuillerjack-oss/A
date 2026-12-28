@@ -1,0 +1,46 @@
+// 0.15.1 (relecture de la PR #19) : outil adapté automatiquement au nouvel objet, aide du produit, petites retouches.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { nouvellePartie, adapterOutils, choisirInstrument } from "../src/domain/partie.js";
+import { creerSurface } from "../src/domain/surface.js";
+import { ETAPES } from "../src/domain/outils.js";
+import { t, definirLangue, aideEtape } from "../src/domain/i18n.js";
+
+const lire = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+
+test("nouvel objet : un outil mémorisé déconseillé est remplacé par le meilleur outil possédé (les autres ne bougent pas)", () => {
+  const e = nouvellePartie();
+  const canard = creerSurface("canard", 1); // plastique : l'aspirateur à tapis est déconseillé
+  const changes = adapterOutils(e, canard);
+  assert.deepEqual(changes.map(c => [c.categorie, c.apres]), [["aspirer", "plumeau"]]);
+  assert.equal(e.outilsChoisis.aspirer, "plumeau");
+  assert.equal(e.outilsChoisis.frotter, "grosse-brosse", "outil correct : on ne touche à rien");
+  // peluche : haute pression et grosse brosse déconseillées → douchette et éponge
+  const ours = creerSurface("peluche", 1);
+  const c2 = Object.fromEntries(adapterOutils(e, ours).map(c => [c.categorie, c.apres]));
+  assert.equal(c2.rincer, "douchette");
+  assert.equal(c2.frotter, "eponge-douce");
+  assert.equal(c2.aspirer, undefined, "plumeau correct sur une peluche : gardé");
+  // le joueur peut toujours rechanger ; un outil correct choisi à la main n'est jamais remplacé
+  assert.ok(choisirInstrument(e, "savon-doux").ok);
+  assert.equal(adapterOutils(e, creerSurface("tapis", 1)).some(c => c.categorie === "produit"), false);
+});
+
+test("textes : aide du Produit (tout l'objet) et message discret FR/EN", () => {
+  assert.equal(ETAPES.produit.aide, "Couvre tout l’objet de mousse : elle rend la brosse bien plus efficace.");
+  definirLangue("en");
+  assert.equal(aideEtape("produit"), "Cover the whole item in foam: it makes the brush much more effective.");
+  assert.equal(t("outil.auto.un", { outil: "Feather duster", matiere: t("matle.metal") }), "Feather duster picked for metal");
+  definirLangue("fr");
+  assert.equal(t("outil.auto.un", { outil: "Plumeau", matiere: t("matle.metal") }), "Plumeau choisi pour le métal");
+});
+
+test("retouches : une seule définition de MARQUES_MAX, pas de « Rien à faire » avec des zones surlignées, pulsation à ~15 i/s", () => {
+  const defs = ["src/domain/instruments.js", "src/domain/surface.js"].map(f => (lire(f).match(/const MARQUES_MAX\s*=/g) ?? []).length);
+  assert.deepEqual(defs, [1, 0]);
+  assert.match(lire("src/presentation/ui/app.js"), /trait\.travail <= \.01 && !etat\.livree && !scene\.restantes\?\.length/);
+  const scene = lire("src/presentation/ui/scene.js");
+  assert.match(scene, /IMAGE_PULSATION_MS = 66/);
+  assert.match(scene, /else if \(pulsation\) this\.demanderDans\(IMAGE_PULSATION_MS\)/);
+});

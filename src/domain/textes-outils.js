@@ -39,7 +39,12 @@ export const FR_OUTILS = {
   "rue.outils.un": "Débloque un nouvel outil : {liste}.",
   "mat.tissu": "du tissu", "mat.peluche": "une peluche", "mat.fibre": "de la fibre", "mat.laine": "de la laine",
   "mat.cuir": "du cuir", "mat.bois": "du bois", "mat.metal": "du métal", "mat.plastique": "du plastique",
-  "mat.ceramique": "de la céramique", "mat.verre": "du verre"
+  "mat.ceramique": "de la céramique", "mat.verre": "du verre",
+  "outil.auto.un": "{outil} choisi pour {matiere}",
+  "outil.auto.plusieurs": "Outils adaptés pour {matiere} : {outils}",
+  "matle.tissu": "le tissu", "matle.peluche": "la peluche", "matle.fibre": "la fibre", "matle.laine": "la laine",
+  "matle.cuir": "le cuir", "matle.bois": "le bois", "matle.metal": "le métal", "matle.plastique": "le plastique",
+  "matle.ceramique": "la céramique", "matle.verre": "le verre"
 };
 
 export const EN_OUTILS = {
@@ -79,7 +84,12 @@ export const EN_OUTILS = {
   "rue.outils.un": "Unlocks a new tool: {liste}.",
   "mat.tissu": "fabric", "mat.peluche": "a plush toy", "mat.fibre": "fibre", "mat.laine": "wool",
   "mat.cuir": "leather", "mat.bois": "wood", "mat.metal": "metal", "mat.plastique": "plastic",
-  "mat.ceramique": "ceramic", "mat.verre": "glass"
+  "mat.ceramique": "ceramic", "mat.verre": "glass",
+  "outil.auto.un": "{outil} picked for {matiere}",
+  "outil.auto.plusieurs": "Tools picked for {matiere}: {outils}",
+  "matle.tissu": "fabric", "matle.peluche": "plush", "matle.fibre": "fibre", "matle.laine": "wool",
+  "matle.cuir": "leather", "matle.bois": "wood", "matle.metal": "metal", "matle.plastique": "plastic",
+  "matle.ceramique": "ceramic", "matle.verre": "glass"
 };
 
 // Formes du nom dans les messages : [« le … », « de … »] (français) ; [« the … », « … »] (anglais).

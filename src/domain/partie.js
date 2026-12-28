@@ -122,6 +122,24 @@ export function efficaciteEnMain(etat, categorie, surface = objetActif(etat)) {
 export function outilConseille(etat, categorie, surface = objetActif(etat)) {
   return meilleurInstrument(etat.instruments[categorie], categorie, surface?.definition?.matiere);
 }
+// 0.15.1 : nouvel objet posé → dans chaque catégorie dont l'outil mémorisé est DÉCONSEILLÉ pour sa matière, on prend
+// le meilleur outil possédé (le joueur peut toujours rechanger). Renvoie les outils changés.
+export function adapterOutils(etat, surface = objetActif(etat)) {
+  const matiere = surface?.definition?.matiere;
+  if (!matiere) return [];
+  const changes = [];
+  for (const categorie of Object.keys(etat.outilsChoisis ?? {})) {
+    const actuel = instrumentChoisi(etat, categorie);
+    if (efficacite(actuel, matiere) !== "deconseille") continue;
+    const meilleur = meilleurInstrument(etat.instruments[categorie], categorie, matiere);
+    if (meilleur && meilleur !== actuel && efficacite(meilleur, matiere) !== "deconseille") {
+      etat.outilsChoisis[categorie] = meilleur;
+      changes.push({ categorie, avant: actuel, apres: meilleur });
+    }
+  }
+  return changes;
+}
+
 export function choisirInstrument(etat, id) {
   const i = instrument(id);
   if (!i || !etat.instruments[i.categorie]?.includes(id)) return { ok: false, raison: "non-possede" };

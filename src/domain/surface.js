@@ -7,6 +7,7 @@ import { forme } from "./geometrie.js";
 import { fiche as ficheObjet } from "./objets.js";
 import { proprietes } from "./matieres.js";
 import { variante } from "./variantes-salissure.js";
+import { MARQUES_MAX } from "./instruments.js";
 import "./salissures-niveaux.js"; // 0.8.0 : enregistre les versions plus sales de tous les objets (variantes)
 
 export const W = 400;
@@ -283,8 +284,8 @@ export function cellulesRestantes(surface, etape) {
   return r ? surface.cellules.filter(c => r.concernee(c) && !r.faite(c, surface.cellules)) : [];
 }
 
-// Petites marques d'un outil déconseillé : 0 à MARQUES_MAX points de note.
-export const MARQUES_MAX = 4;
+// Petites marques d'un outil déconseillé : 0 à MARQUES_MAX points de note (définition unique : instruments.js).
+export { MARQUES_MAX };
 export function marques(surface) {
   const ratio = (surface.abime ?? 0) / Math.max(1, surface.cellules.length);
   return ratio > .002 ? Math.min(MARQUES_MAX, Math.ceil(ratio * 8)) : 0;

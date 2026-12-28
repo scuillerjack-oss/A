@@ -399,6 +399,18 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.15.1 (relecture de la PR #19 : rien de bloquant, retouches du coordinateur)
+- Aide de l'étape Produit : « Couvre tout l’objet de mousse : elle rend la brosse bien plus efficace. » (FR + EN).
+- **Outil adapté automatiquement** : quand un objet est posé et que l'outil mémorisé d'une catégorie est DÉCONSEILLÉ
+  pour sa matière, le jeu prend le meilleur outil possédé de cette catégorie (`adapterOutils`, partie.js), avec un petit
+  message discret (« Plumeau choisi pour le métal »). Un outil correct n'est jamais remplacé ; le joueur peut toujours
+  rechanger dans le tiroir (et le message bienveillant reste s'il reprend un outil déconseillé).
+- Plus de « Rien à faire ici avec … » quand des zones restantes sont surlignées.
+- Pulsation des zones dorées limitée à ~15 i/s quand rien d'autre ne bouge (`IMAGE_PULSATION_MS`, scene.js : minuterie
+  au lieu de requestAnimationFrame).
+- Une seule définition de `MARQUES_MAX` (instruments.js, réexportée par surface.js).
+- Tests : `tests/v0151.test.js`.
+
 ## Réalisé — 0.15.0 (équipe GAMEPLAY : retours bêta de Jack du 23/12, 18 h)
 1. **Son continu tant que le doigt touche l'écran** : le bruit démarre au toucher et ne s'arrête qu'au lever du doigt,
    même immobile ou hors de l'objet (atténué : 25 % hors de l'objet, 45 % immobile, 60 % sur l'objet sans rien retirer,
