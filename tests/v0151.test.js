@@ -10,22 +10,23 @@ import { t, definirLangue, aideEtape } from "../src/domain/i18n.js";
 
 const lire = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 
-test("nouvel objet : un outil mémorisé déconseillé est remplacé par le meilleur outil possédé (les autres ne bougent pas)", () => {
+test("nouvel objet : le jeu prend en main le MEILLEUR outil possédé de chaque catégorie (0.16.0 : idéal > correct > déconseillé)", () => {
   const e = nouvellePartie();
-  const canard = creerSurface("canard", 1); // plastique : l'aspirateur à tapis est déconseillé
-  const changes = adapterOutils(e, canard);
-  assert.deepEqual(changes.map(c => [c.categorie, c.apres]), [["aspirer", "plumeau"]]);
-  assert.equal(e.outilsChoisis.aspirer, "plumeau");
-  assert.equal(e.outilsChoisis.frotter, "grosse-brosse", "outil correct : on ne touche à rien");
-  // peluche : haute pression et grosse brosse déconseillées → douchette et éponge
+  const canard = creerSurface("canard", 1); // plastique
+  const changes = Object.fromEntries(adapterOutils(e, canard).map(c => [c.categorie, c.apres]));
+  assert.deepEqual(changes, { aspirer: "plumeau", produit: "savon-doux", frotter: "eponge-douce", secher: "serviette" });
+  assert.equal(e.outilsChoisis.rincer, "haute-pression", "déjà idéal : on ne touche à rien");
+  // peluche : haute pression déconseillée → douchette ; shampoing et sèche-cheveux idéaux
   const ours = creerSurface("peluche", 1);
   const c2 = Object.fromEntries(adapterOutils(e, ours).map(c => [c.categorie, c.apres]));
   assert.equal(c2.rincer, "douchette");
-  assert.equal(c2.frotter, "eponge-douce");
-  assert.equal(c2.aspirer, undefined, "plumeau correct sur une peluche : gardé");
-  // le joueur peut toujours rechanger ; un outil correct choisi à la main n'est jamais remplacé
-  assert.ok(choisirInstrument(e, "savon-doux").ok);
-  assert.equal(adapterOutils(e, creerSurface("tapis", 1)).some(c => c.categorie === "produit"), false);
+  assert.equal(c2.produit, "shampoing-textile");
+  assert.equal(c2.secher, "seche-cheveux");
+  assert.equal(c2.frotter, undefined, "éponge correcte, grosse brosse déconseillée : éponge gardée");
+  assert.equal(c2.aspirer, undefined, "plumeau correct, aspirateur à tapis correct : pas de changement à égalité");
+  // le joueur peut toujours rechanger ; à efficacité égale, son choix n'est jamais remplacé
+  assert.ok(choisirInstrument(e, "seche-cheveux").ok);
+  assert.equal(adapterOutils(e, creerSurface("tapis", 1)).some(c => c.categorie === "secher"), false);
 });
 
 test("nouveau joueur qui n'a JAMAIS choisi d'outil : objet en métal → plumeau d'office (et rien de mémorisé n'est requis)", () => {

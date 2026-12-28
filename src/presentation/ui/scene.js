@@ -11,7 +11,7 @@ import { CoucheSalete, COULEURS_SALETE } from "../rendu/salissures.js";
 import { Particules } from "../rendu/particules.js";
 import { dessinerInstrument } from "../rendu/instruments.js";
 import { instrument } from "../../domain/instruments.js";
-import { intensiteSon } from "../audio.js";
+import { intensiteSon, textureSon } from "../audio.js";
 import { dessinerJet, EauHautePression } from "../rendu/jet.js";
 
 export const IMAGE_PULSATION_MS = 66; // ≈ 15 i/s
@@ -93,22 +93,23 @@ export class Scene {
     return true;
   }
 
-  // Bruitage de l'outil en main : le son ne s'arrête qu'au lever du doigt (atténué hors de l'objet).
+  // Bruitage de l'outil en main (0.16.0) : volume plein du toucher au lever du doigt, sur l'objet ou non, même
+  // immobile ; seule la texture change un peu quand l'outil nettoie vraiment.
   majSon(temps) {
     const g = this.geste;
     if (!g) return;
     const e = g.etatSon ?? { surObjet: true, nettoie: false };
-    const bouge = temps - this.dernierMouvement < 160;
-    const intensite = intensiteSon({ doigtPose: true, surObjet: e.surObjet, nettoie: e.nettoie && temps - this.dernierTravail < 200, bouge });
-    g.intensiteSon = intensite;
+    const nettoie = e.nettoie && temps - this.dernierTravail < 200;
+    g.intensiteSon = intensiteSon({ doigtPose: true });
+    g.textureSon = textureSon({ doigtPose: true, surObjet: e.surObjet, nettoie });
     if (g.son === "pschitt") {
       if (!this.dernierPschitt || temps - this.dernierPschitt > 230) {
-        this.o.audio.pschitt(g.palier, e.surObjet ? 1 : .45);
+        this.o.audio.pschitt(g.palier, 1);
         this.dernierPschitt = temps;
       }
     } else {
       this.o.audio.tenir(g.son, g.palier);
-      this.o.audio.moduler(intensite);
+      this.o.audio.texturer(g.textureSon === 1);
     }
   }
 

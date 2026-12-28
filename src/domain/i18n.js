@@ -15,10 +15,14 @@ import { amelioration } from "./atelier.js";
 import { decoration } from "./decorations.js";
 import { instrument } from "./instruments.js";
 import { FR_OUTILS, EN_OUTILS, FORMES_FR, INSTRUMENTS_EN } from "./textes-outils.js";
+import { FR_V016, EN_V016 } from "./textes-v016.js";
 
 // 0.15.0 : textes des outils par matière
 Object.assign(FR, FR_OUTILS);
 Object.assign(EN, EN_OUTILS);
+// 0.16.0 : après les outils (quelques clés réécrites volontairement)
+Object.assign(FR, FR_V016);
+Object.assign(EN, EN_V016);
 
 export const LANGUES = ["fr", "en"];
 export const DICTIONNAIRES = { fr: FR, en: EN };
@@ -60,6 +64,8 @@ export const nomArticle = (o, i) => (en() && DONNEES_EN.materiel[o]?.[i]?.[0]) |
 export const effetArticle = (o, i) => (en() && DONNEES_EN.materiel[o]?.[i]?.[1]) || MATERIEL[o]?.[i]?.effet || "";
 export const nomPalier = i => (en() && DONNEES_EN.paliers[i]) || PALIERS[i] || "";
 export const nomNiveau = n => (en() && DONNEES_EN.niveaux[infosNiveau(n).niveau]?.[0]) || infosNiveau(n).nom;
+// 0.16.0 : nom du niveau dans une phrase (« Améliorer la cabane », « Upgrade the shack »)
+export const nomNiveauPhrase = n => { const s = nomNiveau(n); return s.charAt(0).toLowerCase() + s.slice(1); };
 export const texteNiveau = n => (en() && DONNEES_EN.niveaux[infosNiveau(n).niveau]?.[1]) || infosNiveau(n).texte;
 export const nomAmelioration = id => (en() && DONNEES_EN.ameliorations[id]?.[0]) || amelioration(id)?.nom || id;
 export const effetAmelioration = id => (en() && DONNEES_EN.ameliorations[id]?.[1]) || amelioration(id)?.effet || "";

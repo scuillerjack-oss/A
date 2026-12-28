@@ -386,7 +386,7 @@ dialog .actions { margin-top: .8rem; }
 @media (orientation: landscape) and (max-height: 560px) {
   #rue .carte { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 1rem; align-items: start; }
   #rue .carte > * { grid-column: 2; }
-  #rue .carte > .rue-canvas { grid-column: 1; grid-row: 1 / span 5; }
+  #rue .carte > .rue-scene { grid-column: 1; grid-row: 1 / span 5; }
 }
 .alerte.repliee p, .alerte.repliee .alerte-actions .bouton:not(#alerte-replier) { display: none; }
 .alerte.repliee { left: auto; padding: .3rem .5rem; }
@@ -438,3 +438,82 @@ dialog .actions { margin-top: .8rem; }
   .actions-jeu .bouton { font-size: .78rem; min-height: 44px; }
   .bouton-agrandir .icone { width: 18px; height: 18px; }
 }
+
+/* ---------- 0.16.0 : retours bêta de Jack du 28/12 ---------- */
+/* Croix de fermeture en haut à droite de chaque page plein écran et des fenêtres (en plus du Retour du bas) */
+.croix {
+  flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center;
+  border: 1px solid var(--bord); background: linear-gradient(180deg, #fffdf7, var(--creme)); color: var(--noyer-2);
+  box-shadow: 0 2px 0 rgba(90, 60, 30, .25), inset 0 1px 0 #fff; cursor: pointer; touch-action: manipulation;
+}
+.croix svg { width: 22px; height: 22px; pointer-events: none; }
+.croix:active { transform: translateY(2px); box-shadow: none; }
+.croix:focus-visible { outline: 3px solid var(--laiton); outline-offset: 2px; }
+/* l'en-tête (titre, pièces, croix) reste visible quand on fait défiler une longue page */
+.ecran-carte .entete-carte {
+  position: sticky; top: 0; z-index: 6; margin: -1rem -1rem 0; padding: .7rem 1rem .55rem;
+  background: linear-gradient(180deg, var(--papier) 82%, rgba(255, 250, 240, 0)); border-radius: 20px 20px 0 0;
+}
+.entete-carte > div:first-child { flex: 1; min-width: 0; }
+dialog { position: relative; }
+dialog > .croix { position: absolute; top: .55rem; right: .55rem; }
+dialog > .croix + h2 { padding-right: 3.4rem; }
+
+/* Barre du bas : Magasin · Atelier (maison) · Livrer */
+.actions-jeu { display: grid; grid-template-columns: 1fr 1.05fr 1.2fr; }
+.bouton-agrandir .icone { width: 24px; height: 24px; }
+
+/* Page de la rue : la scène, puis un seul gros bouton et ses avantages */
+.rue-scene { position: relative; }
+.rue-scene .rue-canvas { display: block; }
+.rue-evolution {
+  position: absolute; left: 0; right: 0; bottom: 12%; text-align: center; pointer-events: none;
+  font: 700 clamp(1.5rem, 7vw, 2.3rem)/1.1 Georgia, "Times New Roman", serif; color: var(--noyer);
+  text-shadow: 0 1px 0 #fff, 0 0 18px rgba(255, 246, 214, .95); opacity: 0; transform: scale(.85);
+  transition: opacity .35s ease, transform .5s cubic-bezier(.2, 1.4, .4, 1);
+}
+.rue-evolution.visible { opacity: 1; transform: none; }
+.rue-suivant { display: grid; gap: .6rem; }
+.avantages { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+.avantage {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .75rem .35rem .45rem; border-radius: 999px;
+  background: var(--creme); border: 1px solid var(--bord); font-weight: 800; font-size: .9rem; color: var(--noyer-2);
+}
+.avantage svg { width: 24px; height: 24px; flex: none; }
+.avantage.max { padding: .5rem .9rem; }
+.bouton-ameliorer {
+  display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 64px;
+  padding: .7rem 1rem .7rem 1.2rem; font-size: 1.15rem; border-radius: 16px; text-align: left;
+}
+.bouton-ameliorer .prix-bouton {
+  display: inline-flex; align-items: center; gap: .35rem; flex: none; padding: .3rem .7rem .3rem .4rem; border-radius: 999px;
+  background: rgba(255, 250, 235, .95); color: var(--noyer); font-size: 1.05rem;
+}
+.bouton-ameliorer.pret { box-shadow: 0 3px 0 #1b3a2e, 0 0 0 3px rgba(217, 169, 63, .7), inset 0 1px 0 rgba(255,255,255,.25); }
+.rue-manque { text-align: center; font-weight: 800; color: var(--doux); font-size: .9rem; margin-top: -.25rem; }
+#rue .actions { margin-top: .2rem; }
+.app.evolution { cursor: progress; }
+
+/* Confirmation de l'amélioration : quelques mots, pas plus */
+#confirmer-amelioration { width: min(92vw, 23rem); }
+.amelioration-prix { display: inline-flex; align-items: center; gap: .4rem; font-weight: 800; font-size: 1.1rem; }
+.amelioration-details { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .35rem; font-weight: 600; }
+.amelioration-details li::before { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-right: .5rem; border-radius: 50%; background: var(--sauge); vertical-align: .1rem; }
+.amelioration-details li.attention { color: #a8452c; }
+.amelioration-details li.attention::before { background: var(--corail); }
+
+/* Magasin : gamme pas encore débloquée par le niveau d'atelier */
+.article.verrou { position: relative; background: #efe6d4; }
+.article.verrou canvas { filter: grayscale(.9) opacity(.6); }
+.article .cadenas { position: absolute; top: .45rem; right: .45rem; width: 26px; height: 26px; }
+.article .cadenas svg { width: 100%; height: 100%; display: block; }
+.bouton.verrouille:disabled { opacity: 1; filter: none; background: #e5dac4; color: var(--doux); font-size: .78rem; line-height: 1.15; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rue-evolution { transition: opacity .2s linear; transform: none; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .ecran-carte .entete-carte { padding-top: .45rem; padding-bottom: .4rem; }
+  .bouton-ameliorer { min-height: 54px; font-size: 1rem; }
+}
+#message-magasin:empty { display: none; }

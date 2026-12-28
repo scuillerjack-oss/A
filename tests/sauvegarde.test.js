@@ -41,6 +41,7 @@ test("aller-retour après livraison, achats et collection", () => {
   nettoyer(etat.objets[0]);
   livrer(etat);
   etat.solde += 150;
+  etat.boutique = 2; // 0.16.0 : gamme Pro débloquée avec la maisonnette
   assert.ok(acheterOuEquiper(etat, "aspirer", 1).ok);
   enregistrer(st, etat);
   const { etat: relu } = charger(st);

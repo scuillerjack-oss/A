@@ -5,6 +5,7 @@ import { commande, GUIDEES, disponibles } from "../src/domain/commandes.js";
 import { OBJETS, IDS_OBJETS, IDS_PERMANENTS } from "../src/domain/objets.js";
 import { MATERIEL, OUTILS } from "../src/domain/outils.js";
 import { nettoyer } from "./helpers/robot.js";
+import { agrandir, prochainNiveau } from "../src/domain/boutique.js";
 
 const toutNettoyer = etat => etat.objets.forEach(s => nettoyer(s, etat.equipes));
 
@@ -68,6 +69,8 @@ test("magasin : 3 paliers par outil, prix croissants, pas de double achat, réé
     assert.ok(MATERIEL[o][0].rayon < MATERIEL[o][1].rayon && MATERIEL[o][1].rayon < MATERIEL[o][2].rayon);
   }
   const etat = nouvellePartie();
+  assert.equal(acheterOuEquiper(etat, "frotter", 1).raison, "verrou", "0.16.0 : gamme Pro débloquée avec la maisonnette");
+  etat.boutique = 2;
   assert.equal(acheterOuEquiper(etat, "frotter", 1).raison, "solde");
   etat.solde = 200;
   assert.ok(acheterOuEquiper(etat, "frotter", 1).achat);
@@ -88,37 +91,45 @@ test("économie : le premier achat Pro arrive vite, tout l'Expert demande une vr
   for (let n = 0; n < 150 && toutExpert === null; n++) {
     toutNettoyer(etat);
     livrer(etat);
+    // 0.16.0 : les gammes s'ouvrent avec le niveau d'atelier : le joueur améliore son atelier dès qu'il le peut
+    if (prochainNiveau(etat) && etat.solde >= prochainNiveau(etat).prix) agrandir(etat);
     for (const o of OUTILS) for (const i of [1, 2]) {
-      if (!etat.possedes[o].includes(i) && etat.solde >= MATERIEL[o][i].prix) {
-        acheterOuEquiper(etat, o, i);
-        premierAchat ??= n + 1;
-      }
+      if (!etat.possedes[o].includes(i) && etat.solde >= MATERIEL[o][i].prix && acheterOuEquiper(etat, o, i).ok) premierAchat ??= n + 1;
     }
     if (OUTILS.every(o => etat.possedes[o].includes(2))) toutExpert = n + 1;
     commandeSuivante(etat);
   }
-  assert.ok(premierAchat >= 3 && premierAchat <= 8, `premier achat Pro après ${premierAchat} commandes (visé : 6-8)`);
-  assert.ok(toutExpert >= 15 && toutExpert <= 60, `tout l'expert après ${toutExpert} commandes`);
+  // 0.16.0 : le premier achat Pro suit la maisonnette (≈ 9 commandes) ; l'Expert s'étale sur les niveaux 3 à 5
+  assert.ok(premierAchat >= 6 && premierAchat <= 14, `premier achat Pro après ${premierAchat} commandes (visé : 9-12)`);
+  assert.ok(toutExpert >= 25 && toutExpert <= 90, `tout l'expert après ${toutExpert} commandes`);
+  console.log(`# premier achat Pro : commande ${premierAchat} ; tout l'Expert : commande ${toutExpert}`);
 });
 
-test("économie : après l'Expert, les améliorations d'atelier donnent un but aux pièces (≈ 30 commandes de plus)", async () => {
+test("économie : après l'Expert, améliorations d'atelier et décorations de la rue donnent un but aux pièces", async () => {
+  // 0.16.0 : l'Expert arrive avec les niveaux d'atelier (donc avec de meilleurs gains) : le but suivant combine les
+  // améliorations de l'établi et les décorations de la rue (puits de pièces de fin de partie, 0.9.0).
   const { AMELIORATIONS } = await import("../src/domain/atelier.js");
+  const { DECORATIONS, acheterDecoration } = await import("../src/domain/decorations.js");
   const { acheterAmelioration } = await import("../src/domain/partie.js");
   const etat = nouvellePartie();
   let toutExpert = null, toutAtelier = null;
-  for (let n = 0; n < 200 && toutAtelier === null; n++) {
+  for (let n = 0; n < 260 && toutAtelier === null; n++) {
     toutNettoyer(etat);
     livrer(etat);
+    if (prochainNiveau(etat) && etat.solde >= prochainNiveau(etat).prix) agrandir(etat);
     for (const o of OUTILS) for (const i of [1, 2]) {
       if (!etat.possedes[o].includes(i) && etat.solde >= MATERIEL[o][i].prix) acheterOuEquiper(etat, o, i);
     }
     if (toutExpert === null && OUTILS.every(o => etat.possedes[o].includes(2))) toutExpert = n + 1;
-    if (toutExpert !== null) for (const a of AMELIORATIONS) if (!etat.atelier.includes(a.id) && etat.solde >= a.prix) acheterAmelioration(etat, a.id);
-    if (etat.atelier.length === AMELIORATIONS.length) toutAtelier = n + 1;
+    if (toutExpert !== null) {
+      for (const a of AMELIORATIONS) if (!etat.atelier.includes(a.id) && etat.solde >= a.prix) acheterAmelioration(etat, a.id);
+      for (const d of DECORATIONS) acheterDecoration(etat, d.id);
+    }
+    if (etat.atelier.length === AMELIORATIONS.length && (etat.decorations ?? []).length === DECORATIONS.length) toutAtelier = n + 1;
     commandeSuivante(etat);
   }
-  assert.ok(toutAtelier - toutExpert >= 15, `atelier complet ${toutAtelier - toutExpert} commandes après l'Expert`);
-  console.log(`# Expert complet : commande ${toutExpert} ; atelier complet : commande ${toutAtelier}`);
+  assert.ok(toutAtelier - toutExpert >= 15, `atelier et rue complets ${toutAtelier - toutExpert} commandes après l'Expert`);
+  console.log(`# Expert complet : commande ${toutExpert} ; atelier et rue complets : commande ${toutAtelier}`);
 });
 
 test("découverte : un joueur déjà loin rencontre chaque nouvel objet jamais restauré, un par commande", async () => {

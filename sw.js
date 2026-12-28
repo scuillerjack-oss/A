@@ -15,6 +15,8 @@ const ASSETS = [
   './src/domain/outils.js',
   './src/domain/instruments.js',
   './src/domain/textes-outils.js',
+  './src/domain/textes-v016.js',
+  './src/presentation/ui/evolution.js',
   './src/domain/matieres.js',
   './src/domain/objets.js',
   './src/domain/objets-lot2.js',

@@ -100,7 +100,7 @@ export function installerTournage(jeu) {
   // Journal des bruitages (heure du jeu en ms) : rejoué hors ligne avec les synthés du jeu.
   const journal = [];
   audio.preparer = () => {};
-  for (const m of ["tenir", "moduler", "pschitt", "arreter", "jouer"]) {
+  for (const m of ["tenir", "moduler", "texturer", "pschitt", "arreter", "jouer"]) {
     const original = audio[m].bind(audio);
     audio[m] = (...args) => { journal.push({ t: performance.now(), m, args }); return original(...args); };
   }

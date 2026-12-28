@@ -1,5 +1,5 @@
 // État d'une partie et règles de progression : commandes, livraison, pièces, magasin, collection.
-import { OUTILS, MATERIEL, article } from "./outils.js";
+import { OUTILS, MATERIEL, article, niveauPalier } from "./outils.js";
 import { commande, graineObjet, prixDe, GUIDEES, TENACES } from "./commandes.js";
 import { niveauDifficulteBoutique, chanceTenace } from "./boutique.js";
 import { enregistrerLivraison, actualiserJournal, jourDe } from "./journalier.js";
@@ -77,7 +77,8 @@ export function deciderTenace(etat, numero) {
   if (!palier) return null;
   const outil = TENACES.outil;
   const possede = Math.max(...etat.possedes[outil]) >= palier;
-  if (premiere && !possede && etat.solde < MATERIEL[outil][palier].prix) return null; // on attend que ce soit faisable
+  // on attend que ce soit faisable (0.16.0 : gamme ouverte à ce niveau d'atelier ET abordable)
+  if (premiere && !possede && (etat.solde < MATERIEL[outil][palier].prix || etat.boutique < niveauPalier(outil, palier))) return null;
   etat.niveauTenaceVu = Math.max(etat.niveauTenaceVu ?? 0, palier);
   const index = Math.floor(rand() * objets.length);
   return { numero, outil, palier, objet: objets[index], index };
@@ -122,8 +123,10 @@ export function efficaciteEnMain(etat, categorie, surface = objetActif(etat)) {
 export function outilConseille(etat, categorie, surface = objetActif(etat)) {
   return meilleurInstrument(etat.instruments[categorie], categorie, surface?.definition?.matiere);
 }
-// 0.15.1 : nouvel objet posé → dans chaque catégorie dont l'outil mémorisé est DÉCONSEILLÉ pour sa matière, on prend
-// le meilleur outil possédé (le joueur peut toujours rechanger). Renvoie les outils changés.
+// 0.15.1 / 0.16.0 (Jack : « le jeu te propose direct le bon outil ») : nouvel objet posé → dans chaque catégorie, si
+// un outil POSSÉDÉ est plus adapté à sa matière que l'outil mémorisé (idéal > correct > déconseillé), le jeu le prend
+// en main. Le joueur peut toujours rechanger dans le tiroir. Renvoie les outils changés.
+const RANG_EFFICACITE = { excellent: 0, correct: 1, deconseille: 2 };
 export function adapterOutils(etat, surface = objetActif(etat)) {
   const matiere = surface?.definition?.matiere;
   if (!matiere) return [];
@@ -133,9 +136,9 @@ export function adapterOutils(etat, surface = objetActif(etat)) {
   etat.instruments = etat.instruments ?? kitDepart();
   for (const categorie of surface.props?.etapes ?? OUTILS) {
     const actuel = instrumentChoisi(etat, categorie);
-    if (efficacite(actuel, matiere) !== "deconseille") continue;
     const meilleur = meilleurInstrument(etat.instruments[categorie], categorie, matiere);
-    if (meilleur && meilleur !== actuel && efficacite(meilleur, matiere) !== "deconseille") {
+    if (meilleur && meilleur !== actuel &&
+        RANG_EFFICACITE[efficacite(meilleur, matiere)] < RANG_EFFICACITE[efficacite(actuel, matiere)]) {
       etat.outilsChoisis[categorie] = meilleur;
       changes.push({ categorie, avant: actuel, apres: meilleur });
     }
@@ -254,11 +257,14 @@ export function materielManquant(etat) {
 }
 
 // Magasin : pas de double achat, rééquipement libre du matériel possédé.
+// 0.16.0 : une gamme pas encore possédée ne s'achète qu'au niveau d'atelier requis (NIVEAU_PALIER).
 export function etatArticle(etat, outil, index) {
   const a = MATERIEL[outil][index];
   const possede = etat.possedes[outil].includes(index);
   const equipe = etat.equipes[outil] === index;
-  return { article: a, possede, equipe, abordable: possede || etat.solde >= a.prix };
+  const niveauRequis = niveauPalier(outil, index);
+  const debloque = possede || (etat.boutique ?? 1) >= niveauRequis;
+  return { article: a, possede, equipe, debloque, niveauRequis, abordable: possede || (debloque && etat.solde >= a.prix) };
 }
 
 export function acheterOuEquiper(etat, outil, index) {
@@ -267,6 +273,7 @@ export function acheterOuEquiper(etat, outil, index) {
   if (etat.equipes[outil] === index) return { ok: false, raison: "deja-equipe" };
   const possede = etat.possedes[outil].includes(index);
   if (!possede) {
+    if ((etat.boutique ?? 1) < niveauPalier(outil, index)) return { ok: false, raison: "verrou" };
     if (etat.solde < a.prix) return { ok: false, raison: "solde" };
     etat.solde -= a.prix;
     etat.possedes[outil].push(index);
