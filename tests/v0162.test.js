@@ -82,8 +82,8 @@ test("la partie est sauvegardée au passage en arrière-plan et à la fermeture 
   assert.match(app, /addEventListener\("pagehide", \(\) => sauver\(\)\)/);
 });
 
-test("version 0.16.2", () => {
-  assert.equal(JSON.parse(lire("package.json")).version, "0.16.2");
+test("version 0.16.x (≥ 0.16.2)", () => {
+  assert.match(JSON.parse(lire("package.json")).version, /^0\.16\.([2-9]|\d{2})$/);
 });
 
 // ---------- 0.16.2 (2) : bug de Jack (Xiaomi) — le haut des pages passait sous la barre d'état Android ----------

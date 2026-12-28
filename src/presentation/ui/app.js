@@ -30,6 +30,7 @@ import { creerObjets as creerObjetsDomaine } from "../../domain/partie.js";
 const creerObjetsPour = n => creerObjetsDomaine(n, etat.collection);
 import { AMELIORATIONS, bonusAtelier } from "../../domain/atelier.js";
 import { charger, enregistrer } from "../../domain/sauvegarde.js";
+import { MAJ, doitReprendre } from "../../domain/maj.js";
 import { Audio, vibrer } from "../audio.js";
 import { evenementActif, deciderEvenement, stockageDeTest } from "../../domain/evenements.js";
 import { decorAvecEvenement, dessinerRueEvenement } from "../rendu/decor-evenement.js";
@@ -1427,10 +1428,7 @@ function majTexteJouer() {
 }
 majVersion();
 majTexteJouer();
-$("jouer").addEventListener("click", () => {
-  audio.preparer(etat.reglages.musique);
-  audio.jouer("clic");
-  lancerMusique();
+function ouvrirAtelier() {
   changerVue(etat.livree && etat.bilan ? "bilan" : "jeu");
   if (chargement.origine === "v1") toast(t("lancement.v1"));
   if (chargement.origine === "secours") toast(t("lancement.secours"));
@@ -1438,6 +1436,12 @@ $("jouer").addEventListener("click", () => {
   if (chargement.origine === "v2-commande-recreee") toast(t("lancement.recreee"));
   if (evenementForceBeta) toast(t("evt.partie.test"));
   demanderConsentement();
+}
+$("jouer").addEventListener("click", () => {
+  audio.preparer(etat.reglages.musique);
+  audio.jouer("clic");
+  lancerMusique();
+  ouvrirAtelier();
 });
 
 // ---------- Consentement publicitaire (0.9.0, bêta : mode test, rien de réel) ----------
@@ -1564,3 +1568,14 @@ window.__aNeuf = {
   poserObjet: (id, graine = 7) => { if (!OUTILS_BETA) return; etat.objets = [creerSurface(id, graine, true, { niveau: etat.boutique })];
     etat.actif = 0; etat.livree = false; etat.tutoriel.fini = true; selection = premiereEtape(); changerVue("jeu"); }
 };
+
+// 0.16.3 : appli rechargée en arrière-plan pendant une partie (mise à jour, voir maj.js) → au retour, l'atelier est
+// déjà rouvert au lieu de l'écran titre. Le son (bloqué par le navigateur sans geste) repart au premier appui.
+// En toute fin de module : tout est initialisé avant d'ouvrir l'atelier.
+(function reprendreApresMaj() {
+  let note = null;
+  try { note = sessionStorage.getItem(MAJ.cleReprise); sessionStorage.removeItem(MAJ.cleReprise); } catch { return; }
+  if (!note || !doitReprendre(note, Date.now())) return;
+  ouvrirAtelier();
+  document.addEventListener("pointerdown", () => { audio.preparer(etat.reglages.musique); lancerMusique(); }, { once: true, capture: true });
+})();

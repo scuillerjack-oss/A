@@ -11,6 +11,9 @@ export const MAJ = {
   ecartMinMs: 5 * 1000,         // pas deux vérifications réseau à moins de 5 s (retours au premier plan rapprochés)
   maxRechargements: 2,          // garde-fou anti-boucle : au plus 2 rechargements automatiques par version visée…
   fenetreMs: 10 * 60 * 1000,    // … sur 10 minutes
+  maxRechargementsTotal: 3,     // 0.16.3 : et au plus 3 rechargements automatiques sur 10 min, toutes versions confondues
+  repriseMs: 30 * 60 * 1000,    // 0.16.3 : rechargé en arrière-plan pendant une partie → rouvrir l'atelier si retour < 30 min
+  cleReprise: 'a-neuf-maj-reprise',
   cleJournal: 'a-neuf-maj-journal'
 };
 
@@ -43,18 +46,37 @@ function journalCourant(journal, cible, maintenant) {
   if (journal && journal.cible === cible && maintenant - journal.t < MAJ.fenetreMs && maintenant >= journal.t) return journal;
   return { cible, n: 0, t: maintenant };
 }
+// 0.16.3 : historique de TOUS les rechargements récents (h), quelle que soit la version visée : si le site alternait
+// entre plusieurs versions (déploiements rapprochés, cache incohérent), le plafond par version ne suffisait pas.
+const recents = (journal, maintenant) =>
+  (Array.isArray(journal?.h) ? journal.h : []).filter(t => Number.isFinite(t) && t <= maintenant && maintenant - t < MAJ.fenetreMs);
 export function peutRecharger(journal, cible, maintenant) {
-  return journalCourant(journal, cible, maintenant).n < MAJ.maxRechargements;
+  return journalCourant(journal, cible, maintenant).n < MAJ.maxRechargements &&
+    recents(journal, maintenant).length < MAJ.maxRechargementsTotal;
 }
 export function noterRechargement(journal, cible, maintenant) {
   const j = journalCourant(journal, cible, maintenant);
-  return { cible, n: j.n + 1, t: j.t };
+  return { cible, n: j.n + 1, t: j.t, h: [...recents(journal, maintenant), maintenant] };
 }
 export function lireJournal(texte) {
   try {
     const j = JSON.parse(texte);
-    return j && typeof j.cible === 'string' && Number.isFinite(j.n) && Number.isFinite(j.t) ? j : null;
+    if (!(j && typeof j.cible === 'string' && Number.isFinite(j.n) && Number.isFinite(j.t))) return null;
+    return { ...j, h: Array.isArray(j.h) ? j.h.filter(Number.isFinite) : [] }; // journal 0.16.2 (sans h) accepté
   } catch { return null; }
+}
+
+// 0.16.3 : rechargement fait en arrière-plan alors que le joueur n'était pas sur l'écran titre → au retour, on rouvre
+// directement l'atelier au lieu de l'écran titre. Rien à noter si le joueur était déjà sur l'écran titre.
+export function noterReprise(vue, maintenant) {
+  return vue && vue !== 'titre' ? JSON.stringify({ vue, t: maintenant }) : null;
+}
+export function doitReprendre(texte, maintenant) {
+  try {
+    const r = JSON.parse(texte);
+    return Boolean(r && typeof r.vue === 'string' && r.vue !== 'titre' && Number.isFinite(r.t) &&
+      r.t <= maintenant && maintenant - r.t < MAJ.repriseMs);
+  } catch { return false; }
 }
 
 // Faut-il interroger le site maintenant ?

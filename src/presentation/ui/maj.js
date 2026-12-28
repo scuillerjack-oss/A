@@ -1,7 +1,7 @@
 // 0.16.2 : enregistrement du service worker et mise à jour garantie (règles dans src/domain/maj.js).
 // Vérifie version.txt (sans cache) au démarrage, à chaque retour au premier plan et toutes les 10 min ;
 // nouvelle version → installation du nouveau service worker → rechargement à un moment sûr.
-import { MAJ, versionDifferente, nouvelleVersionPrete, momentSur, peutRecharger, noterRechargement, lireJournal, doitVerifier, nettoyerVersion } from '../../domain/maj.js';
+import { MAJ, versionDifferente, nouvelleVersionPrete, momentSur, peutRecharger, noterRechargement, lireJournal, doitVerifier, nettoyerVersion, noterReprise } from '../../domain/maj.js';
 
 const versionPage = nettoyerVersion(document.querySelector('meta[name="a-neuf-version"]')?.content);
 const vue = () => document.getElementById('app')?.dataset.vue;
@@ -21,10 +21,18 @@ async function prete() {
 async function appliquer() {
   if (rechargementLance || !cible || !momentSur({ vue: vue(), arrierePlan: document.hidden })) return;
   if (!(await prete())) return;
+  // 0.16.3 (relecture) : la préparation est asynchrone ; entre-temps le joueur a pu revenir en pleine partie → on revérifie
+  const moment = { vue: vue(), arrierePlan: document.hidden };
+  if (rechargementLance || !cible || !momentSur(moment)) return;
   const maintenant = Date.now();
-  if (rechargementLance || !peutRecharger(journal(), cible, maintenant)) return; // garde-fou anti-boucle
+  if (!peutRecharger(journal(), cible, maintenant)) return; // garde-fou anti-boucle (par version ET toutes versions)
   rechargementLance = true;
-  try { localStorage.setItem(MAJ.cleJournal, JSON.stringify(noterRechargement(journal(), cible, maintenant))); } catch { return; }
+  try { localStorage.setItem(MAJ.cleJournal, JSON.stringify(noterRechargement(journal(), cible, maintenant))); } catch { rechargementLance = false; return; }
+  // 0.16.3 : rechargé en arrière-plan pendant une partie → au retour, l'atelier se rouvre directement (app.js)
+  try {
+    const reprise = noterReprise(moment.vue, maintenant);
+    if (reprise) sessionStorage.setItem(MAJ.cleReprise, reprise); else sessionStorage.removeItem(MAJ.cleReprise);
+  } catch { /* sans sessionStorage : retour sur l'écran titre, comme avant */ }
   location.reload();
 }
 

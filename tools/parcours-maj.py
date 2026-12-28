@@ -3,7 +3,8 @@
 #  A : 0.15.x installée, le joueur lance une partie tout de suite → nouvelle version au 2e lancement, sauvegarde intacte
 #  B : 0.15.x installée, joueur sur l'écran titre → nouvelle version dès le 1er lancement (rechargement auto)
 #  C : appli restée ouverte (APK singleTask : l'icône réaffiche la même page) → mise à jour au retour au premier plan
-#  D : en pleine partie : jamais rechargé sous les yeux du joueur ; rechargé en arrière-plan, partie sauvegardée
+#  D : en pleine partie : jamais rechargé sous les yeux du joueur ; rechargé en arrière-plan, partie sauvegardée,
+#      et au retour l'atelier est rouvert directement (0.16.3)
 # Usage : python3 -I tools/parcours-maj.py DIST_0.15 DIST_NOUVELLE DIST_NOUVELLE_BIS
 #   (DIST_0.15 : `git worktree add /tmp/v015 6f7983e && (cd /tmp/v015 && node scripts/build.js 6f7983e)` → /tmp/v015/dist ;
 #    les deux autres : `node scripts/build.js aaa1111` puis `node scripts/build.js bbb2222`, dist/ copié à chaque fois)
@@ -87,7 +88,7 @@ with sync_playwright() as pw:
     # anti-boucle : journal présent
     p.evaluate("() => { window.__h = true; document.dispatchEvent(new Event('visibilitychange')); }")
     p.wait_for_timeout(4000); v=ver(p); print('D après passage en arrière-plan :', v)
-    ok(vue_apres(p) == 'titre' and solde(p) == '777' and s_d == '777', f'D : rechargé en arrière-plan, pièces intactes ({solde(p)})')
+    ok(vue_apres(p) == 'jeu' and solde(p) == '777' and s_d == '777', f'D : rechargé en arrière-plan, retour DIRECT dans l\'atelier (0.16.3), pièces intactes ({solde(p)}, vue={vue_apres(p)})')
     ok(v == N1, 'D : en partie, mise à jour appliquée en arrière-plan')
     print('journal', p.evaluate("localStorage.getItem('a-neuf-maj-journal')"))
     ctx.close()

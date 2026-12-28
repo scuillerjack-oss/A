@@ -37,7 +37,7 @@ Décision de Jack : 15 à 20 objets TRÈS beaux au lancement, puis des mises à 
 ## Réalisé (V1 0.1.0)
 - Socle complet : `index.html`, `styles.css`, `sw.js` (hors ligne, cache versionné), `manifest.webmanifest`, icônes
   générées depuis le dessin du canard (`tools/icones.py`), `offline.html`, `scripts/build.js`, `capacitor.config.json`
-  (`io.github.scuillerjackoss.aneuf`), `scripts/apk-beta-config.js` (APK qui charge https://scuillerjack-oss.github.io/A/ depuis la 0.4.2),
+  (`io.github.scuillerjackoss.aneuf` ; AAB Google Play : `fr.jsgames.aneuf` depuis la 0.16.3), `scripts/apk-beta-config.js` (APK qui charge https://scuillerjack-oss.github.io/A/ depuis la 0.4.2),
   `scripts/android-prepare.js`, clé de bêta publique `android-debug/aneuf-debug.keystore`, ressources Android.
 - Workflows : `tests.yml`, `deploy.yml` (GitHub Pages), `android-apk.yml` (release « beta »). L’AAB viendra plus tard.
 - Domaine sans DOM (`src/domain/`) : lecture des silhouettes SVG sans navigateur (`geometrie.js`, trous pair-impair),
@@ -398,6 +398,23 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
   défaut ; vidéo d'exemple `docs/assets/videos/exemple-a-neuf-fr.mp4` régénérée (graine 2029, « Bientôt »).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
+
+## Réalisé — 0.16.3 (identifiant Google Play définitif + relecture de la 0.16.2)
+- **Identifiant Google Play `fr.jsgames.aneuf`** (décision de Jack du 28/12, règle du studio `fr.jsgames.<nom-du-jeu>`,
+  ajoutée dans `CLAUDE.md`) : `capacitor.config.json` (config de base = AAB, jeu embarqué), `scripts/identifiants-appli.js`
+  (les deux identifiants en un seul endroit), fiche Play. L'**APK de bêta garde `io.github.scuillerjackoss.aneuf`** :
+  `scripts/apk-beta-config.js` le remet (sinon autre appli sur le téléphone de Jack, sauvegarde de bêta perdue).
+  Vérifié à chaque build : `scripts/android-prepare.js` refuse un projet Android dont `applicationId`/`namespace` ne
+  correspondent pas (`ANEUF_ID_ATTENDU` posé par chaque workflow) ; l'APK est relu avec `aapt dump badging`, le
+  manifeste de l'AAB (`base/manifest/AndroidManifest.xml`) doit contenir `fr.jsgames.aneuf` et pas l'ancien identifiant.
+- **Relecture 0.16.2** : (a) `maj.js` (écran) revérifie le moment sûr APRÈS la préparation asynchrone du nouveau
+  service worker, juste avant de recharger ; (b) plafond global : au plus 3 rechargements automatiques sur 10 min,
+  toutes versions confondues (historique `h` dans le journal ; ancien journal 0.16.2 toujours lu).
+- **Reprise** : rechargée en arrière-plan alors que le joueur n'était pas sur l'écran titre, l'appli rouvre
+  directement l'atelier (ou le bilan) au retour, si ce retour a lieu dans les 30 min (`sessionStorage`, lu une fois).
+  Le son repart au premier appui (le navigateur l'interdit sans geste).
+- **Tests** : `tests/v0163.test.js` ; parcours `tools/parcours.py` et `tools/parcours-maj.py` (scénario D : retour
+  directement dans l'atelier).
 
 ## Réalisé — 0.16.2 (bug de Jack du 28/12 16 h 41 : APK resté en 0.15 alors que la 0.16.1 était en ligne)
 - **Cause** : l'APK de bêta (Capacitor, activité `singleTask`, aucun traitement du bouton retour → Android 12+ met
