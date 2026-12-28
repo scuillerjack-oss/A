@@ -399,6 +399,64 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.17.0 (grosse bêta de Jack du 28/12 au soir — retours intégrés au fil de l'eau)
+
+### Retour 1 (21 h 52) : « la douchette ressemble énormément au jet sous haute pression »
+- **Visuel** (`src/presentation/rendu/douche.js`, nouveau) : une POMME DE DOUCHE juste sous la zone rincée (cône COURT,
+  10 à 30 px), la face percée tournée vers l'objet, la poignée dans la main. Pluie de fines gouttes transparentes qui
+  partent doucement et retombent un peu, cône LARGE (≈ 1 × le rayon, contre 0,7 pour l'éventail du nettoyeur), voile de
+  brume léger, tache d'eau ronde piquetée de petits ronds (gouttes qui tombent). Plus de bourrelet d'impact, plus de
+  gerbe de rebond, plus d'éclaboussures ni de flaques : l'eau perle sur l'objet, ruisselle LENTEMENT en filets fins et
+  tombe sans éclabousser (`PluieDouce`, plafonnée à 130 particules, 40 en qualité réduite).
+  Comparaison : `docs/assets/v017-douchette-vs-haute-pression.jpg`.
+- **Son** (`douche`) : bruissement feutré (graves arrondis, pluie fine à peine audible), lente houle, AUCUN sifflement
+  aigu ni pompe ; ≈ 4 fois moins fort que la haute pression (mesure hors ligne : 0,048 contre 0,195 ; fréquence moyenne
+  ≈ 1 650 Hz contre 4 350 Hz).
+- **Vibration** : 3 ms toutes les 600 ms (à peine perceptible), contre 10 à 18 ms toutes les 140 ms pour la haute pression.
+- **Efficacité** : force × 0,85 (rinçage plus progressif), rayon × 1,2 (pluie large), impact plus proche du doigt
+  (décalage 40 au lieu de 55) ; excellente sur peluche, tissu ET laine (avant : peluche, tissu), jamais déconseillée.
+  Sur la peluche elle rince ≈ 2,7 fois mieux que la haute pression (déconseillée) ; elle reste moins forte que la haute
+  pression sur les matières robustes. Texte : « Pluie douce : peluches et textiles fragiles. »
+
+### Vérification : chaque outil d'une même catégorie a un rendu et un son distincts
+Avant la 0.17.0, plusieurs outils d'une catégorie partageaient le même son et TOUS partageaient l'effet de leur
+catégorie (le plumeau « aspirait » la poussière, la paille de fer faisait des bulles de savon…). Désormais : un son
+(`son`, `audio.js`), un effet à l'usage (`STYLE_OUTIL`, `rendu/particules.js`) et un mouvement en main
+(`mouvementOutil`, `ui/scene.js`) propres à chaque outil. Tests : `tests/v0170.test.js` (sons et effets tous différents
+dans chaque catégorie). Planches en plein geste : `docs/assets/v017-outils-<catégorie>.jpg` (`tools/captures-outils.py`).
+Mesure des sons : `python3 -I tools/verifier-sons.py URL` (« brillance » = fréquence moyenne).
+
+| Catégorie | Outil | Son (avant → 0.17.0) | Effet à l'usage | Mouvement |
+|---|---|---|---|---|
+| Aspirer | Aspirateur à tapis | moteur grave 98 Hz + turbine (inchangé) | poussière aspirée vers la grosse buse | immobile |
+| | Plumeau | froufrou doux (inchangé) | poussière qui s'envole sur les côtés, flotte et retombe (avant : aspirée) | balancement |
+| | Aspirateur à main | petit moteur 150 Hz → plus aigu (turbine 3 800 Hz, ≈ 3 050 Hz contre 2 250) | aspiration serrée et rapide | léger tremblement |
+| | Soufflette | `souffle` partagé → air comprimé sifflant (≈ 5 900 Hz) | poussière CHASSÉE loin + traits d'air | léger tremblement |
+| Produit | Shampoing textile | pschitt de vaporisateur (inchangé) | brume blanche | immobile |
+| | Savon doux | pschitt → pompe doseuse (grave, courte, toutes les 340 ms) | gouttes de savon + bulles, pas de brume | immobile |
+| | Dégraissant | pschitt → gâchette (plus long, plus fort, 270 ms) | brume dense orangée | immobile |
+| | Anticalcaire | pschitt → brumisateur (très aigu, 300 ms) | brume très fine bleutée | immobile |
+| | Produit métaux | pschitt → pâte à polir frottée (granuleux) | traînées dorées brillantes | petits cercles |
+| | Cire et cirage | `chiffon` partagé → frottement cireux grave | traînées de cire brune | petits cercles |
+| | Mousse active | pschitt → aérosol continu + crépitement | gros flocons de mousse projetés large | immobile |
+| Frotter | Grosse brosse | poils qui grattent (inchangé) | bulles + éclats de crasse | vibration |
+| | Éponge douce | squish (inchangé) | grosses bulles savonneuses, pas d'éclats | petits cercles |
+| | Petite brosse | `frotter` partagé → poils fins, aigus, rapides (≈ 5 000 Hz) | peu de bulles minuscules, précises | vibration |
+| | Chiffon microfibre | `chiffon` partagé → glissement soyeux | petits reflets (la surface brille) | petits cercles |
+| | Paille de fer | `frotter` partagé → grattement métallique rêche | paillettes de rouille + étincelles | vibration |
+| | Brosse vapeur | `souffle` partagé → chuintement de vapeur + gargouillis | jets de vapeur qui montent + bulles | léger tremblement |
+| Rincer | Haute pression | sifflement + pompe (inchangé) | éventail opaque, gerbe, éclaboussures | — |
+| | Douchette douce | voir ci-dessus | pluie douce (voir ci-dessus) | — |
+| | Chiffon humide | `chiffon` partagé → frottement mouillé grave | gouttes essorées qui coulent doucement (avant : aucun effet) | petits cercles |
+| Sécher | Sèche-cheveux | souffle chaud + moteur 210 Hz (inchangé) | vapeur tiède qui s'élève | léger tremblement |
+| | Serviette | `chiffon` partagé → éponge épaisse, sourde | gouttes bues par le tissu | petits cercles |
+| | Ventilateur | `souffle` partagé → souffle grave + battement des pales (≈ 1 350 Hz) | grands traits d'air dans un même sens | immobile |
+| | Chamoisine | `chiffon` partagé → peau qui couine un peu | gouttes bues + reflets | petits cercles |
+
+- Vérifié : `npm test` vert (tests des versions 0.16.2 / 0.16.3 généralisés à « version ≥ »), parcours réel
+  `tools/parcours.py` portrait + paysage (132 OK, 0 échec ; `docs/assets/v017-parcours-*.jpg`), aucune erreur JS
+  pendant les captures des 24 outils.
+
 ## Réalisé — 0.16.3 (identifiant Google Play définitif + relecture de la 0.16.2)
 - **Identifiant Google Play `fr.jsgames.aneuf`** (décision de Jack du 28/12, règle du studio `fr.jsgames.<nom-du-jeu>`,
   ajoutée dans `CLAUDE.md`) : `capacitor.config.json` (config de base = AAB, jeu embarqué), `scripts/identifiants-appli.js`
