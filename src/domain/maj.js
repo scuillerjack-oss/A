@@ -1,0 +1,63 @@
+// 0.16.2 : mise à jour garantie de l'appli (règles pures, sans DOM, testables sous Node).
+// Cause du bug du 28/12 : l'APK de bêta (Capacitor, launchMode singleTask) n'est presque jamais vraiment relancé :
+// toucher l'icône ou revenir avec « retour » réaffiche la MÊME page déjà ouverte. Aucune navigation, donc aucune
+// vérification de mise à jour : l'appli restait en 0.15 tant qu'Android ne tuait pas le processus.
+// Désormais la page lit elle-même version.txt (sans cache) au démarrage, à chaque retour au premier plan et toutes
+// les 10 min ; si le site a une autre version, elle fait installer le nouveau service worker puis recharge à un
+// moment sûr (écran titre visible, ou appli en arrière-plan, partie sauvegardée).
+
+export const MAJ = {
+  intervalleMs: 10 * 60 * 1000, // vérification périodique quand l'appli reste ouverte au premier plan
+  ecartMinMs: 5 * 1000,         // pas deux vérifications réseau à moins de 5 s (retours au premier plan rapprochés)
+  maxRechargements: 2,          // garde-fou anti-boucle : au plus 2 rechargements automatiques par version visée…
+  fenetreMs: 10 * 60 * 1000,    // … sur 10 minutes
+  cleJournal: 'a-neuf-maj-journal'
+};
+
+export const nettoyerVersion = v => String(v ?? '').trim();
+
+// Version servie par le site (contenu de version.txt) différente de celle de la page en cours ?
+// Une page de développement (__VERSION__ non tamponné) ou une réponse vide/inattendue ne déclenche rien.
+export function versionDifferente(versionPage, versionSite) {
+  const page = nettoyerVersion(versionPage), site = nettoyerVersion(versionSite);
+  if (!page || !site || page.includes('__') || site.includes('__')) return false;
+  if (site.length > 64 || /[\s<>]/.test(site)) return false; // page d'erreur HTML au lieu de version.txt
+  return site !== page;
+}
+
+// Le nouveau service worker est prêt quand son cache (nommé d'après sa version) existe et qu'aucun autre
+// n'est encore en cours d'installation ou en attente.
+export const nomCache = version => `a-neuf-${nettoyerVersion(version)}`;
+export function nouvelleVersionPrete({ cible, caches = [], installation = false, attente = false }) {
+  return Boolean(cible) && caches.includes(nomCache(cible)) && !installation && !attente;
+}
+
+// Moment sûr pour recharger sans rien faire perdre : écran titre visible (rien en cours), ou appli en arrière-plan
+// (le joueur ne voit rien ; la partie, cellules de l'objet en cours comprises, est sauvegardée au passage en
+// arrière-plan par app.js). Jamais sous les yeux du joueur en pleine partie, au magasin, etc.
+export function momentSur({ vue, arrierePlan }) {
+  return Boolean(arrierePlan) || vue === 'titre';
+}
+
+function journalCourant(journal, cible, maintenant) {
+  if (journal && journal.cible === cible && maintenant - journal.t < MAJ.fenetreMs && maintenant >= journal.t) return journal;
+  return { cible, n: 0, t: maintenant };
+}
+export function peutRecharger(journal, cible, maintenant) {
+  return journalCourant(journal, cible, maintenant).n < MAJ.maxRechargements;
+}
+export function noterRechargement(journal, cible, maintenant) {
+  const j = journalCourant(journal, cible, maintenant);
+  return { cible, n: j.n + 1, t: j.t };
+}
+export function lireJournal(texte) {
+  try {
+    const j = JSON.parse(texte);
+    return j && typeof j.cible === 'string' && Number.isFinite(j.n) && Number.isFinite(j.t) ? j : null;
+  } catch { return null; }
+}
+
+// Faut-il interroger le site maintenant ?
+export function doitVerifier(derniere, maintenant) {
+  return !Number.isFinite(derniere) || maintenant - derniere >= MAJ.ecartMinMs || maintenant < derniere;
+}

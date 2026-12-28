@@ -399,6 +399,33 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.16.2 (bug de Jack du 28/12 16 h 41 : APK resté en 0.15 alors que la 0.16.1 était en ligne)
+- **Cause** : l'APK de bêta (Capacitor, activité `singleTask`, aucun traitement du bouton retour → Android 12+ met
+  l'appli en arrière-plan au lieu de la fermer) n'est presque jamais vraiment relancé : toucher l'icône réaffiche la
+  MÊME page déjà ouverte. Or la recherche de mise à jour n'avait lieu qu'au chargement d'une page (enregistrement du
+  service worker + `update()`), et le rechargement automatique seulement depuis l'écran titre. Page jamais
+  rechargée → aucune vérification → 0.15 tant qu'Android ne tue pas le processus. Reproduit dans Chromium : une
+  vraie relance (nouvelle page) passe bien de 0.15.1 à 0.16.1 (au 1er lancement sur l'écran titre, au 2e sinon) ;
+  une page restée ouverte reste en 0.15 indéfiniment. (Le cache HTTP de 10 min de GitHub Pages n'y est pour rien :
+  `updateViaCache: 'none'`, et Capacitor récupère lui-même le HTML.)
+- **Correctif** (`src/domain/maj.js` règles pures, `src/presentation/ui/maj.js`, `sw.js`) :
+  - la page lit `version.txt?t=…` en `no-store` au démarrage, à CHAQUE retour au premier plan et toutes les 10 min ;
+    version différente → `registration.update()` → dès que le cache `a-neuf-<version>` du nouveau service worker
+    existe, rechargement à un moment sûr : écran titre visible, ou appli en arrière-plan (partie sauvegardée au
+    passage en arrière-plan et à `pagehide`, cellules de l'objet en cours comprises). Jamais sous les yeux du
+    joueur en pleine partie. Garde-fou : au plus 2 rechargements automatiques par version visée sur 10 min ;
+  - le service worker laisse `version.txt` au réseau, et une fois activé prévient les pages ; une page ancienne
+    (0.15 → 0.16.1, qui ne sait recharger que depuis l'écran titre) qui ne répond pas est rechargée dès qu'elle passe
+    en arrière-plan (tant que le service worker reste éveillé, ~30 s) ;
+  - un seul enregistrement du service worker (`maj.js`, module séparé : marche même si `app.js` plantait).
+- **Tests** : `tests/v0162.test.js` ; parcours Playwright `tools/parcours-maj.py` (HTTPS local, en-têtes de GitHub
+  Pages) : 0.15.1 installée → nouvelle version au 1er lancement (écran titre) ou au 2e (partie lancée tout de suite),
+  sauvegarde intacte ; page restée ouverte → mise à jour au retour au premier plan ; en partie → pas de
+  rechargement visible, rechargement en arrière-plan sans perte.
+- **Limite honnête** : l'appli de Jack exécute encore le code 0.15 ; tant que sa page n'est pas rechargée une fois,
+  rien de ce qu'on publie ne peut l'atteindre. Il doit la fermer vraiment une fois (Forcer l'arrêt), ensuite c'est
+  automatique.
+
 ## Réalisé — 0.16.1 (relecture de la PR #21 : rien de bloquant, retouches du coordinateur)
 - Icône Collection (barre du haut) redessinée en **album ouvert** (étoile, petite photo) : elle ne ressemble plus à la
   maison du bas.
