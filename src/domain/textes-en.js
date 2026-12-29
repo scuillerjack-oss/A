@@ -57,9 +57,9 @@ export const EN = {
   "pb.incrustee": "Stubborn grime: brush too weak",
   "alerte.reporter": "Skip",
   "alerte.texte": "Stubborn grime: your {actuel} can’t remove all of it.",
-  "alerte.possede": " For 100%: you already own the right brush, equip it in the shop.",
-  "alerte.prix": " For 100%: better brush in the shop ({prix} coins, you can afford it).",
-  "alerte.manque": " For 100%: better brush in the shop (you need {manque} more coins).",
+  "alerte.possede": " For 100%: you already own the {requis}, equip them in the shop.",
+  "alerte.prix": " For 100%: {requis} in the shop ({prix} coins, you can afford it).",
+  "alerte.manque": " For 100%: {requis} in the shop (you need {manque} more coins).",
   "alerte.reportee": "Order skipped, no penalty.",
 
   "livrer.titre": "Deliver now?",

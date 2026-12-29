@@ -61,9 +61,9 @@ export const FR = {
   "pb.incrustee": "Crasse incrustée : brosse trop faible",
   "alerte.reporter": "Passer",
   "alerte.texte": "Crasse incrustée : ta {actuel} ne l’enlève pas entièrement.",
-  "alerte.possede": " Pour 100 % : tu as déjà la bonne brosse, équipe-la au magasin.",
-  "alerte.prix": " Pour 100 % : meilleure brosse au magasin ({prix} pièces, tu peux l’acheter).",
-  "alerte.manque": " Pour 100 % : meilleure brosse au magasin (il te manque {manque} pièces).",
+  "alerte.possede": " Pour 100 % : tu as déjà la {requis}, équipe-la au magasin.",
+  "alerte.prix": " Pour 100 % : {requis} au magasin ({prix} pièces, tu peux l’acheter).",
+  "alerte.manque": " Pour 100 % : {requis} au magasin (il te manque {manque} pièces).",
   "alerte.reportee": "Commande passée, sans pénalité.",
 
   // Livraison

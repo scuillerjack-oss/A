@@ -408,11 +408,13 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
    pourboire. Brosse achetée en cours de route : « Frotter » se rouvre. Le message n'apparaît qu'une fois par objet
    (avant : à chaque coup de brosse), avec « Finir quand même » ; « Reporter » devient « Passer » (la commande ne
    revenait jamais, contrairement à ce que disait le texte).
-2. **Moins fréquente sans la brosse** (« 2 fois sur 3 ou 4 nettoyages, c'est beaucoup ») : au moins 5 commandes d'écart
+2. **Moins fréquente sans la brosse** (« 2 fois sur 3 ou 4 nettoyages, c'est beaucoup ») : une commande sur 5 au plus
    (`ESPACEMENT_TENACE`). Rien ne change pour qui possède la brosse. Simulation d'économie inchangée (niveaux 2 à 5
    atteints aux mêmes commandes).
 3. **Basket redessinée** (« elle ressemble pas trop à une basket ») : col, languette, laçage en relief et nœud, bout et
    semelle en caoutchouc crantée. Même identifiant ; une basket en cours de nettoyage est simplement recommencée.
+4. **Relecture indépendante** (rien de bloquant), corrigé : zone jamais frottée = oubli (refus) même sur crasse incrustée ;
+   le message nomme la brosse à acheter et se ferme en changeant d'objet ou d'outil ; jamais de pourboire si paiement réduit.
 Tests : `tests/v0180.test.js`, `tests/tenace.test.js`. Captures : `docs/assets/v018-*.jpg`.
 
 ## Réalisé — 0.17.0 (grosse bêta de Jack du 28/12 au soir — retours intégrés au fil de l'eau)

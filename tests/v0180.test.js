@@ -47,8 +47,19 @@ test("la bonne brosse reste rentable : même commande, plein tarif", () => {
 test("un travail bâclé reste refusé, même avec une crasse incrustée", () => {
   const e = partieTenace();
   assert.equal(evaluerCommande(e).accepte, false, "rien fait");
-  nettoyer(e.objets[0], {}, 1); // un seul passage de chaque outil : pas fini
-  if (!mesurer(e.objets[0]).fini) assert.ok(evaluerCommande(e).satisfaction < 80);
+  // relecture de la PR : 35 % de l'objet jamais frotté, tout le reste au mieux → refusé, brosse de base comme Pro
+  for (const palier of [0, 1]) {
+    const f = partieTenace(14, 500);
+    if (palier) acheterOuEquiper(f, "frotter", 1);
+    for (const s of f.objets) {
+      const avant = s.cellules.map(c => c.tache);
+      nettoyer(s, { frotter: palier });
+      const xs = s.cellules.map(c => c.x).sort((a, b) => a - b), limite = xs[Math.floor(xs.length * .35)];
+      s.cellules.forEach((c, i) => { if (c.x < limite) c.tache = avant[i]; });
+    }
+    assert.equal(evaluerCommande(f).accepte, false, `palier ${palier}`);
+    if (palier) { acheterOuEquiper(f, "frotter", 0); assert.equal(evaluerCommande(f).accepte, false, "repasser à la brosse de base n'aide pas"); }
+  }
 });
 
 test("brosse achetée en cours de commande : « Frotter » se rouvre et l'objet peut être fini à 100 %", () => {

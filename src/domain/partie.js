@@ -67,8 +67,8 @@ export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, 
 // Crasse incrustée de la prochaine commande, décidée à sa création (0.7.0) : la difficulté vient du niveau de
 // boutique. GARANTIE : la première crasse d'un nouveau palier n'apparaît que si le joueur possède déjà l'outil requis
 // ou a de quoi l'acheter ; les suivantes peuvent apparaître quand même (la commande se reporte alors sans pénalité).
-// 0.18.0 (Jack : « 2 fois sur 3 ou 4 nettoyages, c'est beaucoup ») : sans l'outil requis, au moins ESPACEMENT_TENACE
-// commandes entre deux crasses incrustées, et la commande se finit quand même (payée selon le résultat).
+// 0.18.0 (Jack : « 2 fois sur 3 ou 4 nettoyages, c'est beaucoup ») : sans l'outil requis, une crasse incrustée au plus
+// toutes les ESPACEMENT_TENACE commandes, et la commande se finit quand même (payée selon le résultat).
 export const ESPACEMENT_TENACE = 5;
 export function deciderTenace(etat, numero) {
   const niveau = niveauDifficulteBoutique(etat.boutique);
@@ -209,7 +209,7 @@ export function evaluerCommande(etat) {
   // Prime du prototype : 4 pièces si tout est fini dans l'ordre conseillé.
   const prime = accepte && !limitee && objets.every((o, i) => o.fini && etat.objets[i].ordre) ? 4 : 0;
   const etoiles = etoilesPour(satisfaction, accepte);
-  const pourboire = etoiles === 3 ? Math.max(2, Math.round(c.prix * .15)) : 0;
+  const pourboire = etoiles === 3 && !limitee ? Math.max(2, Math.round(c.prix * .15)) : 0;
   const prixPaye = accepte && limitee ? Math.round(c.prix * satisfaction / 100) : c.prix;
   const base = prixPaye + prime + pourboire;
   // Améliorations d'atelier : +4 % chacune sur les pièces d'une commande acceptée.

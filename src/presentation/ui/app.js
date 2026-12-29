@@ -250,6 +250,7 @@ function afficherJeu() {
 }
 
 function choisirObjet(index, enregistrerChoix = true) {
+  $("alerte").hidden = true; // 0.18.0 : le message ne concerne que l'objet où il est apparu
   etat.actif = index;
   const s = objetActif(etat);
   const f = OBJETS[s.id];
@@ -377,6 +378,7 @@ function majBoutonOutil(b) {
 }
 
 function choisirOutil(outil, son = true) {
+  $("alerte").hidden = true;
   scene.terminerGeste();
   selection = outil;
   for (const b of $("outils").children) majBoutonOutil(b);
@@ -512,12 +514,12 @@ function afficherIncrustation(montrer) {
   const requis = MATERIEL[c.tenace.outil][c.tenace.palier];
   const possede = Math.max(...etat.possedes[c.tenace.outil]) >= c.tenace.palier;
   const manque = requis.prix - etat.solde;
-  let texte = t("alerte.texte", { actuel: nomArticle(c.tenace.outil, etat.equipes[c.tenace.outil]).toLowerCase(),
-    requis: nomArticle(c.tenace.outil, c.tenace.palier), palier: nomPalier(c.tenace.palier) });
+  const nomRequis = nomArticle(c.tenace.outil, c.tenace.palier);
+  let texte = t("alerte.texte", { actuel: nomArticle(c.tenace.outil, etat.equipes[c.tenace.outil]).toLowerCase() });
   texte += t("alerte.finir", { p: paiementAvecBrosse(etat) });
-  if (possede) texte += t("alerte.possede");
-  else if (manque <= 0) texte += t("alerte.prix", { prix: requis.prix });
-  else texte += t("alerte.manque", { manque });
+  if (possede) texte += t("alerte.possede", { requis: nomRequis });
+  else if (manque <= 0) texte += t("alerte.prix", { requis: nomRequis, prix: requis.prix });
+  else texte += t("alerte.manque", { requis: nomRequis, manque });
   $("alerte-texte").textContent = texte;
   $("alerte-reporter").hidden = !peutReporter(etat);
   // le bouton mis en avant : le magasin si la brosse est à portée, sinon « Finir quand même »
@@ -529,6 +531,8 @@ function afficherIncrustation(montrer) {
 $("alerte-finir").addEventListener("click", () => {
   audio.jouer("clic");
   $("alerte").hidden = true;
+  const vues = etat.tutoriel.astuces ?? (etat.tutoriel.astuces = []);
+  if (!vues.includes("incrustee")) { vues.push("incrustee"); sauver(); } // lu : l'astuce ne revient pas
   const suivante = etapeSuivante(objetActif(etat));
   if (suivante) $("indice").textContent = suivante === "frotter" ? t("jeu.finir.frotter") : t("jeu.etape.suivante", { etape: nomEtape(suivante).toLowerCase(), aide: aideEtape(suivante) });
   majTuto();

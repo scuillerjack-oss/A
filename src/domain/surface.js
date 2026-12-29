@@ -310,7 +310,9 @@ export function mesurer(surface) {
   for (const c of surface.cellules) {
     poussiere += c.poussiere;
     taches += c.tache;
-    const reste = Math.min(c.tache, plancherBrosse(surface, c));
+    // seulement là où la brosse a vraiment fait son maximum : une zone jamais frottée reste un oubli du joueur
+    const plancher = plancherBrosse(surface, c);
+    const reste = plancher && c.tache <= plancher + .01 ? c.tache : 0;
     incruste += reste;
     mousse += c.mousse;
     eau += c.eau;
