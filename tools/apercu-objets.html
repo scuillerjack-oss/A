@@ -5,6 +5,7 @@
 // · ?ids=poele,ballon (objets choisis) · ?lot=2 (objets 26 à 40) · ?niveaux=tapis (un objet aux niveaux 1 à 5) · ?col=5
 import { IDS_OBJETS } from "../src/domain/objets.js";
 import { OBJETS_LOT2 } from "../src/domain/objets-lot2.js";
+import { OBJETS_LOT3 } from "../src/domain/objets-lot3.js";
 import { creerSurface } from "../src/domain/surface.js";
 import { typeCrasse, TYPES_CRASSE } from "../src/domain/salissures-niveaux.js";
 import { fondObjet } from "../src/presentation/rendu/etabli.js";
@@ -15,7 +16,7 @@ const sale = params.get("sale") !== "0";
 const or = params.get("or") === "1";
 const niveau = Number(params.get("niveau") || 1);
 if (params.get("col")) document.body.style.setProperty("--col", params.get("col"));
-let cases = (params.get("ids")?.split(",") ?? (params.get("lot") === "2" ? Object.keys(OBJETS_LOT2) : IDS_OBJETS)).map(id => [id, niveau]);
+let cases = (params.get("ids")?.split(",") ?? (params.get("lot") === "2" ? Object.keys(OBJETS_LOT2) : params.get("lot") === "3" ? Object.keys(OBJETS_LOT3) : IDS_OBJETS)).map(id => [id, niveau]);
 if (params.get("niveaux")) cases = params.get("niveaux").split(",").flatMap(id => [1, 2, 3, 4, 5].map(n => [id, n]));
 for (const [id, n] of cases) {
   const c = document.createElement("canvas"); c.width = 800; c.height = 600; document.body.append(c);

@@ -14,5 +14,6 @@ test("les paliers se SENTENT : Pro ≈ -30 % de passes, Expert ≈ -50 % (mesure
 test("objets plus sales sans rallonger le nettoyage de plus de 15 % (20 objets de la 0.5.1)", () => {
   compteur.lignes = 0;
   for (const id of IDS_OBJETS.slice(0, 20)) for (const g of [17, 4242, 99]) nettoyer(creerSurface(id, g, true));
-  assert.ok(compteur.lignes <= 3186 * 1.15, `${compteur.lignes} traits (0.5.1 : 3186)`);
+  // 0.22.0 : le doudou lapin a de vraies oreilles, donc 15 lignes de balayage de plus (objet plus haut, mais 20 % moins large)
+  assert.ok(compteur.lignes <= 3186 * 1.15 + 15, `${compteur.lignes} traits (0.5.1 : 3186)`);
 });

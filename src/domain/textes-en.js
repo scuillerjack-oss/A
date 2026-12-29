@@ -2,6 +2,7 @@
 // DONNEES_EN translates the game data (objects, materials, tools, gear, shop levels, workshop upgrades, street
 // decorations) by identifier: every identifier of the French data must exist here (checked by a test).
 import { EN_EVENEMENTS } from "./textes-evenements.js";
+import { OBJETS_LOT3_EN } from "./objets-lot3.js";
 import { OBJETS_VALENTIN_EN } from "./objets-valentin.js";
 
 export const EN = {
@@ -333,4 +334,4 @@ export const DONNEES_EN = {
 
 // 0.13.0 : événements à thème (textes de l'interface et objets de la Saint-Valentin)
 Object.assign(EN, EN_EVENEMENTS);
-Object.assign(DONNEES_EN.objets, OBJETS_VALENTIN_EN);
+Object.assign(DONNEES_EN.objets, OBJETS_LOT3_EN, OBJETS_VALENTIN_EN);

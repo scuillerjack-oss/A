@@ -553,7 +553,7 @@ function jukebox(g, chemin) {
       for (let y = 140; y < 268; y += 10) ellipse(g, x, y, 5, 3, "rgba(255,255,255,.35)");
     }
     g.save(); g.font = "italic 900 16px Georgia, serif"; g.fillStyle = "#ffe08a"; g.textAlign = "center";
-    g.shadowColor = "rgba(255,120,40,.8)"; g.shadowBlur = 6; g.fillText("Rock-Ola", 200, 64); g.restore();
+    g.shadowColor = "rgba(255,120,40,.8)"; g.shadowBlur = 6; g.fillText("Rock & Swing", 200, 64); g.restore();
   });
   finition(g, chemin, { volume: 14, liseré: .5, grainForce: .05 });
   dansForme(g, chemin, () => { reflet(g, 160, 96, 30, 10, .4, -.4); reflet(g, 130, 240, 4, 18, .4); });
@@ -587,7 +587,7 @@ function horloge(g, chemin) {
     for (const [x, s] of [[118, 1], [282, -1]]) remplir(g, `M${x} 150 q${10 * s} 6 ${6 * s} 24 q${-4 * s} 10 ${-12 * s} 6 Z`, laitonH(g, 150, 182));
     // plaque de l'horloger
     remplir(g, "M176 212 h48 v14 h-48 Z", laitonH(g, 212, 226));
-    g.save(); g.font = "700 7px Georgia, serif"; g.fillStyle = "#4a3008"; g.textAlign = "center"; g.fillText("BRÉGUET · PARIS", 200, 222); g.restore();
+    g.save(); g.font = "700 7px Georgia, serif"; g.fillStyle = "#4a3008"; g.textAlign = "center"; g.fillText("L’HORLOGER · PARIS", 200, 222); g.restore();
     // vernis au tampon
     g.fillStyle = lineaire(g, 60, 64, 340, 274, ["rgba(255,230,200,.16)", "rgba(255,255,255,0)", "rgba(255,230,200,.06)"]);
     g.fillRect(0, 0, W, H);
