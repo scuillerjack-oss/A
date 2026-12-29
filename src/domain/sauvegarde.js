@@ -14,6 +14,7 @@ import { OUTILS, MATERIEL } from "./outils.js";
 import { OBJETS } from "./objets.js";
 import { nouvellePartie, creerObjets, REGLAGES_DEFAUT } from "./partie.js";
 import { creerSurface, rendreTenace } from "./surface.js";
+import { DEFIS, cleDefi, estDefi } from "./boutique.js";
 import { commande, graineObjet } from "./commandes.js";
 import { encoderOctets, decoderOctets } from "./util.js";
 import { atelierValide } from "./atelier.js";
@@ -77,7 +78,7 @@ export function serialiser(etat) {
     numero: etat.numero, solde: etat.solde, actif: etat.actif, livree: etat.livree,
     possedes: etat.possedes, equipes: etat.equipes,
     collection: etat.collection, atelier: etat.atelier, tutoriel: etat.tutoriel,
-    boutique: etat.boutique, boutiqueCommande: etat.boutiqueCommande, tenace: etat.tenace, niveauTenaceVu: etat.niveauTenaceVu, derniereTenace: etat.derniereTenace ?? null,
+    boutique: etat.boutique, boutiqueCommande: etat.boutiqueCommande, tenace: etat.tenace, niveauTenaceVu: etat.niveauTenaceVu, defisVus: etat.defisVus ?? [], derniereTenace: etat.derniereTenace ?? null,
     reports: etat.reports ?? [], suite: etat.suite ?? null, objetsImposes: etat.objetsImposes ?? null, // 0.19.0
     journal: etat.journal, pub: etat.pub, sansPub: etat.sansPub, refusPub: etat.refusPub, reglages: etat.reglages,
     consentementPub: etat.consentementPub ?? null, decorations: etat.decorations ?? [],
@@ -119,7 +120,7 @@ function restaurerCommande(data, collection, options = {}) {
         // 0.9.0 (relecture 0.8.0) : la crasse incrustée enregistrée est réappliquée à SON objet, sinon la commande
         // reconstruite de secours aurait perdu sa ténacité (objet nettoyable avec la brosse de base).
         const t = options.tenace;
-        if (t && t.index === i && t.objet === o.id) rendreTenace(s, t.palier);
+        if (t && t.index === i && t.objet === o.id) rendreTenace(s, t.palier, t.outil);
         return s;
       })
       : null;
@@ -205,8 +206,8 @@ export function deserialiser(texte) {
 }
 
 function tenaceValide(t, numero) {
-  return t && t.numero === numero && Number.isInteger(t.index) && Number.isInteger(t.palier) && t.palier >= 1 && t.palier <= 2 &&
-    typeof t.objet === "string" && Object.hasOwn(OBJETS, t.objet) && t.outil === "frotter" ? { ...t } : null;
+  return t && t.numero === numero && Number.isInteger(t.index) && estDefi(t.outil, t.palier) &&
+    typeof t.objet === "string" && Object.hasOwn(OBJETS, t.objet) ? { ...t } : null;
 }
 const idsValides = l => (Array.isArray(l) && l.length && l.every(id => typeof id === "string" && Object.hasOwn(OBJETS, id)) ? [...l] : null);
 // 0.19.0 : commandes reportées ; une entrée abîmée est simplement oubliée.
@@ -254,7 +255,7 @@ function deserialiserBrut(texte) {
     restauree = null; // données de cellules inattendues : commande recréée
   }
   const objets = restauree ?? creerObjets(data.numero, collection, options);
-  for (const s of objets) s.palierBrosse = data.equipes.frotter; // 0.18.0
+  for (const s of objets) s.palierEnMain = data.equipes[s.tenaceOutil]; // 0.18.0
   const actif = restauree && Number.isInteger(data.actif) && objets[data.actif] ? data.actif : 0;
 
   const base = nouvellePartie();
@@ -266,6 +267,7 @@ function deserialiserBrut(texte) {
     commandeRecreee: !restauree,
     atelier: atelierValide(data.atelier) ? [...data.atelier] : [],
     boutique, boutiqueCommande, tenace,
+    defisVus: Array.isArray(data.defisVus) ? DEFIS.map(cleDefi).filter(k => data.defisVus.includes(k)) : [], // 0.20.0
     niveauTenaceVu: Number.isInteger(data.niveauTenaceVu) && data.niveauTenaceVu >= 0 && data.niveauTenaceVu <= 2 ? data.niveauTenaceVu : 0,
     derniereTenace: estEntier(data.derniereTenace) && data.derniereTenace <= Math.max(data.numero, suite ?? 0) ? data.derniereTenace : tenace?.numero ?? null,
     suite, objetsImposes, reports: reportsValides(data.reports, suite ?? data.numero),

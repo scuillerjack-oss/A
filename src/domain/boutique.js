@@ -25,6 +25,17 @@ export const infosNiveau = n => NIVEAUX_BOUTIQUE[Math.min(NIVEAU_MAX, Math.max(1
 export function niveauDifficulteBoutique(niveauBoutique) {
   return infosNiveau(niveauBoutique).difficulte;
 }
+// 0.20.0 (Jack : « que chaque amélioration ait son nouveau défi ») : une saleté tenace par amélioration, qui demande la
+// gamme que CE niveau vient d'ouvrir au magasin (outils.js, NIVEAU_PALIER). Rien à la cabane.
+export const DEFIS = [
+  { niveau: 2, outil: "frotter", palier: 1 }, // taches incrustées → Brosserie Pro
+  { niveau: 3, outil: "aspirer", palier: 2 }, // poussière incrustée → Dépoussiérage Expert
+  { niveau: 4, outil: "frotter", palier: 2 }, // taches très incrustées → Brosserie Expert
+  { niveau: 5, outil: "rincer", palier: 2 }   // mousse collante → Rinçage Expert
+];
+export const defisOuverts = niveauBoutique => DEFIS.filter(d => d.niveau <= niveauBoutique);
+export const estDefi = (outil, palier) => DEFIS.some(d => d.outil === outil && d.palier === palier);
+export const cleDefi = d => `${d.outil}-${d.palier}`;
 export function chanceTenace(niveauBoutique, numero) {
   const base = infosNiveau(niveauBoutique).chanceTenace;
   return base ? Math.min(.6, base + (numero > 60 ? .05 : 0)) : 0;

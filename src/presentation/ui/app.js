@@ -12,7 +12,7 @@ import {
 } from "../../domain/partie.js";
 import { INSTRUMENTS, instrument, efficacite, nouveauxOutils } from "../../domain/instruments.js";
 import { vignetteInstrument } from "../rendu/instruments.js";
-import { agrandir, prochainNiveau, infosNiveau, NIVEAU_MAX } from "../../domain/boutique.js";
+import { agrandir, prochainNiveau, infosNiveau, NIVEAU_MAX, DEFIS } from "../../domain/boutique.js";
 import { actualiserJournal, reclamerMission, jourDe } from "../../domain/journalier.js";
 import { PUB, peutAfficherPubImposee, peutDoublerGain, peutBonusPieces, peutAfficherMaintenant, pubPersonnalisee,
   doitDemanderConsentement, repondreConsentement } from "../../domain/pub.js";
@@ -145,9 +145,9 @@ const scene = new Scene($("surface"), {
   onProgres: m => afficherMesure(m),
   onEtape: (etape, m) => etapeValidee(etape, m),
   onFinGeste: trait => {
-    const bloque = trait.outil === "frotter" && bloqueParIncrustation(trait.surface, etat.equipes.frotter);
+    const bloque = trait.outil === trait.surface.tenaceOutil && bloqueParIncrustation(trait.surface, etat.equipes[trait.outil]);
     // 0.18.0 : prévenu UNE fois par objet, puis le joueur finit tranquillement (payé selon le résultat)
-    const cle = `${etat.numero}-${etat.actif}-${etat.equipes.frotter}`;
+    const cle = `${etat.numero}-${etat.actif}-${etat.equipes[trait.outil]}`;
     if (bloque && !incrustationsVues.has(cle)) {
       incrustationsVues.add(cle);
       afficherIncrustation(true);
@@ -230,11 +230,11 @@ function changerVue(nouvelle) {
 function afficherJeu() {
   const c = commandeEnCours(etat);
   $("numero").textContent = t("jeu.commande", { n: etat.numero + 1 }) + (c.guidee ? t("jeu.guidee") : "") +
-    (c.decouverte ? t("jeu.nouvel") : "") + (c.rare ? t("jeu.doree") : "") + (c.tenace ? t("jeu.incrustee") : "") + (commandeRevenue(etat) ? t("jeu.retour") : "") +
+    (c.decouverte ? t("jeu.nouvel") : "") + (c.rare ? t("jeu.doree") : "") + (c.tenace ? t(`jeu.tenace.${c.tenace.outil}`) : "") + (commandeRevenue(etat) ? t("jeu.retour") : "") +
     (c.evenement ? t("evt.jeu", { nom: t(`evt.${c.evenement}.nom`) }) : "");
   $("alerte").hidden = true;
   if (c.tenace && !commandeRevenue(etat) && etat.equipes[c.tenace.outil] < c.tenace.palier) {
-    setTimeout(() => vue === "jeu" && toast(t("jeu.attention", { client: c.client, objet: nomObjet(c.tenace.objet).toLowerCase() })), 500);
+    setTimeout(() => vue === "jeu" && toast(t(`jeu.attention.${c.tenace.outil}`, { client: c.client, objet: nomObjet(c.tenace.objet).toLowerCase() })), 500);
   }
   $("client").textContent = c.client;
   const onglets = $("objets");
@@ -517,7 +517,7 @@ function afficherIncrustation(montrer) {
   const possede = Math.max(...etat.possedes[c.tenace.outil]) >= c.tenace.palier;
   const manque = requis.prix - etat.solde;
   // 0.19.0 (Jack : « c'est beaucoup trop long, il faut le raccourcir ») : une phrase, aucun chiffre de paiement
-  $("alerte-texte").textContent = t(possede ? "alerte.possede" : "alerte.texte", { requis: nomArticle(c.tenace.outil, c.tenace.palier) });
+  $("alerte-texte").textContent = t(possede ? "alerte.possede" : `alerte.texte.${c.tenace.outil}`, { requis: nomArticle(c.tenace.outil, c.tenace.palier) });
   $("alerte-reporter").hidden = !peutReporter(etat);
   // le bouton mis en avant : le magasin si la brosse est à portée, sinon « Finir quand même »
   const aPortee = possede || manque <= 0;
@@ -529,7 +529,7 @@ $("alerte-finir").addEventListener("click", () => {
   audio.jouer("clic");
   $("alerte").hidden = true;
   const suivante = etapeSuivante(objetActif(etat));
-  if (suivante) $("indice").textContent = suivante === "frotter" ? t("jeu.finir.frotter") : t("jeu.etape.suivante", { etape: nomEtape(suivante).toLowerCase(), aide: aideEtape(suivante) });
+  if (suivante) $("indice").textContent = suivante === commandeEnCours(etat).tenace?.outil ? t("jeu.finir") : t("jeu.etape.suivante", { etape: nomEtape(suivante).toLowerCase(), aide: aideEtape(suivante) });
   majTuto();
 });
 $("alerte-magasin").addEventListener("click", () => { audio.jouer("clic"); $("alerte").hidden = true; ouvrirMagasin(); });
@@ -992,15 +992,14 @@ $("agrandir").addEventListener("click", () => {
   const p = document.createElement("span"); p.className = "piece"; p.setAttribute("aria-hidden", "true");
   $("amelioration-prix").append(p, t("amelioration.prix", { prix: suivant.prix }));
   const details = [t("amelioration.devient", { nom: nomNiveau(suivant.niveau) })];
-  if (suivant.difficulte > actuel.difficulte) {
-    details.push(suivant.difficulte === 1 ? t("amelioration.pro", { brosse: nomArticle("frotter", 1) })
-      : t("amelioration.expert", { brosse: nomArticle("frotter", 2) }));
-  } else details.push(t("amelioration.sales"));
+  // 0.20.0 : chaque amélioration annonce son défi (et le matériel qu'il demande)
+  const defi = DEFIS.find(d => d.niveau === suivant.niveau);
+  details.push(defi ? t(`amelioration.defi.${defi.outil}`, { requis: nomArticle(defi.outil, defi.palier) }) : t("amelioration.sales"));
   details.push(t("amelioration.effet"));
   $("amelioration-details").replaceChildren(...details.map((d, i) => {
     const li = document.createElement("li");
     li.textContent = d;
-    if (i === 1 && suivant.difficulte > actuel.difficulte) li.className = "attention";
+    if (i === 1 && defi) li.className = "attention";
     return li;
   }));
   $("confirmer-amelioration").showModal();
