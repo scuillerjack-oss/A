@@ -49,3 +49,10 @@ test("logo JS GAMES plein écran au lancement, qui s'efface même sans JavaScrip
   assert.match(css, /\.ecran-studio \{[^}]*animation: studio-sortie[^}]*forwards/);
   assert.match(css, /@keyframes studio-sortie \{[^}]*\} to \{[^}]*visibility: hidden/);
 });
+
+test("relecture : consentement à jour, une pub = une récompense, l'appui qui passe le logo ne touche pas le jeu", () => {
+  for (const f of ["fr", "en"]) assert.ok(!lire(`src/domain/textes-${f}.js`).includes("+30"), f);
+  const app = lire("src/presentation/ui/app.js");
+  assert.match(app, /b\.onclick = \(\) => \{ b\.onclick = null;/);
+  assert.match(app, /\["animationend", "click"\]/);
+});

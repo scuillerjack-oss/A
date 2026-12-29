@@ -126,7 +126,7 @@ export const EN = {
   "pub.pouce.aria.un": "Watch 1 ad to get: {article}",
   "pub.pouce.aria.n": "Watch {n} ads to get: {article}",
   "consent.titre": "Your ad choices",
-  "consent.texte": "À neuf! is free. Later on, it will sometimes show a short ad between two orders (never while you are cleaning). Do you accept personalised ads? If you refuse: no interstitial ads; rewarded ads (×2, +30 coins) stay available only when you ask for them, without personalisation.",
+  "consent.texte": "À neuf! is free. Later on, it will sometimes show a short ad between two orders (never while you are cleaning). Do you accept personalised ads? If you refuse: no interstitial ads; rewarded ads (×2, a boost) stay available only when you ask for them, without personalisation.",
   "consent.test": "Beta: test mode, no real ads, no data sent.",
   "consent.accepter": "Accept",
   "consent.refuser": "Refuse",

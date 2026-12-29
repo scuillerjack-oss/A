@@ -41,7 +41,7 @@ test("missions : progression à la livraison, récompense réclamée une seule f
   assert.ok(j.missions.some(x => x.progression > 0) || objets.type === "matiere");
 });
 
-test("pubs récompensées simulées : ×2 une fois par commande ; pièces limitées par jour", () => {
+test("pubs récompensées simulées : ×2 une fois par commande ; ×2 du gain par jour", () => {
   const etat = nouvellePartie();
   nettoyer(etat.objets[0]);
   livrer(etat, "2027-01-10");

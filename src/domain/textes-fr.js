@@ -133,7 +133,7 @@ export const FR = {
   "pub.pouce.aria.un": "Regarder 1 pub pour obtenir : {article}",
   "pub.pouce.aria.n": "Regarder {n} pubs pour obtenir : {article}",
   "consent.titre": "Tes choix pour la publicité",
-  "consent.texte": "À neuf ! est gratuit. Plus tard, il affichera parfois une courte publicité entre deux commandes (jamais pendant un geste). Acceptes-tu des publicités personnalisées ? Si tu refuses : aucune pub imposée ; les pubs récompensées (×2, +30 pièces) restent possibles uniquement quand tu les demandes, sans personnalisation.",
+  "consent.texte": "À neuf ! est gratuit. Plus tard, il affichera parfois une courte publicité entre deux commandes (jamais pendant un geste). Acceptes-tu des publicités personnalisées ? Si tu refuses : aucune pub imposée ; les pubs récompensées (×2, coup de pouce) restent possibles uniquement quand tu les demandes, sans personnalisation.",
   "consent.test": "Bêta : mode test, aucune vraie publicité, aucune donnée envoyée.",
   "consent.accepter": "Accepter",
   "consent.refuser": "Refuser",

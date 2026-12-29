@@ -714,8 +714,8 @@ function dessinerComparaison() {
 })();
 
 // ---------- Logo JS GAMES au lancement (0.23.0) : 1,8 s une fois le jeu prêt ; un appui le passe ----------
-for (const evt of ["animationend", "pointerdown"]) $("studio")?.addEventListener(evt, e => { if (e.target.id === "studio") e.target.remove(); });
-setTimeout(() => { $("studio")?.classList.add("pret"); setTimeout(() => $("studio")?.remove(), 2500); }, 0);
+for (const evt of ["animationend", "click"]) $("studio")?.addEventListener(evt, e => { if (e.target.id === "studio") e.target.remove(); });
+setTimeout(() => { if (performance.now() > 5500) { $("studio")?.remove(); return; } $("studio")?.classList.add("pret"); setTimeout(() => $("studio")?.remove(), 2500); }, 0);
 
 // ---------- Pubs de TEST (bêta seulement) : aucun SDK, aucun revenu, juste le rythme et l'emplacement ----------
 function montrerPubTest(texte, secondes, ensuite) {
@@ -734,7 +734,7 @@ function montrerPubTest(texte, secondes, ensuite) {
     b.disabled = false;
     b.textContent = t("pub.fermer");
   }, 1000);
-  b.onclick = () => { fond.hidden = true; ensuite(); };
+  b.onclick = () => { b.onclick = null; fond.hidden = true; ensuite(); }; // une pub = une seule récompense
 }
 // Coup de pouce (0.23.0, idée de Jack) : il manque un peu de pièces pour un achat → bouton « ▶ 1 pub » ou « ▶ 2 pubs ».
 // Un appui = une pub, jamais lancée sans lui ; les pièces arrivent après chaque pub. `ensuite(pret)` : le compte y est-il ?
