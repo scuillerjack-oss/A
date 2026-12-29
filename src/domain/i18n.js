@@ -82,6 +82,7 @@ export function texteMission(m) {
 const PROBLEMES = {
   "Poussière ou débris encore visibles": "pb.poussiere",
   "Quelques taches oubliées": "pb.oubliees",
+  "Crasse incrustée : brosse trop faible": "pb.incrustee",
   "Résidus de produit": "pb.produit",
   "Encore humide": "pb.humide",
   "Petites marques (outil déconseillé)": "pb.marques"

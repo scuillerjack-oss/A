@@ -36,10 +36,10 @@ test("le matériel de base plafonne vers 60-70 % ; l'outil requis finit l'objet 
       return { s, m: nettoyer(s, { frotter: palier }).mesure };
     };
     const base = essai(0);
-    assert.ok(!base.m.fini && base.m.pourcentage >= 55 && base.m.pourcentage <= 75, `commande ${n} : ${base.m.pourcentage} %`);
+    assert.ok(base.m.fini && base.m.limitee && base.m.pourcentage >= 55 && base.m.pourcentage <= 75, `commande ${n} : ${base.m.pourcentage} %`);
     assert.ok(bloqueParIncrustation(base.s, 0), "le joueur est prévenu (message explicatif)");
     const requis = essai(e.tenace.palier);
-    assert.ok(requis.m.fini && requis.m.pourcentage === 100, `commande ${n} : ${requis.m.pourcentage} % avec l'outil requis`);
+    assert.ok(requis.m.fini && !requis.m.limitee && requis.m.pourcentage === 100, `commande ${n} : ${requis.m.pourcentage} % avec l'outil requis`);
   }
 });
 
@@ -52,7 +52,7 @@ test("garantie : la PREMIÈRE crasse d'un palier n'arrive que si l'outil est pos
 
 test("jamais bloqué : le joueur « strict nécessaire » qui agrandit dès qu'il peut a toujours l'outil requis", () => {
   const { journal, etat } = simuler({ commandes: 80, strategie: "strict" });
-  assert.ok(!journal.some(l => l.bloque), JSON.stringify(journal.filter(l => l.tenace)));
+  assert.ok(!journal.some(l => l.accepte === false), JSON.stringify(journal.filter(l => l.tenace)));
   assert.ok(journal.some(l => l.tenace), "au moins une crasse incrustée rencontrée");
   assert.equal(etat.boutique, 5, "la grande enseigne est atteignable");
 });

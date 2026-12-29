@@ -396,8 +396,6 @@ dialog .actions { margin-top: .8rem; }
   #rue .carte > * { grid-column: 2; }
   #rue .carte > .rue-scene { grid-column: 1; grid-row: 1 / span 5; }
 }
-.alerte.repliee p, .alerte.repliee .alerte-actions .bouton:not(#alerte-replier) { display: none; }
-.alerte.repliee { left: auto; padding: .3rem .5rem; }
 
 /* 0.9.0 : décorations de la rue, consentement publicitaire */
 .decorations { margin-top: .6rem; }

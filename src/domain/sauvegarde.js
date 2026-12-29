@@ -77,7 +77,7 @@ export function serialiser(etat) {
     numero: etat.numero, solde: etat.solde, actif: etat.actif, livree: etat.livree,
     possedes: etat.possedes, equipes: etat.equipes,
     collection: etat.collection, atelier: etat.atelier, tutoriel: etat.tutoriel,
-    boutique: etat.boutique, boutiqueCommande: etat.boutiqueCommande, tenace: etat.tenace, niveauTenaceVu: etat.niveauTenaceVu,
+    boutique: etat.boutique, boutiqueCommande: etat.boutiqueCommande, tenace: etat.tenace, niveauTenaceVu: etat.niveauTenaceVu, derniereTenace: etat.derniereTenace ?? null,
     journal: etat.journal, pub: etat.pub, sansPub: etat.sansPub, refusPub: etat.refusPub, reglages: etat.reglages,
     consentementPub: etat.consentementPub ?? null, decorations: etat.decorations ?? [],
     evenement: etat.evenement ?? null, evenements: etat.evenements ?? {}, recompensesEvenement: etat.recompensesEvenement ?? [],
@@ -192,7 +192,7 @@ function bilanValide(b) {
   const entier = v => (estEntier(v) ? v : 0);
   return { numero: b.numero, client: b.client, satisfaction: b.satisfaction, accepte: b.accepte, etoiles: b.etoiles,
     pieces: b.pieces, prime: entier(b.prime), pourboire: entier(b.pourboire), bonusPieces: entier(b.bonusPieces),
-    bonusJour: entier(b.bonusJour), double: b.double === true, objets };
+    bonusJour: entier(b.bonusJour), double: b.double === true, limitee: b.limitee === true, objets };
 }
 
 export function deserialiser(texte) {
@@ -238,6 +238,7 @@ function deserialiserBrut(texte) {
     restauree = null; // données de cellules inattendues : commande recréée
   }
   const objets = restauree ?? creerObjets(data.numero, collection, options);
+  for (const s of objets) s.palierBrosse = data.equipes.frotter; // 0.18.0
   const actif = restauree && Number.isInteger(data.actif) && objets[data.actif] ? data.actif : 0;
 
   const base = nouvellePartie();
@@ -250,6 +251,7 @@ function deserialiserBrut(texte) {
     atelier: atelierValide(data.atelier) ? [...data.atelier] : [],
     boutique, boutiqueCommande, tenace,
     niveauTenaceVu: Number.isInteger(data.niveauTenaceVu) && data.niveauTenaceVu >= 0 && data.niveauTenaceVu <= 2 ? data.niveauTenaceVu : 0,
+    derniereTenace: estEntier(data.derniereTenace) && data.derniereTenace <= data.numero ? data.derniereTenace : tenace?.numero ?? null,
     journal: journalValide(data.journal),
     pub: { derniereMs: Number.isFinite(data.pub?.derniereMs) ? data.pub.derniereMs : 0 },
     sansPub: data.sansPub === true,

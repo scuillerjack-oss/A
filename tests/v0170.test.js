@@ -9,8 +9,9 @@ import { PluieDouce, dessinerDouche, pommeDouche, VIBRATION_JET, LONGUEUR_CONE, 
 import { DEBIT } from "../src/presentation/rendu/jet.js";
 import { readFileSync } from "node:fs";
 
-test("version 0.17.0", () => {
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version, "0.17.0");
+test("version 0.17.0 ou plus récente", () => {
+  const [a, b] = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version.split(".").map(Number);
+  assert.ok(a > 0 || b >= 17);
 });
 
 const ctxFactice = () => new Proxy({}, {

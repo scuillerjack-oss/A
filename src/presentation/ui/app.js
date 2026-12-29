@@ -6,7 +6,7 @@ import { commande, graineObjet } from "../../domain/commandes.js";
 import { creerSurface, mesurer, etapeSuivante } from "../../domain/surface.js";
 import {
   evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle, objetActif, articleEquipe, commandeEnCours,
-  nouvellePartie, acheterAmelioration, reporterCommande, peutReporter, materielManquant,
+  nouvellePartie, acheterAmelioration, reporterCommande, peutReporter, materielManquant, paiementAvecBrosse,
   doublerGain, bonusPiecesPub, optionsCommande,
   articleEnMain, instrumentChoisi, adapterOutils, efficaciteEnMain, outilConseille, choisirInstrument, etatInstrument, acheterInstrument
 } from "../../domain/partie.js";
@@ -128,6 +128,7 @@ function premiereEtape() {
 
 const palierSelection = () => etat.equipes[selection];
 
+const incrustationsVues = new Set();
 const scene = new Scene($("surface"), {
   audio,
   decor: () => decorAvecEvenement(etat.atelier, evenementActif()?.id), // 0.13.0 : décor d'événement
@@ -145,16 +146,21 @@ const scene = new Scene($("surface"), {
   onEtape: (etape, m) => etapeValidee(etape, m),
   onFinGeste: trait => {
     const bloque = trait.outil === "frotter" && bloqueParIncrustation(trait.surface, etat.equipes.frotter);
-    if (bloque) {
+    // 0.18.0 : prévenu UNE fois par objet, puis le joueur finit tranquillement (payé selon le résultat)
+    const cle = `${etat.numero}-${etat.actif}-${etat.equipes.frotter}`;
+    if (bloque && !incrustationsVues.has(cle)) {
+      incrustationsVues.add(cle);
       afficherIncrustation(true);
       $("indice").textContent = t("jeu.bloque");
       sauver();
       majTuto();
       return;
     }
-    const fini = etat.objets.every(o => mesurer(o).fini);
-    if (fini && !etat.livree) {
-      $("indice").textContent = t("jeu.tout.fini");
+    const mesures = etat.objets.map(mesurer);
+    if (mesures.every(m => m.fini) && !etat.livree) {
+      $("indice").textContent = mesures.some(m => m.limitee) ? t("jeu.tout.mieux", { p: evaluerCommande(etat).satisfaction }) : t("jeu.tout.fini");
+    } else if (bloque && trait.travail <= .01) {
+      $("indice").textContent = t("jeu.bloque");
     } else if (trait.travail <= .01 && !etat.livree && !scene.restantes?.length) { // 0.15.1 : pas quand des zones sont surlignées
       $("indice").textContent = t("jeu.rien", { outil: nomEtape(trait.outil) });
     }
@@ -244,6 +250,7 @@ function afficherJeu() {
 }
 
 function choisirObjet(index, enregistrerChoix = true) {
+  $("alerte").hidden = true; // 0.18.0 : le message ne concerne que l'objet où il est apparu
   etat.actif = index;
   const s = objetActif(etat);
   const f = OBJETS[s.id];
@@ -371,6 +378,7 @@ function majBoutonOutil(b) {
 }
 
 function choisirOutil(outil, son = true) {
+  $("alerte").hidden = true;
   scene.terminerGeste();
   selection = outil;
   for (const b of $("outils").children) majBoutonOutil(b);
@@ -455,8 +463,10 @@ function afficherMesure(m, tous = false) {
   const s = objetActif(etat);
   // 0.15.0 : la jauge montre l'étape de l'outil en main, mesurée cellule par cellule (100 % = tout est traité)
   const etapeJauge = s.props.etapes.includes(selection) ? selection : etapeSuivante(s, m);
-  const valeur = m.fini ? 100 : Math.floor((m.progression?.[etapeJauge] ?? 0) * 100);
-  $("jauge-nom").textContent = m.fini ? t("jeu.aneuf.jauge") : nomEtape(etapeJauge);
+  // 0.18.0 : objet fini malgré une crasse incrustée → la jauge montre le résultat obtenu, pas un faux « 100 % »
+  const auMieux = m.fini && m.limitee;
+  const valeur = auMieux ? m.note : m.fini ? 100 : Math.floor((m.progression?.[etapeJauge] ?? 0) * 100);
+  $("jauge-nom").textContent = auMieux ? t("jeu.resultat") : m.fini ? t("jeu.aneuf.jauge") : nomEtape(etapeJauge);
   $("pourcentage").textContent = `${valeur} %`;
   $("proprete").style.width = `${valeur}%`;
   $("proprete").classList.toggle("fini", m.fini || valeur >= 100);
@@ -474,7 +484,7 @@ function afficherMesure(m, tous = false) {
     b.setAttribute("aria-pressed", String(ici));
     if (!ici && !tous) return;
     const r = ici ? m : mesurer(etat.objets[i]);
-    b.lastElementChild.textContent = r.fini ? t("jeu.aneuf") : `${r.avancement} %`;
+    b.lastElementChild.textContent = r.fini ? (r.limitee ? `✓ ${r.note} %` : t("jeu.aneuf")) : `${r.avancement} %`;
   });
 }
 
@@ -483,11 +493,11 @@ function etapeValidee(etape, m) {
   vibrer(etat.reglages.vibration, 15);
   const s = objetActif(etat);
   if (m.fini) {
-    scene.briller();
-    audio.jouer("propre");
+    if (!m.limitee) { scene.briller(); audio.jouer("propre"); }
     vibrer(etat.reglages.vibration, [20, 40, 30]);
     const reste = etat.objets.findIndex(o => !mesurer(o).fini);
-    toast(reste >= 0 ? t("jeu.objet.fini", { objet: nomObjet(s.id) }) : t("jeu.peut.livrer"));
+    toast(reste >= 0 ? t(m.limitee ? "jeu.objet.mieux" : "jeu.objet.fini", { objet: nomObjet(s.id) })
+      : t(etat.objets.some(o => mesurer(o).limitee) ? "jeu.peut.livrer.mieux" : "jeu.peut.livrer"));
     if (reste >= 0 && reste !== etat.actif) setTimeout(() => { if (vue === "jeu") choisirObjet(reste); }, 1300);
   } else {
     toast(t("jeu.etape.ok", { etape: nomEtape(etape) }));
@@ -504,20 +514,28 @@ function afficherIncrustation(montrer) {
   const requis = MATERIEL[c.tenace.outil][c.tenace.palier];
   const possede = Math.max(...etat.possedes[c.tenace.outil]) >= c.tenace.palier;
   const manque = requis.prix - etat.solde;
-  let texte = t("alerte.texte", { actuel: nomArticle(c.tenace.outil, etat.equipes[c.tenace.outil]).toLowerCase(),
-    requis: nomArticle(c.tenace.outil, c.tenace.palier), palier: nomPalier(c.tenace.palier) });
-  if (possede) texte += t("alerte.possede");
-  else if (manque <= 0) texte += t("alerte.prix", { prix: requis.prix });
-  else texte += t("alerte.manque", { manque });
+  const nomRequis = nomArticle(c.tenace.outil, c.tenace.palier);
+  let texte = t("alerte.texte", { actuel: nomArticle(c.tenace.outil, etat.equipes[c.tenace.outil]).toLowerCase() });
+  texte += t("alerte.finir", { p: paiementAvecBrosse(etat) });
+  if (possede) texte += t("alerte.possede", { requis: nomRequis });
+  else if (manque <= 0) texte += t("alerte.prix", { requis: nomRequis, prix: requis.prix });
+  else texte += t("alerte.manque", { requis: nomRequis, manque });
   $("alerte-texte").textContent = texte;
   $("alerte-reporter").hidden = !peutReporter(etat);
-  if ($("alerte").hidden) { $("alerte").classList.remove("repliee"); $("alerte-replier").textContent = t("alerte.replier"); }
+  // le bouton mis en avant : le magasin si la brosse est à portée, sinon « Finir quand même »
+  const aPortee = possede || manque <= 0;
+  $("alerte-magasin").classList.toggle("primaire", aPortee);
+  $("alerte-finir").classList.toggle("primaire", !aPortee);
   $("alerte").hidden = false;
 }
-$("alerte-replier").addEventListener("click", () => {
-  const replie = $("alerte").classList.toggle("repliee");
-  $("alerte-replier").textContent = replie ? t("alerte.repliee") : t("alerte.replier");
-  $("alerte-replier").setAttribute("aria-expanded", String(!replie));
+$("alerte-finir").addEventListener("click", () => {
+  audio.jouer("clic");
+  $("alerte").hidden = true;
+  const vues = etat.tutoriel.astuces ?? (etat.tutoriel.astuces = []);
+  if (!vues.includes("incrustee")) { vues.push("incrustee"); sauver(); } // lu : l'astuce ne revient pas
+  const suivante = etapeSuivante(objetActif(etat));
+  if (suivante) $("indice").textContent = suivante === "frotter" ? t("jeu.finir.frotter") : t("jeu.etape.suivante", { etape: nomEtape(suivante).toLowerCase(), aide: aideEtape(suivante) });
+  majTuto();
 });
 $("alerte-magasin").addEventListener("click", () => { audio.jouer("clic"); $("alerte").hidden = true; ouvrirMagasin(); });
 $("alerte-reporter").addEventListener("click", () => {
@@ -546,7 +564,8 @@ $("livrer").addEventListener("click", () => {
     if (textes.length) alertes.push([nomObjet(s.id), textes.join(" · ")]);
   });
   if (!ev.accepte) alertes.push([t("livrer.attention"), t("livrer.refus")]);
-  if (!alertes.length) return effectuerLivraison();
+  // 0.18.0 : tout est fait au mieux de la brosse → le joueur est déjà prévenu, on livre sans redemander
+  if (!alertes.length || (ev.accepte && ev.limitee && ev.objets.every(m => m.fini && m.problemes.length <= (m.limitee ? 1 : 0)))) return effectuerLivraison();
   $("problemes").replaceChildren(...alertes.map(([titre, texte]) => {
     const li = document.createElement("li");
     const s = document.createElement("strong");
@@ -622,7 +641,7 @@ function afficherBilan() {
   if (b.pourboire) details.push(t("bilan.pourboire", { n: b.pourboire }));
   if (b.bonusPieces) details.push(t("bilan.bonus", { n: b.bonusPieces }));
   $("recompense").textContent = b.accepte
-    ? t("bilan.gain", { n: b.pieces }) + (details.length ? t("bilan.dont", { details: details.join(t("bilan.et")) }) : "")
+    ? t("bilan.gain", { n: b.pieces }) + (b.limitee ? t("bilan.limitee", { n: b.satisfaction }) : "") + (details.length ? t("bilan.dont", { details: details.join(t("bilan.et")) }) : "")
     : t("bilan.aucune");
   afficherLigneBilan($("recompense"), b.evenement); // 0.13.0 : progression de la collection d'événement
   const onglets = $("bilan-objets");
@@ -1338,7 +1357,7 @@ function astuceCourante() {
   if (vue !== "jeu" || etat.livree || document.querySelector("dialog[open]")) return null;
   const vues = etat.tutoriel.astuces ?? (etat.tutoriel.astuces = []);
   const pas = id => !vues.includes(id);
-  if (pas("incrustee") && !$("alerte").hidden) return { astuce: "incrustee", texte: t("astuce.incrustee"), cible: $("alerte-magasin"), ok: true };
+  if (pas("incrustee") && !$("alerte").hidden) return { astuce: "incrustee", texte: t("astuce.incrustee"), cible: $("alerte-finir"), ok: true };
   const suivant = prochainNiveau(etat);
   if (pas("agrandir") && suivant && etat.boutique === 1 && etat.solde >= suivant.prix) return { astuce: "agrandir", texte: t("astuce.agrandir"), cible: $("agrandir-bas"), ok: true };
   if (pas("missions") && etat.numero >= 2) return { astuce: "missions", texte: t("astuce.missions"), cible: $("ouvrir-missions"), ok: true };

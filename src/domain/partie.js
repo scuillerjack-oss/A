@@ -5,7 +5,7 @@ import { niveauDifficulteBoutique, chanceTenace } from "./boutique.js";
 import { enregistrerLivraison, actualiserJournal, jourDe } from "./journalier.js";
 import { PUB } from "./pub.js";
 import { hasard } from "./util.js";
-import { creerSurface, mesurer, rendreTenace } from "./surface.js";
+import { creerSurface, mesurer, rendreTenace, PLANCHER_INCRUSTE } from "./surface.js";
 import { OBJETS } from "./objets.js";
 import { amelioration, bonusAtelier } from "./atelier.js";
 import { deciderEvenement, noterRestaurations } from "./evenements.js";
@@ -41,6 +41,7 @@ export function nouvellePartie() {
     boutique: 1,          // niveau du bâtiment (1 cabane … 5 grande enseigne)
     boutiqueCommande: 1,  // niveau au moment où la commande en cours a été créée (effet à la commande suivante)
     tenace: null,         // crasse incrustée décidée pour la commande en cours ({ numero, outil, palier, objet, index })
+    derniereTenace: null, // 0.18.0 : numéro de la dernière commande à crasse incrustée (espacement)
     niveauTenaceVu: 0,    // plus haut palier de crasse incrustée déjà rencontré (pour la garantie « jamais bloqué »)
     journal: null,        // commande du jour et missions (journalier.js)
     pub: { derniereMs: 0 },
@@ -66,6 +67,9 @@ export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, 
 // Crasse incrustée de la prochaine commande, décidée à sa création (0.7.0) : la difficulté vient du niveau de
 // boutique. GARANTIE : la première crasse d'un nouveau palier n'apparaît que si le joueur possède déjà l'outil requis
 // ou a de quoi l'acheter ; les suivantes peuvent apparaître quand même (la commande se reporte alors sans pénalité).
+// 0.18.0 (Jack : « 2 fois sur 3 ou 4 nettoyages, c'est beaucoup ») : sans l'outil requis, une crasse incrustée au plus
+// toutes les ESPACEMENT_TENACE commandes, et la commande se finit quand même (payée selon le résultat).
+export const ESPACEMENT_TENACE = 5;
 export function deciderTenace(etat, numero) {
   const niveau = niveauDifficulteBoutique(etat.boutique);
   if (!niveau || numero < GUIDEES.length) return null;
@@ -80,6 +84,9 @@ export function deciderTenace(etat, numero) {
   const possede = Math.max(...etat.possedes[outil]) >= palier;
   // on attend que ce soit faisable (0.16.0 : gamme ouverte à ce niveau d'atelier ET abordable)
   if (premiere && !possede && (etat.solde < MATERIEL[outil][palier].prix || etat.boutique < niveauPalier(outil, palier))) return null;
+  const ecart = numero - (etat.derniereTenace ?? -99);
+  if (!possede && ecart > 0 && ecart < ESPACEMENT_TENACE) return null;
+  etat.derniereTenace = numero;
   etat.niveauTenaceVu = Math.max(etat.niveauTenaceVu ?? 0, palier);
   const index = Math.floor(rand() * objets.length);
   return { numero, outil, palier, objet: objets[index], index };
@@ -194,16 +201,21 @@ export function evaluerCommande(etat) {
   const c = commandeEnCours(etat);
   const objets = etat.objets.map(mesurer);
   const satisfaction = Math.round(objets.reduce((t, o) => t + o.note, 0) / objets.length);
-  const accepte = satisfaction >= 88 && objets.every(o => o.admissible);
+  // 0.18.0 : la crasse incrustée qu'une brosse trop faible ne peut pas retirer ne fait plus refuser la commande ; elle
+  // est payée à hauteur du résultat (satisfaction de 70 % → 70 % du prix, sans prime ni pourboire).
+  const limitee = objets.some(o => o.limitee);
+  const effort = Math.round(objets.reduce((t, o) => t + o.effort, 0) / objets.length);
+  const accepte = effort >= 88 && objets.every(o => o.admissible);
   // Prime du prototype : 4 pièces si tout est fini dans l'ordre conseillé.
-  const prime = accepte && objets.every((o, i) => o.fini && etat.objets[i].ordre) ? 4 : 0;
+  const prime = accepte && !limitee && objets.every((o, i) => o.fini && etat.objets[i].ordre) ? 4 : 0;
   const etoiles = etoilesPour(satisfaction, accepte);
-  const pourboire = etoiles === 3 ? Math.max(2, Math.round(c.prix * .15)) : 0;
-  const base = c.prix + prime + pourboire;
+  const pourboire = etoiles === 3 && !limitee ? Math.max(2, Math.round(c.prix * .15)) : 0;
+  const prixPaye = accepte && limitee ? Math.round(c.prix * satisfaction / 100) : c.prix;
+  const base = prixPaye + prime + pourboire;
   // Améliorations d'atelier : +4 % chacune sur les pièces d'une commande acceptée.
   const bonusPieces = accepte ? Math.round(base * bonusAtelier(etat.atelier)) : 0;
   const pieces = accepte ? base + bonusPieces : 0;
-  return { objets, satisfaction, accepte, prime, pourboire, bonusPieces, etoiles, pieces, prix: c.prix, client: c.client };
+  return { objets, satisfaction, accepte, prime, pourboire, bonusPieces, etoiles, pieces, limitee: accepte && limitee, prix: c.prix, client: c.client };
 }
 
 export function livrer(etat, jour = jourDe()) {
@@ -232,6 +244,7 @@ export function livrer(etat, jour = jourDe()) {
     numero: etat.numero, client: evaluation.client, satisfaction: evaluation.satisfaction,
     accepte: evaluation.accepte, etoiles: evaluation.etoiles, pieces: evaluation.pieces,
     prime: evaluation.prime, pourboire: evaluation.pourboire, bonusPieces: evaluation.bonusPieces, bonusJour,
+    limitee: evaluation.limitee, // 0.18.0 : payée selon le résultat (crasse incrustée restante)
     double: false,
     evenement: evaluation.evenement ?? null, // 0.13.0 : progression de la collection d'événement (non enregistrée)
     objets: evaluation.objets.map((m, i) => ({ id: etat.objets[i].id, note: m.note, problemes: m.problemes, admissible: m.admissible, rare: Boolean(etat.objets[i].rare) }))
@@ -268,6 +281,13 @@ export function materielManquant(etat) {
   return { outil: t.outil, palier: t.palier, article: MATERIEL[t.outil][t.palier] };
 }
 
+// 0.18.0 : part du prix payée si le joueur finit la commande avec sa brosse actuelle, le reste étant impeccable (en %).
+export function paiementAvecBrosse(etat) {
+  const t = commandeEnCours(etat).tenace;
+  if (!t || etat.equipes[t.outil] >= t.palier) return 100;
+  return Math.round(100 - 55 * PLANCHER_INCRUSTE / etat.objets.length);
+}
+
 // Magasin : pas de double achat, rééquipement libre du matériel possédé.
 // 0.16.0 : une gamme pas encore possédée ne s'achète qu'au niveau d'atelier requis (NIVEAU_PALIER).
 export function etatArticle(etat, outil, index) {
@@ -292,6 +312,8 @@ export function acheterOuEquiper(etat, outil, index) {
     etat.possedes[outil].sort((x, y) => x - y);
   }
   etat.equipes[outil] = index;
+  // 0.18.0 : meilleure brosse en main → la crasse incrustée des objets en cours redevient « à frotter »
+  if (outil === "frotter") for (const s of etat.objets) s.palierBrosse = index;
   return { ok: true, achat: !possede, article: a };
 }
 

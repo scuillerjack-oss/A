@@ -98,7 +98,7 @@ Object.assign(OBJETS, {
     nom: "Basket en toile", matiere: "tissu", teinte: "#e9e4d8", valeur: 16, debloque: 14,
     etapes: ["aspirer", "produit", "frotter", "rincer", "secher"], salete: "boue",
     histoire: "Une basket blanche revenue d’un festival sous la pluie.",
-    silhouette: "M58 222 Q56 186 80 168 L104 150 Q110 112 134 96 Q150 86 166 96 L192 128 Q208 146 238 154 L314 168 Q346 176 350 206 V222 Q350 244 324 244 H82 Q58 244 58 222 Z",
+    silhouette: "M60 214 C57 190 66 170 73 150 C79 133 76 116 80 100 Q85 88 98 94 C108 109 128 117 149 110 L161 80 Q168 68 184 72 L203 81 C214 104 234 127 262 141 C290 151 320 155 338 175 C349 187 354 200 353 213 Q362 217 361 230 Q359 250 338 250 H77 Q54 250 52 232 Q52 218 60 214 Z",
     poussiere: [[200, 232, 26, .85], [300, 228, 22, .8]],
     taches: [[150, 140, 24, .85], [262, 182, 28, .92], [108, 200, 22, .82]]
   },

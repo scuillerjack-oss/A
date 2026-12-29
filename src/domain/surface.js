@@ -131,6 +131,7 @@ export function creerSurface(id, graine, varier = true, options = {}) {
     poussiereInitiale, tachesInitiales,
     ordre: true, essuye: false, seche: false,
     abime: 0, // 0.15.0 : travail fait avec un outil déconseillé pour cette matière (petites marques)
+    palierBrosse: 0, // 0.18.0 : palier de la brosse utilisée (posé par tampon(), l'achat et la relecture de sauvegarde)
     tenace: 0 // palier minimal de brosse pour finir les foyers incrustés (0 = aucun)
   };
 }
@@ -150,6 +151,10 @@ export function bloqueParIncrustation(surface, palierBrosse) {
   return surface.cellules.some(c => c.incruste > 0 && c.tache > .02 && c.tache <= c.incruste + .01);
 }
 
+// 0.18.0 (Jack : « ça me bloque, donc pas d'argent, donc pas de brosse : cercle vicieux ») : ce que la brosse en main ne
+// peut PAS retirer d'une cellule. Ce reste ne bloque plus l'étape « Frotter » : l'objet se finit, il est juste moins payé.
+export const plancherBrosse = (surface, c) => (surface.tenace > (surface.palierBrosse ?? 0) ? c.incruste : 0);
+
 // Prépare un trait : retient l'outil, le matériel et si l'ordre conseillé est respecté.
 export function preparerTrait(surface, outil, article) {
   const ordre = surface.props.etapes;
@@ -166,6 +171,7 @@ export function preparerTrait(surface, outil, article) {
 export function tampon(trait, x, y, modifiees) {
   const { surface, outil, article } = trait;
   const { props } = surface;
+  if (outil === "frotter") surface.palierBrosse = article.palier ?? 0;
   const r = article.rayon;
   const gauche = Math.max(0, Math.floor((x - r) / MAILLE));
   const droite = Math.min(COLS - 1, Math.floor((x + r) / MAILLE));
@@ -272,17 +278,18 @@ const REGLES_ETAPES = {
   produit: { concernee: () => true,
     faite: (c, cellules) => c.couverture >= VISIBLE.couverture ||
       (c.voisins?.some(i => !cellules[i].voisins && cellules[i].couverture >= VISIBLE.couverture) ?? false) },
-  frotter: { concernee: c => c.initiale > VISIBLE.tache, faite: c => c.tache <= VISIBLE.tache },
+  frotter: { concernee: c => c.initiale > VISIBLE.tache, 
+    faite: (c, cellules, surface) => c.tache <= Math.max(VISIBLE.tache, surface ? plancherBrosse(surface, c) + .01 : 0) },
   rincer: { concernee: c => c.couverture > .02 || c.mousse > VISIBLE.mousse, faite: c => c.mousse <= VISIBLE.mousse },
   secher: { concernee: c => c.eauMax > VISIBLE.eau || c.eau > VISIBLE.eau, faite: c => c.eau <= VISIBLE.eau }
 };
 export const celluleConcernee = (etape, c) => REGLES_ETAPES[etape]?.concernee(c) ?? false;
-export const celluleFaite = (etape, c, cellules = []) => REGLES_ETAPES[etape]?.faite(c, cellules) ?? true;
+export const celluleFaite = (etape, c, cellules = [], surface = null) => REGLES_ETAPES[etape]?.faite(c, cellules, surface) ?? true;
 
 // Cellules encore à traiter pour une étape (surlignage des zones restantes en fin d'étape).
 export function cellulesRestantes(surface, etape) {
   const r = REGLES_ETAPES[etape];
-  return r ? surface.cellules.filter(c => r.concernee(c) && !r.faite(c, surface.cellules)) : [];
+  return r ? surface.cellules.filter(c => r.concernee(c) && !r.faite(c, surface.cellules, surface)) : [];
 }
 
 // Petites marques d'un outil déconseillé : 0 à MARQUES_MAX points de note (définition unique : instruments.js).
@@ -294,6 +301,7 @@ export function marques(surface) {
 
 export function mesurer(surface) {
   let poussiere = 0, taches = 0, mousse = 0, eau = 0, couverture = 0;
+  let incruste = 0; // 0.18.0 : crasse que la brosse en main ne peut pas retirer
   const coins = [0, 0, 0, 0];
   const initiaux = [0, 0, 0, 0];
   const concernees = { aspirer: 0, produit: 0, frotter: 0, rincer: 0, secher: 0 };
@@ -302,21 +310,28 @@ export function mesurer(surface) {
   for (const c of surface.cellules) {
     poussiere += c.poussiere;
     taches += c.tache;
+    // seulement là où la brosse a vraiment fait son maximum : une zone jamais frottée reste un oubli du joueur
+    const plancher = plancherBrosse(surface, c);
+    const reste = plancher && c.tache <= plancher + .01 ? c.tache : 0;
+    incruste += reste;
     mousse += c.mousse;
     eau += c.eau;
     couverture += c.couverture * c.initiale;
     const coin = (c.y >= H / 2 ? 2 : 0) + (c.x >= W / 2 ? 1 : 0);
-    coins[coin] += c.tache;
+    coins[coin] += c.tache - reste;
     initiaux[coin] += c.initiale;
     for (const e in REGLES_ETAPES) {
       const r = REGLES_ETAPES[e];
-      if (r.concernee(c)) { concernees[e]++; if (r.faite(c, surface.cellules)) faites[e]++; }
+      if (r.concernee(c)) { concernees[e]++; if (r.faite(c, surface.cellules, surface)) faites[e]++; }
     }
   }
 
   const reference = Math.max(12, surface.tachesInitiales);
   poussiere = surface.poussiereInitiale ? limite(poussiere / surface.poussiereInitiale) : 0;
   taches = surface.tachesInitiales ? limite(taches / surface.tachesInitiales) : 0;
+  incruste = surface.tachesInitiales ? limite(incruste / surface.tachesInitiales) : 0;
+  const oubliees = Math.max(0, taches - incruste); // taches que le joueur POUVAIT retirer
+  const limitee = incruste > SEUIL_IMPECCABLE;
   mousse = limite(mousse / reference);
   eau = limite(eau / reference);
   couverture = surface.tachesInitiales ? couverture / surface.tachesInitiales : 1;
@@ -340,17 +355,18 @@ export function mesurer(surface) {
 
   let proprete = Math.floor(limite(1 - .35 * poussiere - .65 * taches) * 100 + .5 - 1e-9);
   // 0.15.0 : jamais « 100 % » tant qu'une poussière ou une tache se voit encore
-  if (proprete >= 100 && (progression.aspirer < 1 || progression.frotter < 1)) proprete = 99;
+  if (proprete >= 100 && (progression.aspirer < 1 || progression.frotter < 1 || limitee)) proprete = 99;
   const penalite = marques(surface);
   const note = Math.max(0, Math.round(100 - 30 * poussiere - 55 * taches - 20 * mousse - 22 * eau) - penalite);
   const problemes = [];
   if (poussiere > SEUILS.poussiere || progression.aspirer < 1) problemes.push("Poussière ou débris encore visibles");
-  if (taches > SEUILS.taches) {
+  if (oubliees > SEUILS.taches) {
     const coin = coins.indexOf(Math.max(...coins));
     problemes.push(`Taches en ${coin < 2 ? "haut" : "bas"} à ${coin % 2 ? "droite" : "gauche"}`);
-  } else if (taches > SEUIL_IMPECCABLE || progression.frotter < 1) {
+  } else if (oubliees > SEUIL_IMPECCABLE || progression.frotter < 1) {
     problemes.push("Quelques taches oubliées");
   }
+  if (limitee && progression.frotter >= 1) problemes.push("Crasse incrustée : brosse trop faible");
   if (mousse > SEUILS.mousse) problemes.push("Résidus de produit");
   if (eau > SEUILS.eau) problemes.push("Encore humide");
   if (penalite) problemes.push("Petites marques (outil déconseillé)");
@@ -362,10 +378,12 @@ export function mesurer(surface) {
     : Math.min(99, Math.floor(suivies.reduce((t, e) => t + progression[e], 0) / suivies.length * 100));
   return {
     etapes, proprete, note, problemes, fini, progression, avancement, marques: penalite,
+    limitee, // reste de la crasse incrustée que la brosse ne peut pas retirer (paiement réduit)
+    effort: Math.min(100, note + Math.round(55 * incruste)), // note sans compter ce reste : juge le travail du joueur
     niveaux: { poussiere, taches, mousse, eau, couverture },
     // Pourcentage = saleté réellement retirée (0.6.0) : il ne saute plus à 100 % au séchage.
     pourcentage: proprete,
-    admissible: note >= 82 && eau <= SEUILS.eau && mousse <= SEUILS.mousse && !foyerOublie
+    admissible: note + 55 * incruste >= 82 && eau <= SEUILS.eau && mousse <= SEUILS.mousse && !foyerOublie
   };
 }
 
