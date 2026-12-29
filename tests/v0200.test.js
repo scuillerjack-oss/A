@@ -113,3 +113,14 @@ test("textes : un message court par défi, en français et en anglais", () => {
     assert.ok(FR_V016[`amelioration.defi.${d.outil}`] && EN_V016[`amelioration.defi.${d.outil}`]);
   }
 });
+
+test("mousse collante : sauter le produit et le rinçage ne rapporte pas plus (relecture de la PR)", async () => {
+  const { balayer } = await import("./helpers/robot.js");
+  const { article } = await import("../src/domain/outils.js");
+  const normal = partie(DEFIS[3]), esquive = partie(DEFIS[3]);
+  normal.objets.forEach(s => nettoyer(s));
+  esquive.objets.slice(1).forEach(s => nettoyer(s));
+  for (const o of ["aspirer", "frotter"]) balayer(esquive.objets[0], o, article(o, 0), 30);
+  assert.ok(evaluerCommande(esquive).limitee);
+  assert.ok(evaluerCommande(esquive).pieces <= evaluerCommande(normal).pieces);
+});

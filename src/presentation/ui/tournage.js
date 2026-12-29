@@ -263,7 +263,7 @@ export function installerTournage(jeu) {
     // Carte de ce qui reste à faire pour un outil : cellules [col, ligne, reste] (reste > seuil), repère 400 × 300, maille 5.
     carte(outil, seuil = .02) {
       const e = jeu.etat(); const s = e.objets[e.actif];
-      const palier = e.equipes.frotter ?? 0;
+      const palier = e.equipes[outil] ?? 0;
       const out = [];
       for (const c of s.cellules) { const v = resteCellule(s, outil, c, palier); if (v > seuil) out.push([c.col, c.ligne, Math.round(v * 1000) / 1000]); }
       return out;

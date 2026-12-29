@@ -350,8 +350,7 @@ export function mesurer(surface) {
   // part tenace restante, de 0 à 1 (1 = tout l'objet au plancher)
   const maximum = outilTenace === "rincer" ? surface.cellules.length * PLANCHER_MOUSSE
     : (outilTenace === "aspirer" ? surface.poussiereInitiale : surface.tachesInitiales) * PLANCHER_INCRUSTE;
-  const partTenace = maximum ? limite(residu / maximum) : 0;
-  const limitee = partTenace > .027;
+  let partTenace = maximum ? limite(residu / maximum) : 0;
   mousse = limite(mousse / reference);
   eau = limite(eau / reference);
   couverture = surface.tachesInitiales ? couverture / surface.tachesInitiales : 1;
@@ -372,6 +371,10 @@ export function mesurer(surface) {
     rincer: surface.essuye && progression.rincer >= 1,
     secher: surface.seche && progression.secher >= 1
   };
+
+  // relecture 0.20.0 : sauter le produit et le rinçage n'esquive pas la mousse collante (elle payait alors plein tarif)
+  if (outilTenace === "rincer" && surface.tenace > (surface.palierEnMain ?? 0) && !etapes.rincer) partTenace = 1;
+  const limitee = partTenace > .027;
 
   let proprete = Math.floor(limite(1 - .35 * poussiere - .65 * taches) * 100 + .5 - 1e-9);
   // 0.15.0 : jamais « 100 % » tant qu'une poussière ou une tache se voit encore
