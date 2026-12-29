@@ -535,6 +535,7 @@ $("alerte-finir").addEventListener("click", () => {
 $("alerte-magasin").addEventListener("click", () => { audio.jouer("clic"); $("alerte").hidden = true; ouvrirMagasin(); });
 $("alerte-reporter").addEventListener("click", () => {
   if (!reporterCommande(etat)) return;
+  incrustationsVues.clear(); // elle reviendra avec le même numéro : le message (et « Reporter ») doit réapparaître
   audio.jouer("clic");
   selection = premiereEtape();
   sauver();
@@ -1441,6 +1442,7 @@ function programmerTutoAtelier() {
     setTimeout(fermerTutoAtelier, DUREE_TUTO_ATELIER);
   }, 900);
 }
+document.addEventListener("close", programmerTutoAtelier, true); // fenêtre refermée (missions, réglages…) : on réessaie
 function fermerTutoAtelier() { $("tuto-atelier").hidden = true; }
 // toucher l'écran : le voile s'efface aussitôt et le geste passe au jeu
 document.addEventListener("pointerdown", fermerTutoAtelier, true);

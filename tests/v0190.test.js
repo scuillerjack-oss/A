@@ -123,5 +123,7 @@ test("messages de crasse incrustée : courts, sans pourcentage de paiement ni pr
   assert.equal(FR["alerte.reporter"], "Reporter la commande");
   assert.match(FR["alerte.reportee"], new RegExp(`${RETOUR_REPORT} commandes`));
   const app = readFileSync(new URL("../src/presentation/ui/app.js", import.meta.url), "utf8");
+  // relecture de la PR : au retour, le message doit réapparaître (sinon impossible de reporter une 2e fois)
+  assert.match(app, /if \(!reporterCommande\(etat\)\) return;\s*incrustationsVues\.clear\(\)/);
   assert.match(app, /b\.limitee \? t\("bilan\.satisfaction\.limitee"/);
 });
