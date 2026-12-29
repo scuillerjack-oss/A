@@ -399,6 +399,19 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.21.0 (Jack, 29/12, 13 h 42)
+
+1. **Étape sautée = moins d'étoiles et moins de pièces, sans blocage** : 12 points de note par étape pas faite
+   (`RETENUE_ETAPE`), en plus de ce qui se voit ; paiement à hauteur du résultat, ni prime ni pourboire. Avant, sauter
+   produit, rinçage et séchage rapportait 3 étoiles et tout l'argent. Mousse ou eau oubliées ne font plus refuser la
+   commande ; seules les TACHES laissées (ou rien de fait) la font refuser.
+2. **Petite confirmation** « Livrer quand même ? » : une ligne par objet (« Il manque : Sécher »), « Tu seras moins payé. »,
+   « Reprendre » mis en avant. Le bilan nomme l'étape oubliée, sans pourcentage.
+3. **Logo officiel JS GAMES** sur l'écran de lancement (`icons/js-games.webp`, disponible hors ligne) et sur le site du
+   studio (dépôt Jsgames : en-tête, accueil, icône d'onglet, image de partage). Reste à faire : l'écran de lancement des
+   AUTRES jeux du studio.
+Tests : `tests/v0210.test.js`.
+
 ## Réalisé — 0.20.0 (Jack, 29/12, 12 h 55 : « que chaque amélioration ait son nouveau défi »)
 
 Une saleté tenace par amélioration (`DEFIS`, `boutique.js`), qui demande la gamme que CE niveau vient d'ouvrir :
@@ -415,10 +428,6 @@ Mêmes règles pour tous : jamais bloquant, paiement réduit d'autant (≈ 30 po
 le défi. Anciennes parties : les défis de brosserie déjà vus le restent (`defisVus` complète `niveauTenaceVu`).
 Simulation : niveaux atteints aux mêmes commandes, à une près. Tests : `tests/v0200.test.js`.
 Capture : `docs/assets/v020-defis.jpg`.
-
-### À faire dès que Jack envoie le logo de JS GAMES (en création, 29/12)
-Logo officiel bien visible sur le site JS GAMES (dépôt Jsgames) et sur l'écran de lancement de CHAQUE jeu (ici : l'écran
-titre, avec le canard). Aussi pour Google Play, TikTok, YouTube.
 
 ## Réalisé — 0.19.0 (retours de Jack du 29/12, 11 h 53)
 

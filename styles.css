@@ -558,3 +558,12 @@ dialog:modal {
 @keyframes tuto-doigt { 0%, 100% { transform: translateY(16px); } 45%, 60% { transform: translateY(0) scale(.92); } }
 @media (orientation: landscape) and (max-height: 560px) { .tuto-texte { left: var(--x); } }
 @media (prefers-reduced-motion: reduce) { .tuto-atelier, .tuto-doigt { animation: none; } }
+
+/* ---------- 0.21.0 : logo du studio sur l'écran de lancement ; confirmation de livraison ---------- */
+.ecran-titre .studio { display: grid; justify-items: center; gap: .35rem; }
+.logo-studio {
+  width: clamp(104px, 17dvh, 150px); height: auto; padding: 10px 12px; box-sizing: border-box;
+  background: #f5eee4; border-radius: 22px; box-shadow: 0 8px 22px rgba(0, 0, 0, .4);
+}
+@media (orientation: landscape) and (max-height: 560px) { .logo-studio { width: clamp(76px, 25dvh, 110px); padding: 7px 8px; border-radius: 16px; } }
+.livrer-cout { margin: .1rem 0 .8rem; font-weight: 700; }

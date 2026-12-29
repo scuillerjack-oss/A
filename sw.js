@@ -8,6 +8,7 @@ const ASSETS = [
   './styles.css',
   './manifest.webmanifest',
   './icons/icon-192.png',
+  './icons/js-games.webp',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './src/domain/util.js',

@@ -6,7 +6,7 @@ import { OBJETS_VALENTIN_EN } from "./objets-valentin.js";
 
 export const EN = {
   "page.titre": "À neuf! — The Workshop",
-  "titre.studio": "JS GAMES presents",
+  "titre.studio": "presents",
   "titre.accroche": "The restoration workshop",
   "titre.ouvrir": "Open the workshop",
   "titre.reprendre": "Back to the workshop",
@@ -60,7 +60,7 @@ export const EN = {
   "pb.incrustee": "The right tool was missing",
   "jeu.fait": "✓ Done",
   "jeu.retour": " · back again",
-  "bilan.satisfaction.limitee": "{client}: “Thanks! Shame a few marks are left.”",
+  "bilan.satisfaction.limitee": "{client}: “Thanks! Shame it’s not perfect.”",
   "bilan.suivante.retour": "{client} is back",
   "alerte.reporter": "Postpone the order",
   "alerte.texte.frotter": "Without {requis}: not 100% clean, not 100% paid.",
@@ -69,12 +69,13 @@ export const EN = {
   "alerte.possede": "Equip it in the shop: {requis}.",
   "alerte.reportee": "Postponed! It comes back in 5 orders.",
 
-  "livrer.titre": "Deliver now?",
+  "livrer.titre": "Deliver anyway?",
   "livrer.reprendre": "Keep cleaning",
   "livrer.confirmer": "Deliver anyway",
-  "livrer.restantes": "steps left: {etapes}",
-  "livrer.attention": "Warning",
-  "livrer.refus": "as it is, the customer will refuse it: no coins earned.",
+  "livrer.moins": "You will be paid less.",
+  "livrer.refus": "Too dirty: the customer will refuse it, no coins.",
+  "pb.etapes": "Missing: {etapes}",
+  "pb.rien": "Not started",
 
   "pb.poussiere": "Dust or debris still visible",
   "pb.taches": "Stains {vertical} {horizontal}",

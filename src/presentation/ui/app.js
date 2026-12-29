@@ -25,7 +25,7 @@ import {
   traduireProbleme, nomInstrument, effetInstrument, instrumentLe, instrumentDe, matiereAvecArticle, nomNiveauPhrase
 } from "../../domain/i18n.js";
 import { Musique } from "../musique.js";
-import { bloqueParIncrustation, PB_INCRUSTEE } from "../../domain/surface.js";
+import { bloqueParIncrustation, PB_INCRUSTEE, PB_ETAPES } from "../../domain/surface.js";
 import { creerObjets as creerObjetsDomaine } from "../../domain/partie.js";
 const creerObjetsPour = n => creerObjetsDomaine(n, etat.collection);
 import { AMELIORATIONS, bonusAtelier } from "../../domain/atelier.js";
@@ -549,28 +549,24 @@ $("livrer").addEventListener("click", () => {
   audio.jouer("clic");
   scene.terminerGeste();
   const ev = evaluerCommande(etat);
-  const alertes = [];
-  ev.objets.forEach((m, i) => {
-    const s = etat.objets[i];
-    const textes = m.problemes.map(traduireProbleme);
-    if (!m.fini) {
-      const restantes = s.props.etapes.filter(o => !m.etapes[o]);
-      textes.push(t("livrer.restantes", { etapes: restantes.map(nomEtape).join(", ") }));
-    }
-    if (textes.length) alertes.push([nomObjet(s.id), textes.join(" · ")]);
-  });
-  if (!ev.accepte) alertes.push([t("livrer.attention"), t("livrer.refus")]);
-  // 0.18.0 : tout est fait au mieux de la brosse → le joueur est déjà prévenu, on livre sans redemander
-  if (!alertes.length || (ev.accepte && ev.limitee && ev.objets.every(m => m.fini && m.problemes.length <= (m.limitee ? 1 : 0)))) return effectuerLivraison();
-  $("problemes").replaceChildren(...alertes.map(([titre, texte]) => {
+  // 0.21.0 (Jack : « un tout petit message » si une étape manque) : une ligne par objet pas fini, et ce que ça coûte.
+  // Objet fini (même « au mieux » de l'outil) : rien à signaler, on livre directement.
+  const oublis = ev.objets.flatMap((m, i) => (m.fini ? [] : [[nomObjet(etat.objets[i].id), resumeOubli(m)]]));
+  if (!oublis.length && ev.accepte) return effectuerLivraison();
+  $("problemes").replaceChildren(...oublis.map(([titre, texte]) => {
     const li = document.createElement("li");
     const s = document.createElement("strong");
     s.textContent = titre;
     li.append(s, texte);
     return li;
   }));
+  $("livrer-cout").textContent = t(ev.accepte ? "livrer.moins" : "livrer.refus");
   $("confirmation").showModal();
 });
+function resumeOubli(m) {
+  return m.manquantes.length === Object.keys(m.progression).length && m.manquantes.every(e => m.progression[e] <= 0) ? t("pb.rien")
+    : t("pb.etapes", { etapes: m.manquantes.map(nomEtape).join(", ") });
+}
 $("reprendre").addEventListener("click", () => $("confirmation").close());
 $("confirmer").addEventListener("click", () => { $("confirmation").close(); effectuerLivraison(); });
 
@@ -628,9 +624,11 @@ function afficherBilan() {
   $("bilan-liste").replaceChildren(...b.objets.map(o => {
     const li = document.createElement("li");
     const s = document.createElement("strong");
-    const note = o.problemes.includes(PB_INCRUSTEE) ? "" : ` · ${o.note}/100`;
+    // étape sautée ou matériel manquant : la raison en quelques mots, sans note chiffrée
+    const oubli = o.problemes.find(p => p.startsWith(PB_ETAPES));
+    const note = oubli || o.problemes.includes(PB_INCRUSTEE) ? "" : ` · ${o.note}/100`;
     s.textContent = `${o.rare ? "✦ " : ""}${nomObjet(o.id)}${o.rare ? t("bilan.doree") : ""}` + note;
-    li.append(s, o.problemes.map(traduireProbleme).join(" · ") || t("bilan.impeccable"));
+    li.append(s, (oubli ? [oubli] : o.problemes).map(traduireProbleme).join(" · ") || t("bilan.impeccable"));
     return li;
   }));
   const details = [];

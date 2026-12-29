@@ -11,6 +11,7 @@ import { OBJETS } from "./objets.js";
 import { MATIERES } from "./matieres.js";
 import { ETAPES, MATERIEL, PALIERS } from "./outils.js";
 import { infosNiveau } from "./boutique.js";
+import { PB_ETAPES } from "./surface.js";
 import { amelioration } from "./atelier.js";
 import { decoration } from "./decorations.js";
 import { instrument } from "./instruments.js";
@@ -90,6 +91,7 @@ const PROBLEMES = {
 export function traduireProbleme(texte) {
   if (PROBLEMES[texte]) return t(PROBLEMES[texte]);
   const m = /^Taches en (haut|bas) à (droite|gauche)$/.exec(texte);
+  if (texte.startsWith(PB_ETAPES)) return t("pb.etapes", { etapes: texte.slice(PB_ETAPES.length).split(", ").map(nomEtape).join(", ") });
   if (m) return t("pb.taches", { vertical: t(`pb.${m[1]}`), horizontal: t(`pb.${m[2]}`) });
   return texte;
 }
