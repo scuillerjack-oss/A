@@ -399,6 +399,26 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.22.0 (Jack, 29/12, 18 h 15 : « une dizaine d'autres objets […] en fonction du niveau de l'atelier »)
+
+10 objets de plus (41 à 50 ; 60 au total avec la Saint-Valentin), `objets-lot3.js` : la cabane en avait déjà 28, les
+niveaux suivants seulement 3 chacun.
+
+| Atelier | Nouveaux objets (valeur) |
+|---|---|
+| Maisonnette | skateboard (21), cafetière italienne (22), casquette (23) |
+| Boutique | radio rétro (27), accordéon (29), appareil photo (31) |
+| Atelier de quartier | machine à écrire (35), violon (37) |
+| Grande enseigne | scooter rétro (47), globe terrestre (49) |
+
+- Mêmes 5 niveaux de saleté que les autres. Dès l'amélioration de l'atelier, un objet jamais vu devient la vedette.
+- **Doudou lapin** redessiné avec de vraies longues oreilles (il passait pour un ourson, vu dans les pubs de Jack). Une
+  commande en cours qui le contient est recommencée une fois.
+- **Marques réelles retirées des dessins** avant publication : jukebox et pendule portaient des noms de marques existantes.
+- **Relecture indépendante, bug bloquant corrigé** : une commande en cours pendant une mise à jour du catalogue perdait la
+  moitié de son prix et son défi. Elle est maintenant recalculée avec ses propres objets.
+Tests : `tests/lot3.test.js`. Captures : `docs/assets/objets-lot3-propres.jpg`, `objets-lot3-salis.jpg`.
+
 ## Réalisé — 0.21.0 (Jack, 29/12, 13 h 42)
 
 1. **Étape sautée = moins d'étoiles et moins de pièces, sans blocage** : 15 points de note par étape pas faite

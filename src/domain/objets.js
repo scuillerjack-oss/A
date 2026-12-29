@@ -11,6 +11,7 @@
 //
 // Les cinq premiers objets reprennent les silhouettes et foyers du prototype de Jack.
 import { OBJETS_LOT2 } from "./objets-lot2.js";
+import { OBJETS_LOT3 } from "./objets-lot3.js";
 import { OBJETS_VALENTIN } from "./objets-valentin.js";
 
 export const OBJETS = {
@@ -41,8 +42,8 @@ export const OBJETS = {
     nom: "Doudou lapin", matiere: "tissu", teinte: "#9cb997", valeur: 15, debloque: 4,
     frottement: .95, eau: 1.05,
     histoire: "Le compagnon de toutes les nuits de Jules. À rendre avant ce soir !",
-    silhouette: "M169 38 Q156 12 143 26 Q138 33 151 56 Q141 85 168 104 L102 128 Q82 134 88 154 Q93 169 135 157 L99 221 Q89 239 107 249 L178 227 Q199 219 221 227 L293 249 Q312 240 302 220 L265 157 Q308 169 313 151 Q318 135 299 127 L231 104 Q257 85 249 56 Q263 31 252 25 Q240 17 229 39 Q200 25 169 38 Z",
-    poussiere: [[200,180,30,.8],[130,150,18,.7]], taches: [[109,145,20,.78],[116,222,25,.86],[286,225,24,.87]]
+    silhouette: "M174.4 145.2 L121.6 164.4 Q105.6 169.2 110.4 185.2 Q114.4 197.2 148 187.6 L119.2 238.8 Q111.2 253.2 125.6 261.2 L182.4 243.6 Q199.2 237.2 216.8 243.6 L274.4 261.2 Q289.6 254 281.6 238 L252 187.6 Q286.4 197.2 290.4 182.8 Q294.4 170 279.2 163.6 L224.8 145.2 Q245.6 130 239.2 106.8 Q236 96 224 91 C238 70 246 36 236 20 Q226 8 215 24 C206 42 205 66 207 86 Q200 84 193 86 C195 66 194 42 185 24 Q174 8 164 20 C154 36 162 70 176 91 Q162 98 160.8 106.8 Q152.8 130 174.4 145.2 Z",
+    poussiere: [[200, 206, 26, .8],[144, 182, 15, .7]], taches: [[127, 178, 17, .78],[133, 240, 21, .86],[269, 242, 20, .87]]
   },
   peluche: {
     nom: "Ourson", matiere: "peluche", teinte: "#bc8b68", valeur: 17, debloque: 5,
@@ -221,6 +222,9 @@ Object.assign(OBJETS, {
 
 // ---- Objets 26 à 40 (lot 2, 0.8.0) : fiches dans objets-lot2.js ----
 Object.assign(OBJETS, OBJETS_LOT2);
+
+// ---- Objets 41 à 50 (lot 3, 0.22.0) : fiches dans objets-lot3.js ----
+Object.assign(OBJETS, OBJETS_LOT3);
 
 // ---- Objets d'événement (0.13.0) : fiches dans objets-valentin.js, hors du tirage normal (champ `evenement`) ----
 Object.assign(OBJETS, OBJETS_VALENTIN);

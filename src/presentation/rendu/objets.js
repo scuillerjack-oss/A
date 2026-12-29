@@ -7,6 +7,7 @@ import {
   grain, tissage, grainCuir, fibres, brosse, veinesBois, motif, eclairage, reflet, couture
 } from "./peinture.js";
 import { DESSINS_LOT2 } from "./objets-lot2.js";
+import { DESSINS_LOT3 } from "./objets-lot3.js";
 import { DESSINS_VALENTIN } from "./objets-valentin.js";
 import { langue } from "../../domain/i18n.js";
 // 0.9.0 : le paillasson dit « WELCOME » en anglais (décor peint, le reste des inscriptions est d'époque)
@@ -183,9 +184,17 @@ function doudou(g, chemin) {
     g.fillStyle = radial(g, 190, 120, 10, 200, 150, 200, ["#c4dcbd", "#9cb997", "#6f8f6c"]);
     g.fillRect(0, 0, W, H);
     motif(g, fibres(2.5, 1600, 6), { alpha: .55 });
-    // intérieur des oreilles
-    remplir(g, "M163 40 Q152 22 147 30 Q146 38 156 54 Z", "#f1b9b0");
-    remplir(g, "M236 40 Q246 26 250 30 Q252 38 244 54 Z", "#f1b9b0");
+    // 0.22.0 : longues oreilles de lapin (il passait pour un ourson), intérieur rose et couture
+    for (const [d, bord] of [["M184 84 C188 62 184 38 178 28 Q171 22 168 30 C164 46 172 72 184 84 Z", "M187 86 C191 62 187 36 180 24"],
+      ["M216 84 C212 62 216 38 222 28 Q229 22 232 30 C236 46 228 72 216 84 Z", "M213 86 C209 62 213 36 220 24"]]) {
+      remplir(g, d, "#f1b9b0");
+      couture(g, d, "rgba(160,90,84,.55)", 1, [2.5, 2.5]);
+      courbe(g, bord, "rgba(255,255,255,.25)", 2);
+    }
+    // corps dessiné à l'échelle de la nouvelle silhouette
+    g.save();
+    g.translate(40, 62);
+    g.scale(.8, .8);
     // ventre
     ellipse(g, 200, 180, 42, 46, radial(g, 196, 168, 4, 200, 182, 48, ["#e9f1d8", "#cfe0bf"]));
     couture(g, "M158 180 Q160 134 200 134 Q240 134 242 180 Q240 226 200 226 Q160 226 158 180 Z", "rgba(98,130,96,.8)", 1, [2.5, 2.5]);
@@ -208,6 +217,7 @@ function doudou(g, chemin) {
     // coutures des pattes
     couture(g, "M135 157 L118 190", "rgba(80,110,78,.7)", 1, [2.5, 2.5]);
     couture(g, "M265 157 L282 190", "rgba(80,110,78,.7)", 1, [2.5, 2.5]);
+    g.restore();
   });
   finition(g, chemin, { volume: 18 });
 }
@@ -1007,7 +1017,7 @@ function generique(g, chemin, fiche) {
   finition(g, chemin, { volume: 16 });
 }
 
-const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe, trousse, jante, casque, tableau, fauteuil, ...DESSINS_LOT2, ...DESSINS_VALENTIN };
+const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe, trousse, jante, casque, tableau, fauteuil, ...DESSINS_LOT2, ...DESSINS_LOT3, ...DESSINS_VALENTIN };
 
 export function aUnDessinDedie(id) {
   return Boolean(DESSINS[id]);

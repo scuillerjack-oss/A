@@ -162,6 +162,7 @@ export const FR = {
   "collection.surtitre": "Mes restaurations",
   "collection.titre": "Collection",
   "collection.info": "{matiere} · meilleure note {note}/100 · ×{n}",
+  "collection.atelier": "{matiere} · arrive avec {niveau}",
   "collection.arrive": "{matiere} · arrive vers la commande {n}",
   "collection.doree": " Édition dorée restaurée !",
   "collection.inconnu": "Pas encore restauré.",

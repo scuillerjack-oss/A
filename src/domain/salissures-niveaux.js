@@ -8,6 +8,7 @@
 import { OBJETS, fiche as ficheObjet } from "./objets.js";
 import { MATIERES } from "./matieres.js";
 import { enregistrerVariantes } from "./variantes-salissure.js";
+import { FOYERS_SUP_LOT3, CRASSE_LOT3 } from "./objets-lot3.js";
 import { FOYERS_SUP_VALENTIN, CRASSE_VALENTIN } from "./objets-valentin.js";
 
 export const NIVEAU_MAX = 5;
@@ -82,7 +83,7 @@ export const FOYERS_SUP = {
   paillasson: [[320, 84, 25, .9], [80, 212, 25, .86], [216, 216, 25, .92], [204, 156, 25, .88]],
   coussin: [[300, 228, 24, .9], [100, 228, 24, .86], [216, 224, 24, .92], [196, 136, 24, .88]],
   tapis: [[352, 64, 30, .9], [212, 236, 30, .86], [48, 236, 30, .92], [352, 140, 30, .88]],
-  doudou: [[244, 36, 20, .9], [280, 132, 20, .86], [152, 32, 20, .92], [196, 100, 20, .88]],
+  doudou: [[226, 46, 14, .9], [264, 168, 17, .86], [174, 46, 14, .92], [200, 144, 17, .88]],
   peluche: [[268, 44, 23, .9], [148, 248, 23, .86], [248, 120, 23, .92], [208, 40, 23, .88]],
   canard: [[76, 120, 23, .9], [176, 164, 23, .86], [176, 244, 23, .92], [304, 232, 23, .88]],
   theiere: [[84, 132, 20, .9], [324, 152, 20, .86], [112, 188, 20, .92], [268, 144, 20, .88]],
@@ -124,6 +125,10 @@ export const FOYERS_SUP = {
 // 0.13.0 : objets de la Saint-Valentin (données dans objets-valentin.js).
 Object.assign(FOYERS_SUP, FOYERS_SUP_VALENTIN);
 Object.assign(CRASSE_PAR_OBJET, CRASSE_VALENTIN);
+
+// 0.22.0 : objets 41 à 50 (données dans objets-lot3.js).
+Object.assign(FOYERS_SUP, FOYERS_SUP_LOT3);
+Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT3);
 
 export const niveauValide = n => Math.min(NIVEAU_MAX, Math.max(1, Math.floor(Number(n) || 1)));
 

@@ -31,7 +31,7 @@ test("les commandes générées sont reproductibles, sans doublon et n'utilisent
   assert.ok(disponibles(500, 1).every(id => (OBJETS[id].atelierMin ?? 1) === 1));
 });
 
-test("chaque objet du catalogue apparaît dans les 50 premières commandes (56 pour la grande enseigne)", () => {
+test("chaque objet du catalogue apparaît dans les 50 premières commandes (56 pour la grande enseigne, 50 objets)", () => {
   const cabane = new Set();
   for (let n = 0; n < 50; n++) commande(n).objets.forEach(id => cabane.add(id));
   assert.deepEqual([...cabane].sort(), IDS_PERMANENTS.filter(id => (OBJETS[id].atelierMin ?? 1) === 1).sort());

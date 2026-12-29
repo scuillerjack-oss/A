@@ -113,8 +113,12 @@ function restaurerCommande(data, collection, options = {}) {
   const attendus = creerObjets(data.numero, collection, options);
   const memes = attendus.length === data.objets.length && attendus.every((s, i) => s.id === data.objets[i]?.id);
   // Commande d'origine (ids enregistrés) si le catalogue a changé mais que ses objets existent encore.
+  const connus = data.objets.every(o => typeof o?.id === "string" && Object.hasOwn(OBJETS, o.id));
+  // 0.22.0 : recréés comme à l'origine (édition dorée, défi, niveau de saleté) à partir de leurs identifiants.
+  const refaits = !memes && connus ? creerObjets(data.numero, collection, { ...options, objets: data.objets.map(o => o.id) }) : null;
   const objets = memes ? attendus
-    : data.objets.every(o => typeof o?.id === "string" && Object.hasOwn(OBJETS, o.id))
+    : refaits && refaits.length === data.objets.length && refaits.every((s, i) => s.id === data.objets[i].id) ? refaits
+    : connus
       ? data.objets.map((o, i) => {
         const s = Object.assign(creerSurface(o.id, graineObjet(data.numero, i), !commande(data.numero).guidee, { niveau: options.boutique ?? 1 }), { rare: false });
         // 0.9.0 (relecture 0.8.0) : la crasse incrustée enregistrée est réappliquée à SON objet, sinon la commande
