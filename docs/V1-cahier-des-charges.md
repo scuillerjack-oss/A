@@ -399,6 +399,24 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.19.0 (retours de Jack du 29/12, 11 h 53)
+
+1. **« Reporter la commande » : elle revient vraiment**, à l'identique (client, objets, prix), après 5 autres commandes
+   (`RETOUR_REPORT`), objet de nouveau sale. Reportable autant de fois qu'on veut. Les numéros continuent ensuite sans
+   trou. Tant qu'elle attend et que la brosse manque, aucune autre crasse incrustée n'est tirée. Annoncée au bilan
+   (« Jade est de retour ») et sur l'établi (« de retour »). Sauvegardé (`reports`, `suite`, `objetsImposes`).
+2. **Message raccourci** (« c'est beaucoup trop long ») : « Sans la Brosserie Pro : pas 100 % propre, pas 100 % payé. »
+   L'astuce longue qui s'y ajoutait est supprimée.
+3. **Plus aucun pourcentage de paiement montré** : jauge « Fait au mieux ✓ », bilan « + 19 pièces · pas payé à 100 % »,
+   « Il manquait le bon outil ». Le calcul (payé selon le résultat) ne change pas.
+4. **Matériel exigé après l'amélioration de l'atelier seulement** : c'était déjà la règle, elle est maintenant testée sur
+   400 commandes à chaque niveau (cabane : rien ; niveaux 2-3 : Brosserie Pro ; 4-5 : Pro ou Expert), toujours en vente
+   au niveau atteint. Seule la brosserie est exigée aujourd'hui.
+5. **Mini-tutoriel de l'atelier (3 s)** dès que le joueur a la somme (250 pièces pour la maisonnette, puis 700, 1 450,
+   2 700) : la maison s'éclaire, un doigt montre le geste, tout disparaît seul. Ne bloque rien, un toucher le ferme, une
+   fois par niveau. Remplace l'ancienne bulle à valider.
+Tests : `tests/v0190.test.js`, `tools/parcours.py`. Capture : `docs/assets/v019-report-et-tuto.jpg`.
+
 ## Réalisé — 0.18.0 (retours de Jack du 29/12, 9 h 53, vidéo de 3 min 38)
 
 1. **Crasse incrustée : fini le cercle vicieux** (« ça me bloque, donc je gagne pas d'argent, donc je peux pas acheter la

@@ -251,8 +251,15 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     ok(page.is_disabled('button[data-atelier="lampe"]'), "amélioration : pas de double achat")
     page.screenshot(path=f"{OUT}/{nom}-10-magasin-atelier.png", full_page=True)
     page.click("#fermer-magasin"); page.wait_for_timeout(500)
-    vues = fermer_astuce(page)
-    ok("agrandir" in vues, f"astuce agrandir (maison) quand on a de quoi ({vues})")
+    fermer_astuce(page)
+    # 0.19.0 : mini-tutoriel de 3 s qui montre la maison, puis disparaît tout seul, une seule fois par niveau
+    page.wait_for_selector("#tuto-atelier", state="visible", timeout=4000)
+    page.wait_for_timeout(900); page.screenshot(path=f"{OUT}/{nom}-10b-tuto-atelier.png")
+    halo = page.evaluate("""() => { const a = document.querySelector('.tuto-halo').getBoundingClientRect(), b = document.querySelector('#agrandir-bas').getBoundingClientRect(), c = document.querySelector('.tuto-texte').getBoundingClientRect();
+      return Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2) < 3 && c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= a.top; }""")
+    ok(halo, "mini-tutoriel atelier : halo sur la maison, texte à l'écran juste au-dessus")
+    page.wait_for_selector("#tuto-atelier", state="hidden", timeout=3500)
+    ok("atelier-2" in page.evaluate("__aNeuf.etat().tutoriel.astuces"), "mini-tutoriel atelier : disparaît tout seul, vu une fois")
     ok(page.is_visible("#agrandir-bas") and "pret" in (page.get_attribute("#agrandir-bas", "class") or ""), "bouton Agrandir en bas, avec badge quand c'est abordable")
     page.screenshot(path=f"{OUT}/{nom}-11-atelier-decore.png")
     # 0.7.0 : la rue et l'agrandissement de l'atelier

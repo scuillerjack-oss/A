@@ -5,7 +5,7 @@ import { niveauDifficulteBoutique, chanceTenace } from "./boutique.js";
 import { enregistrerLivraison, actualiserJournal, jourDe } from "./journalier.js";
 import { PUB } from "./pub.js";
 import { hasard } from "./util.js";
-import { creerSurface, mesurer, rendreTenace, PLANCHER_INCRUSTE } from "./surface.js";
+import { creerSurface, mesurer, rendreTenace } from "./surface.js";
 import { OBJETS } from "./objets.js";
 import { amelioration, bonusAtelier } from "./atelier.js";
 import { deciderEvenement, noterRestaurations } from "./evenements.js";
@@ -41,6 +41,10 @@ export function nouvellePartie() {
     boutique: 1,          // niveau du bâtiment (1 cabane … 5 grande enseigne)
     boutiqueCommande: 1,  // niveau au moment où la commande en cours a été créée (effet à la commande suivante)
     tenace: null,         // crasse incrustée décidée pour la commande en cours ({ numero, outil, palier, objet, index })
+    // 0.19.0 : commandes reportées, qui reviennent vraiment ([{ numero, boutique, tenace, evenement, objets, dans }])
+    reports: [],
+    suite: null,          // pendant une commande revenue : numéro de la prochaine commande nouvelle
+    objetsImposes: null,  // pendant une commande revenue : ses objets d'origine
     derniereTenace: null, // 0.18.0 : numéro de la dernière commande à crasse incrustée (espacement)
     niveauTenaceVu: 0,    // plus haut palier de crasse incrustée déjà rencontré (pour la garantie « jamais bloqué »)
     journal: null,        // commande du jour et missions (journalier.js)
@@ -62,7 +66,7 @@ export function nouvellePartie() {
   };
 }
 
-export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, tenace: etat.tenace ?? null, evenement: etat.evenement ?? null });
+export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, tenace: etat.tenace ?? null, evenement: etat.evenement ?? null, objets: etat.objetsImposes ?? null });
 
 // Crasse incrustée de la prochaine commande, décidée à sa création (0.7.0) : la difficulté vient du niveau de
 // boutique. GARANTIE : la première crasse d'un nouveau palier n'apparaît que si le joueur possède déjà l'outil requis
@@ -85,7 +89,8 @@ export function deciderTenace(etat, numero) {
   // on attend que ce soit faisable (0.16.0 : gamme ouverte à ce niveau d'atelier ET abordable)
   if (premiere && !possede && (etat.solde < MATERIEL[outil][palier].prix || etat.boutique < niveauPalier(outil, palier))) return null;
   const ecart = numero - (etat.derniereTenace ?? -99);
-  if (!possede && ecart > 0 && ecart < ESPACEMENT_TENACE) return null;
+  // 0.19.0 : ni tant qu'une commande reportée attend déjà cette brosse
+  if (!possede && (etat.reports?.length || (ecart > 0 && ecart < ESPACEMENT_TENACE))) return null;
   etat.derniereTenace = numero;
   etat.niveauTenaceVu = Math.max(etat.niveauTenaceVu ?? 0, palier);
   const index = Math.floor(rand() * objets.length);
@@ -254,20 +259,48 @@ export function livrer(etat, jour = jourDe()) {
 
 export function commandeSuivante(etat, date = new Date()) {
   if (!etat.livree) return false;
-  etat.numero++;
   etat.livree = false;
-  preparerCommande(etat, date);
+  avancer(etat, date);
   return true;
 }
 
-// Reporter une commande à crasse incrustée (0.6.0) : sans pénalité, on passe à la suivante. Jamais de blocage sans issue.
+// 0.19.0 : commande suivante = une commande reportée arrivée à échéance, sinon la prochaine nouvelle.
+const numeroNouveau = etat => etat.suite ?? etat.numero + 1;
+function avancer(etat, date) {
+  const nouveau = numeroNouveau(etat);
+  etat.reports = (etat.reports ?? []).map(r => ({ ...r, dans: r.dans - 1 }));
+  const i = etat.reports.findIndex(r => r.dans <= 0);
+  if (i < 0) {
+    etat.numero = nouveau; etat.suite = null; etat.objetsImposes = null;
+    preparerCommande(etat, date);
+    return;
+  }
+  const [r] = etat.reports.splice(i, 1);
+  Object.assign(etat, { numero: r.numero, suite: nouveau, boutiqueCommande: r.boutique, tenace: r.tenace, evenement: r.evenement,
+    objetsImposes: r.objets, derniereTenace: nouveau - 1, actif: 0 });
+  etat.objets = creerObjets(etat.numero, etat.collection, optionsCommande(etat));
+}
+// Annonce du bilan : client de la prochaine commande, et s'il s'agit d'une commande reportée qui revient.
+export function prochaineCommande(etat) {
+  const r = (etat.reports ?? []).find(x => x.dans <= 1);
+  return { client: commande(r ? r.numero : numeroNouveau(etat)).client, retour: Boolean(r) };
+}
+export const commandeRevenue = etat => etat.suite != null;
+
+// Reporter une commande à crasse incrustée (0.6.0) : sans pénalité, on passe à la suivante.
+// 0.19.0 (Jack) : elle revient vraiment, après RETOUR_REPORT autres commandes, le temps d'économiser pour la brosse.
+export const RETOUR_REPORT = 5;
 export function peutReporter(etat) {
   return !etat.livree && Boolean(commandeEnCours(etat).tenace);
 }
 export function reporterCommande(etat, date = new Date()) {
   if (!peutReporter(etat)) return false;
-  etat.numero++;
-  preparerCommande(etat, date);
+  const report = { numero: etat.numero, boutique: etat.boutiqueCommande ?? 1, tenace: etat.tenace, evenement: etat.evenement ?? null,
+    objets: etat.objets.map(s => s.id), dans: RETOUR_REPORT + 1 }; // + 1 : avancer() compte déjà la commande qui suit
+  // une autre commande reportée revient au même moment : chacune son tour
+  while ((etat.reports ??= []).some(r => r.dans === report.dans)) report.dans++;
+  etat.reports.push(report);
+  avancer(etat, date);
   etat.stats.reportees = (etat.stats.reportees ?? 0) + 1;
   return true;
 }
@@ -279,13 +312,6 @@ export function materielManquant(etat) {
   const meilleur = Math.max(...etat.possedes[t.outil]);
   if (meilleur >= t.palier) return null;
   return { outil: t.outil, palier: t.palier, article: MATERIEL[t.outil][t.palier] };
-}
-
-// 0.18.0 : part du prix payée si le joueur finit la commande avec sa brosse actuelle, le reste étant impeccable (en %).
-export function paiementAvecBrosse(etat) {
-  const t = commandeEnCours(etat).tenace;
-  if (!t || etat.equipes[t.outil] >= t.palier) return 100;
-  return Math.round(100 - 55 * PLANCHER_INCRUSTE / etat.objets.length);
 }
 
 // Magasin : pas de double achat, rééquipement libre du matériel possédé.

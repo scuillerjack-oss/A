@@ -78,6 +78,7 @@ export function serialiser(etat) {
     possedes: etat.possedes, equipes: etat.equipes,
     collection: etat.collection, atelier: etat.atelier, tutoriel: etat.tutoriel,
     boutique: etat.boutique, boutiqueCommande: etat.boutiqueCommande, tenace: etat.tenace, niveauTenaceVu: etat.niveauTenaceVu, derniereTenace: etat.derniereTenace ?? null,
+    reports: etat.reports ?? [], suite: etat.suite ?? null, objetsImposes: etat.objetsImposes ?? null, // 0.19.0
     journal: etat.journal, pub: etat.pub, sansPub: etat.sansPub, refusPub: etat.refusPub, reglages: etat.reglages,
     consentementPub: etat.consentementPub ?? null, decorations: etat.decorations ?? [],
     evenement: etat.evenement ?? null, evenements: etat.evenements ?? {}, recompensesEvenement: etat.recompensesEvenement ?? [],
@@ -203,6 +204,21 @@ export function deserialiser(texte) {
   }
 }
 
+function tenaceValide(t, numero) {
+  return t && t.numero === numero && Number.isInteger(t.index) && Number.isInteger(t.palier) && t.palier >= 1 && t.palier <= 2 &&
+    typeof t.objet === "string" && Object.hasOwn(OBJETS, t.objet) && t.outil === "frotter" ? { ...t } : null;
+}
+const idsValides = l => (Array.isArray(l) && l.length && l.every(id => typeof id === "string" && Object.hasOwn(OBJETS, id)) ? [...l] : null);
+// 0.19.0 : commandes reportées ; une entrée abîmée est simplement oubliée.
+function reportsValides(liste, limite) {
+  if (!Array.isArray(liste)) return [];
+  return liste.filter(r => r && estEntier(r.numero) && r.numero < limite && estEntier(r.dans) && r.dans <= 100 &&
+    Number.isInteger(r.boutique) && r.boutique >= 1 && r.boutique <= 5 && idsValides(r.objets) && tenaceValide(r.tenace, r.numero))
+    .slice(0, 20)
+    .map(r => ({ numero: r.numero, boutique: r.boutique, tenace: tenaceValide(r.tenace, r.numero), evenement: decisionValide(r.evenement, r.numero),
+      objets: idsValides(r.objets), dans: r.dans }));
+}
+
 function deserialiserBrut(texte) {
   let data;
   try {
@@ -226,11 +242,11 @@ function deserialiserBrut(texte) {
   const niveau = v => (Number.isInteger(v) && v >= 1 && v <= 5 ? v : 1);
   const boutique = niveau(data.boutique);
   const boutiqueCommande = Math.min(boutique, niveau(data.boutiqueCommande));
-  const t = data.tenace;
-  const tenace = t && t.numero === data.numero && Number.isInteger(t.index) && Number.isInteger(t.palier) && t.palier >= 1 && t.palier <= 2 &&
-    typeof t.objet === "string" && Object.hasOwn(OBJETS, t.objet) && t.outil === "frotter" ? { ...t } : null;
+  const tenace = tenaceValide(data.tenace, data.numero);
+  const suite = estEntier(data.suite) && data.suite > data.numero ? data.suite : null; // 0.19.0
+  const objetsImposes = suite !== null ? idsValides(data.objetsImposes) : null;
   const evenementCommande = decisionValide(data.evenement, data.numero); // 0.13.0
-  const options = { boutique: boutiqueCommande, tenace, evenement: evenementCommande };
+  const options = { boutique: boutiqueCommande, tenace, evenement: evenementCommande, objets: objetsImposes };
   let restauree = null;
   try {
     restauree = restaurerCommande(data, collection, options);
@@ -251,7 +267,8 @@ function deserialiserBrut(texte) {
     atelier: atelierValide(data.atelier) ? [...data.atelier] : [],
     boutique, boutiqueCommande, tenace,
     niveauTenaceVu: Number.isInteger(data.niveauTenaceVu) && data.niveauTenaceVu >= 0 && data.niveauTenaceVu <= 2 ? data.niveauTenaceVu : 0,
-    derniereTenace: estEntier(data.derniereTenace) && data.derniereTenace <= data.numero ? data.derniereTenace : tenace?.numero ?? null,
+    derniereTenace: estEntier(data.derniereTenace) && data.derniereTenace <= Math.max(data.numero, suite ?? 0) ? data.derniereTenace : tenace?.numero ?? null,
+    suite, objetsImposes, reports: reportsValides(data.reports, suite ?? data.numero),
     journal: journalValide(data.journal),
     pub: { derniereMs: Number.isFinite(data.pub?.derniereMs) ? data.pub.derniereMs : 0 },
     sansPub: data.sansPub === true,

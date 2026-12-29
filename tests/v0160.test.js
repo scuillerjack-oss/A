@@ -179,7 +179,7 @@ test("barres : Collection en haut (icône), maison (Atelier) en bas avec Magasin
   assert.doesNotMatch(bas, /ouvrir-collection/);
   assert.deepEqual([...bas.matchAll(/id="([\w-]+)"/g)].map(m => m[1]), ["ouvrir-magasin", "agrandir-bas", "livrer"]);
   assert.match(bas, /data-i18n="jeu.atelier.bouton">Atelier/);
-  assert.match(FR_V016["astuce.agrandir"], /en bas/);
+  assert.match(FR_V016["astuce.agrandir"], /améliorer ton atelier/); // 0.19.0 : le mini-tutoriel MONTRE la maison
 });
 
 // ---------- 5. Page de la rue ----------

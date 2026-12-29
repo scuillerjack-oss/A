@@ -139,6 +139,7 @@ export function creerSurface(id, graine, varier = true, options = {}) {
 // Crasse incrustée (0.6.0) : toute la saleté de l'objet ne descend pas sous PLANCHER_INCRUSTE × sa valeur de départ
 // tant que la brosse est d'un palier inférieur à `palier` : le matériel de base plafonne vers 60-70 % de propreté.
 export const PLANCHER_INCRUSTE = .55;
+export const PB_INCRUSTEE = "Crasse incrustée : brosse trop faible"; // texte enregistré dans le bilan (traduit par i18n.js)
 export function rendreTenace(surface, palier) {
   surface.tenace = palier;
   for (const c of surface.cellules) c.incruste = c.tache * PLANCHER_INCRUSTE;
@@ -366,7 +367,7 @@ export function mesurer(surface) {
   } else if (oubliees > SEUIL_IMPECCABLE || progression.frotter < 1) {
     problemes.push("Quelques taches oubliées");
   }
-  if (limitee && progression.frotter >= 1) problemes.push("Crasse incrustée : brosse trop faible");
+  if (limitee && progression.frotter >= 1) problemes.push(PB_INCRUSTEE);
   if (mousse > SEUILS.mousse) problemes.push("Résidus de produit");
   if (eau > SEUILS.eau) problemes.push("Encore humide");
   if (penalite) problemes.push("Petites marques (outil déconseillé)");
