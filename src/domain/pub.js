@@ -1,28 +1,31 @@
 // Publicité et achat « Sans pub ». 0.7.0 : RIEN de réel n'est branché (PUB.active = false) ; en bêta, des
 // emplacements de TEST simulent le rythme décidé par Jack, pour qu'il le juge en jouant.
 //
-// Décision de Jack (22/12/2026), jeu joué en une session : pub imposée seulement au BILAN, toutes les 3 commandes
-// à partir de la 5e (5e, 8e, 11e…), au moins 3 minutes d'écart ; jamais pendant un geste, jamais dans le tutoriel,
-// jamais si le joueur a refusé le consentement, jamais pour un joueur « Sans pub ».
-// Pubs récompensées (toujours facultatives) : « ×2 sur le gain de cette commande » (une fois par commande) et un petit
-// bonus de pièces limité à PUB.piecesParJour fois par jour. « Sans pub » supprime les pubs imposées, garde les
-// récompensées facultatives.
+// Décision de Jack (29/12/2026) : pub imposée seulement au BILAN, à partir de la 5e commande ; puis une toutes les
+// 3 commandes tant qu'elles n'ont qu'un objet, toutes les 2 quand la commande en a plusieurs ; au moins 3 minutes d'écart.
+// Jamais pendant un geste, jamais dans le tutoriel, jamais si le joueur a refusé le consentement, jamais pour « Sans pub ».
+// Pubs récompensées (toujours facultatives) : « ×2 sur le gain de cette commande » (une fois par commande) et le « coup de
+// pouce » : il manque un peu de pièces pour un achat → 1 ou 2 pubs. « Sans pub » garde les récompensées facultatives.
 export const PUB = {
   active: false,            // Ne passer à true qu'avec l'accord écrit de Jack (SDK, consentement, fiche Play à jour).
   mode: "test",
   premiereCommande: 5,
-  toutesLes: 3,
+  toutesLes: 3,             // commandes d'un seul objet
+  toutesLesPlusieurs: 2,    // commandes de 2 objets ou plus
   ecartMinMs: 3 * 60 * 1000,
-  piecesParJour: 5,
-  piecesRecompense: 30,
+  // Coup de pouce : 1 pub = à peu près le gain d'une commande, selon le niveau d'atelier (1 à 5 ; mesuré par simulation).
+  coupDePouce: [30, 65, 150, 240, 370],
+  coupDePoucePubsMax: 2,    // jamais plus de 2 pubs pour un achat : au-delà, il faut jouer
   prixSansPub: "2,99 €"
 };
 
-// Pub imposée au bilan ? commandesLivrees = nombre de commandes livrées, y compris celle du bilan affiché.
-export function peutAfficherPubImposee({ moment, commandesLivrees, enGeste, tutoriel, refus, sansPub, tempsDepuisDerniereMs }, config = PUB) {
+// Pub imposée au bilan ? commandesLivrees = nombre de commandes livrées, y compris celle du bilan affiché ;
+// commandesDepuisPub = commandes livrées depuis la dernière pub imposée (null : aucune pub encore vue) ;
+// nbObjets = objets de la commande livrée.
+export function peutAfficherPubImposee({ moment, commandesLivrees, commandesDepuisPub = null, nbObjets = 1, enGeste, tutoriel, refus, sansPub, tempsDepuisDerniereMs }, config = PUB) {
   if (moment !== "bilan" || enGeste || tutoriel || refus || sansPub) return false;
   if (commandesLivrees < config.premiereCommande) return false;
-  if ((commandesLivrees - config.premiereCommande) % config.toutesLes !== 0) return false;
+  if (commandesDepuisPub !== null && commandesDepuisPub < (nbObjets > 1 ? config.toutesLesPlusieurs : config.toutesLes)) return false;
   return tempsDepuisDerniereMs >= config.ecartMinMs;
 }
 
@@ -48,9 +51,15 @@ export function peutDoublerGain({ enGeste, tutoriel, refus, dejaDouble, accepte,
   return !enGeste && !tutoriel && !(refus && !demandeParJoueur) && !dejaDouble && Boolean(accepte);
 }
 
-// Bonus de pièces par pub récompensée : limité par jour.
-export function peutBonusPieces({ enGeste, tutoriel, refus, utilisesAujourdhui, demandeParJoueur = true }, config = PUB) {
-  return !enGeste && !tutoriel && !(refus && !demandeParJoueur) && utilisesAujourdhui < config.piecesParJour;
+// Coup de pouce : combien de pubs pour les pièces qui manquent ? 0 = pas proposé (rien ne manque, ou il manque trop).
+export function pubsCoupDePouce({ manque, niveau, enGeste, tutoriel, refus, demandeParJoueur = true }, config = PUB) {
+  if (enGeste || tutoriel || (refus && !demandeParJoueur) || !(manque > 0)) return 0;
+  const pubs = Math.ceil(manque / valeurCoupDePouce(niveau, config));
+  return pubs <= config.coupDePoucePubsMax ? pubs : 0;
+}
+export function valeurCoupDePouce(niveau, config = PUB) {
+  const v = config.coupDePouce;
+  return v[Math.min(v.length, Math.max(1, niveau || 1)) - 1];
 }
 
 // Écran de consentement : au premier lancement, tant que le joueur n'a pas répondu (jamais pendant le tutoriel actif

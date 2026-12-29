@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<!-- 0.23.0 : logo du studio plein écran au lancement (décoratif : le logo reste sur l’écran titre) -->
+<div id="studio" class="ecran-studio" aria-hidden="true"><img src="icons/js-games.webp" width="480" height="473" alt=""></div>
 <div id="app" class="app" data-vue="titre">
 
   <!-- ===== Écran titre ===== -->
@@ -164,6 +166,7 @@
         <ul id="rue-avantages" class="avantages" aria-label="Ce que ça t’apporte" data-i18n-aria="rue.avantages"></ul>
         <button id="agrandir" type="button" class="bouton primaire bouton-ameliorer"><span id="agrandir-texte" data-i18n="rue.agrandir">Améliorer</span><span id="agrandir-prix" class="prix-bouton"></span></button>
         <p id="rue-manque" class="rue-manque" hidden></p>
+        <div id="rue-pouce" class="rue-pouce"></div>
       </div>
       <section id="rue-decorations" class="famille decorations"></section>
       <div class="actions">

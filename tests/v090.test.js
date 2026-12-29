@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { AMBIANCES, ambiancePour, composerMesure, Musique } from "../src/presentation/musique.js";
 import { DECORATIONS, TOTAL_DECORATIONS, acheterDecoration, etatDecoration } from "../src/domain/decorations.js";
 import { DECORATIONS_DESSINEES } from "../src/presentation/rendu/rue.js";
-import { PUB, peutAfficherPubImposee, peutDoublerGain, peutBonusPieces, pubPersonnalisee, doitDemanderConsentement, repondreConsentement } from "../src/domain/pub.js";
+import { PUB, peutAfficherPubImposee, peutDoublerGain, pubsCoupDePouce, pubPersonnalisee, doitDemanderConsentement, repondreConsentement } from "../src/domain/pub.js";
 import { nouvellePartie, creerObjets } from "../src/domain/partie.js";
 import { serialiser, deserialiser } from "../src/domain/sauvegarde.js";
 import { creerSurface } from "../src/domain/surface.js";
@@ -132,8 +132,8 @@ test("consentement : demandé au premier lancement, refus réellement posé et r
   // récompensées : seulement si le joueur la DEMANDE (bouton), non personnalisée
   assert.equal(peutDoublerGain({ accepte: true, refus: true, demandeParJoueur: true }), true);
   assert.equal(peutDoublerGain({ accepte: true, refus: true, demandeParJoueur: false }), false);
-  assert.equal(peutBonusPieces({ refus: true, utilisesAujourdhui: 0, demandeParJoueur: true }), true);
-  assert.equal(peutBonusPieces({ refus: true, utilisesAujourdhui: 0, demandeParJoueur: false }), false);
+  assert.equal(pubsCoupDePouce({ refus: true, manque: 20, niveau: 1, demandeParJoueur: true }), 1);
+  assert.equal(pubsCoupDePouce({ refus: true, manque: 20, niveau: 1, demandeParJoueur: false }), 0);
   assert.equal(pubPersonnalisee({ refus: true, consentement: "refuse" }), false);
   assert.equal(pubPersonnalisee({ refus: false, consentement: null }), false, "pas de réponse = pas de personnalisation");
   repondreConsentement(e, true);

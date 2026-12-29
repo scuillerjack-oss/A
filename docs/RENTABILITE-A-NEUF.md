@@ -22,13 +22,14 @@ Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffre
 (il faut GitHub Pro, ~4 $/mois). L’AAB Google Play embarque le jeu et n’a pas besoin du site : il suffira alors
 d’arrêter le site de bêta (ou de garder un dépôt public pour la bêta). À trancher avec Jack avant de passer en privé.
 
-## 2. Modèle retenu par Jack (22/12/2026) — 0.7.0 : emplacements de TEST seulement, rien de réel n'est branché
+## 2. Modèle retenu par Jack (22/12/2026, rythme revu le 29/12/2026 en 0.23.0) : emplacements de TEST seulement, rien de réel n'est branché
 
 Jeu « une session » : beaucoup de joueurs ne jouent qu'une journée. D'où :
-- **Pub imposée au bilan** : toutes les 3 commandes à partir de la 5e (5e, 8e, 11e…), au moins 3 min d'écart ; jamais pendant
+- **Pub imposée au bilan** : dès la 5e commande, puis toutes les 3 commandes à un objet, toutes les 2 à plusieurs objets,
+  au moins 3 min d'écart (simulation sans la limite des 3 min : 3 pubs en 10 commandes, 7 en 20, 17 en 40) ; jamais pendant
   un geste, jamais dans le tutoriel, jamais après refus du consentement, jamais pour « Sans pub ».
-- **Pubs récompensées facultatives** : « ×2 sur le gain de cette commande » (une fois par commande) et « +30 pièces »
-  (5 fois par jour, proposé quand il manque un peu de pièces pour un outil).
+- **Pubs récompensées facultatives** : « ×2 sur le gain de cette commande » (une fois par commande) et « coup de pouce »
+  (1 ou 2 pubs quand il manque un peu de pièces pour un achat ; 1 pub = environ une commande).
 - **Achat « Sans pub » à 2,99 €** (net ≈ 2,12 €) : plus de pub imposée, les récompensées restent possibles.
 - Rétention légère : commande du jour (+50 %), 3 missions par jour, agrandissement de l'atelier (5 niveaux).
 
@@ -62,7 +63,7 @@ Pour 1 000 joueurs : ≈ 6 550 pubs imposées et ≈ 4 550 pubs récompensées (
 
 **Seuil de rentabilité : 1 joueur** (0 € de coût de fonctionnement). Avis franc : sans promotion, un nouveau jeu casual
 fait souvent quelques centaines de téléchargements par mois ; ce sont les vidéos courtes (TikTok, Shorts, Reels) qui peuvent
-faire passer à quelques milliers. Le modèle « pub au bilan toutes les 3 commandes » multiplie le revenu d'un joueur d'un
+faire passer à quelques milliers. Le modèle « pub au bilan dès la 5e commande » multiplie le revenu d'un joueur d'un
 jour par ≈ 4 par rapport à « une pub toutes les 10 minutes », sans gêner le geste. Les chiffres réels (valeur des pubs,
 taux d'acceptation, rétention) ne seront connus qu'après la sortie ; premiers virements AdMob à partir de 70 € cumulés.
 

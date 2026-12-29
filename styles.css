@@ -567,3 +567,15 @@ dialog:modal {
 }
 @media (orientation: landscape) and (max-height: 560px) { .logo-studio { width: clamp(76px, 25dvh, 110px); padding: 7px 8px; border-radius: 16px; } }
 .livrer-cout { margin: .1rem 0 .8rem; font-weight: 700; }
+
+/* ===== 0.23.0 ===== */
+.ecran-studio { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #f5eee4; animation: studio-sortie .4s ease-in 6s forwards; }
+.ecran-studio.pret { animation: studio-depart 1.8s ease-in forwards; } /* le chrono part quand le jeu est prêt (sinon 6 s, même sans JS) */
+.ecran-studio img { width: min(62vw, 52dvh, 340px); height: auto; pointer-events: none; animation: studio-logo .5s ease-out both; }
+@keyframes studio-sortie { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
+@keyframes studio-depart { 0%, 78% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes studio-logo { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ecran-studio img { animation: none; } }
+.article .pub-recompense { margin-top: .3rem; }
+.rue-pouce { display: grid; justify-items: center; }
+.rue-pouce:empty { display: none; }

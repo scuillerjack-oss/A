@@ -7,14 +7,14 @@ import { creerSurface, mesurer, etapeSuivante } from "../../domain/surface.js";
 import {
   evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle, objetActif, articleEquipe, commandeEnCours,
   nouvellePartie, acheterAmelioration, reporterCommande, peutReporter, materielManquant, prochaineCommande, commandeRevenue,
-  doublerGain, bonusPiecesPub, optionsCommande,
+  doublerGain, coupDePouce, optionsCommande,
   articleEnMain, instrumentChoisi, adapterOutils, efficaciteEnMain, outilConseille, choisirInstrument, etatInstrument, acheterInstrument
 } from "../../domain/partie.js";
 import { INSTRUMENTS, instrument, efficacite, nouveauxOutils } from "../../domain/instruments.js";
 import { vignetteInstrument } from "../rendu/instruments.js";
 import { agrandir, prochainNiveau, infosNiveau, NIVEAU_MAX, DEFIS } from "../../domain/boutique.js";
 import { actualiserJournal, reclamerMission, jourDe } from "../../domain/journalier.js";
-import { PUB, peutAfficherPubImposee, peutDoublerGain, peutBonusPieces, peutAfficherMaintenant, pubPersonnalisee,
+import { peutAfficherPubImposee, peutDoublerGain, pubsCoupDePouce, peutAfficherMaintenant, pubPersonnalisee,
   doitDemanderConsentement, repondreConsentement } from "../../domain/pub.js";
 import { dessinerRue, dessinerEvolution, preparerRue } from "../rendu/rue.js";
 import { phaseEvolution, DUREE_EVOLUTION_MS, DUREE_EVOLUTION_REDUITE_MS } from "./evolution.js";
@@ -578,13 +578,15 @@ function effectuerLivraison() {
   changerVue("bilan");
   if (ev.bonusJour) setTimeout(() => toast(t("bilan.jour", { n: ev.bonusJour })), 900);
   // Pub imposée (rythme décidé par Jack) : en bêta, emplacement de TEST uniquement ; rien de réel n'est branché.
-  if (OUTILS_BETA && peutAfficherPubImposee({ moment: "bilan", commandesLivrees: etat.stats.livrees, enGeste: false,
+  if (OUTILS_BETA && peutAfficherPubImposee({ moment: "bilan", commandesLivrees: etat.stats.livrees,
+    commandesDepuisPub: etat.pub.depuis, nbObjets: etat.objets.length, enGeste: false,
     // pas encore de réponse au consentement = pas de pub imposée (la question revient au lancement suivant)
     tutoriel: !etat.tutoriel.fini, refus: etat.refusPub || doitDemanderConsentement(etat), sansPub: etat.sansPub, tempsDepuisDerniereMs: Date.now() - (etat.pub.derniereMs || 0) })) {
     // affichée tout de suite, au bilan ; comptée (derniereMs) seulement si elle s'affiche vraiment
     if (peutAfficherMaintenant({ vue, enGeste: Boolean(scene.geste) })) {
       montrerPubTest(t("pub.imposee"), 5, () => {});
       etat.pub.derniereMs = Date.now();
+      etat.pub.depuis = 0;
       sauver();
     }
   }
@@ -711,6 +713,10 @@ function dessinerComparaison() {
   zone.addEventListener("pointercancel", fin);
 })();
 
+// ---------- Logo JS GAMES au lancement (0.23.0) : 1,8 s une fois le jeu prêt ; un appui le passe ----------
+for (const evt of ["animationend", "click"]) $("studio")?.addEventListener(evt, e => { if (e.target.id === "studio") e.target.remove(); });
+setTimeout(() => { if (performance.now() > 5500) { $("studio")?.remove(); return; } $("studio")?.classList.add("pret"); setTimeout(() => $("studio")?.remove(), 2500); }, 0);
+
 // ---------- Pubs de TEST (bêta seulement) : aucun SDK, aucun revenu, juste le rythme et l'emplacement ----------
 function montrerPubTest(texte, secondes, ensuite) {
   const fond = $("pub-test");
@@ -728,7 +734,25 @@ function montrerPubTest(texte, secondes, ensuite) {
     b.disabled = false;
     b.textContent = t("pub.fermer");
   }, 1000);
-  b.onclick = () => { fond.hidden = true; ensuite(); };
+  b.onclick = () => { b.onclick = null; fond.hidden = true; ensuite(); }; // une pub = une seule récompense
+}
+// Coup de pouce (0.23.0, idée de Jack) : il manque un peu de pièces pour un achat → bouton « ▶ 1 pub » ou « ▶ 2 pubs ».
+// Un appui = une pub, jamais lancée sans lui ; les pièces arrivent après chaque pub. `ensuite(pret)` : le compte y est-il ?
+function boutonCoupDePouce(prix, nom, ensuite) {
+  if (!OUTILS_BETA) return null;
+  const n = pubsCoupDePouce({ manque: prix - etat.solde, niveau: etat.boutique, tutoriel: !etat.tutoriel.fini, refus: etat.refusPub, demandeParJoueur: true });
+  if (!n) return null;
+  const b = bouton(t(n > 1 ? "pub.pouce.n" : "pub.pouce.un", { n }), () => {
+    montrerPubTest(t("pub.pieces"), 3, () => {
+      const pieces = coupDePouce(etat, prix);
+      if (!pieces) return;
+      sauver(); majSolde(true); audio.jouer("piece");
+      toast(t("pub.gain", { n: pieces }));
+      ensuite(etat.solde >= prix);
+    });
+  }, "bouton pub-recompense");
+  b.setAttribute("aria-label", t(n > 1 ? "pub.pouce.aria.n" : "pub.pouce.aria.un", { n, article: nom }));
+  return b;
 }
 $("doubler")?.addEventListener("click", () => {
   montrerPubTest(t("pub.doubler"), 3, () => {
@@ -801,6 +825,8 @@ function majTextesRue() {
     $("rue-manque").hidden = manque <= 0;
     $("rue-manque").textContent = manque > 0 ? t("rue.encore", { n: manque }) : "";
   }
+  const pouce = suivant ? boutonCoupDePouce(suivant.prix, nomNiveau(suivant.niveau), pret => { majTextesRue(); if (pret) $("agrandir").click(); }) : null;
+  $("rue-pouce").replaceChildren(...(pouce ? [pouce] : []));
   afficherDecorations();
   majSolde();
 }
@@ -1131,25 +1157,14 @@ function afficherMagasin() {
         carte.append(cadenas());
       }
       carte.append(pal, vignetteOutil(outil, index, 56), nom, stats, effet, prix, action);
+      const pouce = !e.possede && !verrou ? boutonCoupDePouce(a.prix, nomArticle(outil, index), pret => (pret ? acheter(outil, index) : afficherMagasin())) : null;
+      if (pouce) carte.append(pouce);
       paliers.append(carte);
     });
     famille.append(h3, paliers);
     return famille;
   });
-  const extras = [];
-  // Pub récompensée « pièces » (bêta, test) : surtout utile quand il manque un peu de pièces pour un outil.
-  const j = actualiserJournal(etat, jourDe());
-  const manqueUnPeu = OUTILS.some(o => MATERIEL[o].some((a, i) => !etat.possedes[o].includes(i) && a.prix > etat.solde && a.prix - etat.solde <= 120));
-  // pub récompensée : PROPOSÉE seulement, elle ne démarre que si le joueur appuie (autorisée même après refus, non personnalisée)
-  if (OUTILS_BETA && manqueUnPeu && peutBonusPieces({ utilisesAujourdhui: j.piecesPub, refus: etat.refusPub, demandeParJoueur: true })) {
-    const b = bouton(t("pub.bonus.bouton", { n: PUB.piecesRecompense, reste: PUB.piecesParJour - j.piecesPub }), () => {
-      montrerPubTest(t("pub.pieces"), 3, () => {
-        if (bonusPiecesPub(etat, jourDe())) { sauver(); majSolde(true); audio.jouer("piece"); afficherMagasin(); }
-      });
-    }, "bouton pub-recompense");
-    extras.push(b);
-  }
-  $("articles").replaceChildren(...extras, sectionOutils(), ...famillesHtml, sectionAtelier());
+  $("articles").replaceChildren(sectionOutils(), ...famillesHtml, sectionAtelier());
 }
 
 // 0.15.0 : outils par matière, débloqués par le niveau d'atelier, rangés par catégorie.
@@ -1182,8 +1197,7 @@ function sectionOutils() {
       else prix.textContent = t("magasin.inclus");
       const texte = e.choisi ? t("magasin.en.main") : e.possede ? t("magasin.prendre") : !e.debloque ? t("magasin.palier.verrou", { nom: nomNiveauPhrase(i.atelier) })
         : e.manque > 0 ? t("magasin.manque", { n: e.manque }) : t("magasin.acheter");
-      const action = bouton(texte, () => {
-        if (e.possede) { choisirInstrument(etat, i.id); sauver(); afficherMagasin(); return; }
+      const acheterCetOutil = () => {
         const r = acheterInstrument(etat, i.id);
         if (!r.ok) return;
         sauver();
@@ -1192,6 +1206,10 @@ function sectionOutils() {
         $("message-magasin").textContent = t("magasin.outil.achete", { outil: nomInstrument(i.id), categorie: nomEtape(outil) });
         majSolde();
         afficherMagasin();
+      };
+      const action = bouton(texte, () => {
+        if (e.possede) { choisirInstrument(etat, i.id); sauver(); afficherMagasin(); return; }
+        acheterCetOutil();
       }, `bouton${!e.possede && e.debloque && e.manque <= 0 ? " primaire" : ""}`);
       action.disabled = e.choisi || (!e.possede && (!e.debloque || e.manque > 0));
       action.dataset.instrument = i.id;
@@ -1202,6 +1220,8 @@ function sectionOutils() {
       if (matiere && (e.possede || e.debloque)) carte.append(pastille(efficacite(i.id, matiere)));
       carte.title = effetInstrument(i.id);
       carte.append(ideal, prix, action);
+      const pouce = !e.possede && e.debloque ? boutonCoupDePouce(i.prix, nomInstrument(i.id), pret => (pret ? acheterCetOutil() : afficherMagasin())) : null;
+      if (pouce) carte.append(pouce);
       liste.append(carte);
     }
     famille.append(titre, liste);
@@ -1625,6 +1645,7 @@ window.__aNeuf = {
   let note = null;
   try { note = sessionStorage.getItem(MAJ.cleReprise); sessionStorage.removeItem(MAJ.cleReprise); } catch { return; }
   if (!note || !doitReprendre(note, Date.now())) return;
+  $("studio")?.remove();
   ouvrirAtelier();
   document.addEventListener("pointerdown", () => { audio.preparer(etat.reglages.musique); lancerMusique(); }, { once: true, capture: true });
 })();
