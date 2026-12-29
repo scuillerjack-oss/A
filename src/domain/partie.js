@@ -206,6 +206,7 @@ export function etoilesPour(satisfaction, accepte) {
   return satisfaction >= 98 ? 3 : satisfaction >= 94 ? 2 : 1;
 }
 
+export const PAIEMENT_MINIMUM = .3; // 0.21.0 : une commande acceptée rapporte toujours au moins 30 % de son prix
 export function evaluerCommande(etat) {
   const c = commandeEnCours(etat);
   const objets = etat.objets.map(mesurer);
@@ -217,11 +218,13 @@ export function evaluerCommande(etat) {
   const accepte = effort >= 88 && objets.every(o => o.admissible);
   // Prime du prototype : 4 pièces si tout est fini dans l'ordre conseillé.
   const prime = accepte && !limitee && objets.every((o, i) => o.fini && etat.objets[i].ordre) ? 4 : 0;
-  const etoiles = etoilesPour(satisfaction, accepte);
-  const pourboire = etoiles === 3 && !limitee && objets.every(o => !o.manquantes.some(e => o.progression[e] < .9)) ? Math.max(2, Math.round(c.prix * .15)) : 0;
   // 0.21.0 : étape sautée → même règle, payée à hauteur du résultat
-  const reduite = accepte && (limitee || objets.some(o => !o.fini));
-  const prixPaye = reduite ? Math.round(c.prix * satisfaction / 100) : c.prix;
+  const incomplete = accepte && (limitee || objets.some(o => !o.fini));
+  const prixPaye = incomplete ? Math.round(c.prix * Math.max(PAIEMENT_MINIMUM, satisfaction / 100)) : c.prix;
+  const reduite = prixPaye < c.prix; // trois fois rien d'oublié : plein tarif, bilan normal
+  // un paiement réduit ne va jamais avec 3 étoiles
+  const etoiles = Math.min(reduite ? 2 : 3, etoilesPour(satisfaction, accepte));
+  const pourboire = etoiles === 3 ? Math.max(2, Math.round(c.prix * .15)) : 0;
   const base = prixPaye + prime + pourboire;
   // Améliorations d'atelier : +4 % chacune sur les pièces d'une commande acceptée.
   const bonusPieces = accepte ? Math.round(base * bonusAtelier(etat.atelier)) : 0;

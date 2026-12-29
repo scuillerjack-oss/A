@@ -76,3 +76,40 @@ test("logo du studio au lancement, disponible hors ligne et léger", () => {
   assert.ok(lire("sw.js").includes("'./icons/js-games.webp'"));
   assert.ok(statSync(new URL("../icons/js-games.webp", import.meta.url)).size < 60000);
 });
+
+test("relecture : une goutte de produit n'esquive pas la mousse collante ; sauter plus paie toujours moins", async () => {
+  const { DEFIS, cleDefi } = await import("../src/domain/boutique.js");
+  const { preparerTrait, tampon } = await import("../src/domain/surface.js");
+  for (const numero of [12, 20, 60]) {
+    const partie = () => {
+      const e = nouvellePartie();
+      Object.assign(e, { numero, boutique: 5, boutiqueCommande: 5, defisVus: DEFIS.map(cleDefi) });
+      const id = creerObjets(numero, e.collection, optionsCommande(e))[0].id;
+      e.tenace = { numero, outil: "rincer", palier: 2, objet: id, index: 0 };
+      e.objets = creerObjets(numero, e.collection, optionsCommande(e));
+      return e;
+    };
+    const finir = (s, sauf = []) => { for (const o of OUTILS) if (!sauf.includes(o)) for (let k = 0; k < 40 && !mesurer(s).etapes[o]; k++) balayer(s, o, article(o, 0)); };
+    const honnete = partie(), goutte = partie();
+    honnete.objets.forEach(s => finir(s));
+    goutte.objets.slice(1).forEach(s => finir(s));
+    const s = goutte.objets[0], c = s.cellules[Math.floor(s.cellules.length / 2)];
+    finir(s, ["produit", "rincer", "secher"]);
+    for (const [o, n] of [["produit", 12], ["rincer", 40], ["secher", 40]]) for (let k = 0; k < n; k++) tampon(preparerTrait(s, o, article(o, 0)), c.x, c.y);
+    assert.ok(evaluerCommande(goutte).pieces < evaluerCommande(honnete).pieces, `commande ${numero}`);
+  }
+  // un objet seul : oublier le séchage coûte moins cher que sauter trois étapes
+  const sans = l => evaluerCommande(commande(3, l)).pieces;
+  assert.ok(sans(["secher"]) > sans(["produit", "rincer", "secher"]));
+});
+
+test("relecture : trois fois rien d'oublié → pas de bilan contradictoire ; paiement réduit → jamais 3 étoiles", () => {
+  for (const part of [.01, .05, .1, .3]) {
+    const e = commande(12, []);
+    const s = e.objets[0];
+    s.cellules.slice(0, Math.round(s.cellules.length * part)).forEach(c => { c.eau = .3; });
+    const ev = evaluerCommande(e);
+    assert.ok(ev.accepte);
+    assert.ok(ev.reduite ? ev.etoiles < 3 && ev.pieces < ev.prix : ev.pieces >= ev.prix, `${part}`);
+  }
+});

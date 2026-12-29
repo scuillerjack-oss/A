@@ -142,7 +142,7 @@ export function creerSurface(id, graine, varier = true, options = {}) {
 export const PLANCHER_INCRUSTE = .55;
 export const PB_ETAPES = "Étapes oubliées : "; // suivi des identifiants d'étapes (traduit par i18n.js)
 export const PB_INCRUSTEE = "Crasse incrustée : brosse trop faible"; // texte enregistré dans le bilan (traduit par i18n.js)
-export const RETENUE_ETAPE = 12; // points de note perdus par étape entièrement sautée
+export const RETENUE_ETAPE = 15; // points de note perdus par étape entièrement sautée
 export const RETENUE_TENACE = 55 * PLANCHER_INCRUSTE; // points de note perdus quand tout l'objet garde sa saleté tenace (≈ 30)
 export const PLANCHER_MOUSSE = .2; // 0.20.0 : mousse collante qu'un rinçage trop faible laisse sur chaque cellule
 export function rendreTenace(surface, palier, outil = "frotter") {
@@ -375,7 +375,7 @@ export function mesurer(surface) {
   };
 
   // relecture 0.20.0 : sauter le produit et le rinçage n'esquive pas la mousse collante (elle payait alors plein tarif)
-  if (outilTenace === "rincer" && surface.tenace > (surface.palierEnMain ?? 0) && !etapes.rincer) partTenace = 1;
+  if (outilTenace === "rincer" && surface.tenace > (surface.palierEnMain ?? 0) && (!etapes.rincer || !etapes.produit)) partTenace = 1; // une goutte de produit ne suffit pas
   const limitee = partTenace > .027;
 
   let proprete = Math.floor(limite(1 - .35 * poussiere - .65 * taches) * 100 + .5 - 1e-9);

@@ -401,8 +401,9 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 
 ## Réalisé — 0.21.0 (Jack, 29/12, 13 h 42)
 
-1. **Étape sautée = moins d'étoiles et moins de pièces, sans blocage** : 12 points de note par étape pas faite
-   (`RETENUE_ETAPE`), en plus de ce qui se voit ; paiement à hauteur du résultat, ni prime ni pourboire. Avant, sauter
+1. **Étape sautée = moins d'étoiles et moins de pièces, sans blocage** : 15 points de note par étape pas faite
+   (`RETENUE_ETAPE`), en plus de ce qui se voit ; paiement à hauteur du résultat, ni prime ni pourboire,
+   au moins 30 % du prix. Avant, sauter
    produit, rinçage et séchage rapportait 3 étoiles et tout l'argent. Mousse ou eau oubliées ne font plus refuser la
    commande ; seules les TACHES laissées (ou rien de fait) la font refuser.
 2. **Petite confirmation** « Livrer quand même ? » : une ligne par objet (« Il manque : Sécher »), « Tu seras moins payé. »,
