@@ -13,7 +13,7 @@ import { INSTRUMENTS, meilleurInstrument } from "../../domain/instruments.js";
 import { OBJETS } from "../../domain/objets.js";
 
 const STYLE = `
-body.tournage #bulle, body.tournage .barre, body.tournage #indice, body.tournage #jeu .actions, body.tournage #etapes,
+#studio, body.tournage #bulle, body.tournage .barre, body.tournage #indice, body.tournage #jeu .actions, body.tournage #etapes,
 body.tournage #objets, body.tournage #alerte, body.tournage #pub-test, body.tournage #compteur-fps,
 body.tournage #rue .actions, body.tournage #rue .rue-suivant, body.tournage #rue-decorations,
 body.tournage #rue .bourse { display: none !important; }

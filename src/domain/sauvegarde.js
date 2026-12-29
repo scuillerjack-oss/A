@@ -276,7 +276,7 @@ function deserialiserBrut(texte) {
     derniereTenace: estEntier(data.derniereTenace) && data.derniereTenace <= Math.max(data.numero, suite ?? 0) ? data.derniereTenace : tenace?.numero ?? null,
     suite, objetsImposes, reports: reportsValides(data.reports, suite ?? data.numero),
     journal: journalValide(data.journal),
-    pub: { derniereMs: Number.isFinite(data.pub?.derniereMs) ? data.pub.derniereMs : 0 },
+    pub: pubValide(data.pub),
     sansPub: data.sansPub === true,
     refusPub: data.refusPub === true,
     tutoriel: { fini: data.tutoriel?.fini === true,
@@ -356,4 +356,11 @@ export function enregistrer(stockage, etat) {
   } catch {
     return false;
   }
+}
+
+// 0.23.0 : « depuis » = commandes livrées depuis la dernière pub imposée. Ancienne sauvegarde qui en a déjà vu une : on repart de 0.
+function pubValide(pub) {
+  const derniereMs = Number.isFinite(pub?.derniereMs) ? pub.derniereMs : 0;
+  const depuis = Number.isInteger(pub?.depuis) && pub.depuis >= 0 ? pub.depuis : derniereMs > 0 ? 0 : null;
+  return { derniereMs, depuis };
 }

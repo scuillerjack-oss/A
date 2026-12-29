@@ -399,6 +399,16 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.23.0 (Jack, 29/12, 22 h 57 puis 23 h 07 : « clairement go !! »)
+Demandes : pub un peu plus fréquente quand les commandes grossissent, achats débloqués contre 1 ou 2 pubs, logo visible au lancement.
+- **Pub au bilan** : dès la 5e commande, puis toutes les 3 commandes à un objet, toutes les 2 à plusieurs objets ; ≥ 3 min d'écart.
+  Compteur `pub.depuis` enregistré ; si les 3 min ne sont pas passées, la pub attend le bilan suivant.
+- **Coup de pouce** : il manque un peu de pièces pour un matériel, un outil ou l'atelier → « ▶ 1 pub » ou « ▶ 2 pubs », jamais plus.
+  1 pub = environ une commande (30 / 65 / 150 / 240 / 370 pièces selon l'atelier). Un appui = une pub ; pièces créditées après
+  chacune ; achat fait dès que le compte y est (l'atelier garde sa fenêtre de confirmation). Remplace le bonus « +30 pièces ».
+- **Logo JS GAMES plein écran** 1,8 s au lancement (un appui le passe), en plus du logo de l'écran titre.
+- Rien de réel : `PUB.active` reste à false, emplacements de test en bêta seulement.
+
 ## Réalisé — 0.22.0 (Jack, 29/12, 18 h 15 : « une dizaine d'autres objets […] en fonction du niveau de l'atelier »)
 
 10 objets de plus (41 à 50 ; 60 au total avec la Saint-Valentin), `objets-lot3.js` : la cabane en avait déjà 28, les

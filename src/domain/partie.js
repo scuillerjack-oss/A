@@ -2,8 +2,8 @@
 import { OUTILS, MATERIEL, article, niveauPalier } from "./outils.js";
 import { commande, graineObjet, prixDe, GUIDEES } from "./commandes.js";
 import { defisOuverts, cleDefi, chanceTenace, infosNiveau } from "./boutique.js";
-import { enregistrerLivraison, actualiserJournal, jourDe } from "./journalier.js";
-import { PUB } from "./pub.js";
+import { enregistrerLivraison, jourDe } from "./journalier.js";
+import { pubsCoupDePouce, valeurCoupDePouce } from "./pub.js";
 import { hasard } from "./util.js";
 import { creerSurface, mesurer, rendreTenace } from "./surface.js";
 import { OBJETS } from "./objets.js";
@@ -49,7 +49,7 @@ export function nouvellePartie() {
     defisVus: [],         // 0.20.0 : défis de matériel déjà rencontrés (["frotter-1", "aspirer-2", …])
     niveauTenaceVu: 0,    // plus haut palier de crasse incrustée déjà rencontré (pour la garantie « jamais bloqué »)
     journal: null,        // commande du jour et missions (journalier.js)
-    pub: { derniereMs: 0 },
+    pub: { derniereMs: 0, depuis: null }, // depuis : commandes livrées depuis la dernière pub imposée (null : aucune vue)
     sansPub: false,       // achat « Sans pub » (mode test en 0.7.0)
     refusPub: false,      // consentement publicitaire refusé
     // 0.9.0
@@ -245,6 +245,7 @@ export function livrer(etat, jour = jourDe()) {
   etat.livree = true;
   etat.solde += evaluation.pieces;
   etat.stats.livrees++;
+  if (etat.pub.depuis !== null) etat.pub.depuis++;
   etat.stats.pieces += evaluation.pieces;
   if (evaluation.accepte) {
     etat.stats.acceptees++;
@@ -380,11 +381,12 @@ export function doublerGain(etat) {
   return gain;
 }
 
-// Pub récompensée « pièces » : limitée à PUB.piecesParJour par jour.
-export function bonusPiecesPub(etat, jour = jourDe()) {
-  const j = actualiserJournal(etat, jour);
-  if (j.piecesPub >= PUB.piecesParJour) return 0;
-  j.piecesPub++;
-  etat.solde += PUB.piecesRecompense;
-  return PUB.piecesRecompense;
+// Coup de pouce (0.23.0) : UNE pub regardée pour un achat de ce prix. Donne ce qui manque, au plus la valeur d'une pub :
+// chaque pub est créditée tout de suite, rien n'est perdu si le joueur s'arrête entre les deux.
+export function coupDePouce(etat, prix) {
+  const manque = prix - etat.solde;
+  if (!pubsCoupDePouce({ manque, niveau: etat.boutique })) return 0;
+  const pieces = Math.min(manque, valeurCoupDePouce(etat.boutique));
+  etat.solde += pieces;
+  return pieces;
 }

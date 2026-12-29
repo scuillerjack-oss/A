@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { missionsDuJour, actualiserJournal, reclamerMission, BONUS_COMMANDE_DU_JOUR } from "../src/domain/journalier.js";
-import { nouvellePartie, livrer, commandeSuivante, doublerGain, bonusPiecesPub, deciderTenace, optionsCommande, creerObjets } from "../src/domain/partie.js";
+import { nouvellePartie, livrer, commandeSuivante, doublerGain, deciderTenace, optionsCommande, creerObjets } from "../src/domain/partie.js";
 import { PUB } from "../src/domain/pub.js";
 import { charger, enregistrer } from "../src/domain/sauvegarde.js";
 import { stockageMemoire } from "./helpers/stockage.js";
@@ -51,10 +51,6 @@ test("pubs récompensées simulées : ×2 une fois par commande ; pièces limit�
   assert.equal(doublerGain(etat), attendu, "le ×2 ne double pas le bonus du jour");
   assert.equal(etat.solde, s + attendu);
   assert.equal(doublerGain(etat), 0);
-  let total = 0;
-  for (let k = 0; k < 10; k++) total += bonusPiecesPub(etat, "2027-01-10");
-  assert.equal(total, PUB.piecesParJour * PUB.piecesRecompense);
-  assert.equal(bonusPiecesPub(etat, "2027-01-11"), PUB.piecesRecompense, "renouvelé le lendemain");
 });
 
 test("sauvegarde : boutique, crasse incrustée décidée, journal et pub conservés", () => {
