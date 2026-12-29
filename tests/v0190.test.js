@@ -109,13 +109,13 @@ test("matériel exigé = jamais avant d'avoir amélioré l'atelier, et toujours 
       Object.assign(e, { boutique, solde });
       for (let n = 0; n < 400; n++) { const d = deciderTenace(e, n); if (d) { paliers.add(d.palier); assert.ok(niveauPalier(d.outil, d.palier) <= boutique); } }
     }
-    assert.deepEqual([...paliers].sort(), [[], [1], [1], [1, 2], [1, 2]][boutique - 1], `niveau ${boutique}`);
+    assert.deepEqual([...paliers].sort(), [[], [1], [1, 2], [1, 2], [1, 2]][boutique - 1], `niveau ${boutique}`);
   }
 });
 
 test("messages de crasse incrustée : courts, sans pourcentage de paiement ni prix", () => {
   for (const T of [FR, EN]) {
-    for (const k of ["alerte.texte", "alerte.possede", "jeu.bloque", "jeu.tout.mieux", "alerte.reportee", "bilan.limitee"]) {
+    for (const k of ["alerte.texte.frotter", "alerte.texte.aspirer", "alerte.texte.rincer", "alerte.possede", "jeu.bloque", "jeu.tout.mieux", "alerte.reportee", "bilan.limitee"]) {
       assert.ok(T[k].length <= 80, `${k} : ${T[k].length} caractères`);
       assert.doesNotMatch(T[k], /\{(p|n|prix|manque)\}/, k);
     }

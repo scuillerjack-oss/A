@@ -399,6 +399,27 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.20.0 (Jack, 29/12, 12 h 55 : « que chaque amélioration ait son nouveau défi »)
+
+Une saleté tenace par amélioration (`DEFIS`, `boutique.js`), qui demande la gamme que CE niveau vient d'ouvrir :
+
+| Amélioration | Défi | Matériel | Prix |
+|---|---|---|---|
+| Maisonnette | tache incrustée | Brosserie Pro | 130 |
+| Boutique | poussière incrustée (nouveau) | Dépoussiérage Expert | 220 |
+| Atelier de quartier | tache incrustée | Brosserie Expert | 280 |
+| Grande enseigne | mousse collante (nouveau) | Rinçage Expert | 230 |
+
+Mêmes règles pour tous : jamais bloquant, paiement réduit d'autant (≈ 30 points), report de 5 commandes, une commande sur
+5 au plus sans le matériel, première rencontre seulement si le matériel est à portée. La fenêtre d'amélioration annonce
+le défi. Anciennes parties : les défis de brosserie déjà vus le restent (`defisVus` complète `niveauTenaceVu`).
+Simulation : niveaux atteints aux mêmes commandes, à une près. Tests : `tests/v0200.test.js`.
+Capture : `docs/assets/v020-defis.jpg`.
+
+### À faire dès que Jack envoie le logo de JS GAMES (en création, 29/12)
+Logo officiel bien visible sur le site JS GAMES (dépôt Jsgames) et sur l'écran de lancement de CHAQUE jeu (ici : l'écran
+titre, avec le canard). Aussi pour Google Play, TikTok, YouTube.
+
 ## Réalisé — 0.19.0 (retours de Jack du 29/12, 11 h 53)
 
 1. **« Reporter la commande » : elle revient vraiment**, à l'identique (client, objets, prix), après 5 autres commandes

@@ -1,7 +1,7 @@
 // État d'une partie et règles de progression : commandes, livraison, pièces, magasin, collection.
 import { OUTILS, MATERIEL, article, niveauPalier } from "./outils.js";
-import { commande, graineObjet, prixDe, GUIDEES, TENACES } from "./commandes.js";
-import { niveauDifficulteBoutique, chanceTenace } from "./boutique.js";
+import { commande, graineObjet, prixDe, GUIDEES } from "./commandes.js";
+import { defisOuverts, cleDefi, chanceTenace } from "./boutique.js";
 import { enregistrerLivraison, actualiserJournal, jourDe } from "./journalier.js";
 import { PUB } from "./pub.js";
 import { hasard } from "./util.js";
@@ -20,7 +20,7 @@ export function creerObjets(numero, collection = null, options = {}) {
   return c.objets.map((id, index) => {
     const s = creerSurface(id, graineObjet(numero, index), !c.guidee, { niveau: c.guidee ? 1 : options.boutique ?? 1 });
     s.rare = c.rare === id;
-    if (c.tenace && c.tenace.index === index) rendreTenace(s, c.tenace.palier);
+    if (c.tenace && c.tenace.index === index) rendreTenace(s, c.tenace.palier, c.tenace.outil);
     return s;
   });
 }
@@ -46,6 +46,7 @@ export function nouvellePartie() {
     suite: null,          // pendant une commande revenue : numéro de la prochaine commande nouvelle
     objetsImposes: null,  // pendant une commande revenue : ses objets d'origine
     derniereTenace: null, // 0.18.0 : numéro de la dernière commande à crasse incrustée (espacement)
+    defisVus: [],         // 0.20.0 : défis de matériel déjà rencontrés (["frotter-1", "aspirer-2", …])
     niveauTenaceVu: 0,    // plus haut palier de crasse incrustée déjà rencontré (pour la garantie « jamais bloqué »)
     journal: null,        // commande du jour et missions (journalier.js)
     pub: { derniereMs: 0 },
@@ -74,27 +75,30 @@ export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, 
 // 0.18.0 (Jack : « 2 fois sur 3 ou 4 nettoyages, c'est beaucoup ») : sans l'outil requis, une crasse incrustée au plus
 // toutes les ESPACEMENT_TENACE commandes, et la commande se finit quand même (payée selon le résultat).
 export const ESPACEMENT_TENACE = 5;
+// niveauTenaceVu : ancien compteur (≤ 0.19, brosserie seulement), toujours lu pour les parties en cours.
+const defiVu = (etat, d) => (etat.defisVus ?? []).includes(cleDefi(d)) || (d.outil === "frotter" && (etat.niveauTenaceVu ?? 0) >= d.palier);
 export function deciderTenace(etat, numero) {
-  const niveau = niveauDifficulteBoutique(etat.boutique);
-  if (!niveau || numero < GUIDEES.length) return null;
+  const defis = defisOuverts(etat.boutique ?? 1);
+  if (!defis.length || numero < GUIDEES.length) return null;
   const objets = commande(numero, etat.collection, { boutique: etat.boutique, evenement: etat.evenement ?? null }).objets;
   const rand = hasard(numero * 541 + 77 + etat.boutique * 13);
-  const premiere = (etat.niveauTenaceVu ?? 0) < niveau;
-  let palier = 0;
-  if (premiere) palier = niveau;
-  else if (rand() < chanceTenace(etat.boutique, numero)) palier = niveau >= 2 && rand() < .5 ? 2 : 1;
-  if (!palier) return null;
-  const outil = TENACES.outil;
-  const possede = Math.max(...etat.possedes[outil]) >= palier;
-  // on attend que ce soit faisable (0.16.0 : gamme ouverte à ce niveau d'atelier ET abordable)
-  if (premiere && !possede && (etat.solde < MATERIEL[outil][palier].prix || etat.boutique < niveauPalier(outil, palier))) return null;
+  const possede = d => Math.max(...etat.possedes[d.outil]) >= d.palier;
+  // 1) un défi jamais rencontré arrive dès qu'il est faisable (matériel possédé, ou de quoi l'acheter) ;
+  // 2) sinon, tirage parmi les défis déjà connus, le plus récent sortant plus souvent.
+  const aPortee = d => possede(d) || (etat.solde >= MATERIEL[d.outil][d.palier].prix && etat.boutique >= niveauPalier(d.outil, d.palier));
+  let defi = defis.find(d => !defiVu(etat, d) && aPortee(d));
+  if (!defi && rand() < chanceTenace(etat.boutique, numero)) {
+    const connus = defis.filter(d => defiVu(etat, d));
+    defi = rand() < .4 ? connus.at(-1) : connus[Math.floor(rand() * connus.length)];
+  }
+  if (!defi) return null;
   const ecart = numero - (etat.derniereTenace ?? -99);
-  // 0.19.0 : ni tant qu'une commande reportée attend déjà cette brosse
-  if (!possede && (etat.reports?.length || (ecart > 0 && ecart < ESPACEMENT_TENACE))) return null;
+  // 0.19.0 : ni tant qu'une commande reportée attend déjà un matériel manquant
+  if (!possede(defi) && (etat.reports?.length || (ecart > 0 && ecart < ESPACEMENT_TENACE))) return null;
   etat.derniereTenace = numero;
-  etat.niveauTenaceVu = Math.max(etat.niveauTenaceVu ?? 0, palier);
+  if (!defiVu(etat, defi)) etat.defisVus = [...(etat.defisVus ?? []), cleDefi(defi)];
   const index = Math.floor(rand() * objets.length);
-  return { numero, outil, palier, objet: objets[index], index };
+  return { numero, outil: defi.outil, palier: defi.palier, objet: objets[index], index };
 }
 
 function preparerCommande(etat, date = new Date()) {
@@ -338,8 +342,8 @@ export function acheterOuEquiper(etat, outil, index) {
     etat.possedes[outil].sort((x, y) => x - y);
   }
   etat.equipes[outil] = index;
-  // 0.18.0 : meilleure brosse en main → la crasse incrustée des objets en cours redevient « à frotter »
-  if (outil === "frotter") for (const s of etat.objets) s.palierBrosse = index;
+  // 0.18.0 : meilleur matériel en main → la saleté tenace des objets en cours redevient « à faire »
+  for (const s of etat.objets) if (s.tenaceOutil === outil) s.palierEnMain = index;
   return { ok: true, achat: !possede, article: a };
 }
 

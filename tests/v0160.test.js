@@ -202,7 +202,7 @@ test("rue : « Améliorer la cabane » (le nom suit le niveau), avantages courts
   assert.match(html, /<dialog id="confirmer-amelioration"/);
   const app = lire("src/presentation/ui/app.js");
   assert.match(app, /\.slice\(0, 3\)/, "au plus 3 avantages");
-  assert.match(app, /amelioration\.pro|amelioration\.expert/, "la difficulté n'est dite que dans la confirmation");
+  assert.match(app, /amelioration\.defi\./, "la difficulté n'est dite que dans la confirmation");
 });
 
 // ---------- 6. Évolution « façon Pokémon » ----------
