@@ -1,7 +1,7 @@
 // État d'une partie et règles de progression : commandes, livraison, pièces, magasin, collection.
 import { OUTILS, MATERIEL, article, niveauPalier } from "./outils.js";
 import { commande, graineObjet, prixDe, GUIDEES } from "./commandes.js";
-import { defisOuverts, cleDefi, chanceTenace } from "./boutique.js";
+import { defisOuverts, cleDefi, chanceTenace, infosNiveau } from "./boutique.js";
 import { enregistrerLivraison, actualiserJournal, jourDe } from "./journalier.js";
 import { PUB } from "./pub.js";
 import { hasard } from "./util.js";
@@ -112,16 +112,19 @@ function preparerCommande(etat, date = new Date()) {
 // Commande en cours, alignée sur les objets RÉELLEMENT sur l'établi (0.3.0) : une sauvegarde d'une version
 // précédente peut avoir gardé ses objets d'origine alors que la règle de découverte en proposerait d'autres.
 export function commandeEnCours(etat) {
-  const c = commande(etat.numero, etat.collection, optionsCommande(etat));
   const ids = etat.objets.map(s => s.id);
+  let c = commande(etat.numero, etat.collection, optionsCommande(etat));
+  // 0.22.0 : objets différents du tirage (catalogue agrandi par une mise à jour) → la commande est recalculée avec SES
+  // objets : même prix (niveau d'atelier compris), même défi, même possibilité de report.
+  if (ids.join() !== c.objets.join()) {
+    const decouverte = ids.includes(c.decouverte) ? c.decouverte : undefined;
+    c = { ...commande(etat.numero, etat.collection, { ...optionsCommande(etat), objets: ids }), decouverte };
+  }
   const rare = etat.objets.find(s => s.rare)?.id;
   if (ids.join() === c.objets.join() && rare === c.rare) return c;
-  const prix = (c.guidee && ids.join() === c.objets.join() ? c.prix : prixDe(ids, etat.numero)) + (rare ? OBJETS[rare].valeur : 0);
-  return {
-    ...c, objets: ids, prix,
-    decouverte: ids.includes(c.decouverte) ? c.decouverte : undefined,
-    rare
-  };
+  const valeur = c.guidee ? 1 : infosNiveau(etat.boutiqueCommande ?? 1).valeur;
+  const base = c.guidee && ids.join() === c.objets.join() ? c.prix : prixDe(ids, etat.numero);
+  return { ...c, objets: ids, prix: Math.round((base + (rare ? OBJETS[rare].valeur : 0)) * valeur), rare };
 }
 export const objetActif = etat => etat.objets[etat.actif];
 export const articleEquipe = (etat, outil) => article(outil, etat.equipes[outil]);

@@ -587,7 +587,7 @@ function horloge(g, chemin) {
     for (const [x, s] of [[118, 1], [282, -1]]) remplir(g, `M${x} 150 q${10 * s} 6 ${6 * s} 24 q${-4 * s} 10 ${-12 * s} 6 Z`, laitonH(g, 150, 182));
     // plaque de l'horloger
     remplir(g, "M176 212 h48 v14 h-48 Z", laitonH(g, 212, 226));
-    g.save(); g.font = "700 7px Georgia, serif"; g.fillStyle = "#4a3008"; g.textAlign = "center"; g.fillText("L’HORLOGER · PARIS", 200, 222); g.restore();
+    g.save(); g.font = "700 7px Georgia, serif"; g.fillStyle = "#4a3008"; g.textAlign = "center"; g.fillText("PARIS", 200, 222); g.restore();
     // vernis au tampon
     g.fillStyle = lineaire(g, 60, 64, 340, 274, ["rgba(255,230,200,.16)", "rgba(255,255,255,0)", "rgba(255,230,200,.06)"]);
     g.fillRect(0, 0, W, H);

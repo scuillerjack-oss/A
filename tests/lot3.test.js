@@ -45,3 +45,53 @@ test("aucune marque réelle dans les dessins", () => {
     assert.doesNotMatch(readFileSync(new URL(`../src/presentation/rendu/${f}`, import.meta.url), "utf8"), /Rock-Ola|BR[ÉE]GUET|Vespa|Leica|Bialetti/i, f);
   }
 });
+
+test("mise à jour du catalogue pendant une commande : même prix, même défi, même report (relecture de la PR)", async () => {
+  const { nouvellePartie, creerObjets, optionsCommande, commandeEnCours, peutReporter, materielManquant, deciderTenace, livrer } = await import("../src/domain/partie.js");
+  const { serialiser, deserialiser } = await import("../src/domain/sauvegarde.js");
+  const { nettoyer } = await import("./helpers/robot.js");
+  const { RARES } = await import("../src/domain/commandes.js");
+  let defis = 0, rares = 0, changes = 0;
+  for (const boutique of [2, 3, 4, 5]) for (let numero = 12; numero < 90; numero++) {
+    // l'ancien catalogue : sans le lot 3
+    const gardes = {};
+    for (const id of LOT3) { gardes[id] = OBJETS[id]; delete OBJETS[id]; }
+    let e, avant, texte;
+    try {
+      e = nouvellePartie();
+      Object.assign(e, { numero, boutique, boutiqueCommande: boutique, solde: 0, defisVus: ["frotter-1", "aspirer-2", "frotter-2", "rincer-2"] });
+      e.tutoriel.fini = true;
+      for (const id of IDS_OBJETS) if (!LOT3.includes(id)) e.collection[id] = { restaurations: 1, meilleure: 90 };
+      e.tenace = deciderTenace(e, numero);
+      e.objets = creerObjets(numero, e.collection, optionsCommande(e));
+      const c = commandeEnCours(e);
+      avant = [c.objets.join(), c.prix, c.rare, c.tenace?.objet, peutReporter(e), materielManquant(e)?.nom];
+      texte = serialiser(e);
+    } finally {
+      // remis dans l'ordre du catalogue (après le lot 2)
+      const suite = Object.entries(OBJETS).filter(([, f]) => f.evenement);
+      for (const [id] of suite) delete OBJETS[id];
+      Object.assign(OBJETS, gardes, Object.fromEntries(suite));
+    }
+    const r = deserialiser(texte), c = commandeEnCours(r);
+    assert.equal(r.commandeRecreee, false);
+    assert.deepEqual([c.objets.join(), c.prix, c.rare, c.tenace?.objet, peutReporter(r), materielManquant(r)?.nom], avant, `atelier ${boutique}, commande ${numero}`);
+    if (c.tenace) defis++;
+    if (c.rare) rares++;
+    if (commande(numero, r.collection, optionsCommande(r)).objets.join() !== avant[0]) changes++;
+  }
+  assert.ok(defis > 10 && rares > 5 && changes > 50, `${defis} défis, ${rares} dorées, ${changes} tirages changés`);
+  assert.equal(RARES.depuis, 50);
+});
+
+test("édition dorée présente sur l'établi mais absente du tirage : prix calculé avec le niveau d'atelier, sans erreur", async () => {
+  const { nouvellePartie, creerObjets, optionsCommande, commandeEnCours } = await import("../src/domain/partie.js");
+  const e = nouvellePartie();
+  Object.assign(e, { numero: 30, boutique: 3, boutiqueCommande: 3 });
+  e.objets = creerObjets(30, e.collection, optionsCommande(e));
+  const normal = commandeEnCours(e).prix;
+  e.objets[0].rare = true;
+  const c = commandeEnCours(e);
+  assert.equal(c.rare, e.objets[0].id);
+  assert.equal(c.prix, normal + OBJETS[c.rare].valeur * 2);
+});

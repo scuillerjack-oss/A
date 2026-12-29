@@ -415,6 +415,8 @@ niveaux suivants seulement 3 chacun.
 - **Doudou lapin** redessiné avec de vraies longues oreilles (il passait pour un ourson, vu dans les pubs de Jack). Une
   commande en cours qui le contient est recommencée une fois.
 - **Marques réelles retirées des dessins** avant publication : jukebox et pendule portaient des noms de marques existantes.
+- **Relecture indépendante, bug bloquant corrigé** : une commande en cours pendant une mise à jour du catalogue perdait la
+  moitié de son prix et son défi. Elle est maintenant recalculée avec ses propres objets.
 Tests : `tests/lot3.test.js`. Captures : `docs/assets/objets-lot3-propres.jpg`, `objets-lot3-salis.jpg`.
 
 ## Réalisé — 0.21.0 (Jack, 29/12, 13 h 42)

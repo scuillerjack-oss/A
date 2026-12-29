@@ -153,6 +153,7 @@ export const EN = {
   "collection.surtitre": "My restorations",
   "collection.titre": "Collection",
   "collection.info": "{matiere} · best score {note}/100 · ×{n}",
+  "collection.atelier": "{matiere} · arrives with {niveau}",
   "collection.arrive": "{matiere} · arrives around order {n}",
   "collection.doree": " Golden edition restored!",
   "collection.inconnu": "Not restored yet.",
