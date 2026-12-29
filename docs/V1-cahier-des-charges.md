@@ -399,6 +399,22 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.18.0 (retours de Jack du 29/12, 9 h 53, vidéo de 3 min 38)
+
+1. **Crasse incrustée : fini le cercle vicieux** (« ça me bloque, donc je gagne pas d'argent, donc je peux pas acheter la
+   brosse »). Avec une brosse trop faible, l'étape « Frotter » se valide quand la brosse a fait son maximum ; on rince, on
+   sèche, on livre. La commande est acceptée et **payée à hauteur du résultat** (≈ 70 % pour 1 objet, 85 % pour 2, 90 %
+   pour 3), sans prime ni pourboire, 1 étoile. Un travail bâclé reste refusé. Avec la bonne brosse : 100 % + prime +
+   pourboire. Brosse achetée en cours de route : « Frotter » se rouvre. Le message n'apparaît qu'une fois par objet
+   (avant : à chaque coup de brosse), avec « Finir quand même » ; « Reporter » devient « Passer » (la commande ne
+   revenait jamais, contrairement à ce que disait le texte).
+2. **Moins fréquente sans la brosse** (« 2 fois sur 3 ou 4 nettoyages, c'est beaucoup ») : au moins 5 commandes d'écart
+   (`ESPACEMENT_TENACE`). Rien ne change pour qui possède la brosse. Simulation d'économie inchangée (niveaux 2 à 5
+   atteints aux mêmes commandes).
+3. **Basket redessinée** (« elle ressemble pas trop à une basket ») : col, languette, laçage en relief et nœud, bout et
+   semelle en caoutchouc crantée. Même identifiant ; une basket en cours de nettoyage est simplement recommencée.
+Tests : `tests/v0180.test.js`, `tests/tenace.test.js`. Captures : `docs/assets/v018-*.jpg`.
+
 ## Réalisé — 0.17.0 (grosse bêta de Jack du 28/12 au soir — retours intégrés au fil de l'eau)
 
 ### Retour 1 (21 h 52) : « la douchette ressemble énormément au jet sous haute pression »

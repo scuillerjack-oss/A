@@ -39,7 +39,7 @@ export const FR = {
   "jeu.attention": "{client} : « Attention, {objet} très incrusté ! »",
   "jeu.etiquette.doree": "✦ Édition dorée · ",
   "jeu.aneuf": "✓ À neuf",
-  "jeu.bloque": "Crasse incrustée : ta brosse n’en vient pas à bout. Il faut un matériel plus puissant.",
+  "jeu.bloque": "Crasse incrustée : ta brosse a fait son maximum ici. Tu peux passer à la suite.",
   "jeu.tout.fini": "Tout est à neuf ! Appuie sur « Livrer » pour rendre la commande.",
   "jeu.rien": "Rien à faire ici avec « {outil} » : cherche une zone que cet outil peut traiter.",
   "jeu.objet.fini": "{objet} à neuf ! Au suivant.",
@@ -50,14 +50,21 @@ export const FR = {
   "jeu.stockage.plein": "Stockage du téléphone plein : progression non enregistrée",
 
   // Crasse incrustée
-  "alerte.replier": "Réduire",
-  "alerte.repliee": "⚠ Crasse incrustée",
-  "alerte.reporter": "Reporter la commande",
-  "alerte.texte": "Cette crasse est trop incrustée pour ta {actuel}. Il te faut au moins : {requis}.",
-  "alerte.possede": " Tu l’as déjà : équipe-la au magasin.",
-  "alerte.prix": " Elle coûte {prix} pièces au magasin.",
-  "alerte.manque": " Il te manque {manque} pièces : tu peux reporter cette commande sans pénalité et y revenir plus tard.",
-  "alerte.reportee": "Commande reportée, sans pénalité.",
+  "alerte.finir": " Finis quand même : tu seras payé à environ {p} %.",
+  "alerte.finir.bouton": "Finir quand même",
+  "jeu.finir.frotter": "Frotte le reste de l’objet, puis rince et sèche comme d’habitude.",
+  "jeu.resultat": "Résultat",
+  "jeu.tout.mieux": "C’est fait au mieux ! Livre : payé à {p} %, il reste de la crasse incrustée.",
+  "jeu.objet.mieux": "{objet} : fait au mieux. Au suivant.",
+  "jeu.peut.livrer.mieux": "Fait au mieux ! Tu peux livrer.",
+  "bilan.limitee": " · payé à {n} % (crasse incrustée)",
+  "pb.incrustee": "Crasse incrustée : brosse trop faible",
+  "alerte.reporter": "Passer",
+  "alerte.texte": "Crasse incrustée : ta {actuel} ne l’enlève pas entièrement.",
+  "alerte.possede": " Pour 100 % : tu as déjà la bonne brosse, équipe-la au magasin.",
+  "alerte.prix": " Pour 100 % : meilleure brosse au magasin ({prix} pièces, tu peux l’acheter).",
+  "alerte.manque": " Pour 100 % : meilleure brosse au magasin (il te manque {manque} pièces).",
+  "alerte.reportee": "Commande passée, sans pénalité.",
 
   // Livraison
   "livrer.titre": "Livrer maintenant ?",
@@ -239,7 +246,7 @@ export const FR = {
   "tuto.bilan": "Bravo ! Fais glisser l’image pour comparer avant/après. Tes pièces servent à acheter du meilleur matériel au Magasin.",
   "astuce.missions": "Astuce : chaque jour, 3 missions te rapportent des pièces en plus. Appuie sur le bloc-notes, en haut, pour les voir.",
   "astuce.pression": "Haute pression : ton doigt tient le pistolet, le jet nettoie un peu au-dessus. Descends sous l’objet pour rincer le bas.",
-  "astuce.incrustee": "Crasse incrustée ! Ta brosse actuelle n’en vient pas à bout. Achète une meilleure brosse au Magasin, ou reporte la commande sans pénalité.",
+  "astuce.incrustee": "Crasse incrustée ! Ta brosse ne l’enlève pas entièrement. Finis quand même : tu seras payé selon le résultat. Une meilleure brosse du Magasin permet d’être payé à 100 %.",
   "astuce.agrandir": "Tu as de quoi agrandir ton atelier ! Appuie sur la maison, en haut : commandes mieux payées… et objets plus sales.",
 
   // Divers

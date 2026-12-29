@@ -448,44 +448,81 @@ function carafe(g, chemin, fiche, fond) {
 }
 
 
-// ------------------------------------------------------------------ Basket en toile (0.2.0)
+// ------------------------------------------------------------------ Basket en toile (0.2.0, redessinée en 0.18.0)
+// Jack : « elle ressemble pas trop à une basket ». Vraie basket basse de profil : col qui plonge vers la cheville,
+// languette qui dépasse, laçage en relief avec boucle, bout et semelle en caoutchouc crantée. Aucun logo de marque.
 function basket(g, chemin) {
+  const marine = "#2b4c72", rouge = "#c8452f", ecru = "#fdfcf6";
   dansForme(g, chemin, () => {
-    g.fillStyle = lineaire(g, 60, 90, 330, 240, ["#fbf8f0", "#ece6d7", "#cfc6b2"]);
+    // toile claire du dessus
+    g.fillStyle = lineaire(g, 70, 80, 330, 230, ["#fbf8ef", "#f1ecdf", "#d9d1bf"]);
     g.fillRect(0, 0, W, H);
-    motif(g, tissage(2, "rgba(255,255,255,.12)", "rgba(80,60,30,.12)"), { alpha: 1 });
-    // ouverture (col) sombre
-    remplir(g, "M108 150 Q114 116 136 102 Q150 94 162 102 L172 116 Q150 112 132 128 Q118 140 116 156 Z", lineaire(g, 110, 100, 160, 150, ["#5b5246", "#2f2a24"]));
-    courbe(g, "M106 152 Q112 114 135 99 Q150 90 165 99", "#b9ae98", 4);
-    // œillets et lacet
-    for (let k = 0; k < 5; k++) {
-      const x = 176 + k * 13, y = 122 + k * 7.5;
-      ellipse(g, x, y, 3.4, 3.4, "#7f8c92");
-      ellipse(g, x, y, 1.8, 1.8, "#2a2a2a");
-      ellipse(g, x + 9, y + 12, 3.4, 3.4, "#7f8c92");
-      ellipse(g, x + 9, y + 12, 1.8, 1.8, "#2a2a2a");
-      if (k < 4) {
-        trait(g, [[x, y], [x + 22, y + 19.5]], "#fdfdf8", 3.2);
-        trait(g, [[x + 9, y + 12], [x + 13, y + 7.5]], "#fdfdf8", 3.2);
-      }
+    motif(g, tissage(2, "rgba(255,255,255,.14)", "rgba(80,60,30,.13)"), { alpha: 1 });
+
+    // languette, derrière le laçage
+    remplir(g, "M140 128 L161 78 Q168 66 184 70 L206 80 L222 112 L176 150 Z", lineaire(g, 150, 70, 200, 140, ["#ffffff", "#ddd5c4"]));
+    couture(g, "M164 88 Q170 78 183 80 L198 87", "rgba(120,100,70,.6)", 1, [2.5, 2.5]);
+    remplir(g, "M172 85 L190 90 L186 103 L168 98 Z", rouge);
+
+    // intérieur du col : doublure sombre visible, puis bourrelet matelassé
+    remplir(g, "M80 98 Q86 90 98 94 C108 110 128 118 150 110 L144 126 C122 134 98 126 88 108 Z", lineaire(g, 90, 92, 130, 130, ["#3b4a5c", "#1c2632"]));
+    courbe(g, "M82 106 C94 128 120 138 146 127", "#e9e2d2", 9);
+    courbe(g, "M82 103 C94 125 120 134 146 123", "rgba(255,255,255,.75)", 2);
+    courbe(g, "M81 112 C94 134 120 144 144 133", "rgba(70,50,25,.35)", 1.4);
+
+    // quartier latéral : grand empiècement en daim, cousu
+    const quartier = "M150 214 C152 190 160 168 178 152 L216 178 C224 190 228 202 228 214 Z";
+    remplir(g, quartier, lineaire(g, 160, 150, 226, 214, ["#8fb0c9", "#6c92b0"]));
+    couture(g, "M155 212 C157 192 164 172 179 158 L212 181 C219 191 223 202 223 212", "rgba(255,255,255,.85)", 1.1, [3, 2.5]);
+
+    // contrefort du talon et languette arrière
+    remplir(g, "M56 216 C56 190 66 170 73 150 L79 126 C92 142 104 146 112 147 C112 172 118 196 128 216 Z", lineaire(g, 60, 130, 125, 214, ["#35608d", marine, "#203a58"]));
+    couture(g, "M82 135 C92 146 100 150 107 151 C107 174 112 196 121 214", "rgba(255,255,255,.8)", 1.1, [3, 2.5]);
+    remplir(g, "M76 96 L90 90 L94 118 L74 140 Z", rouge);
+    couture(g, "M81 98 L79 130", "rgba(255,255,255,.75)", 1, [2.5, 2.5]);
+
+    // garant (bande des œillets), du haut de la languette jusqu'à l'empeigne
+    remplir(g, "M147 116 L163 106 C184 136 214 158 250 170 L262 141 L276 146 L262 186 C216 178 172 154 147 116 Z", lineaire(g, 150, 110, 260, 186, ["#35608d", marine]));
+    couture(g, "M154 118 C178 150 216 172 257 180", "rgba(255,255,255,.8)", 1.1, [3, 2.5]);
+
+    // laçage : cinq lacets en relief qui passent par-dessus la languette, un œillet au bout de chacun
+    const lacets = [[163, 121, 200, 84], [179, 137, 213, 103], [197, 150, 227, 118], [217, 161, 243, 131], [238, 170, 259, 142]];
+    for (const [x1, y1, x2, y2] of lacets) {
+      ellipse(g, x1, y1, 4.4, 4.4, "#c3cbd0");
+      ellipse(g, x1, y1, 2.3, 2.3, "#1d2730");
+      trait(g, [[x1 + 1, y1 + 2.5], [x2 + 1, y2 + 2.5]], "rgba(30,25,20,.38)", 8);
+      trait(g, [[x1, y1], [x2, y2]], "#cfc8b8", 7.4);
+      trait(g, [[x1, y1], [x2, y2]], ecru, 5.6);
     }
-    courbe(g, "M176 122 Q160 108 150 118 Q146 128 160 126", "#fdfdf8", 2.6);
-    // bandes latérales marine
-    courbe(g, "M140 200 Q200 164 268 190", "#24456b", 7);
-    courbe(g, "M150 214 Q208 182 280 204", "#c0392b", 4);
-    // contrefort du talon
-    remplir(g, "M58 222 Q56 186 80 168 L96 156 Q92 190 100 222 Z", "rgba(36,69,107,.85)");
-    couture(g, "M98 222 Q90 190 96 158", "rgba(255,255,255,.7)", 1, [2.5, 2.5]);
-    // semelle et bout en caoutchouc
-    remplir(g, "M56 220 H352 V246 H56 Z", lineaire(g, 0, 220, 0, 246, ["#ffffff", "#e6e3dc", "#bdb8ad"]));
-    trait(g, [[58, 224], [350, 224]], "#24456b", 2);
-    trait(g, [[58, 238], [350, 238]], "rgba(90,80,60,.35)", 1);
-    remplir(g, "M286 176 Q330 180 346 200 Q352 212 350 222 H288 Q282 200 286 176 Z", lineaire(g, 286, 176, 350, 222, ["#ffffff", "#ddd8cc"]));
-    courbe(g, "M286 178 Q284 200 290 222", "rgba(120,110,90,.45)", 1.2);
-    couture(g, "M100 214 Q200 210 286 214", "rgba(120,100,70,.55)", .9, [2, 2]);
+    // boucle du nœud, posée sur le premier lacet
+    for (const [largeur, couleur] of [[6, "rgba(60,45,25,.45)"], [4.2, ecru]]) {
+      courbe(g, "M182 102 C160 84 140 98 152 110 C160 117 174 110 182 102", couleur, largeur);
+      courbe(g, "M182 102 C206 98 218 116 204 122 C194 125 186 112 182 102", couleur, largeur);
+      courbe(g, "M182 102 C178 118 170 130 172 144", couleur, largeur);
+      courbe(g, "M182 102 C190 120 190 134 198 146", couleur, largeur);
+    }
+    ellipse(g, 182, 102, 5.4, 4.8, "#e6dfcf");
+    ellipse(g, 181, 101, 3.6, 3.2, ecru);
+
+    // petits trous d'aération sur l'empeigne
+    for (const [x, y] of [[276, 172], [288, 176], [270, 186], [282, 190], [264, 200], [276, 204]]) ellipse(g, x, y, 1.9, 1.9, "rgba(50,40,30,.6)");
+
+    // bout en caoutchouc
+    remplir(g, "M300 216 C298 190 306 168 322 156 L356 176 L364 216 Z", lineaire(g, 300, 160, 354, 216, ["#ffffff", "#ece8de", "#cbc4b5"]));
+    courbe(g, "M300 216 C298 190 306 168 322 156", "rgba(90,75,50,.55)", 1.8);
+    courbe(g, "M304 216 C302 192 310 172 324 161", "rgba(255,255,255,.9)", 1.4);
+
+    // semelle : bande blanche, liseré rouge, gomme crantée
+    remplir(g, "M48 213 H366 V252 H48 Z", lineaire(g, 0, 213, 0, 242, ["#ffffff", "#f0ece3", "#cfc8ba"]));
+    trait(g, [[50, 213.5], [364, 213.5]], "rgba(70,50,25,.5)", 1.6);
+    couture(g, "M58 219 H356", "rgba(120,100,70,.6)", 1, [3, 2.5]);
+    trait(g, [[50, 230], [364, 230]], rouge, 3.2);
+    remplir(g, "M48 241 H366 V254 H48 Z", "#b98a55");
+    for (let x = 62; x < 356; x += 11) trait(g, [[x, 243], [x, 251]], "rgba(70,42,16,.7)", 2.4);
+    for (let x = 334; x < 360; x += 6) trait(g, [[x, 217], [x, 226]], "rgba(110,95,70,.4)", 1.3);
   });
-  finition(g, chemin, { volume: 14, liseré: .45, grainForce: .08 });
-  dansForme(g, chemin, () => reflet(g, 320, 196, 14, 6, .6, .3));
+  finition(g, chemin, { volume: 11, liseré: .4, grainForce: .08 });
+  dansForme(g, chemin, () => reflet(g, 332, 184, 13, 7, .65, .5));
 }
 
 // ------------------------------------------------------------------ Valise rétro (plastique moulé)

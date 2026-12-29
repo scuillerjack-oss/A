@@ -1,8 +1,8 @@
 // Simulation de l'économie (0.7.0) : joueur parfait qui agrandit sa boutique dès qu'il peut.
 //  - « strict » : n'achète que le matériel exigé par une crasse incrustée ;
-//  - « tout » : achète aussi tout le matériel dès que possible (peut alors se retrouver à court → report).
+//  - « tout » : achète aussi tout le matériel dès que possible (peut alors se retrouver à court → paiement réduit).
 // Usage : node tools/simulation-economie.mjs
-import { nouvellePartie, livrer, commandeSuivante, acheterOuEquiper, materielManquant, reporterCommande } from "../src/domain/partie.js";
+import { nouvellePartie, livrer, commandeSuivante, acheterOuEquiper, materielManquant } from "../src/domain/partie.js";
 import { agrandir, prochainNiveau } from "../src/domain/boutique.js";
 import { MATERIEL, OUTILS } from "../src/domain/outils.js";
 import { DECORATIONS, acheterDecoration } from "../src/domain/decorations.js";
@@ -21,7 +21,8 @@ export function simuler({ commandes = 80, strategie = "strict", agrandirDesQuePo
     if (manque) {
       const ok = acheterOuEquiper(etat, manque.outil, manque.palier).ok;
       journal.push({ commande: etat.numero + 1, tenace: `${manque.article.nom} (${manque.article.prix})`, solde: etat.solde, achete: ok });
-      if (!ok) { journal.push({ commande: etat.numero + 1, bloque: true }); reporterCommande(etat); continue; }
+      // 0.18.0 : sans la brosse requise, le joueur finit quand même ; la commande est payée selon le résultat
+      if (!ok) journal.push({ commande: etat.numero + 1, sansBrosse: true });
     }
     const t = etat.tenace;
     if (t && etat.equipes[t.outil] < t.palier) acheterOuEquiper(etat, t.outil, t.palier);
@@ -54,7 +55,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const strategie of ["strict", "tout"]) {
     const { journal, etat } = simuler({ strategie });
     console.log(`\n== ${strategie} == (boutique finale ${etat.boutique}, solde ${etat.solde})`);
-    for (const l of journal) if (l.achat || l.tenace || l.bloque || l.boutique || l.accepte === false) console.log(JSON.stringify(l));
+    for (const l of journal) if (l.achat || l.tenace || l.sansBrosse || l.boutique || l.accepte === false) console.log(JSON.stringify(l));
   }
   // 0.9.0 : fin de partie avec les décorations de la rue (puits de pièces)
   const { journal, etat } = simuler({ strategie: "tout", commandes: 160, decorer: true });
