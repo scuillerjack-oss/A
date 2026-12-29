@@ -3,8 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { creerObjets, nouvellePartie, deciderTenace, livrer, evaluerCommande, optionsCommande, acheterOuEquiper,
-  commandeEnCours, paiementAvecBrosse, ESPACEMENT_TENACE } from "../src/domain/partie.js";
-import { mesurer } from "../src/domain/surface.js";
+  commandeEnCours, ESPACEMENT_TENACE } from "../src/domain/partie.js";
+import { mesurer, PLANCHER_INCRUSTE } from "../src/domain/surface.js";
 import { serialiser, deserialiser } from "../src/domain/sauvegarde.js";
 import { nettoyer } from "./helpers/robot.js";
 
@@ -23,10 +23,10 @@ test("situation de Jack : 34 pièces, brosse de base, crasse incrustée → la c
   for (const numero of [14, 15, 20, 31]) {
     const e = partieTenace(numero);
     for (const s of e.objets) assert.ok(nettoyer(s).mesure.fini, "toutes les étapes se valident");
-    const estime = paiementAvecBrosse(e);
+    const estime = Math.round(100 - 55 * PLANCHER_INCRUSTE / e.objets.length);
     const ev = livrer(e, "2027-01-01");
     assert.ok(ev.accepte && ev.limitee);
-    assert.ok(Math.abs(ev.satisfaction - estime) <= 1, `annoncé ${estime} %, payé ${ev.satisfaction} %`);
+    assert.ok(Math.abs(ev.satisfaction - estime) <= 1, `attendu ${estime} %, payé ${ev.satisfaction} %`);
     assert.equal(ev.prime + ev.pourboire, 0);
     assert.equal(ev.pieces - ev.bonusJour, Math.round(ev.prix * ev.satisfaction / 100));
     assert.ok(ev.pieces - ev.bonusJour < ev.prix && ev.pieces > 0);

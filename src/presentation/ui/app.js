@@ -2,11 +2,11 @@
 import { ETAPES, OUTILS, MATERIEL, PALIERS, puissance, paliersDuNiveau } from "../../domain/outils.js";
 import { OBJETS, IDS_PERMANENTS } from "../../domain/objets.js";
 import { MATIERES } from "../../domain/matieres.js";
-import { commande, graineObjet } from "../../domain/commandes.js";
+import { graineObjet } from "../../domain/commandes.js";
 import { creerSurface, mesurer, etapeSuivante } from "../../domain/surface.js";
 import {
   evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle, objetActif, articleEquipe, commandeEnCours,
-  nouvellePartie, acheterAmelioration, reporterCommande, peutReporter, materielManquant, paiementAvecBrosse,
+  nouvellePartie, acheterAmelioration, reporterCommande, peutReporter, materielManquant, prochaineCommande, commandeRevenue,
   doublerGain, bonusPiecesPub, optionsCommande,
   articleEnMain, instrumentChoisi, adapterOutils, efficaciteEnMain, outilConseille, choisirInstrument, etatInstrument, acheterInstrument
 } from "../../domain/partie.js";
@@ -25,7 +25,7 @@ import {
   traduireProbleme, nomInstrument, effetInstrument, instrumentLe, instrumentDe, matiereAvecArticle, nomNiveauPhrase
 } from "../../domain/i18n.js";
 import { Musique } from "../musique.js";
-import { bloqueParIncrustation } from "../../domain/surface.js";
+import { bloqueParIncrustation, PB_INCRUSTEE } from "../../domain/surface.js";
 import { creerObjets as creerObjetsDomaine } from "../../domain/partie.js";
 const creerObjetsPour = n => creerObjetsDomaine(n, etat.collection);
 import { AMELIORATIONS, bonusAtelier } from "../../domain/atelier.js";
@@ -158,7 +158,7 @@ const scene = new Scene($("surface"), {
     }
     const mesures = etat.objets.map(mesurer);
     if (mesures.every(m => m.fini) && !etat.livree) {
-      $("indice").textContent = mesures.some(m => m.limitee) ? t("jeu.tout.mieux", { p: evaluerCommande(etat).satisfaction }) : t("jeu.tout.fini");
+      $("indice").textContent = mesures.some(m => m.limitee) ? t("jeu.tout.mieux") : t("jeu.tout.fini");
     } else if (bloque && trait.travail <= .01) {
       $("indice").textContent = t("jeu.bloque");
     } else if (trait.travail <= .01 && !etat.livree && !scene.restantes?.length) { // 0.15.1 : pas quand des zones sont surlignées
@@ -208,6 +208,7 @@ function majSolde(gain = false) {
 }
 
 function changerVue(nouvelle) {
+  fermerTutoAtelier();
   scene.terminerGeste();
   fermerTiroir();
   audio.arreter();
@@ -229,10 +230,10 @@ function changerVue(nouvelle) {
 function afficherJeu() {
   const c = commandeEnCours(etat);
   $("numero").textContent = t("jeu.commande", { n: etat.numero + 1 }) + (c.guidee ? t("jeu.guidee") : "") +
-    (c.decouverte ? t("jeu.nouvel") : "") + (c.rare ? t("jeu.doree") : "") + (c.tenace ? t("jeu.incrustee") : "") +
+    (c.decouverte ? t("jeu.nouvel") : "") + (c.rare ? t("jeu.doree") : "") + (c.tenace ? t("jeu.incrustee") : "") + (commandeRevenue(etat) ? t("jeu.retour") : "") +
     (c.evenement ? t("evt.jeu", { nom: t(`evt.${c.evenement}.nom`) }) : "");
   $("alerte").hidden = true;
-  if (c.tenace && etat.equipes[c.tenace.outil] < c.tenace.palier) {
+  if (c.tenace && !commandeRevenue(etat) && etat.equipes[c.tenace.outil] < c.tenace.palier) {
     setTimeout(() => vue === "jeu" && toast(t("jeu.attention", { client: c.client, objet: nomObjet(c.tenace.objet).toLowerCase() })), 500);
   }
   $("client").textContent = c.client;
@@ -463,11 +464,12 @@ function afficherMesure(m, tous = false) {
   const s = objetActif(etat);
   // 0.15.0 : la jauge montre l'étape de l'outil en main, mesurée cellule par cellule (100 % = tout est traité)
   const etapeJauge = s.props.etapes.includes(selection) ? selection : etapeSuivante(s, m);
-  // 0.18.0 : objet fini malgré une crasse incrustée → la jauge montre le résultat obtenu, pas un faux « 100 % »
+  // 0.18.0 : objet fini malgré une crasse incrustée → « Fait au mieux », pas un faux « 100 % »
+  // (0.19.0, Jack : le joueur n'a pas besoin de voir un pourcentage de paiement)
   const auMieux = m.fini && m.limitee;
-  const valeur = auMieux ? m.note : m.fini ? 100 : Math.floor((m.progression?.[etapeJauge] ?? 0) * 100);
+  const valeur = m.fini ? 100 : Math.floor((m.progression?.[etapeJauge] ?? 0) * 100);
   $("jauge-nom").textContent = auMieux ? t("jeu.resultat") : m.fini ? t("jeu.aneuf.jauge") : nomEtape(etapeJauge);
-  $("pourcentage").textContent = `${valeur} %`;
+  $("pourcentage").textContent = auMieux ? "✓" : `${valeur} %`;
   $("proprete").style.width = `${valeur}%`;
   $("proprete").classList.toggle("fini", m.fini || valeur >= 100);
   $("proprete").dataset.etape = m.fini ? "fini" : etapeJauge;
@@ -484,7 +486,7 @@ function afficherMesure(m, tous = false) {
     b.setAttribute("aria-pressed", String(ici));
     if (!ici && !tous) return;
     const r = ici ? m : mesurer(etat.objets[i]);
-    b.lastElementChild.textContent = r.fini ? (r.limitee ? `✓ ${r.note} %` : t("jeu.aneuf")) : `${r.avancement} %`;
+    b.lastElementChild.textContent = r.fini ? (t(r.limitee ? "jeu.fait" : "jeu.aneuf")) : `${r.avancement} %`;
   });
 }
 
@@ -514,13 +516,8 @@ function afficherIncrustation(montrer) {
   const requis = MATERIEL[c.tenace.outil][c.tenace.palier];
   const possede = Math.max(...etat.possedes[c.tenace.outil]) >= c.tenace.palier;
   const manque = requis.prix - etat.solde;
-  const nomRequis = nomArticle(c.tenace.outil, c.tenace.palier);
-  let texte = t("alerte.texte", { actuel: nomArticle(c.tenace.outil, etat.equipes[c.tenace.outil]).toLowerCase() });
-  texte += t("alerte.finir", { p: paiementAvecBrosse(etat) });
-  if (possede) texte += t("alerte.possede", { requis: nomRequis });
-  else if (manque <= 0) texte += t("alerte.prix", { requis: nomRequis, prix: requis.prix });
-  else texte += t("alerte.manque", { requis: nomRequis, manque });
-  $("alerte-texte").textContent = texte;
+  // 0.19.0 (Jack : « c'est beaucoup trop long, il faut le raccourcir ») : une phrase, aucun chiffre de paiement
+  $("alerte-texte").textContent = t(possede ? "alerte.possede" : "alerte.texte", { requis: nomArticle(c.tenace.outil, c.tenace.palier) });
   $("alerte-reporter").hidden = !peutReporter(etat);
   // le bouton mis en avant : le magasin si la brosse est à portée, sinon « Finir quand même »
   const aPortee = possede || manque <= 0;
@@ -531,8 +528,6 @@ function afficherIncrustation(montrer) {
 $("alerte-finir").addEventListener("click", () => {
   audio.jouer("clic");
   $("alerte").hidden = true;
-  const vues = etat.tutoriel.astuces ?? (etat.tutoriel.astuces = []);
-  if (!vues.includes("incrustee")) { vues.push("incrustee"); sauver(); } // lu : l'astuce ne revient pas
   const suivante = etapeSuivante(objetActif(etat));
   if (suivante) $("indice").textContent = suivante === "frotter" ? t("jeu.finir.frotter") : t("jeu.etape.suivante", { etape: nomEtape(suivante).toLowerCase(), aide: aideEtape(suivante) });
   majTuto();
@@ -540,11 +535,12 @@ $("alerte-finir").addEventListener("click", () => {
 $("alerte-magasin").addEventListener("click", () => { audio.jouer("clic"); $("alerte").hidden = true; ouvrirMagasin(); });
 $("alerte-reporter").addEventListener("click", () => {
   if (!reporterCommande(etat)) return;
+  incrustationsVues.clear(); // elle reviendra avec le même numéro : le message (et « Reporter ») doit réapparaître
   audio.jouer("clic");
   selection = premiereEtape();
   sauver();
-  toast(t("alerte.reportee"));
   changerVue("jeu");
+  toast(t("alerte.reportee"), 2600);
 });
 
 // ---------- Livraison ----------
@@ -628,11 +624,12 @@ function afficherBilan() {
     return s;
   }));
   $("etoiles").setAttribute("aria-label", t("bilan.etoiles", { n: b.etoiles }));
-  $("satisfaction").textContent = t("bilan.satisfaction", { client: b.client, pourcentage: b.satisfaction });
+  $("satisfaction").textContent = b.limitee ? t("bilan.satisfaction.limitee", { client: b.client }) : t("bilan.satisfaction", { client: b.client, pourcentage: b.satisfaction });
   $("bilan-liste").replaceChildren(...b.objets.map(o => {
     const li = document.createElement("li");
     const s = document.createElement("strong");
-    s.textContent = `${o.rare ? "✦ " : ""}${nomObjet(o.id)}${o.rare ? t("bilan.doree") : ""} · ${o.note}/100`;
+    const note = o.problemes.includes(PB_INCRUSTEE) ? "" : ` · ${o.note}/100`;
+    s.textContent = `${o.rare ? "✦ " : ""}${nomObjet(o.id)}${o.rare ? t("bilan.doree") : ""}` + note;
     li.append(s, o.problemes.map(traduireProbleme).join(" · ") || t("bilan.impeccable"));
     return li;
   }));
@@ -641,7 +638,7 @@ function afficherBilan() {
   if (b.pourboire) details.push(t("bilan.pourboire", { n: b.pourboire }));
   if (b.bonusPieces) details.push(t("bilan.bonus", { n: b.bonusPieces }));
   $("recompense").textContent = b.accepte
-    ? t("bilan.gain", { n: b.pieces }) + (b.limitee ? t("bilan.limitee", { n: b.satisfaction }) : "") + (details.length ? t("bilan.dont", { details: details.join(t("bilan.et")) }) : "")
+    ? t("bilan.gain", { n: b.pieces }) + (b.limitee ? t("bilan.limitee") : "") + (details.length ? t("bilan.dont", { details: details.join(t("bilan.et")) }) : "")
     : t("bilan.aucune");
   afficherLigneBilan($("recompense"), b.evenement); // 0.13.0 : progression de la collection d'événement
   const onglets = $("bilan-objets");
@@ -652,8 +649,8 @@ function afficherBilan() {
     return bt;
   }));
   preparerComparaison();
-  const suivante = commande(etat.numero + 1, etat.collection, { boutique: etat.boutique });
-  $("suivante").textContent = t("bilan.suivante.client", { client: suivante.client });
+  const suivante = prochaineCommande(etat);
+  $("suivante").textContent = t(suivante.retour ? "bilan.suivante.retour" : "bilan.suivante.client", { client: suivante.client });
   const bDoubler = $("doubler");
   // pub récompensée : seulement PROPOSÉE (bouton) ; elle ne démarre que si le joueur appuie (demande explicite)
   if (bDoubler) bDoubler.hidden = !(OUTILS_BETA && peutDoublerGain({ accepte: b.accepte, dejaDouble: b.double,
@@ -1351,15 +1348,12 @@ $("croix-reglages").addEventListener("click", () => { audio.jouer("clic"); $("re
 // Astuces : une courte bulle, une seule fois chacune, au bon moment (jamais pendant un geste : la bulle s'ouvre à la
 // fin d'un geste ou à l'ouverture d'un écran ; jamais de pub dans le tutoriel ni sur l'écran de jeu).
 // Elles servent aussi aux joueurs qui ont déjà fini le tutoriel avant la 0.9.0.
-const ASTUCES = ["incrustee", "agrandir", "missions", "pression"];
+const ASTUCES = ["missions", "pression"];
 
 function astuceCourante() {
   if (vue !== "jeu" || etat.livree || document.querySelector("dialog[open]")) return null;
   const vues = etat.tutoriel.astuces ?? (etat.tutoriel.astuces = []);
   const pas = id => !vues.includes(id);
-  if (pas("incrustee") && !$("alerte").hidden) return { astuce: "incrustee", texte: t("astuce.incrustee"), cible: $("alerte-finir"), ok: true };
-  const suivant = prochainNiveau(etat);
-  if (pas("agrandir") && suivant && etat.boutique === 1 && etat.solde >= suivant.prix) return { astuce: "agrandir", texte: t("astuce.agrandir"), cible: $("agrandir-bas"), ok: true };
   if (pas("missions") && etat.numero >= 2) return { astuce: "missions", texte: t("astuce.missions"), cible: $("ouvrir-missions"), ok: true };
   if (pas("pression") && selection === "rincer" && etat.numero >= 1) return { astuce: "pression", texte: t("astuce.pression"), cible: $("surface"), ok: true, haut: true };
   return null;
@@ -1389,7 +1383,7 @@ function majTuto() {
   etapeTutoCourante = e;
   const bulle = $("bulle");
   $("app").classList.toggle("avec-bulle", Boolean(e));
-  if (!e) { bulle.hidden = true; return; }
+  if (!e) { bulle.hidden = true; programmerTutoAtelier(); return; }
   $("bulle-texte").textContent = e.texte;
   $("bulle-ok").hidden = !e.ok;
   $("bulle-passer").textContent = e.astuce ? t("tuto.passer.astuce") : t("tuto.passer");
@@ -1409,11 +1403,49 @@ $("bulle-ok").addEventListener("click", () => {
 });
 $("bulle-passer").addEventListener("click", () => {
   // pendant le tutoriel : passe le tutoriel ; pendant une astuce : plus aucune astuce
-  if (etapeTutoCourante?.astuce) etat.tutoriel.astuces = [...ASTUCES];
+  if (etapeTutoCourante?.astuce) etat.tutoriel.astuces = [...new Set([...etat.tutoriel.astuces, ...ASTUCES])];
   etat.tutoriel.fini = true;
   sauver();
   majTuto();
 });
+
+// ---------- 0.19.0 : mini-tutoriel de l'atelier (Jack : « 3 secondes qui montrent au joueur qu'il peut évoluer ») ----------
+// Dès que le joueur a de quoi passer au niveau suivant : la maison est éclairée, un doigt fait le geste, puis tout
+// disparaît. Rien à valider, l'établi reste utilisable. Une seule fois par niveau.
+const DUREE_TUTO_ATELIER = 3200;
+let minuterieTutoAtelier = 0;
+function niveauAMontrer() {
+  const suivant = prochainNiveau(etat);
+  if (vue !== "jeu" || etat.livree || !etat.tutoriel.fini || !suivant || etat.solde < suivant.prix) return null;
+  const cle = `atelier-${suivant.niveau}`;
+  return (etat.tutoriel.astuces ?? []).includes(cle) ? null : cle;
+}
+function programmerTutoAtelier() {
+  if (minuterieTutoAtelier || !niveauAMontrer()) return;
+  minuterieTutoAtelier = setTimeout(() => {
+    minuterieTutoAtelier = 0;
+    const cle = niveauAMontrer();
+    // occupé (geste, fenêtre, message, tiroir) : on réessaie au prochain moment calme (fin de geste, retour à l'établi)
+    if (!cle || scene.geste || etapeTutoCourante || !$("alerte").hidden || !$("tiroir").hidden || document.querySelector("dialog[open]")) return;
+    const cible = $("agrandir-bas");
+    cible.scrollIntoView({ block: "nearest" });
+    const r = cible.getBoundingClientRect();
+    const voile = $("tuto-atelier");
+    voile.style.setProperty("--x", `${r.left + r.width / 2}px`);
+    voile.style.setProperty("--y", `${r.top + r.height / 2}px`);
+    voile.style.setProperty("--l", `${r.width + 14}px`);
+    voile.style.setProperty("--h", `${r.height + 14}px`);
+    voile.hidden = false;
+    (etat.tutoriel.astuces ??= []).push(cle);
+    sauver();
+    audio.jouer("piece");
+    setTimeout(fermerTutoAtelier, DUREE_TUTO_ATELIER);
+  }, 900);
+}
+document.addEventListener("close", programmerTutoAtelier, true); // fenêtre refermée (missions, réglages…) : on réessaie
+function fermerTutoAtelier() { $("tuto-atelier").hidden = true; }
+// toucher l'écran : le voile s'efface aussitôt et le geste passe au jeu
+document.addEventListener("pointerdown", fermerTutoAtelier, true);
 
 // ---------- Écran titre ----------
 function dessinerVitrine() {
@@ -1563,11 +1595,11 @@ window.__aNeuf = {
   musique: () => ({ actif: musique.actif, enCours: musique.enCours, ambiance: musique.ambiance, suspendue: musique.suspendue }),
   // bêta/tests seulement : aller directement à une commande (absent du build Google Play)
   pubDerniere: () => etat.pub.derniereMs,
-  allerA: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.livree = false; etat.tutoriel.fini = true;
+  allerA: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.suite = null; etat.objetsImposes = null; etat.livree = false; etat.tutoriel.fini = true;
     etat.objets = creerObjetsPour(n); etat.actif = 0; selection = premiereEtape(); changerVue("jeu"); },
   fps: () => scene.dernierFps ?? null,
   // bêta/tests seulement (0.13.0) : préparer la commande n comme en jeu, avec la décision d'événement
-  preparerCommande: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.livree = false; etat.tutoriel.fini = true;
+  preparerCommande: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.suite = null; etat.objetsImposes = null; etat.livree = false; etat.tutoriel.fini = true;
     etat.boutiqueCommande = etat.boutique; etat.tenace = null; etat.evenement = deciderEvenement(etat, n);
     etat.objets = creerObjetsDomaine(n, etat.collection, optionsCommande(etat)); etat.actif = 0; selection = premiereEtape(); changerVue("jeu"); },
   evenement: () => evenementActif()?.id ?? null,

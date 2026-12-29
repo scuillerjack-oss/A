@@ -80,12 +80,18 @@ export function tenacePour(numero, objets, niveau = niveauDifficulte(numero), pr
 // 0.13.0 : options.evenement — objets d'événement DÉCIDÉS à la création de la commande (evenements.js, enregistrés).
 export function commande(numero, collection = null, options = {}) {
   const boutique = options.boutique ?? 1;
-  let c = avecRare(avecEvenement(commandeSansRare(numero, collection, boutique), options.evenement));
+  let c = avecRare(avecObjets(avecEvenement(commandeSansRare(numero, collection, boutique), options.evenement), options.objets));
   const valeur = infosNiveau(boutique).valeur;
   if (!c.guidee && valeur !== 1) c = { ...c, prix: Math.round(c.prix * valeur), boutique };
   const t = options.tenace;
   if (!c.guidee && t && t.numero === numero && c.objets[t.index] === t.objet) c = { ...c, tenace: t };
   return c;
+}
+
+// 0.19.0 : une commande reportée revient avec SES objets, même si la collection du joueur a changé entre-temps.
+function avecObjets(c, objets) {
+  if (c.guidee || !Array.isArray(objets) || !objets.length || !objets.every(id => OBJETS[id]) || objets.join() === c.objets.join()) return c;
+  return { ...c, objets: [...objets], prix: prixDe(objets, c.numero), decouverte: undefined };
 }
 
 // Remplace les objets désignés par la décision d'événement ({ id, numero, objets: [[index, idObjet], …] }).

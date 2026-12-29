@@ -540,3 +540,21 @@ dialog:modal {
   inset: var(--haut-sur) var(--droite-sur) var(--bas-sur) var(--gauche-sur);
   max-height: calc(100dvh - var(--haut-sur) - var(--bas-sur) - 1rem); overflow: auto;
 }
+
+/* ---------- 0.19.0 : mini-tutoriel de l'atelier (3 s, ne bloque rien) ---------- */
+.tuto-atelier { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; animation: tuto-voile 3.2s ease both; }
+.tuto-halo {
+  position: absolute; left: var(--x); top: var(--y); width: var(--l); height: var(--h); transform: translate(-50%, -50%);
+  border-radius: 20px; box-shadow: 0 0 0 4px var(--laiton), 0 0 26px 8px rgba(255, 214, 120, .8), 0 0 0 200vmax rgba(20, 10, 4, .6);
+}
+.tuto-texte {
+  position: absolute; left: 50%; bottom: calc(100vh - var(--y) + var(--h) / 2 + 14px); bottom: calc(100dvh - var(--y) + var(--h) / 2 + 14px);
+  transform: translateX(-50%); width: max-content; max-width: 90vw;
+  background: var(--papier); color: var(--encre); border: 2px solid var(--laiton); border-radius: 14px; padding: .6rem 1rem; font-size: 1.05rem;
+  box-shadow: var(--ombre);
+}
+.tuto-doigt { position: absolute; left: calc(var(--x) - 8px); top: calc(var(--y) + 4px); width: 46px; height: 58px; animation: tuto-doigt 1s ease-in-out infinite; }
+@keyframes tuto-voile { 0%, 100% { opacity: 0; } 9%, 90% { opacity: 1; } }
+@keyframes tuto-doigt { 0%, 100% { transform: translateY(16px); } 45%, 60% { transform: translateY(0) scale(.92); } }
+@media (orientation: landscape) and (max-height: 560px) { .tuto-texte { left: var(--x); } }
+@media (prefers-reduced-motion: reduce) { .tuto-atelier, .tuto-doigt { animation: none; } }

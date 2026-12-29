@@ -39,7 +39,7 @@ export const FR = {
   "jeu.attention": "{client} : « Attention, {objet} très incrusté ! »",
   "jeu.etiquette.doree": "✦ Édition dorée · ",
   "jeu.aneuf": "✓ À neuf",
-  "jeu.bloque": "Crasse incrustée : ta brosse a fait son maximum ici. Tu peux passer à la suite.",
+  "jeu.bloque": "Ta brosse a fait son maximum ici.",
   "jeu.tout.fini": "Tout est à neuf ! Appuie sur « Livrer » pour rendre la commande.",
   "jeu.rien": "Rien à faire ici avec « {outil} » : cherche une zone que cet outil peut traiter.",
   "jeu.objet.fini": "{objet} à neuf ! Au suivant.",
@@ -50,21 +50,22 @@ export const FR = {
   "jeu.stockage.plein": "Stockage du téléphone plein : progression non enregistrée",
 
   // Crasse incrustée
-  "alerte.finir": " Finis quand même : tu seras payé à environ {p} %.",
   "alerte.finir.bouton": "Finir quand même",
   "jeu.finir.frotter": "Frotte le reste de l’objet, puis rince et sèche comme d’habitude.",
-  "jeu.resultat": "Résultat",
-  "jeu.tout.mieux": "C’est fait au mieux ! Livre : payé à {p} %, il reste de la crasse incrustée.",
+  "jeu.resultat": "Fait au mieux",
+  "jeu.tout.mieux": "C’est fait au mieux ! Tu peux livrer.",
   "jeu.objet.mieux": "{objet} : fait au mieux. Au suivant.",
   "jeu.peut.livrer.mieux": "Fait au mieux ! Tu peux livrer.",
-  "bilan.limitee": " · payé à {n} % (crasse incrustée)",
-  "pb.incrustee": "Crasse incrustée : brosse trop faible",
-  "alerte.reporter": "Passer",
-  "alerte.texte": "Crasse incrustée : ta {actuel} ne l’enlève pas entièrement.",
-  "alerte.possede": " Pour 100 % : tu as déjà la {requis}, équipe-la au magasin.",
-  "alerte.prix": " Pour 100 % : {requis} au magasin ({prix} pièces, tu peux l’acheter).",
-  "alerte.manque": " Pour 100 % : {requis} au magasin (il te manque {manque} pièces).",
-  "alerte.reportee": "Commande passée, sans pénalité.",
+  "bilan.limitee": " · pas payé à 100 %",
+  "pb.incrustee": "Il manquait le bon outil",
+  "jeu.fait": "✓ Fait",
+  "jeu.retour": " · de retour",
+  "bilan.satisfaction.limitee": "{client} : « Merci ! Dommage, il reste des traces. »",
+  "bilan.suivante.retour": "{client} est de retour",
+  "alerte.reporter": "Reporter la commande",
+  "alerte.texte": "Sans la {requis} : pas 100 % propre, pas 100 % payé.",
+  "alerte.possede": "Équipe ta {requis} pour un résultat parfait.",
+  "alerte.reportee": "Reportée ! Elle revient dans 5 commandes.",
 
   // Livraison
   "livrer.titre": "Livrer maintenant ?",
@@ -246,8 +247,6 @@ export const FR = {
   "tuto.bilan": "Bravo ! Fais glisser l’image pour comparer avant/après. Tes pièces servent à acheter du meilleur matériel au Magasin.",
   "astuce.missions": "Astuce : chaque jour, 3 missions te rapportent des pièces en plus. Appuie sur le bloc-notes, en haut, pour les voir.",
   "astuce.pression": "Haute pression : ton doigt tient le pistolet, le jet nettoie un peu au-dessus. Descends sous l’objet pour rincer le bas.",
-  "astuce.incrustee": "Crasse incrustée ! Ta brosse ne l’enlève pas entièrement. Finis quand même : tu seras payé selon le résultat. Une meilleure brosse du Magasin permet d’être payé à 100 %.",
-  "astuce.agrandir": "Tu as de quoi agrandir ton atelier ! Appuie sur la maison, en haut : commandes mieux payées… et objets plus sales.",
 
   // Divers
   "fps.ligne": "{fps} i/s · pire {pire} ms · rendu {rendu} ms · {qualite} · ×{dpr}"
