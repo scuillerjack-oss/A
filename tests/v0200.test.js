@@ -73,15 +73,18 @@ for (const defi of DEFIS) test(`défi ${cleDefi(defi)} : finissable sans le mat�
   }
 });
 
-test("défi bâclé = toujours refusé", () => {
+test("défi bâclé = jamais rentable", () => {
   for (const defi of DEFIS) {
-    const e = partie(defi);
+    const e = partie(defi), normal = partie(defi);
     assert.equal(evaluerCommande(e).accepte, false, cleDefi(defi));
+    normal.objets.forEach(s => nettoyer(s));
     const canal = { frotter: "tache", aspirer: "poussiere", rincer: "mousse" }[defi.outil];
     e.objets.forEach(s => nettoyer(s));
     // moitié de l'objet jamais travaillée avec l'outil du défi
     for (const s of e.objets) for (const c of s.cellules) if (c.x < 200) c[canal] = 1;
-    assert.equal(evaluerCommande(e).accepte, false, cleDefi(defi));
+    // 0.21.0 : taches oubliées = refusé ; poussière ou mousse oubliée = accepté mais jamais mieux payé que le travail fini
+    if (defi.outil === "frotter") assert.equal(evaluerCommande(e).accepte, false, cleDefi(defi));
+    else assert.ok(evaluerCommande(e).pieces < evaluerCommande(normal).pieces, cleDefi(defi));
   }
 });
 

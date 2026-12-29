@@ -206,6 +206,7 @@ export function etoilesPour(satisfaction, accepte) {
   return satisfaction >= 98 ? 3 : satisfaction >= 94 ? 2 : 1;
 }
 
+export const PAIEMENT_MINIMUM = .3; // 0.21.0 : une commande acceptée rapporte toujours au moins 30 % de son prix
 export function evaluerCommande(etat) {
   const c = commandeEnCours(etat);
   const objets = etat.objets.map(mesurer);
@@ -217,14 +218,18 @@ export function evaluerCommande(etat) {
   const accepte = effort >= 88 && objets.every(o => o.admissible);
   // Prime du prototype : 4 pièces si tout est fini dans l'ordre conseillé.
   const prime = accepte && !limitee && objets.every((o, i) => o.fini && etat.objets[i].ordre) ? 4 : 0;
-  const etoiles = etoilesPour(satisfaction, accepte);
-  const pourboire = etoiles === 3 && !limitee ? Math.max(2, Math.round(c.prix * .15)) : 0;
-  const prixPaye = accepte && limitee ? Math.round(c.prix * satisfaction / 100) : c.prix;
+  // 0.21.0 : étape sautée → même règle, payée à hauteur du résultat
+  const incomplete = accepte && (limitee || objets.some(o => !o.fini));
+  const prixPaye = incomplete ? Math.round(c.prix * Math.max(PAIEMENT_MINIMUM, satisfaction / 100)) : c.prix;
+  const reduite = prixPaye < c.prix; // trois fois rien d'oublié : plein tarif, bilan normal
+  // un paiement réduit ne va jamais avec 3 étoiles
+  const etoiles = Math.min(reduite ? 2 : 3, etoilesPour(satisfaction, accepte));
+  const pourboire = etoiles === 3 ? Math.max(2, Math.round(c.prix * .15)) : 0;
   const base = prixPaye + prime + pourboire;
   // Améliorations d'atelier : +4 % chacune sur les pièces d'une commande acceptée.
   const bonusPieces = accepte ? Math.round(base * bonusAtelier(etat.atelier)) : 0;
   const pieces = accepte ? base + bonusPieces : 0;
-  return { objets, satisfaction, accepte, prime, pourboire, bonusPieces, etoiles, pieces, limitee: accepte && limitee, prix: c.prix, client: c.client };
+  return { objets, satisfaction, accepte, prime, pourboire, bonusPieces, etoiles, pieces, limitee: accepte && limitee, reduite, prix: c.prix, client: c.client };
 }
 
 export function livrer(etat, jour = jourDe()) {
@@ -253,7 +258,7 @@ export function livrer(etat, jour = jourDe()) {
     numero: etat.numero, client: evaluation.client, satisfaction: evaluation.satisfaction,
     accepte: evaluation.accepte, etoiles: evaluation.etoiles, pieces: evaluation.pieces,
     prime: evaluation.prime, pourboire: evaluation.pourboire, bonusPieces: evaluation.bonusPieces, bonusJour,
-    limitee: evaluation.limitee, // 0.18.0 : payée selon le résultat (crasse incrustée restante)
+    limitee: evaluation.reduite, // payée selon le résultat (saleté tenace, 0.18.0 ; étape sautée, 0.21.0)
     double: false,
     evenement: evaluation.evenement ?? null, // 0.13.0 : progression de la collection d'événement (non enregistrée)
     objets: evaluation.objets.map((m, i) => ({ id: etat.objets[i].id, note: m.note, problemes: m.problemes, admissible: m.admissible, rare: Boolean(etat.objets[i].rare) }))

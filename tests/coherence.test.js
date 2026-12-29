@@ -75,12 +75,12 @@ test("6. des taches laissées restent visibles et sont signalées (« quelques t
   assert.ok(m.pourcentage < 100 && m.note < 100);
 });
 
-test("7. sauter le rinçage a une conséquence : la mousse reste et la commande est refusée", () => {
+test("7. sauter le rinçage a une conséquence : la mousse reste et la commande est bien moins payée (0.21.0 : plus refusée)", () => {
   const etat = nouvellePartie();
   const s = etat.objets[0];
   for (const o of ["aspirer", "produit", "frotter"]) balayer(s, o, article(o, 0), 3);
   const ev = evaluerCommande(etat);
-  assert.equal(ev.accepte, false);
+  assert.ok(ev.accepte && ev.reduite && ev.etoiles === 1 && ev.pieces <= ev.prix * .65, `${ev.pieces} / ${ev.prix}`);
   assert.ok(ev.objets[0].problemes.includes("Résidus de produit"));
 });
 

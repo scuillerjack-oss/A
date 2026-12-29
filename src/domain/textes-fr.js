@@ -7,7 +7,7 @@ import { FR_EVENEMENTS } from "./textes-evenements.js";
 export const FR = {
   // Page et écran titre
   "page.titre": "À neuf ! — L’atelier",
-  "titre.studio": "JS GAMES présente",
+  "titre.studio": "présente",
   "titre.accroche": "L’atelier de restauration",
   "titre.ouvrir": "Ouvrir l’atelier",
   "titre.reprendre": "Reprendre l’atelier",
@@ -64,7 +64,7 @@ export const FR = {
   "pb.incrustee": "Il manquait le bon outil",
   "jeu.fait": "✓ Fait",
   "jeu.retour": " · de retour",
-  "bilan.satisfaction.limitee": "{client} : « Merci ! Dommage, il reste des traces. »",
+  "bilan.satisfaction.limitee": "{client} : « Merci ! Dommage, ce n’est pas parfait. »",
   "bilan.suivante.retour": "{client} est de retour",
   "alerte.reporter": "Reporter la commande",
   "alerte.texte.frotter": "Sans la {requis} : pas 100 % propre, pas 100 % payé.",
@@ -74,12 +74,13 @@ export const FR = {
   "alerte.reportee": "Reportée ! Elle revient dans 5 commandes.",
 
   // Livraison
-  "livrer.titre": "Livrer maintenant ?",
+  "livrer.titre": "Livrer quand même ?",
   "livrer.reprendre": "Reprendre",
   "livrer.confirmer": "Livrer quand même",
-  "livrer.restantes": "étapes restantes : {etapes}",
-  "livrer.attention": "Attention",
-  "livrer.refus": "en l’état, le client refusera : aucune pièce gagnée.",
+  "livrer.moins": "Tu seras moins payé.",
+  "livrer.refus": "Trop sale : le client refusera, aucune pièce.",
+  "pb.etapes": "Il manque : {etapes}",
+  "pb.rien": "Pas commencé",
 
   // Problèmes relevés sur un objet (surface.js)
   "pb.poussiere": "Poussière ou débris encore visibles",

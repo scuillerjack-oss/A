@@ -18,7 +18,8 @@
   <!-- ===== Écran titre ===== -->
   <section id="titre" class="ecran ecran-titre" aria-labelledby="titre-jeu">
     <div class="titre-contenu">
-      <p class="studio" data-i18n="titre.studio">JS GAMES présente</p>
+      <!-- 0.21.0 : logo officiel du studio (Jack, 29/12/2026) -->
+      <p class="studio"><img class="logo-studio" src="icons/js-games.webp" width="480" height="473" alt="JS GAMES"><span data-i18n="titre.studio">présente</span></p>
       <h1 id="titre-jeu" class="logo">À neuf<span>&nbsp;!</span></h1>
       <p class="accroche" data-i18n="titre.accroche">L’atelier de restauration</p>
       <canvas id="vitrine" class="vitrine" width="800" height="600" aria-hidden="true"></canvas>
@@ -182,11 +183,12 @@
 </div>
 
 <dialog id="confirmation" aria-labelledby="titre-confirmation">
-  <h2 id="titre-confirmation" data-i18n="livrer.titre">Livrer maintenant ?</h2>
+  <h2 id="titre-confirmation" data-i18n="livrer.titre">Livrer quand même ?</h2>
   <ul id="problemes" class="liste"></ul>
+  <p id="livrer-cout" class="livrer-cout"></p>
   <div class="actions">
-    <button id="reprendre" type="button" class="bouton" autofocus data-i18n="livrer.reprendre">Reprendre</button>
-    <button id="confirmer" type="button" class="bouton primaire" data-i18n="livrer.confirmer">Livrer quand même</button>
+    <button id="reprendre" type="button" class="bouton primaire" autofocus data-i18n="livrer.reprendre">Reprendre</button>
+    <button id="confirmer" type="button" class="bouton" data-i18n="livrer.confirmer">Livrer quand même</button>
   </div>
 </dialog>
 

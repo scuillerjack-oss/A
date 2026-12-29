@@ -140,7 +140,9 @@ export function creerSurface(id, graine, varier = true, options = {}) {
 // Crasse incrustée (0.6.0) : toute la saleté de l'objet ne descend pas sous PLANCHER_INCRUSTE × sa valeur de départ
 // tant que la brosse est d'un palier inférieur à `palier` : le matériel de base plafonne vers 60-70 % de propreté.
 export const PLANCHER_INCRUSTE = .55;
+export const PB_ETAPES = "Étapes oubliées : "; // suivi des identifiants d'étapes (traduit par i18n.js)
 export const PB_INCRUSTEE = "Crasse incrustée : brosse trop faible"; // texte enregistré dans le bilan (traduit par i18n.js)
+export const RETENUE_ETAPE = 15; // points de note perdus par étape entièrement sautée
 export const RETENUE_TENACE = 55 * PLANCHER_INCRUSTE; // points de note perdus quand tout l'objet garde sa saleté tenace (≈ 30)
 export const PLANCHER_MOUSSE = .2; // 0.20.0 : mousse collante qu'un rinçage trop faible laisse sur chaque cellule
 export function rendreTenace(surface, palier, outil = "frotter") {
@@ -373,15 +375,19 @@ export function mesurer(surface) {
   };
 
   // relecture 0.20.0 : sauter le produit et le rinçage n'esquive pas la mousse collante (elle payait alors plein tarif)
-  if (outilTenace === "rincer" && surface.tenace > (surface.palierEnMain ?? 0) && !etapes.rincer) partTenace = 1;
+  if (outilTenace === "rincer" && surface.tenace > (surface.palierEnMain ?? 0) && (!etapes.rincer || !etapes.produit)) partTenace = 1; // une goutte de produit ne suffit pas
   const limitee = partTenace > .027;
 
   let proprete = Math.floor(limite(1 - .35 * poussiere - .65 * taches) * 100 + .5 - 1e-9);
   // 0.15.0 : jamais « 100 % » tant qu'une poussière ou une tache se voit encore
   if (proprete >= 100 && (progression.aspirer < 1 || progression.frotter < 1 || limitee)) proprete = 99;
   const penalite = marques(surface);
+  // 0.21.0 (Jack : une étape sautée coûte des étoiles et une partie du paiement, sans bloquer) : chaque étape pas faite
+  // retire jusqu'à RETENUE_ETAPE points, en plus de ce qui se voit (poussière, mousse, eau).
+  const manquantes = surface.props.etapes.filter(e => !etapes[e]);
+  const retenueEtapes = RETENUE_ETAPE * manquantes.reduce((t, e) => t + 1 - Math.min(1, progression[e]), 0);
   const brut = 100 - 30 * poussiereOubliee - 55 * oubliees - 20 * mousseOubliee - 22 * eau;
-  const note = Math.max(0, Math.round(brut - RETENUE_TENACE * partTenace) - penalite);
+  const note = Math.max(0, Math.round(brut - RETENUE_TENACE * partTenace - retenueEtapes) - penalite);
   const problemes = [];
   if (poussiereOubliee > SEUILS.poussiere || progression.aspirer < 1) problemes.push("Poussière ou débris encore visibles");
   if (oubliees > SEUILS.taches) {
@@ -393,6 +399,7 @@ export function mesurer(surface) {
   if (limitee && progression[outilTenace] >= 1) problemes.push(PB_INCRUSTEE);
   if (mousseOubliee > SEUILS.mousse) problemes.push("Résidus de produit");
   if (eau > SEUILS.eau) problemes.push("Encore humide");
+  if (manquantes.length) problemes.push(`${PB_ETAPES}${manquantes.join(", ")}`);
   if (penalite) problemes.push("Petites marques (outil déconseillé)");
 
   const foyerOublie = coins.some((masse, i) => initiaux[i] > 4 && masse / initiaux[i] > .55);
@@ -403,11 +410,13 @@ export function mesurer(surface) {
   return {
     etapes, proprete, note, problemes, fini, progression, avancement, marques: penalite,
     limitee, // reste de la crasse incrustée que la brosse ne peut pas retirer (paiement réduit)
-    effort: Math.max(0, Math.round(brut) - penalite), // note sans compter ce reste : juge le travail du joueur
+    manquantes, // étapes pas terminées
+    // Ce qui décide si le client ACCEPTE : les taches (0.21.0). Le reste (étape sautée, saleté tenace) réduit le paiement.
+    effort: Math.max(0, Math.round(100 - 55 * oubliees) - penalite),
     niveaux: { poussiere, taches, mousse, eau, couverture },
     // Pourcentage = saleté réellement retirée (0.6.0) : il ne saute plus à 100 % au séchage.
     pourcentage: proprete,
-    admissible: Math.round(brut) - penalite >= 82 && eau <= SEUILS.eau && mousseOubliee <= SEUILS.mousse && !foyerOublie
+    admissible: Math.round(100 - 55 * oubliees) - penalite >= 82 && !foyerOublie
   };
 }
 
