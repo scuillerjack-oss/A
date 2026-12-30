@@ -26,6 +26,8 @@ export function mouvementOutil(i, outil, temps, palier = 0) {
     case "brosse": return { dx: Math.sin(temps / 30) * (1.5 + palier), dy: 0, rot: 0 };
     case "chiffon": return { dx: Math.cos(temps / 160) * 3, dy: Math.sin(temps / 160) * 2, rot: Math.sin(temps / 160) * .06 };
     case "plumeau": return { dx: Math.sin(temps / 90) * 2, dy: 0, rot: Math.sin(temps / 90) * .22 };
+    case "rouleau": return { dx: Math.sin(temps / 120) * 4, dy: Math.sin(temps / 120) * 1.5, rot: 0 }; // 0.25.0 : va-et-vient du rouleau
+    case "tourne": return { dx: Math.cos(temps / 26) * 1.2, dy: Math.sin(temps / 26) * 1.2, rot: 0 }; // 0.25.0 : visseuse
     case "tremble": return { dx: Math.sin(temps / 11) * .5, dy: Math.cos(temps / 13) * .5, rot: 0 };
   }
   return { dx: 0, dy: 0, rot: 0 };
@@ -260,7 +262,12 @@ export class Scene {
         const bout = 34 + palier * 3; // bout de la lance dans le dessin du pistolet (repère local : x = bout, y = -8)
         const prise = { x: buse.x - Math.cos(angle) * bout + Math.sin(angle) * -8, y: buse.y - Math.sin(angle) * bout - Math.cos(angle) * -8 };
         if (this.geste) {
-          dessinerJet(ctx, buse, c, temps, palier, this.qualite, art.rayon);
+          if (jet === "tourne") { // 0.25.0 : buse rotative = trois jets fins qui tournent autour du point d'impact
+            for (let k = 0; k < 3; k++) {
+              const a = temps / 90 + k * Math.PI * 2 / 3;
+              dessinerJet(ctx, buse, { x: c.x + Math.cos(a) * art.rayon * .6, y: c.y + Math.sin(a) * art.rayon * .42 }, temps, palier, "reduite", art.rayon * .34);
+            }
+          } else dessinerJet(ctx, buse, c, temps, palier, this.qualite, art.rayon);
           const sale = this.dernierTravail && temps - this.dernierTravailImage < 200 ? COULEURS_SALETE[this.surface.props.salete]?.tache : null;
           this.eau.emettre({ ...c, ox: buse.x, oy: buse.y }, palier, pas, (x, y) => this.surface.silhouette.dans(x, y), sale, sale ? .01 : 0, art.rayon);
           this.vibrerJet(temps, "fort", palier);

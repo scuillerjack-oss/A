@@ -162,6 +162,43 @@ export class Audio {
         { type: "bandpass", f: 1900, q: 1.1, g: .7 },
         { type: "highpass", f: 4800, q: .3, g: .3 }
       ], rythme: 3.2, profondeur: .55, grain: 19, volume: .22, eclat: 3000 };
+      // 0.25.0 : rouleau adhésif : petits « scratch » de papier collant
+      case "rouleau": return { couches: [
+        { type: "bandpass", f: 3000, q: 1.4, g: .8 },
+        { type: "highpass", f: 6500, q: .4, g: .35 }
+      ], rythme: 6, profondeur: .6, grain: 27, volume: .2, eclat: 4500 };
+      // aspirateur d'atelier : gros moteur grave et souffle puissant
+      case "aspirateur-atelier": return { couches: [
+        { type: "lowpass", f: 900, q: .5, g: .95 },
+        { type: "bandpass", f: 1500 * k, q: .6, g: .5 }
+      ], moteur: { type: "sawtooth", f: 72 * k, g: .07, filtre: 700, vibrato: 4, harmoniques: [[2.01, .4]],
+        sifflement: { f: 2100 * k, g: .01 }, montee: .4 }, volume: .38, eclat: 1500 };
+      // brosse rotative : moteur de visseuse et poils qui battent très vite
+      case "brosse-rotative": return { couches: [
+        { type: "bandpass", f: 3000 * k, q: .9, g: .7 },
+        { type: "bandpass", f: 1200, q: .8, g: .35 }
+      ], moteur: { type: "sawtooth", f: 118 * k, g: .05, filtre: 1300, vibrato: 7, harmoniques: [[2, .4]], montee: .15 },
+        rythme: 15, profondeur: .35, volume: .3, eclat: 3400 };
+      // éponge et seau : gros « floc » mouillé et lent
+      case "eponge-seau": return { couches: [
+        { type: "bandpass", f: 380, q: 1.2, g: .9 },
+        { type: "bandpass", f: 2300, q: .6, g: .3 }
+      ], rythme: 2.1, profondeur: .5, grain: 9, volume: .24, eclat: 900 };
+      // buse rotative : jet d'eau haché par la rotation
+      case "buse-rotative": return { couches: [
+        { type: "highpass", f: 2800, q: .4, g: .55 },
+        { type: "bandpass", f: 1250 * k, q: .6, g: .9 }
+      ], moteur: { type: "sawtooth", f: 58 + palier * 4, g: .04, filtre: 300, vibrato: 5, harmoniques: [[2, .3]], montee: .2 },
+        rythme: 9, profondeur: .4, volume: .32, eclat: 2400 };
+      // canon à air chaud : souffle plus grave et plus fort que le sèche-cheveux
+      case "air-chaud": return { couches: [
+        { type: "lowpass", f: 760 * k, q: .5, g: 1 },
+        { type: "bandpass", f: 2000, q: .5, g: .3 }
+      ], moteur: { type: "sawtooth", f: 96 * k, g: .035, filtre: 500, vibrato: 3, harmoniques: [[2, .35]], montee: .35 }, volume: .36, eclat: 1300 };
+      // lampe chauffante : bourdonnement électrique doux, presque silencieuse
+      case "lampe-chauffante": return { couches: [
+        { type: "lowpass", f: 320, q: .5, g: .6 }
+      ], moteur: { type: "triangle", f: 100, g: .05, filtre: 420, harmoniques: [[2, .4], [3, .15]], montee: .5 }, volume: .2, eclat: 700 };
       // cire : frottement cireux, doux et grave
       case "cire": return { couches: [
         { type: "bandpass", f: 650, q: .9, g: .8 },

@@ -11,7 +11,10 @@ export const STYLE_OUTIL = {
   "grosse-brosse": "frotter", "eponge-douce": "eponge", "petite-brosse": "brosse-fine", microfibre: "reflet",
   "paille-de-fer": "paille", "brosse-vapeur": "vapeur-brosse",
   "haute-pression": "rincer", douchette: "douche", "chiffon-humide": "humide",
-  "seche-cheveux": "secher", serviette: "absorbe", "sechage-air": "ventilateur", chamoisine: "reflet"
+  "seche-cheveux": "secher", serviette: "absorbe", "sechage-air": "ventilateur", chamoisine: "reflet",
+  // 0.25.0
+  "rouleau-adhesif": "rouleau", "aspirateur-atelier": "tornade", "brosse-rotative": "rotative",
+  "eponge-seau": "essore", "buse-rotative": "rincer-tourne", "air-chaud": "air-chaud", "lampe-chauffante": "chaleur"
 };
 
 export class Particules {
@@ -132,6 +135,34 @@ export class Particules {
             duree: 18, taille: 12 + Math.random() * 8 });
           if (Math.random() < .25) this.ajouter({ type: "vapeur", x: x + Math.cos(a) * r * .6, y: y + Math.sin(a) * r * .6,
             vx: -1.2, vy: -.1, duree: 24, taille: 2 + Math.random() * 2 });
+          break;
+        case "rouleau": // rouleau adhésif : poils et peluches arrachés d'un coup, collés au rouleau
+          this.ajouter({ type: "aspire", x: x + (Math.random() - .5) * r * 2, y: y + (Math.random() - .5) * 8, cx: x, cy: y - 6, duree: 9 + Math.random() * 5,
+            taille: 1.1 + Math.random() * 1.3, couleur: clair });
+          break;
+        case "tornade": // aspirateur d'atelier : tourbillon très large qui s'engouffre dans la buse
+          for (const k of [0, .5]) this.ajouter({ type: "aspire", x: x + Math.cos(a + k) * r * 1.25, y: y + Math.sin(a + k) * r * 1.25, cx: x + Math.cos(a + 1.6) * 5, cy: y + Math.sin(a + 1.6) * 5,
+            duree: 18 + Math.random() * 8, taille: 1 + Math.random() * 1.8, couleur: k ? clair : couleurSalete });
+          break;
+        case "rotative": // brosse rotative : crasse et mousse éjectées en cercle, dans le sens de rotation
+          this.ajouter({ type: Math.random() < .5 ? "bulle" : "eclat", x: x + Math.cos(a) * r * .6, y: y + Math.sin(a) * r * .6,
+            vx: -Math.sin(a) * (1.8 + Math.random() * 1.4), vy: Math.cos(a) * (1.8 + Math.random() * 1.4),
+            duree: 14 + Math.random() * 10, taille: 1 + Math.random() * 1.8, couleur: couleurSalete });
+          break;
+        case "essore": // éponge gorgée d'eau : gouttes qui coulent et fines bulles de rinçage
+          this.ajouter({ type: "goutte", x: x + Math.cos(a) * r * .8, y: y + Math.abs(Math.sin(a)) * r * .6,
+            vx: Math.cos(a) * .4, vy: .5, gravite: .05, duree: 22 + Math.random() * 12, taille: 1.1 + Math.random() * 1.3 });
+          if (Math.random() < .3) this.ajouter({ type: "bulle", x: x + Math.cos(a) * r * .5, y: y + Math.sin(a) * r * .5, vx: 0, vy: -.25, duree: 22, taille: 1 + Math.random() * 1.2 });
+          break;
+        case "air-chaud": // canon à air chaud : l'eau est poussée et s'évapore en volutes rapides
+          this.ajouter({ type: "vapeur", x: x + Math.cos(a) * r * .5, y: y + Math.sin(a) * r * .5, vx: -1 - Math.random(), vy: -1 - Math.random() * .8,
+            duree: 20 + Math.random() * 10, taille: 2.5 + Math.random() * 3, fort: true });
+          if (i === 0 && Math.random() < .5) this.ajouter({ type: "air", x: x + 14, y: y - 8, vx: -3.6, vy: -1, duree: 12, taille: 9 + Math.random() * 6 });
+          break;
+        case "chaleur": // lampe chauffante : lueur orangée qui flotte et vapeur lente
+          this.ajouter({ type: "brume", x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * .8, vx: 0, vy: -.25, duree: 26 + Math.random() * 12,
+            taille: 1.6 + Math.random() * 2, couleur: [255, 178, 96] });
+          if (Math.random() < .4) this.ajouter({ type: "vapeur", x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * .6, vx: 0, vy: -.45, duree: 34, taille: 3 + Math.random() * 3 });
           break;
         case "absorbe": // serviette : l'eau est BUE par le tissu (gouttes bleues attirées sous la serviette)
           this.ajouter({ type: "aspire", x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, cx: x, cy: y, duree: 18 + Math.random() * 8,
