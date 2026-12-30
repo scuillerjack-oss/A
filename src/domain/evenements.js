@@ -11,7 +11,7 @@
 // Rien n'est payant.
 import { hasard } from "./util.js";
 import { OBJETS } from "./objets.js";
-import { commande, GUIDEES } from "./commandes.js";
+import { commande, exclusDe, GUIDEES } from "./commandes.js";
 import { EVENEMENT_VALENTIN, IDS_VALENTIN } from "./objets-valentin.js";
 
 // debut / fin : [mois (1-12), jour], bornes incluses. recompense : identifiant de la décoration exclusive (sauvegarde).
@@ -64,26 +64,23 @@ export function joursRestants(ev, date = new Date()) {
 export const restauresEdition = (etat, edition) => etat.evenements?.[edition] ?? [];
 
 // Décision pour la commande `numero` (appelée à sa création) : { id, edition, numero, objets: [[index, idObjet], …] }
-// ou null. Jamais pendant les commandes guidées (tutoriel). L'objet « découverte » (jamais restauré) n'est jamais
-// remplacé. La toute première commande d'une édition contient toujours un objet de l'événement (le joueur le découvre).
-// On propose d'abord les objets pas encore restaurés pendant cette édition, pour que la récompense soit atteignable.
+// ou null. Jamais pendant les commandes guidées (tutoriel). Un objet remplacé viendra
+// dans une commande suivante. La toute première commande d'une édition contient toujours un objet de l'événement (le joueur le découvre).
+// 0.26.0 : jamais deux fois le même objet d'événement pendant une édition (ni celui d'une commande reportée).
 export function deciderEvenement(etat, numero, date = new Date()) {
   const ev = evenementActif(date);
   if (!ev || numero < GUIDEES.length) return null;
   const edition = editionDe(ev, date);
-  const base = commande(numero, etat.collection, { boutique: etat.boutique ?? 1 });
+  const base = commande(numero, etat.collection, { boutique: etat.boutique ?? 1, exclus: exclusDe(etat) });
   const rand = hasard(numero * 389 + 11 + date.getFullYear() * 7);
   const premiere = !Object.hasOwn(etat.evenements ?? {}, edition);
   const deja = restauresEdition(etat, edition);
-  const candidats = ev.objets.filter(id => (OBJETS[id].atelierMin ?? 1) <= (etat.boutique ?? 1));
+  const candidats = ev.objets.filter(id => (OBJETS[id].atelierMin ?? 1) <= (etat.boutique ?? 1) && !deja.includes(id) && !exclusDe(etat).includes(id));
   const choisis = [];
   base.objets.forEach((id, index) => {
     const tirage = rand();
-    if (id === base.decouverte) return;
     if (!(tirage < ev.proportion || (premiere && !choisis.length && index === base.objets.length - 1))) return;
-    const libres = candidats.filter(c => !choisis.some(([, o]) => o === c));
-    const neufs = libres.filter(c => !deja.includes(c));
-    const liste = neufs.length ? neufs : libres;
+    const liste = candidats.filter(c => !choisis.some(([, o]) => o === c));
     if (!liste.length) return;
     choisis.push([index, liste[Math.floor(rand() * liste.length)]]);
   });

@@ -399,6 +399,18 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.26.0 (30/12/2026, retours de Jack)
+- **Français / English au premier lancement** (écran plein, sous le logo JS GAMES), puis deux boutons à l'accueil et le réglage.
+  « Automatique » n'est plus proposé ; une sauvegarde encore en « auto » reçoit la question une fois. Page hors ligne bilingue.
+- **100 % seulement quand tout est fait** : `finirEtape()` ne termine plus une zone pas touchée (≥ 97 % suffisait : poignée de la
+  cafetière, patte du lapin) ; seulement un reste presque invisible, ou 2 cellules isolées.
+- **Plus de rectangle noir sur l'objet** : messages inutiles supprimés (« … en main », « Pour le tissu : … », « ✓ … terminé ») ;
+  les autres s'affichent à la place de la ligne d'aide, sous l'établi.
+- **Un objet nettoyé ne revient jamais tant qu'il en reste un à découvrir** (`objetsNeufs()`), commandes guidées comprises ;
+  catalogue fini → nouveau tour, chacun une fois. Joueur parfait : 60 objets = 30 commandes. L'atelier 5 arrive vers la
+  commande 41 : il faut d'autres objets pour couvrir toute la progression. Missions « 3 objets en telle matière » retirées.
+- **Google Play** : targetSdk minimum relevé à 36 (Android 16, exigé depuis le 31/08/2026) ; AAB contrôlé (outils de bêta absents).
+
 ## Réalisé — 0.25.1 (Jack, 30/12, 19 h 48 : « vérifie qu'il n'y ait pas de faute d'orthographe ou de petites erreurs »)
 - Tous les textes relus (interface, 70 objets, 31 outils, ateliers, français et anglais).
 - Accords : « Brosse rotative acheté », « Râtelier à outils installée », « installé(e) », « tirelire très incrusté »… → tournures neutres.

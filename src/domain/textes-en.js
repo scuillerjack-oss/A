@@ -32,7 +32,6 @@ export const EN = {
   "jeu.livrer": "Deliver",
   "jeu.commande": "Order {n}",
   "jeu.guidee": " · guided",
-  "jeu.nouvel": " · new item!",
   "jeu.doree": " · golden edition ✦",
   "jeu.tenace.frotter": " · ⚠ stubborn stain",
   "jeu.tenace.aspirer": " · ⚠ stubborn dust",
@@ -47,7 +46,6 @@ export const EN = {
   "jeu.rien": "Nothing to do here with “{outil}”: look for an area this tool can treat.",
   "jeu.objet.fini": "{objet} good as new! Next one.",
   "jeu.peut.livrer": "Everything is good as new! You can deliver.",
-  "jeu.etape.ok": "✓ {etape}: done",
   "jeu.etape.suivante": "Next step: {etape}. {aide}",
   "jeu.qualite.reduite": "Quality lowered for smoother play",
   "jeu.stockage.plein": "Phone storage full: progress not saved",
@@ -196,7 +194,6 @@ export const EN = {
 
   "reglages.titre": "Settings",
   "reglages.langue": "Language",
-  "reglages.langue.auto": "Automatic (phone)",
   "reglages.musique": "Music",
   "reglages.volume.musique": "Music volume",
   "reglages.son": "Sound effects",

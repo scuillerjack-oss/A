@@ -111,7 +111,7 @@ test("i18n : missions et problèmes enregistrés en français s'affichent dans l
 });
 
 // ---------- Aucun texte en dur dans l'interface ----------
-const AUTORISES_HTML = new Set(["À neuf", "Français", "English", "__VERSION__", "!"]);
+const AUTORISES_HTML = new Set(["À neuf", "Choisis ta langue", "Choose your language", /* 0.26.0 : écran bilingue */ "Français", "English", "__VERSION__", "!"]);
 
 test("i18n : index.html — chaque texte visible et chaque aria-label passe par data-i18n", () => {
   const html = lire("index.html").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "")

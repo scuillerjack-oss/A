@@ -48,5 +48,5 @@ test("relecture : pas de « de Inès », noms propres gardés dans les phrases, 
   assert.equal(nomObjetPhrase("persan"), "Persian rug");
   assert.notEqual(nomNiveau(3).toLowerCase(), "the shop", "à ne pas confondre avec le magasin");
   definirLangue("fr");
-  assert.equal(lire("src/presentation/ui/app.js").match(/delete \$\("indice"\)\.dataset\.rien;/g).length, 4);
+  assert.equal(lire("src/presentation/ui/app.js").match(/delete \$\("indice"\)\.dataset\.rien;/g).length, 6);
 });

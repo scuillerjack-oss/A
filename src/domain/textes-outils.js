@@ -15,7 +15,6 @@ export const FR_OUTILS = {
   "outil.aria": "{categorie} : {outil} ({efficacite})",
   "outil.deconseille": "Pas {de} sur {matiere}… Prends {le} : plus rapide, et sans marques !",
   "outil.deconseille.seul": "{outil} : déconseillé sur {matiere}, risque de petites marques.",
-  "outil.choisi": "{outil} en main.",
   "jeu.zones.restantes": "Plus que quelques zones : elles clignotent !",
   "jeu.etape.pourcent": "{etape}",
   "jeu.aneuf.jauge": "À neuf !",
@@ -45,8 +44,6 @@ export const FR_OUTILS = {
   "mat.tissu": "du tissu", "mat.peluche": "une peluche", "mat.fibre": "de la fibre", "mat.laine": "de la laine",
   "mat.cuir": "du cuir", "mat.bois": "du bois", "mat.metal": "du métal", "mat.plastique": "du plastique",
   "mat.ceramique": "de la céramique", "mat.verre": "du verre",
-  "outil.auto.un": "Pour {matiere} : {outil}",
-  "outil.auto.plusieurs": "Outils adaptés pour {matiere} : {outils}",
   "matle.tissu": "le tissu", "matle.peluche": "la peluche", "matle.fibre": "la fibre", "matle.laine": "la laine",
   "matle.cuir": "le cuir", "matle.bois": "le bois", "matle.metal": "le métal", "matle.plastique": "le plastique",
   "matle.ceramique": "la céramique", "matle.verre": "le verre"
@@ -65,7 +62,6 @@ export const EN_OUTILS = {
   "outil.aria": "{categorie}: {outil} ({efficacite})",
   "outil.deconseille": "No {de} on {matiere}… Grab {le}: faster, and no marks!",
   "outil.deconseille.seul": "{outil} is not advised on {matiere}: it may leave small marks.",
-  "outil.choisi": "{outil} in hand.",
   "jeu.zones.restantes": "Just a few spots left: they’re blinking!",
   "jeu.etape.pourcent": "{etape}",
   "jeu.aneuf.jauge": "Good as new!",
@@ -95,8 +91,6 @@ export const EN_OUTILS = {
   "mat.tissu": "fabric", "mat.peluche": "a plush toy", "mat.fibre": "fibre", "mat.laine": "wool",
   "mat.cuir": "leather", "mat.bois": "wood", "mat.metal": "metal", "mat.plastique": "plastic",
   "mat.ceramique": "ceramic", "mat.verre": "glass",
-  "outil.auto.un": "{outil} picked for {matiere}",
-  "outil.auto.plusieurs": "Tools picked for {matiere}: {outils}",
   "matle.tissu": "fabric", "matle.peluche": "plush", "matle.fibre": "fibre", "matle.laine": "wool",
   "matle.cuir": "leather", "matle.bois": "wood", "matle.metal": "metal", "matle.plastique": "plastic",
   "matle.ceramique": "ceramic", "matle.verre": "glass"

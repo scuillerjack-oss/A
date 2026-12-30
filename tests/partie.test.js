@@ -143,11 +143,11 @@ test("découverte : un joueur déjà loin rencontre chaque nouvel objet jamais r
   for (const id of anciens) etat.collection[id] = { restaurations: 2, meilleure: 95 };
   etat.objets = creerObjets(60, etat.collection);
   const decouverts = [];
-  for (let k = 0; k < 16; k++) {
+  for (let k = 0; k < 8; k++) {
     const c = commande(etat.numero, etat.collection);
     assert.deepEqual(c, commande(etat.numero, etat.collection), "reproductible");
     assert.deepEqual(etat.objets.map(s => s.id), c.objets);
-    if (c.decouverte) decouverts.push(c.decouverte);
+    decouverts.push(...c.objets);
     toutNettoyer(etat);
     livrer(etat);
     commandeSuivante(etat, new Date(2027, 2, 10)); // 0.13.0 : date fixe hors événement (le test ne dépend pas du jour)
@@ -170,12 +170,10 @@ test("sauvegarde d'avant la découverte (commande 38, tapis + doudou) : en-tête
     etat.collection[id] = { restaurations: 1, meilleure: 90 };
   }
   let n = 38;
-  while (!commande(n, etat.collection).decouverte) n++;
   etat.numero = n;
   etat.objets = ["tapis", "doudou"].map((id, i) => creerSurface(id, graineObjet(n, i), true));
   const c = commandeEnCours(etat);
   assert.deepEqual(c.objets, ["tapis", "doudou"]);
-  assert.equal(c.decouverte, undefined, "pas de « nouvel objet ! » à tort");
   assert.equal(c.prix, prixDe(["tapis", "doudou"], n));
   etat.objets.forEach(s => nettoyer(s));
   assert.ok(livrer(etat).pieces >= c.prix);

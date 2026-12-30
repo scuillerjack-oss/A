@@ -87,6 +87,7 @@ def ouvrir(p, largeur, hauteur, numero, boutique):
     page = ctx.new_page()
     page.on("pageerror", lambda e: erreurs.append(f"erreur JS {e}"))
     page.goto(URL); page.wait_for_timeout(700)
+    if page.is_visible("#choix-langue"): page.click("#choix-fr"); page.wait_for_timeout(200)  # 0.26.0
     page.click("#jouer"); page.wait_for_timeout(400)
     fermer_bulles(page)
     return b, page

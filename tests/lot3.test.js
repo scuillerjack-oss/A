@@ -35,7 +35,7 @@ test("lot 3 : jamais avant le bon atelier, et la vedette juste après l'amélior
   // rythme habituel : maisonnette vers la commande 9, boutique 23, atelier de quartier 35, grande enseigne 49
   for (const [boutique, numero] of [[2, 11], [3, 24], [4, 36], [5, 50]]) {
     const collection = Object.fromEntries(IDS_OBJETS.filter(id => !LOT3.includes(id) || OBJETS[id].atelierMin < boutique).map(id => [id, {}]));
-    const nouveau = commande(numero, collection, { boutique }).decouverte ?? commande(numero, collection, { boutique }).objets.find(id => LOT3.includes(id));
+    const nouveau = commande(numero, collection, { boutique }).objets.find(id => LOT3.includes(id));
     assert.equal(OBJETS[nouveau]?.atelierMin, boutique, `atelier ${boutique}`);
   }
 });

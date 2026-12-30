@@ -44,13 +44,11 @@ test("nouveau joueur qui n'a JAMAIS choisi d'outil : objet en métal → plumeau
   }
 });
 
-test("textes : aide du Produit (tout l'objet) et message discret FR/EN", () => {
+test("textes : aide du Produit (tout l'objet) FR/EN", () => {
   assert.equal(ETAPES.produit.aide, "Couvre tout l’objet de mousse : elle rend la brosse bien plus efficace.");
   definirLangue("en");
   assert.equal(aideEtape("produit"), "Cover the whole item in foam: it makes the brush much more effective.");
-  assert.equal(t("outil.auto.un", { outil: "Feather duster", matiere: t("matle.metal") }), "Feather duster picked for metal");
   definirLangue("fr");
-  assert.equal(t("outil.auto.un", { outil: "Plumeau", matiere: t("matle.metal") }), "Pour le métal\u00a0: Plumeau");
 });
 
 test("MARQUES_MAX : une seule valeur, et les marques ne la dépassent jamais", () => {

@@ -78,6 +78,7 @@ def parcours(p, orientation):
     ok(page.evaluate("getComputedStyle(document.getElementById('petales-evenement')).pointerEvents") == "none", f"{orientation} : pétales non interactifs")
     page.screenshot(path=f"{OUT}/valentin-titre{suf}.jpg", quality=82)
     page.evaluate(PREPARER)
+    if page.is_visible("#choix-langue"): page.click("#choix-fr"); page.wait_for_timeout(200)  # 0.26.0
     page.click("#jouer"); page.wait_for_timeout(400)
     if page.is_visible("#consent-refuser"): page.click("#consent-refuser")
     n, ids = commande_saint_valentin(page, 24)
@@ -142,6 +143,7 @@ def parcours(p, orientation):
     ok(vraie["numero"] == 0 and not vraie["recompensesEvenement"] and not vraie["evenements"]
        and not any(vraie["collection"].get(v) for v in valentin), f"{orientation} : vraie partie intacte (forçage = partie de test séparée)")
     page.evaluate(PREPARER)
+    if page.is_visible("#choix-langue"): page.click("#choix-fr"); page.wait_for_timeout(200)  # 0.26.0
     page.click("#jouer"); page.wait_for_timeout(400)
     if page.is_visible("#consent-refuser"): page.click("#consent-refuser"); page.wait_for_timeout(200)
     page.click("#ouvrir-collection"); page.wait_for_timeout(600)
@@ -156,6 +158,7 @@ def parcours(p, orientation):
     ok(page.evaluate("__aNeuf.etat().recompensesEvenement")[0:1] == ["arche-roses"], f"{orientation} : le réglage rouvre la partie de test")
     page.reload(); page.wait_for_timeout(900)
     ok(page.evaluate("document.documentElement.dataset.evenement") == "saint-valentin", f"{orientation} : réglage gardé au rechargement")
+    if page.is_visible("#choix-langue"): page.click("#choix-fr"); page.wait_for_timeout(200)  # 0.26.0
     page.click("#jouer"); page.wait_for_timeout(300)
     page.click("#ouvrir-reglages"); page.wait_for_timeout(300)
     with page.expect_navigation(): page.click("#r-evenement")

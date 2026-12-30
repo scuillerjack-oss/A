@@ -52,8 +52,8 @@ Un jeu JS GAMES, conçu en France.
 ```
 
 ## English listing (0.9.0 — Play Console → Store presence → Main store listing → Manage translations → English)
-Add English (United States) and English (United Kingdom) as translations; the game picks English automatically when the
-phone is not set to French (choice also available in the settings).
+Add English (United States) and English (United Kingdom) as translations; the game asks for the language on first launch
+(French or English), then keeps two language buttons on the title screen (also in the settings).
 - **App name** (30 characters max): `À neuf! Restore & Clean` (23)
 - **Short description** (80 characters max): `Clean & restore filthy objects in your cosy workshop: relaxing & satisfying` (75)
 - **Full description** (4,000 characters max):

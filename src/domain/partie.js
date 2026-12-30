@@ -1,6 +1,6 @@
 // État d'une partie et règles de progression : commandes, livraison, pièces, magasin, collection.
 import { OUTILS, MATERIEL, article, niveauPalier } from "./outils.js";
-import { commande, graineObjet, prixDe, GUIDEES } from "./commandes.js";
+import { commande, exclusDe, graineObjet, prixDe, GUIDEES } from "./commandes.js";
 import { defisOuverts, cleDefi, chanceTenace, infosNiveau } from "./boutique.js";
 import { enregistrerLivraison, jourDe } from "./journalier.js";
 import { pubsCoupDePouce, valeurCoupDePouce } from "./pub.js";
@@ -68,7 +68,7 @@ export function nouvellePartie() {
   };
 }
 
-export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, tenace: etat.tenace ?? null, evenement: etat.evenement ?? null, objets: etat.objetsImposes ?? null });
+export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, tenace: etat.tenace ?? null, evenement: etat.evenement ?? null, objets: etat.objetsImposes ?? null, exclus: exclusDe(etat) });
 
 // Crasse incrustée de la prochaine commande, décidée à sa création (0.7.0) : la difficulté vient du niveau de
 // boutique. GARANTIE : la première crasse d'un nouveau palier n'apparaît que si le joueur possède déjà l'outil requis
@@ -81,7 +81,7 @@ const defiVu = (etat, d) => (etat.defisVus ?? []).includes(cleDefi(d)) || (d.out
 export function deciderTenace(etat, numero) {
   const defis = defisOuverts(etat.boutique ?? 1);
   if (!defis.length || numero < GUIDEES.length) return null;
-  const objets = commande(numero, etat.collection, { boutique: etat.boutique, evenement: etat.evenement ?? null }).objets;
+  const objets = commande(numero, etat.collection, { boutique: etat.boutique, evenement: etat.evenement ?? null, exclus: exclusDe(etat) }).objets;
   const rand = hasard(numero * 541 + 77 + etat.boutique * 13);
   const possede = d => Math.max(...etat.possedes[d.outil]) >= d.palier;
   // 1) un défi jamais rencontré arrive dès qu'il est faisable (matériel possédé, ou de quoi l'acheter) ;
@@ -118,8 +118,7 @@ export function commandeEnCours(etat) {
   // 0.22.0 : objets différents du tirage (catalogue agrandi par une mise à jour) → la commande est recalculée avec SES
   // objets : même prix (niveau d'atelier compris), même défi, même possibilité de report.
   if (ids.join() !== c.objets.join()) {
-    const decouverte = ids.includes(c.decouverte) ? c.decouverte : undefined;
-    c = { ...commande(etat.numero, etat.collection, { ...optionsCommande(etat), objets: ids }), decouverte };
+    c = commande(etat.numero, etat.collection, { ...optionsCommande(etat), objets: ids });
   }
   const rare = etat.objets.find(s => s.rare)?.id;
   if (ids.join() === c.objets.join() && rare === c.rare) return c;

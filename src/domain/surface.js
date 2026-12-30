@@ -308,10 +308,21 @@ export function cellulesRestantes(surface, etape) {
 // 0.24.0 (vidéo de Jack : « Frotter 99 % », puis « Il manque : Frotter, Rincer » alors que rien ne se voit) : quand il ne
 // reste que des miettes (≥ 97 % de l'étape), le geste en cours les termine pour de vrai. Renvoie les cellules nettoyées.
 export const FINITION = .97;
+// 0.26.0 (vidéo de Jack : la poignée et la patte finies toutes seules, « 100 % » avant la fin) : on ne termine que ce qui
+// ne se voit presque plus (à peine au-dessus du seuil), ou 2 petits points isolés. Une zone pas touchée reste au joueur.
+export const MIETTES = 2;
+const PRESQUE = {
+  aspirer: (c, plancher) => c.poussiere <= Math.max(.07, plancher + .02),
+  produit: c => c.couverture >= .3,
+  frotter: (c, plancher) => c.tache <= Math.max(.1, plancher + .03),
+  rincer: (c, plancher) => c.mousse <= Math.max(.1, plancher + .03),
+  secher: c => c.eau <= .1
+};
 export function finirEtape(surface, outil, article = {}, mesure = mesurer(surface)) {
   const p = mesure.progression[outil];
   if (!(p >= FINITION && p < 1)) return [];
   const restes = cellulesRestantes(surface, outil);
+  if (restes.length > MIETTES && !restes.every(c => PRESQUE[outil](c, plancherTenace(surface, c, outil)))) return [];
   for (const c of restes) {
     const plancher = plancherTenace(surface, c, outil); // le défi « tenace » reste entier
     switch (outil) {
