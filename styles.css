@@ -579,3 +579,15 @@ dialog:modal {
 .article .pub-recompense { margin-top: .3rem; }
 .rue-pouce { display: grid; justify-items: center; }
 .rue-pouce:empty { display: none; }
+
+/* ===== 0.24.0 ===== */
+.toast.haut { bottom: auto; top: .7rem; }
+.regle-magasin { margin: 0 0 .6rem; padding: .5rem .7rem; border-radius: 12px; background: #e3efe4; color: #1f4d39; font-weight: 700; font-size: .85rem; }
+/* la pub complète, elle ne remplace pas l'achat : bouton discret sous le prix */
+.article .pub-recompense, .rue-pouce .pub-recompense { background: transparent; border: 1px dashed #c9a55a; box-shadow: none; font-size: .78rem; font-weight: 700; min-height: 2.2rem; padding: .25rem .5rem; }
+.rue-pouce .pub-recompense { padding: .25rem 1rem; }
+.article.vise { outline: 3px solid var(--laiton); outline-offset: 2px; }
+.rue-apport { margin: 0; text-align: center; font-weight: 700; color: var(--doux); font-size: .85rem; }
+#message-magasin { position: fixed; left: 50%; bottom: calc(4.2rem + var(--bas-sur)); z-index: 30; transform: translateX(-50%); width: max-content; max-width: 88vw; min-height: 0; margin: 0;
+  padding: .55rem 1rem; border-radius: 14px; background: rgba(43, 29, 20, .93); color: #fff6e4; text-align: center; pointer-events: none; opacity: 0; }
+#message-magasin.montre { animation: toast 2.8s ease forwards; }

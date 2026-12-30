@@ -42,8 +42,8 @@ export const INSTRUMENTS = {
       e: ["plastique", "verre", "ceramique"], d: [], effet: "Doux pour tout, idéal sur le plastique et le verre." },
     { id: "degraissant", nom: "Dégraissant", atelier: 2, prix: 100, dessin: "degraissant", son: "gachette",
       e: ["plastique", "metal", "ceramique"], d: ["peluche", "tissu", "laine", "cuir", "bois"], effet: "Graisse et suie sur les objets durs." },
-    { id: "anticalcaire", nom: "Anticalcaire", atelier: 3, prix: 140, dessin: "anticalcaire", son: "brumisateur",
-      e: ["verre", "ceramique"], d: ["peluche", ...TEXTILES, "cuir", "bois"], effet: "Calcaire et traces sur le verre et la céramique." },
+    { id: "anticalcaire", nom: "Anticalcaire", atelier: 3, prix: 140, dessin: "anticalcaire", son: "brumisateur", rayon: 1.1, force: 1.1, // 0.24.0 : ne faisait pas mieux que le savon doux gratuit
+      e: ["verre", "ceramique"], d: ["peluche", ...TEXTILES, "cuir", "bois"], effet: "Plus rapide que le savon sur le verre et la céramique." },
     { id: "produit-metaux", nom: "Produit métaux", atelier: 4, prix: 180, dessin: "metaux", son: "pate", geste: "chiffon", force: 1.1,
       e: ["metal"], d: ["peluche", ...TEXTILES, "cuir", "bois", "plastique"], effet: "Rouille et ternissure : fait briller le métal." },
     { id: "cire-bois", nom: "Cire et cirage", atelier: 4, prix: 160, dessin: "cire", son: "cire", geste: "chiffon",
@@ -56,7 +56,7 @@ export const INSTRUMENTS = {
       e: ["fibre", "laine"], d: ["peluche", "verre"], effet: "Pour les tapis et les paillassons." },
     { id: "eponge-douce", nom: "Éponge douce", atelier: 1, prix: 0, dessin: "eponge", son: "eponge", geste: "chiffon",
       e: ["plastique", "verre", "ceramique"], d: [], effet: "Douce pour tout, idéale sur le plastique et le verre." },
-    { id: "petite-brosse", nom: "Petite brosse", atelier: 2, prix: 110, dessin: "brosse-dents", son: "brosse-fine", rayon: .75, force: 1.3,
+    { id: "petite-brosse", nom: "Petite brosse", atelier: 2, prix: 110, dessin: "brosse-dents", son: "brosse-fine", rayon: .85, force: 1.3,
       e: ["peluche", "tissu", "cuir"], d: [], effet: "Précise : yeux des peluches, coutures, recoins." },
     { id: "microfibre", nom: "Chiffon microfibre", atelier: 3, prix: 130, dessin: "microfibre", son: "microfibre", geste: "chiffon",
       e: ["verre", "metal", "bois"], d: ["fibre", "laine"], effet: "Fait briller le verre, le métal et le bois." },
@@ -83,7 +83,7 @@ export const INSTRUMENTS = {
       e: ["plastique", "ceramique", "metal", "bois"], d: [], effet: "Essuie les objets durs." },
     { id: "sechage-air", nom: "Ventilateur", atelier: 2, prix: 80, dessin: "ventilateur", son: "ventilateur", rayon: 1.4, force: .85,
       e: ["laine", "cuir", "bois"], d: [], effet: "Séchage à l’air, large et en douceur." },
-    { id: "chamoisine", nom: "Chamoisine", atelier: 3, prix: 120, dessin: "chamoisine", son: "chamoisine", geste: "chiffon", force: 1.1,
+    { id: "chamoisine", nom: "Chamoisine", atelier: 3, prix: 120, dessin: "chamoisine", son: "chamoisine", geste: "chiffon", force: 1.2,
       e: ["verre", "metal", "cuir"], d: ["fibre", "laine", "peluche"], effet: "Sèche sans traces le verre et le métal." }
   ]
 };

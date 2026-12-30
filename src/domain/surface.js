@@ -305,6 +305,36 @@ export function cellulesRestantes(surface, etape) {
   return r ? surface.cellules.filter(c => r.concernee(c) && !r.faite(c, surface.cellules, surface)) : [];
 }
 
+// 0.24.0 (vidéo de Jack : « Frotter 99 % », puis « Il manque : Frotter, Rincer » alors que rien ne se voit) : quand il ne
+// reste que des miettes (≥ 97 % de l'étape), le geste en cours les termine pour de vrai. Renvoie les cellules nettoyées.
+export const FINITION = .97;
+export function finirEtape(surface, outil, article = {}, mesure = mesurer(surface)) {
+  const p = mesure.progression[outil];
+  if (!(p >= FINITION && p < 1)) return [];
+  const restes = cellulesRestantes(surface, outil);
+  for (const c of restes) {
+    const plancher = plancherTenace(surface, c, outil); // le défi « tenace » reste entier
+    switch (outil) {
+      case "aspirer": c.poussiere = Math.min(c.poussiere, plancher); break;
+      case "produit":
+        c.mousse = Math.max(c.mousse, COUVERTURE_VISEE);
+        c.couverture = Math.max(c.couverture, c.mousse);
+        c.boost = Math.max(c.boost, article.boost ?? 1);
+        break;
+      case "frotter": c.tache = Math.min(c.tache, plancher); break;
+      case "rincer":
+        c.mousse = Math.min(c.mousse, plancher);
+        c.eau = Math.max(c.eau, .3); // rincée = mouillée, comme ses voisines
+        c.eauMax = Math.max(c.eauMax, c.eau);
+        if (c.mousse < .001) c.boost = 1;
+        surface.essuye = true;
+        break;
+      case "secher": c.eau = 0; surface.seche = true; break;
+    }
+  }
+  return restes;
+}
+
 // Petites marques d'un outil déconseillé : 0 à MARQUES_MAX points de note (définition unique : instruments.js).
 export { MARQUES_MAX };
 export function marques(surface) {

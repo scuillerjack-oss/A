@@ -79,7 +79,7 @@ export const FR = {
   "livrer.confirmer": "Livrer quand même",
   "livrer.moins": "Tu seras moins payé.",
   "livrer.refus": "Trop sale : le client refusera, aucune pièce.",
-  "pb.etapes": "Il manque : {etapes}",
+  "pb.etapes": "Pas terminé : {etapes}",
   "pb.rien": "Pas commencé",
 
   // Problèmes relevés sur un objet (surface.js)
@@ -128,8 +128,8 @@ export const FR = {
   "pub.pieces": "Pub récompensée : les pièces qui te manquent",
   "pub.non.perso": " — non personnalisée (consentement refusé)",
   "pub.gain": "+{n} pièces !",
-  "pub.pouce.un": "▶ 1 pub",
-  "pub.pouce.n": "▶ {n} pubs",
+  "pub.pouce.un": "ou ▶ 1 pub",
+  "pub.pouce.n": "ou ▶ {n} pubs",
   "pub.pouce.aria.un": "Regarder 1 pub pour obtenir : {article}",
   "pub.pouce.aria.n": "Regarder {n} pubs pour obtenir : {article}",
   "consent.titre": "Tes choix pour la publicité",
