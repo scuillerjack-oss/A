@@ -193,6 +193,9 @@ let minuterieToast;
 // 0.15.0 : un message long (conseil d'outil) reste plus longtemps et passe à la ligne.
 function toast(texte, duree = 1900) {
   const t = $("toast");
+  // 0.26.0 : à l'établi, à la place de l'aide ; ailleurs (bilan, rue, accueil), en haut de l'écran (il était invisible)
+  const hote = vue === "jeu" ? document.querySelector(".zone-indice") : $("app");
+  if (t.parentElement !== hote) hote.append(t);
   t.hidden = true;
   void t.offsetWidth;
   t.textContent = texte;

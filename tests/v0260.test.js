@@ -33,7 +33,7 @@ test("page hors ligne lisible dans les deux langues", () => {
   assert.match(lire("offline.html"), /Pas de connexion[\s\S]*<p lang="en">[\s\S]*No internet connection/);
 });
 
-test("un objet nettoyé ne revient jamais tant qu'il reste un objet à découvrir (tous ateliers), puis un tour complet", () => {
+test("un objet nettoyé ne revient jamais tant qu'il reste un objet à découvrir (même sans jamais agrandir), puis un tour complet", () => {
   const total = Object.values(OBJETS).filter(o => !o.evenement).length;
   for (const boutique of [1]) {
     const etat = nouvellePartie();
