@@ -163,6 +163,10 @@ const scene = new Scene($("surface"), {
       $("indice").textContent = t("jeu.bloque");
     } else if (trait.travail <= .01 && !etat.livree && !scene.restantes?.length) { // 0.15.1 : pas quand des zones sont surlignées
       $("indice").textContent = t("jeu.rien", { outil: nomEtape(trait.outil) });
+      $("indice").dataset.rien = "1";
+    } else if ($("indice").dataset.rien && trait.travail > .01) {
+      $("indice").textContent = aideEtape(selection); // 0.25.1 : le geste suivant est utile → l'aide revient (« Rien à faire ici » restait)
+      delete $("indice").dataset.rien;
     }
     sauver();
     majTuto();
@@ -200,7 +204,9 @@ function toast(texte, duree = 1900) {
 }
 const toastZonesVu = new Set();
 
+const pourcent = n => (langue() === "fr" ? `${n}\u00a0%` : `${n}%`);
 function majSolde(gain = false) {
+  document.querySelector(".barre").classList.toggle("riche", etat.solde >= 10000); // petit écran : la bourse ne recouvre plus le titre
   for (const id of ["solde", "solde-magasin", "solde-rue"]) $(id).textContent = etat.solde;
   majBoutonAgrandir();
   if (gain) {
@@ -389,6 +395,7 @@ function choisirOutil(outil, son = true) {
   selection = outil;
   for (const b of $("outils").children) majBoutonOutil(b);
   $("indice").textContent = aideEtape(outil);
+  delete $("indice").dataset.rien;
   if (son) majTuto();
   scene.majRestantes();
   afficherMesure(mesurer(objetActif(etat)));
@@ -475,7 +482,7 @@ function afficherMesure(m, tous = false) {
   const auMieux = m.fini && m.limitee;
   const valeur = m.fini ? 100 : Math.floor((m.progression?.[etapeJauge] ?? 0) * 100);
   $("jauge-nom").textContent = auMieux ? t("jeu.resultat") : m.fini ? t("jeu.aneuf.jauge") : nomEtape(etapeJauge);
-  $("pourcentage").textContent = auMieux ? "✓" : `${valeur} %`;
+  $("pourcentage").textContent = auMieux ? "✓" : pourcent(valeur);
   $("proprete").style.width = `${valeur}%`;
   $("proprete").classList.toggle("fini", m.fini || valeur >= 100);
   $("proprete").dataset.etape = m.fini ? "fini" : etapeJauge;
@@ -492,7 +499,7 @@ function afficherMesure(m, tous = false) {
     b.setAttribute("aria-pressed", String(ici));
     if (!ici && !tous) return;
     const r = ici ? m : mesurer(etat.objets[i]);
-    b.lastElementChild.textContent = r.fini ? (t(r.limitee ? "jeu.fait" : "jeu.aneuf")) : `${r.avancement} %`;
+    b.lastElementChild.textContent = r.fini ? (t(r.limitee ? "jeu.fait" : "jeu.aneuf")) : pourcent(r.avancement);
   });
 }
 
@@ -1338,7 +1345,7 @@ function carteCollection(id, arrivee = null) {
   const info = document.createElement("span");
   info.textContent = fiche
     ? t("collection.info", { matiere: nomMatiere(f.matiere), note: fiche.meilleure, n: fiche.restaurations })
-    : arrivee ?? ((f.atelierMin ?? 1) > etat.boutique ? t("collection.atelier", { matiere: nomMatiere(f.matiere), niveau: nomNiveauPhrase(f.atelierMin) }) : null)
+    : arrivee ?? ((f.atelierMin ?? 1) > etat.boutique ? t("collection.atelier", { matiere: nomMatiere(f.matiere), niveau: f.atelierMin }) : null)
       ?? t("collection.arrive", { matiere: nomMatiere(f.matiere), n: Math.max(1, f.debloque + 1) });
   const h = document.createElement("span");
   h.className = "histoire";

@@ -591,3 +591,8 @@ dialog:modal {
 #message-magasin { position: fixed; left: 50%; bottom: calc(4.2rem + var(--bas-sur)); z-index: 30; transform: translateX(-50%); width: max-content; max-width: 88vw; min-height: 0; margin: 0;
   padding: .55rem 1rem; border-radius: 14px; background: rgba(43, 29, 20, .93); color: #fff6e4; text-align: center; pointer-events: none; opacity: 0; }
 #message-magasin.montre { animation: toast 2.8s ease forwards; }
+
+/* ===== 0.25.1 ===== */
+@media (max-width: 400px) { .barre.riche { justify-content: flex-end; } .barre.riche .logo { display: none; } }
+#commande-du-jour { margin-bottom: .6rem; }
+.decorations .petit-texte { margin-bottom: .6rem; }

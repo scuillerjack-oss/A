@@ -99,7 +99,7 @@ export const EN = {
   "bilan.livres": "Delivered items",
   "bilan.doree": " (golden edition, ×2 bonus)",
   "bilan.impeccable": "Spotless, no residue.",
-  "bilan.prime": "{n} for the suggested order",
+  "bilan.prime": "{n} for following the steps",
   "bilan.pourboire": "{n} in tips",
   "bilan.bonus": "{n} workshop bonus",
   "bilan.gain": "+ {n} coins",
@@ -157,7 +157,7 @@ export const EN = {
   "collection.surtitre": "My restorations",
   "collection.titre": "Collection",
   "collection.info": "{matiere} · best score {note}/100 · ×{n}",
-  "collection.atelier": "{matiere} · arrives with {niveau}",
+  "collection.atelier": "{matiere} · workshop level {niveau}",
   "collection.arrive": "{matiere} · arrives around order {n}",
   "collection.doree": " Golden edition restored!",
   "collection.inconnu": "Not restored yet.",
@@ -192,7 +192,7 @@ export const EN = {
   "mission.etoiles": "Finish an order with 3 stars",
   "mission.objets": "Restore 5 items",
   "mission.commandes": "Deliver 3 accepted orders",
-  "mission.ordre": "Finish 2 orders in the suggested order",
+  "mission.ordre": "Finish 2 orders following the suggested steps",
 
   "reglages.titre": "Settings",
   "reglages.langue": "Language",
@@ -237,12 +237,12 @@ export const EN = {
   "tuto.nettoyer.aspirer": "Slide your finger over the doormat to vacuum up the dark grit.",
   "tuto.nettoyer.produit": "Cover the whole doormat in foam: it softens the grime. 100% = all covered.",
   "tuto.nettoyer.frotter": "Scrub the stains until they disappear.",
-  "tuto.nettoyer.rincer": "Your finger holds the gun: the jet hits just above it. Rinse off all the white foam.",
+  "tuto.nettoyer.rincer": "Your finger holds the spray gun: the jet hits just above it. Rinse off all the white foam.",
   "tuto.nettoyer.secher": "Dry the blue areas that are still wet.",
   "tuto.livrer": "Good as new! Tap “Deliver” to give the doormat back to Mila.",
   "tuto.bilan": "Well done! Slide the picture to compare before/after. Spend your coins on better gear in the Shop.",
   "astuce.missions": "Tip: every day, 3 missions earn you extra coins. Tap the clipboard at the top to see them.",
-  "astuce.pression": "Pressure washer: your finger holds the gun, the jet cleans a little above it. Go below the item to rinse its bottom.",
+  "astuce.pression": "Pressure washer: your finger holds the spray gun, the jet cleans a little above it. Go below the item to rinse its bottom.",
 
   "fps.ligne": "{fps} fps · worst {pire} ms · render {rendu} ms · {qualite} · ×{dpr}"
 };

@@ -28,16 +28,16 @@ rendre leur éclat.
 Aspire la poussière, vaporise le produit, frotte les taches, rince la mousse au jet haute pression, sèche les zones
 humides. Chaque geste se voit et s’entend : bulles, gouttes, étincelles… jusqu’au « À neuf ! ».
 
-🧵 40 OBJETS, 10 MATIÈRES
+🧵 60 OBJETS, 10 MATIÈRES
 Tissu, laine, cuir, bois, métal, plastique, verre, céramique… Chaque matière réagit à sa façon :
 le métal résiste sans produit, la peluche boit l’eau, le verre se voile de calcaire.
 
-🧰 AMÉLIORE TON MATÉRIEL
-Gagne des pièces à chaque commande et achète du matériel Pro puis Expert : aspirateur cyclone,
-canon à mousse, brosse rotative, souffleur turbo… Puis embellis ton atelier.
+🧰 31 OUTILS À COLLECTIONNER
+Gagne des pièces à chaque commande et trouve l’outil idéal pour chaque matière : plumeau, brosse vapeur,
+brosse rotative, canon à air chaud… en qualité Pro puis Expert. Puis embellis ton atelier.
 
 🏠 DE LA CABANE À LA GRANDE ENSEIGNE
-Agrandis ton atelier en 5 étapes : des clients plus nombreux, des commandes mieux payées… et des objets
+Améliore ton atelier en 5 étapes : des commandes plus grosses, mieux payées… et des objets
 de plus en plus crasseux. Décore ta rue, relève les missions du jour, sur une musique douce d’atelier.
 
 ⭐ ÉTOILES, PRIMES ET ÉDITIONS DORÉES
@@ -69,16 +69,16 @@ Vacuum the dust, spray the cleaner, scrub the stains, blast the foam away with t
 dry the damp spots. Every move can be seen and heard: bubbles, droplets, sparkles… all the way to
 "good as new!".
 
-🧵 40 ITEMS, 10 MATERIALS
+🧵 60 ITEMS, 10 MATERIALS
 Fabric, wool, leather, wood, metal, plastic, glass, ceramic… Each material behaves its own way:
 metal resists without cleaner, plush soaks up water, glass clouds over with limescale.
 
 🧰 UPGRADE YOUR GEAR
-Earn coins with every order and buy Pro then Expert gear: cyclone vacuum, foam cannon,
-rotary brush, turbo blower… Stubborn grime will need the right tool!
+Earn coins with every order and find the ideal tool for each material among 31: feather duster,
+steam brush, drill brush, hot air blower… in Pro then Expert quality. Stubborn grime needs the right one!
 
 🏠 FROM SHACK TO FLAGSHIP STORE
-Expand your workshop in 5 stages: more customers, better-paid orders… and ever dirtier items.
+Upgrade your workshop in 5 stages: bigger, better-paid orders… and ever dirtier items.
 Decorate your street, complete daily missions, all to a gentle workshop soundtrack.
 
 ⭐ STARS, BONUSES AND GOLDEN EDITIONS

@@ -40,7 +40,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=3, is_mobile=True, has_touch=True,
                         locale=LOCALE)
     page = ctx.new_page()
-    page.goto(BASE + "/index.html"); page.wait_for_timeout(1200)
+    page.goto(BASE + "/index.html"); page.wait_for_selector("#studio", state="detached"); page.wait_for_timeout(500)  # après le logo JS GAMES
     page.evaluate("document.querySelector('.version').style.visibility = 'hidden'")  # pas de « BÊTA dev » en boutique
     page.screenshot(path=f"{OUT}/{PREFIXE}1-titre.png")
     page.click("#jouer"); page.wait_for_timeout(400)
@@ -50,6 +50,8 @@ with sync_playwright() as p:
     cdp = ctx.new_cdp_session(page)
     etape(page, cdp, "aspirer")
     etape(page, cdp, "produit", .55)
+    r = page.eval_on_selector("#surface", "e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }")
+    glisser(page, cdp, [(r[0] + r[2] * (.5 + k / 100), r[1] + r[3] * .5) for k in range(14)])  # geste utile : l'aide de l'étape est affichée
     page.wait_for_timeout(300)
     page.screenshot(path=f"{OUT}/{PREFIXE}2-nettoyage.png")
     etape(page, cdp, "produit"); etape(page, cdp, "frotter"); etape(page, cdp, "rincer"); etape(page, cdp, "secher")

@@ -52,7 +52,7 @@ test("on n'aspire pas une théière : plumeau idéal, aspirateur déconseillé ;
   assert.equal(outilConseille(e, "aspirer", theiere), "plumeau");
   definirLangue("fr");
   const msg = t("outil.deconseille", { de: instrumentDe("aspirateur-tapis"), matiere: t("mat.metal"), le: instrumentLe("plumeau") });
-  assert.equal(msg, "Pas d’aspirateur sur du métal… Prends le plumeau : plus rapide, et sans marques !");
+  assert.equal(msg, "Pas d’aspirateur sur du métal… Prends le plumeau\u00a0: plus rapide, et sans marques\u00a0!");
   definirLangue("en");
   assert.match(t("outil.deconseille", { de: instrumentDe("aspirateur-tapis"), matiere: t("mat.metal"), le: instrumentLe("plumeau") }), /^No carpet vacuum on metal… Grab the feather duster/);
   definirLangue("fr");

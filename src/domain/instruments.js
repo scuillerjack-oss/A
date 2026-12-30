@@ -49,7 +49,7 @@ export const INSTRUMENTS = {
       e: ["plastique", "metal", "ceramique"], d: ["peluche", "tissu", "laine", "cuir", "bois"], effet: "Graisse et suie sur les objets durs." },
     { id: "anticalcaire", nom: "Anticalcaire", atelier: 3, prix: 140, dessin: "anticalcaire", son: "brumisateur", rayon: 1.1, force: 1.1, // 0.24.0 : ne faisait pas mieux que le savon doux gratuit
       e: ["verre", "ceramique"], d: ["peluche", ...TEXTILES, "cuir", "bois"], effet: "Plus rapide que le savon sur le verre et la céramique." },
-    { id: "produit-metaux", nom: "Produit métaux", atelier: 4, prix: 180, dessin: "metaux", son: "pate", geste: "chiffon", force: 1.1,
+    { id: "produit-metaux", nom: "Produit pour métaux", atelier: 4, prix: 180, dessin: "metaux", son: "pate", geste: "chiffon", force: 1.1,
       e: ["metal"], d: ["peluche", ...TEXTILES, "cuir", "bois", "plastique"], effet: "Rouille et ternissure : fait briller le métal." },
     { id: "cire-bois", nom: "Cire et cirage", atelier: 4, prix: 160, dessin: "cire", son: "cire", geste: "chiffon",
       e: ["bois", "cuir"], d: ["peluche", ...TEXTILES, "verre"], effet: "Nourrit le bois et le cuir." },
