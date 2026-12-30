@@ -75,7 +75,7 @@ export const EN = {
   "livrer.confirmer": "Deliver anyway",
   "livrer.moins": "You will be paid less.",
   "livrer.refus": "Too dirty: the customer will refuse it, no coins.",
-  "pb.etapes": "Missing: {etapes}",
+  "pb.etapes": "Not finished: {etapes}",
   "pb.rien": "Not started",
 
   "pb.poussiere": "Dust or debris still visible",

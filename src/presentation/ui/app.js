@@ -251,6 +251,7 @@ function afficherJeu() {
   requestAnimationFrame(() => scene.dimensionner());
 }
 
+let objetPose = null; // dernier objet posé sur l'établi
 function choisirObjet(index, enregistrerChoix = true) {
   $("alerte").hidden = true; // 0.18.0 : le message ne concerne que l'objet où il est apparu
   etat.actif = index;
@@ -284,7 +285,9 @@ function choisirObjet(index, enregistrerChoix = true) {
   }
   const suivante = etapeSuivante(s);
   // 0.24.0 : objet posé → on reprend à son étape à faire (l'aide disait encore « Sèche… » sur un objet tout sale)
-  if (suivante) selection = suivante;
+  // (retour du magasin sur le même objet : l'outil en main ne change pas, sauf si son étape est finie)
+  if (suivante && (s !== objetPose || !s.props.etapes.includes(selection) || mesurer(s).etapes[selection])) selection = suivante;
+  objetPose = s;
   if (enregistrerChoix) sauver();
   choisirOutil(selection, false);
   afficherMesure(mesurer(s), true);
@@ -503,7 +506,7 @@ function etapeValidee(etape, m) {
     const reste = etat.objets.findIndex(o => !mesurer(o).fini);
     toast(reste >= 0 ? t(m.limitee ? "jeu.objet.mieux" : "jeu.objet.fini", { objet: nomObjet(s.id) })
       : t(etat.objets.some(o => mesurer(o).limitee) ? "jeu.peut.livrer.mieux" : "jeu.peut.livrer"));
-    if (reste >= 0 && reste !== etat.actif) setTimeout(() => { if (vue === "jeu") choisirObjet(reste); }, 1300);
+    if (reste >= 0 && reste !== etat.actif) setTimeout(() => { if (vue === "jeu" && etat.actif !== reste) choisirObjet(reste); }, 1300);
   } else {
     toast(t("jeu.etape.ok", { etape: nomEtape(etape) }));
     const suivante = etapeSuivante(s, m);
@@ -829,7 +832,7 @@ function majTextesRue() {
     bouton.classList.toggle("pret", manque <= 0);
     bouton.setAttribute("aria-label", `${t("rue.ameliorer", { nom: nomNiveauPhrase(n.niveau) })} : ${t("amelioration.prix", { prix: suivant.prix })}`);
     $("rue-manque").hidden = manque <= 0;
-    $("rue-manque").textContent = manque > 0 ? t("rue.encore", { n: manque }) : "";
+    $("rue-manque").textContent = manque > 0 ? encorePieces(manque) : "";
   }
   const pouce = suivant ? boutonCoupDePouce(suivant.prix, nomNiveau(suivant.niveau), pret => { majTextesRue(); if (pret) $("agrandir").click(); }) : null;
   $("rue-pouce").replaceChildren(...(pouce ? [pouce] : []));
@@ -856,7 +859,7 @@ function afficherDecorations() {
     const prix = document.createElement("span"); prix.className = "prix";
     prix.append(...contenuPrix(d.prix, e.possede));
     const texte = e.possede ? t("magasin.installe") : !e.debloquee ? t("magasin.palier.verrou", { n: d.niveauMin })
-      : e.manque > 0 ? t("rue.encore", { n: e.manque }) : t("magasin.acheter");
+      : e.manque > 0 ? encorePieces(e.manque) : t("magasin.acheter");
     const action = bouton(texte, () => {
       const r = acheterDecoration(etat, d.id);
       if (!r.ok) return;
@@ -1103,6 +1106,7 @@ function messageMagasin(texte) {
   m.textContent = texte;
   if (texte) { void m.offsetWidth; m.classList.add("montre"); }
 }
+const encorePieces = n => t(n > 1 ? "rue.encore" : "rue.encore.un", { n });
 // Prix d'une carte : déjà acheté → « Acheté » (un prix laissait croire qu'il fallait encore payer)
 function contenuPrix(prix, possede) {
   if (possede || !prix) return [t(prix ? "magasin.deja" : "magasin.inclus")];
@@ -1169,7 +1173,7 @@ function afficherMagasin() {
       // 0.16.0 : gamme pas encore débloquée par le niveau d'atelier → grisée, cadenas + « Atelier niveau 2 »
       const verrou = !e.debloque;
       const texte = e.equipe ? t("magasin.equipe") : e.possede ? t("magasin.equiper") : verrou ? t("magasin.palier.verrou", { n: e.niveauRequis })
-        : manque > 0 ? t("rue.encore", { n: manque }) : t("magasin.acheter");
+        : manque > 0 ? encorePieces(manque) : t("magasin.acheter");
       const action = bouton(texte, () => acheter(outil, index), `bouton${!e.possede && !e.equipe && !verrou && manque <= 0 ? " primaire" : ""}${verrou ? " verrouille" : ""}`);
       action.disabled = e.equipe || !e.abordable;
       action.dataset.outil = outil;
@@ -1223,7 +1227,7 @@ function sectionOutils() {
       const prix = document.createElement("span"); prix.className = "prix";
       prix.append(...contenuPrix(i.prix, e.possede));
       const texte = e.choisi ? t("magasin.en.main") : e.possede ? t("magasin.prendre") : !e.debloque ? t("magasin.palier.verrou", { n: i.atelier })
-        : e.manque > 0 ? t("rue.encore", { n: e.manque }) : t("magasin.acheter");
+        : e.manque > 0 ? encorePieces(e.manque) : t("magasin.acheter");
       const acheterCetOutil = () => {
         const r = acheterInstrument(etat, i.id);
         if (!r.ok) return;
@@ -1276,7 +1280,7 @@ function sectionAtelier() {
     const prix = document.createElement("span"); prix.className = "prix";
     prix.append(...contenuPrix(a.prix, possede));
     const manque = a.prix - etat.solde;
-    const texte = possede ? t("magasin.installe") : manque > 0 ? t("rue.encore", { n: manque }) : t("magasin.acheter");
+    const texte = possede ? t("magasin.installe") : manque > 0 ? encorePieces(manque) : t("magasin.acheter");
     const action = bouton(texte, () => {
       const r = acheterAmelioration(etat, a.id);
       if (!r.ok) return;

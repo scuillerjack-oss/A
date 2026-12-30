@@ -202,7 +202,8 @@ export function acheterInstrument(etat, id) {
   etat.instruments[cat] = [...etat.instruments[cat], id];
   const matiere = matiereActive(etat);
   const rang = i => (matiere ? RANG_EFFICACITE[efficacite(i, matiere)] : 0);
-  const enMain = rang(id) <= rang(instrumentChoisi(etat, cat));
+  // depuis le bilan, l'objet comparé est déjà livré : l'achat est pris en main (adapterOutils ajuste ensuite)
+  const enMain = etat.livree || rang(id) <= rang(instrumentChoisi(etat, cat));
   if (enMain) {
     etat.outilsChoisis[cat] = id;
     etat.choixManuels = { ...(etat.choixManuels ?? {}), [cat]: true }; // acheté puis pris en main : choix du joueur

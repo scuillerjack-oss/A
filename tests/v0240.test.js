@@ -86,11 +86,23 @@ test("magasin : verrou = niveau d'atelier, prix remplacé par « Acheté », la 
   const app = lire("src/presentation/ui/app.js");
   assert.ok(!app.includes('"magasin.manque"'));
   assert.equal(app.match(/contenuPrix\(/g).length, 5);
-  assert.match(app, /if \(suivante\) selection = suivante;/, "nouvel objet : on reprend à son étape à faire");
+  assert.match(app, /s !== objetPose [^\n]*selection = suivante;/, "nouvel objet : on reprend à son étape à faire");
 });
 
 test("tiroir → magasin : le clic du même appui est avalé (il achetait l'article placé dessous)", () => {
   const app = lire("src/presentation/ui/app.js");
   assert.match(app, /if \(idOutil\) avalerClicFantome\(\);/);
   assert.match(app, /stopImmediatePropagation\(\)/);
+});
+
+test("relecture : doigt levé → les miettes partent aussi ; achat au bilan pris en main ; singulier et anglais corrects", () => {
+  assert.match(lire("src/presentation/ui/scene.js"), /this\.progres\(g\.trait\)/);
+  const e = poser(20);
+  e.boutique = 2; e.solde = 1000; e.livree = true;
+  e.objets[e.actif].definition = { ...objetActif(e).definition, matiere: "metal" };
+  assert.equal(acheterInstrument(e, "chiffon-humide").enMain, true);
+  assert.equal(t("rue.encore.un"), "Encore 1 pièce");
+  definirLangue("en");
+  assert.match(t("pb.etapes", { etapes: "Scrub" }), /^Not finished/);
+  definirLangue("fr");
 });

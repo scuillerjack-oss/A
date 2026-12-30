@@ -300,11 +300,10 @@ export class Scene {
     }
   }
 
-  progres() {
+  progres(trait = this.geste?.trait) {
     let m = mesurer(this.surface);
     // 0.24.0 : plus que des miettes → le geste les termine (jamais de « 99 % » qui bloque)
-    const trait = this.geste?.trait;
-    const miettes = trait ? finirEtape(this.surface, trait.outil, trait.article, m) : [];
+    const miettes = trait?.surface === this.surface ? finirEtape(this.surface, trait.outil, trait.article, m) : [];
     if (miettes.length) { this.couche.modifier(new Set(miettes)); m = mesurer(this.surface); }
     for (const [etape, ok] of Object.entries(m.etapes)) {
       if (ok && !this.etapesValidees[etape] && this.surface.props.etapes.includes(etape)) this.o.onEtape?.(etape, m);
@@ -464,7 +463,7 @@ export class Scene {
       try { this.canvas.releasePointerCapture(g.id); } catch { /* déjà relâché */ }
     }
     if (!garderCurseur && g.id !== "clavier") this.curseur = null;
-    this.progres();
+    this.progres(g.trait); // doigt levé juste après 97 % : les miettes partent aussi
     this.o.onFinGeste?.(g.trait);
     this.demander();
   }
