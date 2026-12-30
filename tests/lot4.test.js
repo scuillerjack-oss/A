@@ -9,7 +9,7 @@ import { creerSurface, W, H } from "../src/domain/surface.js";
 import { commande } from "../src/domain/commandes.js";
 import { MATIERES } from "../src/domain/matieres.js";
 import { INSTRUMENTS, instrument, nouveauxOutils } from "../src/domain/instruments.js";
-import { nouvellePartie, acheterInstrument, choisirInstrument } from "../src/domain/partie.js";
+import { nouvellePartie, acheterInstrument, choisirInstrument, adapterOutils, objetActif } from "../src/domain/partie.js";
 import { serialiser, deserialiser } from "../src/domain/sauvegarde.js";
 import { aUnDessinDedie } from "../src/presentation/rendu/objets.js";
 import { nettoyerA100 } from "./helpers/robot-a100.js";
@@ -49,7 +49,7 @@ test("lot 4 : un joueur déjà avancé (maisonnette, commande 25) découvre les 
     for (const o of c.objets) collection[o] = {};
     vus.push(id);
   }
-  assert.ok(new Set(vus).size >= 2);
+  assert.equal(new Set(vus).size, 4, vus.join());
 });
 
 test("7 nouveaux outils : dessinés, un ou plusieurs à chaque atelier de 2 à 5, achetables et gardés dans la sauvegarde", () => {
@@ -63,4 +63,30 @@ test("7 nouveaux outils : dessinés, un ou plusieurs à chaque atelier de 2 à 5
   for (const id of NOUVEAUX) assert.ok(relu.instruments[instrument(id).categorie].includes(id), id);
   assert.equal(relu.outilsChoisis.rincer, "buse-rotative");
   assert.ok(Object.values(INSTRUMENTS).every(l => l.length >= 5));
+});
+
+test("relecture : un outil acheté n'est plus oublié au profit d'un outil gratuit à efficacité égale", () => {
+  const e = nouvellePartie();
+  e.boutique = 5; e.solde = 5000;
+  const poser = matiere => { e.objets[e.actif].definition = { ...objetActif(e).definition, matiere }; adapterOutils(e); };
+  poser("metal");
+  for (const id of ["buse-rotative", "air-chaud"]) assert.ok(acheterInstrument(e, id).enMain, id);
+  poser("peluche");
+  assert.equal(e.outilsChoisis.rincer, "douchette");
+  poser("metal");
+  assert.equal(e.outilsChoisis.rincer, "buse-rotative");
+  assert.equal(e.outilsChoisis.secher, "air-chaud");
+  // un choix manuel correct ou idéal reste toujours respecté
+  choisirInstrument(e, "haute-pression");
+  poser("plastique");
+  assert.equal(e.outilsChoisis.rincer, "haute-pression");
+});
+
+test("annonce des outils ajoutés : une fois pour une sauvegarde d'avant, jamais pour une nouvelle partie", () => {
+  assert.equal(nouvellePartie().lotOutils, 1);
+  const d = JSON.parse(serialiser(nouvellePartie()));
+  delete d.lotOutils;
+  assert.equal(deserialiser(JSON.stringify(d)).lotOutils, 0);
+  d.lotOutils = 1;
+  assert.equal(deserialiser(JSON.stringify(d)).lotOutils, 1);
 });

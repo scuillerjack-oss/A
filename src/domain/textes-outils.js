@@ -163,7 +163,7 @@ export const INSTRUMENTS_EN = {
   "sechage-air": ["Fan", "Air drying, wide and gentle."],
   chamoisine: ["Chamois", "Dries glass and metal streak-free."],
   "rouleau-adhesif": ["Lint roller", "Picks hair and fluff off fabrics."],
-  "aspirateur-atelier": ["Shop vacuum", "Huge: swallows it all, on almost anything."],
+  "aspirateur-atelier": ["Shop vacuum", "Huge: rugs, fabric, wood and plastic."],
   "brosse-rotative": ["Drill brush", "Fitted on a drill: it spins by itself."],
   "eponge-seau": ["Sponge & bucket", "Wide rinse: ceramic, plastic, glass, metal."],
   "buse-rotative": ["Rotary nozzle", "Three spinning jets: rinses very wide."],

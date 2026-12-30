@@ -34,7 +34,7 @@ test("choix MANUEL « correct » ou « idéal » : gardé sur le nouvel objet ; 
   assert.deepEqual([c.avant, c.apres], ["degraissant", "shampoing-textile"]);
   assert.equal(e.choixManuels.produit, undefined, "après remplacement, la catégorie redevient automatique");
   adapterOutils(e, creerSurface("canard", 1));
-  assert.equal(instrumentChoisi(e, "produit"), "savon-doux", "automatique à nouveau : le meilleur d'office");
+  assert.equal(instrumentChoisi(e, "produit"), "mousse-active", "automatique à nouveau : le meilleur d'office");
 });
 
 test("acheter un outil = choix du joueur ; choix manuels gardés dans la sauvegarde (anciennes sauvegardes : automatique)", () => {

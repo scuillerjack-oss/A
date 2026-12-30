@@ -15,7 +15,7 @@ erreurs = []
 SEULEMENT = os.environ.get("SEULEMENT")  # une catégorie (essais)
 # objet adapté à chaque outil (matière où il est bon) et palier de la gamme
 OUTILS = {
-    "aspirer": [("aspirateur-tapis", "tapis"), ("plumeau", "theiere"), ("aspirateur-main", "peluche"), ("soufflette", "coffret"), ("rouleau-adhesif", "pull"), ("aspirateur-atelier", "nain")],
+    "aspirer": [("aspirateur-tapis", "tapis"), ("plumeau", "theiere"), ("aspirateur-main", "peluche"), ("soufflette", "coffret"), ("rouleau-adhesif", "pull"), ("aspirateur-atelier", "robot")],
     "produit": [("shampoing-textile", "coussin"), ("savon-doux", "canard"), ("degraissant", "theiere"), ("anticalcaire", "carafe"),
                 ("produit-metaux", "theiere"), ("cire-bois", "coffret"), ("mousse-active", "coussin")],
     "frotter": [("grosse-brosse", "paillasson"), ("eponge-douce", "canard"), ("petite-brosse", "peluche"), ("microfibre", "carafe"),

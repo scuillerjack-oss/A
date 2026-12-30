@@ -418,6 +418,8 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 | Atelier de quartier | buse rotative à trois jets (200), canon à air chaud (190) |
 | Grande enseigne | aspirateur d'atelier (230), lampe chauffante (230) |
 
+- Choix automatique : à efficacité égale, le jeu prend l'outil acheté (il revenait aux outils gratuits). Choix manuels respectés.
+- Annonce « nouveaux outils arrivés au magasin », une seule fois, pour les joueurs déjà avancés.
 - Aspirateur à main un peu plus large, pour rester meilleur que le rouleau adhésif, moins cher.
 Tests : `tests/lot4.test.js`. Captures : `docs/assets/objets-lot4-propres.jpg`, `objets-lot4-salis.jpg`, `v025-outils-*.jpg`.
 

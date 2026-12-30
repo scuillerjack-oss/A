@@ -85,7 +85,7 @@ export function serialiser(etat) {
     evenement: etat.evenement ?? null, evenements: etat.evenements ?? {}, recompensesEvenement: etat.recompensesEvenement ?? [],
     stats: etat.stats, bilan: etat.bilan,
     // 0.15.0 : outils par matière (absents des sauvegardes plus anciennes : kit de départ)
-    instruments: etat.instruments, outilsChoisis: etat.outilsChoisis, nouveauxOutilsVus: etat.nouveauxOutilsVus ?? 1,
+    instruments: etat.instruments, outilsChoisis: etat.outilsChoisis, nouveauxOutilsVus: etat.nouveauxOutilsVus ?? 1, lotOutils: etat.lotOutils ?? 0,
     choixManuels: etat.choixManuels ?? {}, // 0.16.1
     objets: etat.objets.map(s => ({
       id: s.id, ordre: s.ordre, essuye: s.essuye, seche: s.seche, abime: Math.round((s.abime ?? 0) * 1000) / 1000,
@@ -290,6 +290,7 @@ function deserialiserBrut(texte) {
     instruments, outilsChoisis: choixValides(data.outilsChoisis, instruments),
     // 0.16.1 : catégories choisies à la main (absent des sauvegardes plus anciennes : tout est automatique)
     choixManuels: Object.fromEntries(OUTILS.filter(o => data.choixManuels?.[o] === true).map(o => [o, true])),
+    lotOutils: Number.isInteger(data.lotOutils) && data.lotOutils > 0 ? data.lotOutils : 0, // absent : annonce à faire
     nouveauxOutilsVus: Number.isInteger(data.nouveauxOutilsVus) && data.nouveauxOutilsVus >= 1 && data.nouveauxOutilsVus <= 5 ? data.nouveauxOutilsVus : 1,
     stats: statsValides(data.stats, base.stats),
     bilan: data.livree ? bilanValide(data.bilan) : null
