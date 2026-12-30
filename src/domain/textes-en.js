@@ -105,6 +105,13 @@ export const EN = {
   "bilan.et": " and ",
   "bilan.aucune": "No coins: clean every step before delivering.",
   "bilan.suivante": "Next order",
+  "fin.voir": "Good as new, all of it!",
+  "fin.titre": "Everything is good as new!",
+  "fin.texte": "You restored all {n} items. The whole town is talking about your workshop!",
+  "fin.bilan": "{commandes} orders delivered, {pieces} coins earned.",
+  "fin.suite": "New items will arrive with the next updates.",
+  "fin.collection": "See my collection",
+  "fin.rejouer": "Clean again",
   "bilan.suivante.client": "Next order · {client}",
   "bilan.jour": "Order of the day: +{n} coins!",
   "bilan.doubler": "▶ ×2 on this order’s earnings",
@@ -155,7 +162,6 @@ export const EN = {
   "collection.surtitre": "My restorations",
   "collection.titre": "Collection",
   "collection.info": "{matiere} · best score {note}/100 · ×{n}",
-  "collection.atelier": "{matiere} · workshop level {niveau}",
   "collection.arrive": "{matiere} · arrives around order {n}",
   "collection.doree": " Golden edition restored!",
   "collection.inconnu": "Not restored yet.",
@@ -166,7 +172,6 @@ export const EN = {
   "rue.max": "Your workshop is fully expanded. Well done!",
   "rue.prochain": "Next level: {nom} — {prix} coins",
   "rue.paye": "Orders pay ×{valeur}",
-  "rue.plus.objets": ", more items per order",
   "rue.manque": "{n} coins short",
   "rue.agrandir": "Expand",
   "rue.agrandir.prix": "Expand ({prix})",
@@ -309,9 +314,9 @@ export const DONNEES_EN = {
   niveaux: {
     1: ["The shack", "A workbench under a plank roof: where the adventure begins."],
     2: ["The cottage", "Better-paid items… and some stubborn grime (Pro brushes)."],
-    3: ["The boutique", "A shop window on the street: bigger, dirtier orders."],
+    3: ["The boutique", "A shop window on the street: dirtier items, far better paid."],
     4: ["The neighbourhood workshop", "The whole neighbourhood comes to you: very stubborn grime (Expert gear)."],
-    5: ["The flagship store", "The town’s reference: the most precious items… and the dirtiest."]
+    5: ["The flagship store", "The talk of the town: the dirtiest items, at the best price."]
   },
   ameliorations: {
     lampe: ["Workshop lamp", "Warm light on the workbench. +10% coins."],

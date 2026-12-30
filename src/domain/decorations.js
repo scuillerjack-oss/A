@@ -2,19 +2,19 @@
 // enseigne et tout le matériel, les pièces s'accumulaient sans usage). Purement décoratives (aucun bonus : l'économie
 // ne s'emballe pas), elles s'installent devant l'atelier, dans la rue, et restent quand l'atelier s'agrandit.
 // Chacune se débloque à un niveau de boutique, à partir de la boutique (niveau 3, 0.9.1 : pour ne pas détourner les
-// pièces des premiers agrandissements) ; prix croissants (total 15 000 pièces, voir le cahier 0.9.0).
+// pièces des premiers agrandissements) ; prix croissants (0.27.0 : total 4 500 pièces, pour que tout soit achetable avant la fin, voir tests/economie.test.js).
 // Rien de payant : uniquement des pièces du jeu. Identifiants enregistrés dans les sauvegardes : ne jamais les renommer.
 export const DECORATIONS = [
-  { id: "jardinieres", nom: "Jardinières fleuries", prix: 300, niveauMin: 3 },
-  { id: "banc", nom: "Banc en fer forgé", prix: 500, niveauMin: 3 },
-  { id: "velo", nom: "Vélo de livraison", prix: 700, niveauMin: 3 },
-  { id: "terrasse", nom: "Terrasse de café", prix: 900, niveauMin: 3 },
-  { id: "guirlande", nom: "Guirlande lumineuse", prix: 1200, niveauMin: 3 },
-  { id: "lampadaire", nom: "Lampadaire ancien", prix: 1500, niveauMin: 4 },
-  { id: "chat", nom: "Le chat de l’atelier", prix: 1800, niveauMin: 4 },
-  { id: "fontaine", nom: "Fontaine", prix: 2200, niveauMin: 5 },
-  { id: "statue", nom: "Statue du canard doré", prix: 2700, niveauMin: 5 },
-  { id: "plaque", nom: "Plaque « Meilleur atelier de la ville »", prix: 3200, niveauMin: 5 }
+  { id: "jardinieres", nom: "Jardinières fleuries", prix: 90, niveauMin: 3 },
+  { id: "banc", nom: "Banc en fer forgé", prix: 150, niveauMin: 3 },
+  { id: "velo", nom: "Vélo de livraison", prix: 210, niveauMin: 3 },
+  { id: "terrasse", nom: "Terrasse de café", prix: 270, niveauMin: 3 },
+  { id: "guirlande", nom: "Guirlande lumineuse", prix: 360, niveauMin: 3 },
+  { id: "lampadaire", nom: "Lampadaire ancien", prix: 450, niveauMin: 4 },
+  { id: "chat", nom: "Le chat de l’atelier", prix: 540, niveauMin: 4 },
+  { id: "fontaine", nom: "Fontaine", prix: 660, niveauMin: 5 },
+  { id: "statue", nom: "Statue du canard doré", prix: 810, niveauMin: 5 },
+  { id: "plaque", nom: "Plaque « Meilleur atelier de la ville »", prix: 960, niveauMin: 5 }
 ];
 
 export const decoration = id => DECORATIONS.find(d => d.id === id) ?? null;

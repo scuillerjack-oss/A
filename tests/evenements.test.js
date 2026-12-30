@@ -9,7 +9,8 @@ import {
   EVENEMENTS, enPeriode, evenementActif, forcerEvenement, editionDe, joursRestants, deciderEvenement, noterRestaurations,
   decisionValide, progressionValide, recompensesValides, estObjetEvenement
 } from "../src/domain/evenements.js";
-import { commande, disponibles, GUIDEES } from "../src/domain/commandes.js";
+import { commande, GUIDEES } from "../src/domain/commandes.js";
+import { ORDRE } from "../src/domain/programme.js";
 import { nouvellePartie, livrer, commandeSuivante, creerObjets, optionsCommande, commandeEnCours } from "../src/domain/partie.js";
 import { serialiser, deserialiser, charger, enregistrer } from "../src/domain/sauvegarde.js";
 import { forme } from "../src/domain/geometrie.js";
@@ -75,7 +76,7 @@ test("10 objets Saint-Valentin : fiches complètes, dessin dédié, cabane compr
     for (let n = 2; n <= 5; n++) assert.notEqual(typeCrasse(id, n), typeCrasse(id, n - 1), `${id} niveau ${n}`);
   }
   assert.ok(new Set(IDS_VALENTIN.map(id => OBJETS[id].matiere)).size >= 6, "variété de matières");
-  for (let b = 1; b <= 5; b++) assert.ok(disponibles(999, b).every(id => !estObjetEvenement(id)));
+  assert.ok(ORDRE.every(id => !estObjetEvenement(id)));
   assert.ok(FR["evt.saint-valentin.nom"]);
 });
 

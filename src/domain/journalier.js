@@ -11,10 +11,10 @@ export const jourDe = (date = new Date()) =>
 
 const MODELES = [
   // 0.26.0 : plus de « 3 objets en telle matière » (chaque objet ne vient qu'une fois) ; celles déjà données restent valables
-  { type: "etoiles", texte: () => "Finir une commande à 3 étoiles", cible: 1, recompense: 35 },
-  { type: "objets", texte: () => "Restaurer 5 objets", cible: 5, recompense: 45 },
-  { type: "commandes", texte: () => "Livrer 3 commandes acceptées", cible: 3, recompense: 40 },
-  { type: "ordre", texte: () => "Finir 2 commandes dans l’ordre conseillé", cible: 2, recompense: 35 }
+  { type: "etoiles", texte: () => "Finir une commande à 3 étoiles", cible: 1, recompense: 100 },
+  { type: "objets", texte: () => "Restaurer 5 objets", cible: 5, recompense: 130 },
+  { type: "commandes", texte: () => "Livrer 3 commandes acceptées", cible: 3, recompense: 120 },
+  { type: "ordre", texte: () => "Finir 2 commandes dans l’ordre conseillé", cible: 2, recompense: 100 }
 ];
 
 export function missionsDuJour(jour) {

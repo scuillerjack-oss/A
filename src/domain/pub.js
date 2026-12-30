@@ -14,7 +14,7 @@ export const PUB = {
   toutesLesPlusieurs: 2,    // commandes de 2 objets ou plus
   ecartMinMs: 3 * 60 * 1000,
   // Coup de pouce : 1 pub = à peu près le gain d'une commande, selon le niveau d'atelier (1 à 5 ; mesuré par simulation).
-  coupDePouce: [30, 65, 150, 240, 370],
+  coupDePouce: [70, 150, 330, 500, 800],
   coupDePoucePubsMax: 2,    // jamais plus de 2 pubs pour un achat : au-delà, il faut jouer
   prixSansPub: "2,99 €"
 };

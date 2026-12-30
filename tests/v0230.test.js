@@ -12,11 +12,13 @@ test("coup de pouce : chaque pub donne ce qui manque, au plus sa valeur ; 2 pubs
   const e = nouvellePartie();
   e.boutique = 2;
   const prix = MATERIEL.aspirer[1].prix;
+  e.boutique = 1; // 1 pub = 70 pièces à la cabane
   e.solde = prix - 100;
-  assert.equal(coupDePouce(e, prix), 65);
-  assert.equal(coupDePouce(e, prix), 35, "la 2e complète, sans rien donner en trop");
+  assert.equal(coupDePouce(e, prix), 70);
+  assert.equal(coupDePouce(e, prix), 30, "la 2e complète, sans rien donner en trop");
   assert.equal(e.solde, prix);
   assert.equal(coupDePouce(e, prix), 0, "plus rien ne manque");
+  e.boutique = 2;
   assert.ok(acheterOuEquiper(e, "aspirer", 1).ok);
   assert.equal(e.solde, 0);
   e.solde = 0;

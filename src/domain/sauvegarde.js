@@ -81,7 +81,7 @@ export function serialiser(etat) {
     boutique: etat.boutique, boutiqueCommande: etat.boutiqueCommande, tenace: etat.tenace, niveauTenaceVu: etat.niveauTenaceVu, defisVus: etat.defisVus ?? [], derniereTenace: etat.derniereTenace ?? null,
     reports: etat.reports ?? [], suite: etat.suite ?? null, objetsImposes: etat.objetsImposes ?? null, // 0.19.0
     journal: etat.journal, pub: etat.pub, sansPub: etat.sansPub, refusPub: etat.refusPub, reglages: etat.reglages,
-    consentementPub: etat.consentementPub ?? null, decorations: etat.decorations ?? [],
+    consentementPub: etat.consentementPub ?? null, decorations: etat.decorations ?? [], tourLibre: etat.tourLibre === true,
     evenement: etat.evenement ?? null, evenements: etat.evenements ?? {}, recompensesEvenement: etat.recompensesEvenement ?? [],
     stats: etat.stats, bilan: etat.bilan,
     // 0.15.0 : outils par matière (absents des sauvegardes plus anciennes : kit de départ)
@@ -284,6 +284,7 @@ function deserialiserBrut(texte) {
       astuces: Array.isArray(data.tutoriel?.astuces) ? [...new Set(data.tutoriel.astuces.filter(a => typeof a === "string"))] : [] },
     consentementPub: ["accepte", "refuse"].includes(data.consentementPub) ? data.consentementPub : null,
     decorations: Array.isArray(data.decorations) ? [...new Set(data.decorations.filter(id => typeof id === "string" && decoration(id)))] : [],
+    tourLibre: data.tourLibre === true, // 0.27.0
     evenement: evenementCommande,
     evenements: progressionValide(data.evenements),
     recompensesEvenement: recompensesValides(data.recompensesEvenement),

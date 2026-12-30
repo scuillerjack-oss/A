@@ -1,6 +1,7 @@
 // 0.25.0 — Jack, 30/12 : « 10 nouveaux objets à nettoyer et également des nouveaux outils pour diversifier […] le jeu ».
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { ORDRE } from "../src/domain/programme.js";
 import { readFileSync } from "node:fs";
 import { OBJETS, IDS_OBJETS, IDS_PERMANENTS } from "../src/domain/objets.js";
 import { OBJETS_LOT4, OBJETS_LOT4_EN, FOYERS_SUP_LOT4 } from "../src/domain/objets-lot4.js";
@@ -39,14 +40,11 @@ test("chaque matière a au moins 3 objets permanents (la céramique et le verre 
   }
 });
 
-test("lot 4 : un joueur déjà avancé (maisonnette, commande 25) découvre les 4 nouveautés de son niveau à la suite", () => {
+test("lot 4 : un joueur déjà avancé découvre les nouveautés à la suite, dès la cabane, dans l'ordre du jeu (0.27.0)", () => {
   const collection = Object.fromEntries(IDS_OBJETS.filter(id => !LOT4.includes(id)).map(id => [id, {}]));
   const vus = [];
-  for (let n = 25; vus.length < 4; n++) {
-    const c = commande(n, collection, { boutique: 2 });
-    for (const o of c.objets) { assert.ok(LOT4.includes(o) && OBJETS[o].atelierMin === 2, `commande ${n} : ${o}`); collection[o] = {}; vus.push(o); }
-  }
-  assert.equal(new Set(vus).size, 4, vus.join());
+  for (let n = 25; vus.length < LOT4.length; n++) for (const o of commande(n, collection, { boutique: 1 }).objets) { collection[o] = {}; vus.push(o); }
+  assert.deepEqual(vus, ORDRE.filter(id => LOT4.includes(id)));
 });
 
 test("7 nouveaux outils : dessinés, un ou plusieurs à chaque atelier de 2 à 5, achetables et gardés dans la sauvegarde", () => {

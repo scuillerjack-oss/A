@@ -33,6 +33,10 @@ Jeu « une session » : beaucoup de joueurs ne jouent qu'une journée. D'où :
 - **Achat « Sans pub » à 2,99 €** (net ≈ 2,12 €) : plus de pub imposée, les récompensées restent possibles.
 - Rétention légère : commande du jour (+50 %), 3 missions par jour, agrandissement de l'atelier (5 niveaux).
 
+⚠️ **0.27.0 : le jeu a une fin** (36 commandes avec 60 objets, environ 56 avec 100). Un joueur qui finit voit au plus une quinzaine
+de pubs imposées (une vingtaine avec 100 objets) : la ligne « Fans » ci-dessous (~180 commandes, 58 pubs) est donc **surestimée**
+et le total aussi. À recalculer avant la publication, une fois le nombre d'objets fixé.
+
 ## 3. Revenu par joueur (3 profils)
 
 Hypothèses de jeu (≈ 1 min par objet, ≈ 1,5 objet par commande) :
@@ -67,21 +71,11 @@ faire passer à quelques milliers. Le modèle « pub au bilan dès la 5e command
 jour par ≈ 4 par rapport à « une pub toutes les 10 minutes », sans gêner le geste. Les chiffres réels (valeur des pubs,
 taux d'acceptation, rétention) ne seront connus qu'après la sortie ; premiers virements AdMob à partir de 70 € cumulés.
 
-## 5. Économie du jeu (simulée par les tests, `tests/partie.test.js`)
+## 5. Économie du jeu (0.27.0, vérifiée à chaque version par `tests/economie.test.js`)
 
-- Une commande rapporte 14 à 30 pièces au début (≈ 40 à 70 vers la commande 50), + prime d’ordre 4 et pourboire 3 étoiles.
-- Premier achat Pro dès la 2e commande ; tout le matériel Pro vers la 6e ; tout l’Expert vers la 35e commande
-  (joueur parfait simulé ; un vrai joueur sera plus lent).
-- 0.2.1 : après l’Expert, 5 **améliorations d’atelier** (200 à 480 pièces, 1 660 au total) décorent l’établi et
-  donnent chacune +10 % de pièces par commande acceptée (+50 % au total). Simulation : Expert complet commande 35,
-  atelier complet commande 58. Rien de payant. Au-delà : prochains contenus (objets rares, défis, nouveaux paliers).
-
-- **0.9.0 : décorations de la rue** (le « puits » de pièces de fin de partie) : 10 décorations purement décoratives
-  (300 à 3 200 pièces, **15 000 au total**), débloquées avec le niveau d’atelier. Simulation (`node tools/simulation-economie.mjs`,
-  joueur parfait « tout », 160 commandes) : maisonnette commande 47, boutique 54, atelier de quartier 62, grande enseigne 72 ;
-  décorations achetées de la commande 74 à la **108** (la dernière, la plaque, à la 108). Sans elles, ce joueur finissait
-  avec ≈ 25 700 pièces sans usage à la commande 150. Après la 108, les pièces s’accumulent à nouveau (≈ 500 par commande
-  avec l’atelier complet) : prochain puits à prévoir avec les événements à thème (après la sortie).
+- 60 objets en 36 commandes ; joueur correct, sans pub ni bonus : tout est acheté vers le 53e objet, quel que soit l'ordre d'achat.
+- Dépenses : ateliers 3 300, gammes 1 830, outils 3 170, intérieur 1 660, rue 4 500. Rien de payant.
+- À chaque lot d'objets ajouté : remonter les prix (rue d'abord) jusqu'à ce que le test repasse.
 
 ## 6. Marché anglophone (0.9.0)
 

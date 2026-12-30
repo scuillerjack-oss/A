@@ -6,7 +6,7 @@ import { OBJETS, IDS_OBJETS } from "../src/domain/objets.js";
 import { OBJETS_LOT3, OBJETS_LOT3_EN } from "../src/domain/objets-lot3.js";
 import { forme } from "../src/domain/geometrie.js";
 import { creerSurface, W, H } from "../src/domain/surface.js";
-import { commande, disponibles } from "../src/domain/commandes.js";
+import { commande, GAIN } from "../src/domain/commandes.js";
 import { aUnDessinDedie } from "../src/presentation/rendu/objets.js";
 import { nettoyerA100 } from "./helpers/robot-a100.js";
 
@@ -28,16 +28,6 @@ test("lot 3 : 10 objets dessinés, traduits, dans le cadre, répartis sur les at
 
 test("lot 3 : 100 % atteignable avec le matériel de départ", () => {
   for (const id of LOT3) for (const graine of [17, 4242]) assert.equal(nettoyerA100(creerSurface(id, graine, true), 0).mesure.pourcentage, 100, id);
-});
-
-test("lot 3 : jamais avant le bon atelier, et la vedette juste après l'amélioration", () => {
-  for (let boutique = 1; boutique <= 5; boutique++) assert.ok(disponibles(500, boutique).every(id => (OBJETS[id].atelierMin ?? 1) <= boutique));
-  // rythme habituel : maisonnette vers la commande 9, boutique 23, atelier de quartier 35, grande enseigne 49
-  for (const [boutique, numero] of [[2, 11], [3, 24], [4, 36], [5, 50]]) {
-    const collection = Object.fromEntries(IDS_OBJETS.filter(id => !LOT3.includes(id) || OBJETS[id].atelierMin < boutique).map(id => [id, {}]));
-    const nouveau = commande(numero, collection, { boutique }).objets.find(id => LOT3.includes(id));
-    assert.equal(OBJETS[nouveau]?.atelierMin, boutique, `atelier ${boutique}`);
-  }
 });
 
 test("aucune marque réelle dans les dessins", () => {
@@ -81,7 +71,7 @@ test("mise à jour du catalogue pendant une commande : même prix, même défi, 
     if (commande(numero, r.collection, optionsCommande(r)).objets.join() !== avant[0]) changes++;
   }
   assert.ok(defis > 10 && rares > 5 && changes > 50, `${defis} défis, ${rares} dorées, ${changes} tirages changés`);
-  assert.equal(RARES.depuis, 50);
+  assert.equal(RARES.depuis, 12);
 });
 
 test("édition dorée présente sur l'établi mais absente du tirage : prix calculé avec le niveau d'atelier, sans erreur", async () => {
@@ -93,5 +83,5 @@ test("édition dorée présente sur l'établi mais absente du tirage : prix calc
   e.objets[0].rare = true;
   const c = commandeEnCours(e);
   assert.equal(c.rare, e.objets[0].id);
-  assert.equal(c.prix, normal + OBJETS[c.rare].valeur * 2);
+  assert.equal(c.prix, normal + OBJETS[c.rare].valeur * 2 * GAIN);
 });
