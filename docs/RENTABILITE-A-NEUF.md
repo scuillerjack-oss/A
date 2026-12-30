@@ -33,6 +33,10 @@ Jeu « une session » : beaucoup de joueurs ne jouent qu'une journée. D'où :
 - **Achat « Sans pub » à 2,99 €** (net ≈ 2,12 €) : plus de pub imposée, les récompensées restent possibles.
 - Rétention légère : commande du jour (+50 %), 3 missions par jour, agrandissement de l'atelier (5 niveaux).
 
+⚠️ **0.27.0 : le jeu a une fin** (36 commandes avec 60 objets, environ 56 avec 100). Un joueur qui finit voit au plus une quinzaine
+de pubs imposées (une vingtaine avec 100 objets) : la ligne « Fans » ci-dessous (~180 commandes, 58 pubs) est donc **surestimée**
+et le total aussi. À recalculer avant la publication, une fois le nombre d'objets fixé.
+
 ## 3. Revenu par joueur (3 profils)
 
 Hypothèses de jeu (≈ 1 min par objet, ≈ 1,5 objet par commande) :

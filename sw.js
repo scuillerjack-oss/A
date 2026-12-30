@@ -29,6 +29,7 @@ const ASSETS = [
   './src/domain/salissures-niveaux.js',
   './src/domain/surface.js',
   './src/domain/commandes.js',
+  './src/domain/programme.js',
   './src/domain/partie.js',
   './src/domain/sauvegarde.js',
   './src/domain/pub.js',

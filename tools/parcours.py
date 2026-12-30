@@ -301,7 +301,7 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.wait_for_timeout(700)
     if nom == "portrait" and langue == "fr": page.screenshot(path=f"{OUT}/v016-evolution-apres.png")
     e = page.evaluate("__aNeuf.etat()")
-    ok(e["boutique"] == 2 and e["solde"] == 400 - 250, f"atelier agrandi en maisonnette (reste {e['solde']})")
+    ok(e["boutique"] == 2 and e["solde"] == 400 - 200, f"atelier agrandi en maisonnette (reste {e['solde']})")
     ok(page.evaluate("__aNeuf.musique()")["ambiance"] == "boutique", "l'ambiance musicale change avec l'atelier")
     # 0.9.0 : décorations de la rue (puits de pièces)
     page.evaluate("() => { const e = __aNeuf.etat(); e.solde = 1100; e.boutique = 3; }"); page.click("#croix-rue"); page.wait_for_timeout(200)
@@ -310,7 +310,7 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.click('button[data-decoration="jardinieres"]'); page.wait_for_timeout(300)
     page.click('button[data-decoration="velo"]'); page.wait_for_timeout(300)
     e = page.evaluate("__aNeuf.etat()")
-    ok(e["decorations"] == ["jardinieres", "velo"] and e["solde"] == 1100 - 300 - 700, f"décorations achetées ({e['decorations']}, reste {e['solde']})")
+    ok(e["decorations"] == ["jardinieres", "velo"] and e["solde"] == 1100 - 80 - 180, f"décorations achetées ({e['decorations']}, reste {e['solde']})")
     ok(page.is_disabled('button[data-decoration="fontaine"]'), "décoration de la grande enseigne verrouillée")
     page.screenshot(path=f"{OUT}/{nom}-12-rue.png", full_page=True)
     page.click("#fermer-rue"); page.wait_for_timeout(900)
@@ -337,6 +337,19 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
         page.screenshot(path=f"{OUT}/{nom}-13-bilan.png")
     page.click("#suivante"); page.wait_for_timeout(1800)
     ok(not page.is_visible("#pub-test"), "aucune pub pendant la commande suivante")
+    # 0.27.0 : écran de fin quand tout le catalogue est restauré, puis nouveau tour seulement si le joueur le demande
+    page.evaluate("async () => { const { ORDRE } = await import('./src/domain/programme.js'); const e = __aNeuf.etat(); e.reports = []; for (const id of ORDRE) e.collection[id] ??= { restaurations: 1, meilleure: 100 }; }")
+    if page.evaluate("__aNeuf.vue()") == "jeu":
+        page.evaluate("() => { for (const s of __aNeuf.etat().objets) for (const c of s.cellules) { c.poussiere = c.tache = c.mousse = c.eau = 0; } }")
+        page.click("#livrer"); page.wait_for_timeout(500)
+        if page.is_visible("#confirmer"): page.click("#confirmer")
+        page.wait_for_timeout(2500)
+        if page.is_visible("#pub-test"): page.wait_for_selector("#pub-test-fermer:not([disabled])", timeout=9000); page.click("#pub-test-fermer")
+    page.click("#suivante"); page.wait_for_timeout(300)
+    ok(page.is_visible("#fin") and page.inner_text("#titre-fin") == ("Tout est à neuf !" if langue == "fr" else "Everything is good as new!").replace(" !", "\u00a0!"), "écran de fin du jeu")
+    page.screenshot(path=f"{OUT}/{nom}-15-fin.png")
+    page.click("#fin-rejouer"); page.wait_for_timeout(500)
+    ok(page.evaluate("__aNeuf.vue()") == "jeu" and page.evaluate("__aNeuf.etat().tourLibre"), "nouveau tour à la demande du joueur")
     # changement de langue dans les réglages
     autre = "en" if langue == "fr" else "fr"
     page.click("#ouvrir-reglages"); page.wait_for_timeout(200)

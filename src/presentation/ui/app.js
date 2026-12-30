@@ -37,6 +37,7 @@ import { decorAvecEvenement, dessinerRueEvenement } from "../rendu/decor-eveneme
 import { appliquerHabillage, sectionsCollection, carteRecompenseRue, afficherLigneBilan, lireForcage, installerReglageBeta } from "./decor-evenement.js";
 // langue : choix des réglages, sinon celle du téléphone (français si français, anglais sinon)
 const languesTelephone = () => (navigator.languages?.length ? [...navigator.languages] : [navigator.language]);
+import { ORDRE, commandePrevue, programmeFini } from "../../domain/programme.js";
 import { Scene } from "./scene.js";
 import { fondObjet, objetSeul } from "../rendu/etabli.js";
 import { cheminObjet } from "../rendu/objets.js";
@@ -609,7 +610,19 @@ function effectuerLivraison() {
   } else audio.jouer("refus");
 }
 
+// 0.27.0 : tous les objets restaurés → écran de fin. On reste sur le bilan : si une mise à jour ajoute des objets, le jeu
+// reprend tout seul. Le joueur peut aussi renettoyer ses objets (jamais imposé).
+const jeuFini = () => programmeFini(etat) && !etat.tourLibre;
+function ouvrirFin() {
+  $("fin-texte").textContent = t("fin.texte", { n: ORDRE.length });
+  $("fin-bilan").textContent = t("fin.bilan", { commandes: etat.stats.acceptees, pieces: etat.stats.pieces });
+  audio.jouer("propre");
+  $("fin").showModal();
+}
+$("fin-collection").addEventListener("click", () => { audio.jouer("clic"); $("fin").close(); retourDepuis = "bilan"; changerVue("collection"); });
+$("fin-rejouer").addEventListener("click", () => { $("fin").close(); etat.tourLibre = true; $("suivante").click(); });
 $("suivante").addEventListener("click", () => {
+  if (jeuFini()) { ouvrirFin(); return; }
   if (!commandeSuivante(etat)) return;
   audio.jouer("clic");
   selection = premiereEtape();
@@ -662,7 +675,7 @@ function afficherBilan() {
   }));
   preparerComparaison();
   const suivante = prochaineCommande(etat);
-  $("suivante").textContent = t(suivante.retour ? "bilan.suivante.retour" : "bilan.suivante.client", { client: suivante.client });
+  $("suivante").textContent = jeuFini() ? t("fin.voir") : t(suivante.retour ? "bilan.suivante.retour" : "bilan.suivante.client", { client: suivante.client });
   const bDoubler = $("doubler");
   // pub récompensée : seulement PROPOSÉE (bouton) ; elle ne démarre que si le joueur appuie (demande explicite)
   if (bDoubler) bDoubler.hidden = !(OUTILS_BETA && peutDoublerGain({ accepte: b.accepte, dejaDouble: b.double,
@@ -796,8 +809,6 @@ function avantagesNiveau(suivant) {
   const valeur = langue() === "fr" ? String(suivant.valeur).replace(".", ",") : String(suivant.valeur);
   liste.push(["pieces", t("rue.av.pieces", { valeur })]);
   if (nouveauxOutils(suivant.niveau).length || paliersDuNiveau(suivant.niveau).length) liste.push(["outils", t("rue.av.outils")]);
-  if (suivant.objetsEnPlus && !infosNiveau(suivant.niveau - 1).objetsEnPlus) liste.push(["objets", t("rue.av.objets")]);
-  else if (suivant.niveau >= 4) liste.push(["precieux", t("rue.av.precieux")]);
   return liste.slice(0, 3);
 }
 function majTextesRue() {
@@ -1324,7 +1335,7 @@ $("croix-collection").addEventListener("click", fermerCollection);
 
 function afficherCollection() {
   // 0.13.0 : les objets d'événement ont leur propre catégorie (sectionsCollection), hors du compte principal
-  const ids = IDS_PERMANENTS;
+  const ids = ORDRE; // 0.27.0 : dans l'ordre du jeu
   const connus = ids.filter(id => etat.collection[id]);
   $("compte-collection").textContent = `${connus.length} / ${ids.length}`;
   $("vitrines").replaceChildren(...ids.map(id => carteCollection(id)), ...sectionsCollection(etat, carteCollection));
@@ -1344,8 +1355,7 @@ function carteCollection(id, arrivee = null) {
   const info = document.createElement("span");
   info.textContent = fiche
     ? t("collection.info", { matiere: nomMatiere(f.matiere), note: fiche.meilleure, n: fiche.restaurations })
-    : arrivee ?? ((f.atelierMin ?? 1) > etat.boutique ? t("collection.atelier", { matiere: nomMatiere(f.matiere), niveau: f.atelierMin }) : null)
-      ?? t("collection.arrive", { matiere: nomMatiere(f.matiere), n: Math.max(1, f.debloque + 1) });
+    : arrivee ?? t("collection.arrive", { matiere: nomMatiere(f.matiere), n: commandePrevue(id) });
   const h = document.createElement("span");
   h.className = "histoire";
   h.textContent = fiche ? `${histoireObjet(id)}${fiche.rare ? t("collection.doree") : ""}` : t("collection.inconnu");

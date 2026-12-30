@@ -101,7 +101,7 @@ test("sauvegarde : l'attente, la commande revenue et la suite survivent à un re
 });
 
 test("matériel exigé = jamais avant d'avoir amélioré l'atelier, et toujours en vente au niveau atteint", () => {
-  assert.equal(NIVEAUX_BOUTIQUE[2].prix, 250);
+  assert.equal(NIVEAUX_BOUTIQUE[2].prix, 200);
   for (let boutique = 1; boutique <= 5; boutique++) {
     const paliers = new Set();
     for (const solde of [0, 5000]) {

@@ -399,6 +399,18 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.27.0 (30/12/2026, plan validé par Jack : « on peut clairement partir là-dessus »)
+- **Ordre fixe** (`src/domain/programme.js`) : liste des 60 objets du plus simple au plus précieux et taille de chaque commande
+  (36 commandes de 1 à 3 objets). L'atelier ne bloque plus aucun objet et ne change plus leur nombre : il change la saleté,
+  les défis (crasse incrustée), le prix payé (×1,5 à ×3) et les outils en vente. `debloque` / `atelierMin` ne servent plus au tirage.
+- **Économie terminable** : gains ×4 (`GAIN`), ateliers 200 / 500 / 900 / 1 400, rue 3 780 au total (avant 15 000), missions et coup
+  de pouce ajustés. `tests/economie.test.js` : joueur correct (sans pourboire, bonus ni pub), 4 ordres d'achat → tout acheté vers le
+  53e objet sur 60. Le test bloque la version si un ajout casse cet équilibre (entre 70 % et 93 % de la partie).
+- **Écran de fin** (FR/EN) quand tout est restauré ; « Renettoyer mes objets » facultatif (`tourLibre`). Des objets ajoutés par une
+  mise à jour relancent la partie. Éditions dorées dès la 13e commande (environ 1 sur 5).
+- **Objectif fin janvier : 100 objets** (il en manque 40) : les insérer dans `ORDRE`, dessin + textes FR/EN, puis remonter les prix
+  (rue surtout) jusqu'à ce que le test d'économie repasse. 100 objets = environ 56 commandes.
+
 ## Réalisé — 0.26.0 (30/12/2026, retours de Jack)
 - **Français / English au premier lancement** (écran plein, sous le logo JS GAMES), puis deux boutons à l'accueil et le réglage.
   « Automatique » n'est plus proposé ; une sauvegarde encore en « auto » reçoit la question une fois. Page hors ligne bilingue.

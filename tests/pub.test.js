@@ -36,11 +36,11 @@ test("pubs récompensées : ×2 une fois par commande acceptée ; coup de pouce 
   assert.equal(peutDoublerGain({ accepte: true, dejaDouble: true }), false);
   assert.equal(peutDoublerGain({ accepte: false, dejaDouble: false }), false);
   const pubs = (manque, niveau = 2) => pubsCoupDePouce({ manque, niveau });
-  assert.deepEqual([50, 65, 66, 120, 130, 131, 200].map(m => pubs(m)), [1, 1, 2, 2, 2, 0, 0], "atelier niveau 2 : 1 pub = 65 pièces");
+  assert.deepEqual([50, 150, 151, 280, 300, 301, 400].map(m => pubs(m)), [1, 1, 2, 2, 2, 0, 0], "atelier niveau 2 : 1 pub = 150 pièces");
   assert.deepEqual([0, -10, NaN].map(m => pubs(m)), [0, 0, 0], "rien ne manque : rien à proposer");
   assert.equal(pubsCoupDePouce({ manque: 20, niveau: 2, tutoriel: true }), 0, "jamais dans le tutoriel");
   assert.equal(pubsCoupDePouce({ manque: 20, niveau: 2, enGeste: true }), 0);
-  assert.deepEqual([1, 2, 3, 4, 5, 9, undefined].map(n => valeurCoupDePouce(n)), [30, 65, 150, 240, 370, 370, 30]);
+  assert.deepEqual([1, 2, 3, 4, 5, 9, undefined].map(n => valeurCoupDePouce(n)), [70, 150, 330, 500, 800, 800, 70]);
 });
 
 test("la pub de test ne s'affiche que si le joueur est encore sur le bilan et ne touche pas l'écran", () => {

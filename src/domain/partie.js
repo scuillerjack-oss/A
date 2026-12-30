@@ -1,6 +1,6 @@
 // État d'une partie et règles de progression : commandes, livraison, pièces, magasin, collection.
 import { OUTILS, MATERIEL, article, niveauPalier } from "./outils.js";
-import { commande, exclusDe, graineObjet, prixDe, GUIDEES } from "./commandes.js";
+import { commande, exclusDe, graineObjet, prixDe, GAIN, GUIDEES } from "./commandes.js";
 import { defisOuverts, cleDefi, chanceTenace, infosNiveau } from "./boutique.js";
 import { enregistrerLivraison, jourDe } from "./journalier.js";
 import { pubsCoupDePouce, valeurCoupDePouce } from "./pub.js";
@@ -54,6 +54,7 @@ export function nouvellePartie() {
     refusPub: false,      // consentement publicitaire refusé
     // 0.9.0
     consentementPub: null, // null = jamais demandé ; "accepte" ou "refuse" (écran de consentement, bêta)
+    tourLibre: false,      // 0.27.0 : jeu fini, le joueur a demandé à renettoyer ses objets
     decorations: [],       // décorations de la rue achetées (decorations.js)
     // 0.13.0 : événements à thème (evenements.js)
     evenement: null,          // objets d'événement décidés pour la commande en cours ({ id, edition, numero, objets })
@@ -124,7 +125,7 @@ export function commandeEnCours(etat) {
   if (ids.join() === c.objets.join() && rare === c.rare) return c;
   const valeur = c.guidee ? 1 : infosNiveau(etat.boutiqueCommande ?? 1).valeur;
   const base = c.guidee && ids.join() === c.objets.join() ? c.prix : prixDe(ids, etat.numero);
-  return { ...c, objets: ids, prix: Math.round((base + (rare ? OBJETS[rare].valeur : 0)) * valeur), rare };
+  return { ...c, objets: ids, prix: Math.round((base + (rare ? GAIN * OBJETS[rare].valeur : 0)) * valeur), rare };
 }
 export const objetActif = etat => etat.objets[etat.actif];
 export const articleEquipe = (etat, outil) => article(outil, etat.equipes[outil]);
