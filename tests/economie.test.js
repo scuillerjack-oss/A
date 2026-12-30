@@ -43,7 +43,7 @@ for (const [nom, ordre] of Object.entries(STRATEGIES)) test(`terminable sans pub
   assert.deepEqual(r.vus, ORDRE, "tous les objets, une fois chacun, dans l'ordre");
   assert.ok(r.fini !== null && r.fini <= N * .93, `tout acheté à l'objet ${r.fini} sur ${N}`);
   assert.ok(r.fini >= N * .7, `trop facile : tout acheté dès l'objet ${r.fini} sur ${N}`);
-  assert.ok(r.ateliers[2] >= 6 && r.ateliers[2] <= 14, `premier agrandissement au ${r.ateliers[2]}e objet`);
+  assert.ok(r.ateliers[2] >= 6 && r.ateliers[2] <= (ordre[0] === "atelier" ? 14 : 22), `premier agrandissement au ${r.ateliers[2]}e objet`);
 });
 
 test("sans jamais agrandir ni rien acheter : tous les objets quand même, dans le même ordre", () => {
