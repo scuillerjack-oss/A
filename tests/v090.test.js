@@ -85,7 +85,7 @@ test("musique et sons : aucun fichier audio dans le dépôt du jeu (tout est syn
 // ---------- Décorations ----------
 test("décorations de la rue : 10 décorations, prix croissants, débloquées par niveau, rien de payant", () => {
   assert.equal(DECORATIONS.length, 10);
-  assert.equal(TOTAL_DECORATIONS, 3780);
+  assert.equal(TOTAL_DECORATIONS, 4500);
   for (let i = 1; i < DECORATIONS.length; i++) {
     assert.ok(DECORATIONS[i].prix > DECORATIONS[i - 1].prix);
     assert.ok(DECORATIONS[i].niveauMin >= DECORATIONS[i - 1].niveauMin);
@@ -102,7 +102,7 @@ test("décorations de la rue : 10 décorations, prix croissants, débloquées pa
   assert.ok(DECORATIONS.every(d => d.niveauMin >= 3));
   e.boutique = 3;
   assert.ok(acheterDecoration(e, "jardinieres").ok);
-  assert.equal(e.solde, 920);
+  assert.equal(e.solde, 910);
   assert.equal(acheterDecoration(e, "jardinieres").raison, "deja");
   assert.ok(etatDecoration(e, "jardinieres").possede);
   e.boutique = 5; e.solde = 1e6;

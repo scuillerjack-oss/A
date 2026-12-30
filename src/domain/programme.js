@@ -32,10 +32,26 @@ export function objetsProgramme(numero) {
   return ORDRE.slice(DEBUTS[numero], DEBUTS[numero] + tailleCommande(numero));
 }
 export const NB_COMMANDES = (() => { let n = 0; while (objetsProgramme(n).length) n++; return n; })();
-// Commande (à partir de 1) où un objet arrive, pour la collection.
-export function commandePrevue(id) {
-  for (let n = 0; n < NB_COMMANDES; n++) if (objetsProgramme(n).includes(id)) return n + 1;
-  return null;
+// Objets jamais nettoyés, dans l'ordre (hors ceux d'une commande reportée, qui reviendront avec elle).
+export function objetsRestants(etat, sauf = []) {
+  const reportes = (etat.reports ?? []).flatMap(r => r.objets ?? []);
+  return ORDRE.filter(id => !Object.hasOwn(etat.collection ?? {}, id) && !reportes.includes(id) && !sauf.includes(id));
 }
-// Tout le catalogue est restauré, et plus aucune commande reportée n'attend : fin du jeu (écran de fin, app.js).
-export const programmeFini = etat => ORDRE.every(id => Object.hasOwn(etat.collection ?? {}, id)) && !(etat.reports ?? []).length;
+// Commande (à partir de 1) où un objet arrive : d'après le programme, ou d'après ce qu'il reste à CE joueur.
+export function commandePrevue(id, etat = null) {
+  if (!etat) {
+    for (let n = 0; n < NB_COMMANDES; n++) if (objetsProgramme(n).includes(id)) return n + 1;
+    return null;
+  }
+  const enCours = etat.livree ? [] : etat.objets.map(s => s.id);
+  let n = etat.suite ?? etat.numero + (etat.livree || enCours.length ? 1 : 0);
+  if (enCours.includes(id)) return etat.numero + 1;
+  let rang = objetsRestants(etat, enCours).indexOf(id);
+  if (rang < 0) rang = objetsRestants(etat, enCours).length; // reportée : vers la fin au plus tard
+  while (rang >= tailleCommande(n)) rang -= tailleCommande(n++);
+  return n + 1;
+}
+// Tout le catalogue est restauré, et plus aucune commande reportée n'apporte d'objet à nettoyer : fin du jeu (app.js).
+export const catalogueRestaure = etat => ORDRE.every(id => Object.hasOwn(etat.collection ?? {}, id));
+export const programmeFini = etat => catalogueRestaure(etat) &&
+  !(etat.reports ?? []).some(r => (r.objets ?? []).some(id => !Object.hasOwn(etat.collection, id)));

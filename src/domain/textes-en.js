@@ -172,7 +172,6 @@ export const EN = {
   "rue.max": "Your workshop is fully expanded. Well done!",
   "rue.prochain": "Next level: {nom} — {prix} coins",
   "rue.paye": "Orders pay ×{valeur}",
-  "rue.plus.objets": ", more items per order",
   "rue.manque": "{n} coins short",
   "rue.agrandir": "Expand",
   "rue.agrandir.prix": "Expand ({prix})",

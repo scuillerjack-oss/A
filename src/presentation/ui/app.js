@@ -1355,7 +1355,7 @@ function carteCollection(id, arrivee = null) {
   const info = document.createElement("span");
   info.textContent = fiche
     ? t("collection.info", { matiere: nomMatiere(f.matiere), note: fiche.meilleure, n: fiche.restaurations })
-    : arrivee ?? t("collection.arrive", { matiere: nomMatiere(f.matiere), n: commandePrevue(id) });
+    : arrivee ?? t("collection.arrive", { matiere: nomMatiere(f.matiere), n: commandePrevue(id, etat) });
   const h = document.createElement("span");
   h.className = "histoire";
   h.textContent = fiche ? `${histoireObjet(id)}${fiche.rare ? t("collection.doree") : ""}` : t("collection.inconnu");

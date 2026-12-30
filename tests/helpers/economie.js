@@ -18,7 +18,7 @@ const ACHATS = {
 export const toutAchete = e => !prochainNiveau(e) && e.atelier.length === AMELIORATIONS.length && e.decorations.length === DECORATIONS.length &&
   OUTILS.every(o => e.possedes[o].length === MATERIEL[o].length && e.instruments[o].length === INSTRUMENTS[o].length);
 
-// ordre : priorités d'achat. epargne : ne descend pas sous le prix du prochain agrandissement pour acheter autre chose.
+// ordre : priorités d'achat (tout ce qui est abordable est acheté aussitôt).
 export function simulerArgent(ordre, { max = 200 } = {}) {
   const e = nouvellePartie();
   const vus = [], ateliers = {};

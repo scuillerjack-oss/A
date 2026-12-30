@@ -181,7 +181,6 @@ export const FR = {
   "rue.max": "Ton atelier est au maximum. Bravo !",
   "rue.prochain": "Prochain niveau : {nom} — {prix} pièces",
   "rue.paye": "Commandes payées ×{valeur}",
-  "rue.plus.objets": ", plus d’objets par commande",
   "rue.manque": "Il manque {n} pièces",
   "rue.agrandir": "Agrandir",
   "rue.agrandir.prix": "Agrandir ({prix})",

@@ -7,6 +7,7 @@ import { pubsCoupDePouce, valeurCoupDePouce } from "./pub.js";
 import { hasard } from "./util.js";
 import { creerSurface, mesurer, rendreTenace } from "./surface.js";
 import { OBJETS } from "./objets.js";
+import { objetsRestants, catalogueRestaure } from "./programme.js";
 import { amelioration, bonusAtelier } from "./atelier.js";
 import { deciderEvenement, noterRestaurations } from "./evenements.js";
 import { kitDepart, choixDepart, instrument, debloque, articleEffectif, efficacite, meilleurInstrument, puissance, LOT_OUTILS } from "./instruments.js";
@@ -290,10 +291,19 @@ export function commandeSuivante(etat, date = new Date()) {
 
 // 0.19.0 : commande suivante = une commande reportée arrivée à échéance, sinon la prochaine nouvelle.
 const numeroNouveau = etat => etat.suite ?? etat.numero + 1;
+// 0.27.0 (relecture) : commande reportée à servir maintenant : échue, ou la plus proche s'il ne reste rien de neuf ailleurs
+// (sinon des objets déjà nettoyés reviendraient en attendant). ecoule : 1 si les compteurs n'ont pas encore avancé.
+function reportAServir(etat, ecoule = 0) {
+  const reports = etat.reports ?? [];
+  const i = reports.findIndex(x => x.dans <= ecoule);
+  if (i >= 0 || !reports.length || catalogueRestaure(etat) || objetsRestants(etat).length) return i;
+  return reports.indexOf(reports.reduce((a, b) => (b.dans < a.dans ? b : a)));
+}
 function avancer(etat, date) {
+  if (etat.tourLibre && !catalogueRestaure(etat)) etat.tourLibre = false; // une mise à jour a ajouté des objets
   const nouveau = numeroNouveau(etat);
   etat.reports = (etat.reports ?? []).map(r => ({ ...r, dans: r.dans - 1 }));
-  const i = etat.reports.findIndex(r => r.dans <= 0);
+  const i = reportAServir(etat);
   if (i < 0) {
     etat.numero = nouveau; etat.suite = null; etat.objetsImposes = null;
     preparerCommande(etat, date);
@@ -306,7 +316,7 @@ function avancer(etat, date) {
 }
 // Annonce du bilan : client de la prochaine commande, et s'il s'agit d'une commande reportée qui revient.
 export function prochaineCommande(etat) {
-  const r = (etat.reports ?? []).find(x => x.dans <= 1);
+  const r = (etat.reports ?? [])[reportAServir(etat, 1)];
   return { client: commande(r ? r.numero : numeroNouveau(etat)).client, retour: Boolean(r) };
 }
 export const commandeRevenue = etat => etat.suite != null;
@@ -315,6 +325,8 @@ export const commandeRevenue = etat => etat.suite != null;
 // 0.19.0 (Jack) : elle revient vraiment, après RETOUR_REPORT autres commandes, le temps d'économiser pour la brosse.
 export const RETOUR_REPORT = 5;
 export function peutReporter(etat) {
+  // rien d'autre à nettoyer en attendant : on la finit telle quelle (« Finir quand même ») ou on passe au magasin
+  if (!catalogueRestaure(etat) && !objetsRestants(etat, etat.objets.map(s => s.id)).length) return false;
   return !etat.livree && Boolean(commandeEnCours(etat).tenace);
 }
 export function reporterCommande(etat, date = new Date()) {

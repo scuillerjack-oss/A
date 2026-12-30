@@ -403,11 +403,15 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - **Ordre fixe** (`src/domain/programme.js`) : liste des 60 objets du plus simple au plus précieux et taille de chaque commande
   (36 commandes de 1 à 3 objets). L'atelier ne bloque plus aucun objet et ne change plus leur nombre : il change la saleté,
   les défis (crasse incrustée), le prix payé (×1,5 à ×3) et les outils en vente. `debloque` / `atelierMin` ne servent plus au tirage.
-- **Économie terminable** : gains ×4 (`GAIN`), ateliers 200 / 500 / 900 / 1 400, rue 3 780 au total (avant 15 000), missions et coup
+- **Économie terminable** : gains ×4 (`GAIN`), ateliers 300 / 550 / 950 / 1 500, rue 4 500 au total (avant 15 000), missions et coup
   de pouce ajustés. `tests/economie.test.js` : joueur correct (sans pourboire, bonus ni pub), 4 ordres d'achat → tout acheté vers le
   53e objet sur 60. Le test bloque la version si un ajout casse cet équilibre (entre 70 % et 93 % de la partie).
 - **Écran de fin** (FR/EN) quand tout est restauré ; « Renettoyer mes objets » facultatif (`tourLibre`). Des objets ajoutés par une
   mise à jour relancent la partie. Éditions dorées dès la 13e commande (environ 1 sur 5).
+- Relecture : une commande reportée revient tout de suite quand il ne reste plus rien de neuf (sinon des objets déjà nettoyés
+  revenaient en fin de partie) ; « Reporter » masqué pour la toute dernière ; « arrive vers la commande N » suit le joueur.
+- Connu : un joueur de la bêta 0.26 au-delà de la 24e commande a gagné ses pièces à l'ancien tarif, il ne pourra pas tout
+  acheter avant la fin ; un joueur qui a tout fini ne voit pas la Saint-Valentin sans « Renettoyer » : à revoir avant février.
 - **Objectif fin janvier : 100 objets** (il en manque 40) : les insérer dans `ORDRE`, dessin + textes FR/EN, puis remonter les prix
   (rue surtout) jusqu'à ce que le test d'économie repasse. 100 objets = environ 56 commandes.
 
