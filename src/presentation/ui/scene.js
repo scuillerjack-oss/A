@@ -2,7 +2,7 @@
 // (souris, tactile, stylet, clavier). Gestes fiables : capture du pointeur, points
 // intermédiaires (getCoalescedEvents) et interpolation, arrêt propre si le toucher est
 // interrompu (appel, notification, perte de focus, changement d'outil).
-import { W, H, preparerTrait, tampon, prolonger, mesurer, cellulesRestantes } from "../../domain/surface.js";
+import { W, H, preparerTrait, tampon, prolonger, mesurer, cellulesRestantes, finirEtape } from "../../domain/surface.js";
 import { pointImpact } from "../../domain/outils.js";
 import { limite } from "../../domain/util.js";
 import { fondObjet } from "../rendu/etabli.js";
@@ -301,7 +301,11 @@ export class Scene {
   }
 
   progres() {
-    const m = mesurer(this.surface);
+    let m = mesurer(this.surface);
+    // 0.24.0 : plus que des miettes → le geste les termine (jamais de « 99 % » qui bloque)
+    const trait = this.geste?.trait;
+    const miettes = trait ? finirEtape(this.surface, trait.outil, trait.article, m) : [];
+    if (miettes.length) { this.couche.modifier(new Set(miettes)); m = mesurer(this.surface); }
     for (const [etape, ok] of Object.entries(m.etapes)) {
       if (ok && !this.etapesValidees[etape] && this.surface.props.etapes.includes(etape)) this.o.onEtape?.(etape, m);
       this.etapesValidees[etape] = ok;

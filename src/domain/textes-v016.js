@@ -27,8 +27,8 @@ export const FR_V016 = {
   "amelioration.defi.rincer": "Mousse collante : il te faudra le {requis}.",
   "amelioration.annuler": "Pas maintenant",
   "amelioration.ok": "Améliorer",
-  "magasin.palier.verrou": "Débloqué avec {nom}",
-  "magasin.palier.verrou.aria": "{article} : débloqué avec {nom}",
+  "magasin.palier.verrou": "Atelier niveau {n}",
+  "magasin.palier.verrou.aria": "{article} : s’achète dès l’atelier niveau {n}",
   "nouveaux.texte": "Ton atelier est amélioré : de nouveaux outils t’attendent au magasin.",
   "nouveaux.gamme": "Gamme {palier}",
   "nouveaux.gammes.toutes": "Gammes {palier} débloquées au magasin",
@@ -36,7 +36,7 @@ export const FR_V016 = {
   "nouveaux.outils.n": "{n} nouveaux outils",
   "nouveaux.outil.un": "Nouvel outil : {outil}",
   "nouveaux.voir": "Voir le magasin",
-  "tiroir.verrou.toast": "{outil} : se débloque en améliorant l’atelier (niveau {n})."
+  "tiroir.verrou.toast": "{outil} : en vente dès l’atelier niveau {n}."
 };
 
 export const EN_V016 = {
@@ -65,8 +65,8 @@ export const EN_V016 = {
   "amelioration.defi.rincer": "Sticky foam: you will need {requis}.",
   "amelioration.annuler": "Not now",
   "amelioration.ok": "Upgrade",
-  "magasin.palier.verrou": "Unlocks with {nom}",
-  "magasin.palier.verrou.aria": "{article}: unlocks with {nom}",
+  "magasin.palier.verrou": "Workshop level {n}",
+  "magasin.palier.verrou.aria": "{article}: on sale from workshop level {n}",
   "nouveaux.texte": "Your workshop is upgraded: new tools are waiting for you in the shop.",
   "nouveaux.gamme": "{palier} range",
   "nouveaux.gammes.toutes": "{palier} ranges unlocked in the shop",
@@ -74,5 +74,5 @@ export const EN_V016 = {
   "nouveaux.outils.n": "{n} new tools",
   "nouveaux.outil.un": "New tool: {outil}",
   "nouveaux.voir": "See the shop",
-  "tiroir.verrou.toast": "{outil}: unlocks when you upgrade the workshop (level {n})."
+  "tiroir.verrou.toast": "{outil}: on sale from workshop level {n}."
 };

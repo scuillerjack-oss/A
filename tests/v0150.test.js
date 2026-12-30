@@ -146,6 +146,8 @@ test("chaque agrandissement débloque de nouveaux outils, vendus au magasin ; le
   assert.equal(acheterInstrument(e, "plumeau").raison, "deja");
   assert.ok(agrandir(e).ok);
   const avant = e.solde;
+  // 0.24.0 : pris en main s'il convient au moins aussi bien à l'objet posé (ici un tissu)
+  e.objets[e.actif].definition = { ...e.objets[e.actif].definition, matiere: "tissu" };
   const r = acheterInstrument(e, "petite-brosse");
   assert.ok(r.ok);
   assert.equal(e.solde, avant - instrument("petite-brosse").prix);

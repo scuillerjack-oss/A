@@ -61,7 +61,7 @@ test("bilan : l'étape oubliée est nommée, gardée après relecture, traduite"
   assert.ok(e.bilan.limitee);
   const r = deserialiser(serialiser(e));
   const oubli = r.bilan.objets[0].problemes.find(p => p.startsWith("Étapes oubliées"));
-  assert.equal(traduireProbleme(oubli), "Il manque : Rincer, Sécher");
+  assert.equal(traduireProbleme(oubli), "Pas terminé : Rincer, Sécher");
 });
 
 test("confirmation : très courte, « Reprendre » mis en avant", () => {

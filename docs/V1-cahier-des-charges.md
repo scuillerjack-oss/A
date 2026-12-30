@@ -399,6 +399,19 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.24.0 (Jack, 30/12, vidéo de 6 min : « l'anticalcaire est bloqué », « on a l'impression qu'on peut l'avoir seulement avec une pub »)
+- **Magasin** : phrase en tête « Tout s'achète avec tes pièces. Un cadenas ? Améliore ton atelier. » ; article verrouillé = « Atelier
+  niveau 3 » (avant : « Débloqué avec la boutique », lu comme « déjà débloqué », et « la boutique » se confondait avec le magasin) ;
+  article déjà acheté = « Acheté » au lieu de son prix ; bouton pub discret « ou ▶ 1 pub » sous « Encore 6 pièces ».
+- **« 99 % » qui bloque** : à 97 % d'une étape, le geste termine les dernières miettes (nettoyées pour de vrai).
+- **Bilan** : étape pas terminée → payé 90 % au plus, 2 étoiles au plus (avant : « Il manque Frotter, Rincer » puis 3 étoiles et 100 %).
+- **Anticalcaire** (140 pièces) : ne faisait pas mieux que le savon doux gratuit → plus large et plus fort. Test : chaque outil payant sert.
+- Même audit sur tous les outils payants : petite brosse un peu plus large, chamoisine un peu plus forte (« idéal » = vraiment plus rapide).
+- Acheter un outil moins bon pour l'objet posé ne remplace plus l'outil idéal en main.
+- Objet suivant : l'outil et l'aide reviennent à sa première étape à faire (l'aide disait « Sèche… » sur un objet tout sale).
+- Tiroir : toucher un outil « Au magasin » ouvre le magasin dessus ; message plus caché derrière le tiroir ; message d'achat toujours visible.
+- Atelier : « Au niveau 3 : » au-dessus des avantages (on ne savait pas s'ils étaient déjà acquis).
+
 ## Réalisé — 0.23.0 (Jack, 29/12, 22 h 57 puis 23 h 07 : « clairement go !! »)
 Demandes : pub un peu plus fréquente quand les commandes grossissent, achats débloqués contre 1 ou 2 pubs, logo visible au lancement.
 - **Pub au bilan** : dès la 5e commande, puis toutes les 3 commandes à un objet, toutes les 2 à plusieurs objets ; ≥ 3 min d'écart.

@@ -40,6 +40,7 @@ test("choix MANUEL « correct » ou « idéal » : gardé sur le nouvel objet ; 
 test("acheter un outil = choix du joueur ; choix manuels gardés dans la sauvegarde (anciennes sauvegardes : automatique)", () => {
   const e = nouvellePartie();
   e.boutique = 2; e.solde = 500;
+  e.objets[e.actif].definition = { ...e.objets[e.actif].definition, matiere: "bois" }; // idéal pour ce chiffon (0.24.0)
   assert.ok(acheterInstrument(e, "chiffon-humide").ok);
   assert.equal(e.choixManuels.rincer, true);
   const relu = deserialiser(serialiser(e));

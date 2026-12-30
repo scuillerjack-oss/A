@@ -192,6 +192,7 @@ function toast(texte, duree = 1900) {
   void t.offsetWidth;
   t.textContent = texte;
   t.classList.toggle("long", texte.length > 46);
+  t.classList.toggle("haut", Boolean(tiroirOuvert)); // 0.24.0 : jamais caché derrière le tiroir
   t.style.animationDuration = `${duree - 100}ms`;
   t.hidden = false;
   clearTimeout(minuterieToast);
@@ -282,7 +283,8 @@ function choisirObjet(index, enregistrerChoix = true) {
     enregistrerChoix = true;
   }
   const suivante = etapeSuivante(s);
-  if (suivante && !s.props.etapes.includes(selection)) selection = suivante;
+  // 0.24.0 : objet posé → on reprend à son étape à faire (l'aide disait encore « Sèche… » sur un objet tout sale)
+  if (suivante) selection = suivante;
   if (enregistrerChoix) sauver();
   choisirOutil(selection, false);
   afficherMesure(mesurer(s), true);
@@ -423,8 +425,9 @@ function ouvrirTiroir(outil) {
     carte.setAttribute("aria-label", `${nomInstrument(i.id)} : ${etiquette.textContent}`);
     surTape(carte, () => {
       if (!e.possede) {
-        toast(e.debloque ? t("tiroir.magasin.toast", { outil: nomInstrument(i.id), prix: i.prix })
-          : t("tiroir.verrou.toast", { outil: nomInstrument(i.id), n: i.atelier }), 2600);
+        // 0.24.0 : « Au magasin » ouvre le magasin, directement sur cet outil
+        if (e.debloque) { audio.jouer("clic"); fermerTiroir(); ouvrirMagasin(i.id); }
+        else toast(t("tiroir.verrou.toast", { outil: nomInstrument(i.id), n: i.atelier }), 2600);
         return;
       }
       choisirInstrument(etat, i.id);
@@ -748,6 +751,7 @@ function boutonCoupDePouce(prix, nom, ensuite) {
       if (!pieces) return;
       sauver(); majSolde(true); audio.jouer("piece");
       toast(t("pub.gain", { n: pieces }));
+      messageMagasin(t("pub.gain", { n: pieces }));
       ensuite(etat.solde >= prix);
     });
   }, "bouton pub-recompense");
@@ -794,6 +798,8 @@ function majTextesRue() {
   const suivant = prochainNiveau(etat);
   const bouton = $("agrandir");
   const avantages = $("rue-avantages");
+  $("rue-apport").hidden = !suivant;
+  if (suivant) $("rue-apport").textContent = t("rue.apport", { n: suivant.niveau });
   if (!suivant) {
     avantages.replaceChildren();
     const li = document.createElement("li");
@@ -848,9 +854,9 @@ function afficherDecorations() {
     carte.className = `article${e.possede ? " equipe" : ""}${e.debloquee ? "" : " verrou"}`;
     const nom = document.createElement("span"); nom.className = "nom"; nom.textContent = nomDecoration(d.id);
     const prix = document.createElement("span"); prix.className = "prix";
-    const p = document.createElement("span"); p.className = "piece"; prix.append(p, String(d.prix));
-    const texte = e.possede ? t("magasin.installe") : !e.debloquee ? t("deco.verrou", { niveau: nomNiveau(d.niveauMin) })
-      : e.manque > 0 ? t("magasin.manque", { n: e.manque }) : t("magasin.acheter");
+    prix.append(...contenuPrix(d.prix, e.possede));
+    const texte = e.possede ? t("magasin.installe") : !e.debloquee ? t("magasin.palier.verrou", { n: d.niveauMin })
+      : e.manque > 0 ? t("rue.encore", { n: e.manque }) : t("magasin.acheter");
     const action = bouton(texte, () => {
       const r = acheterDecoration(etat, d.id);
       if (!r.ok) return;
@@ -1075,10 +1081,33 @@ $("fermer-missions").addEventListener("click", () => $("missions").close());
 $("croix-missions").addEventListener("click", () => { audio.jouer("clic"); $("missions").close(); });
 
 // ---------- Magasin ----------
-function ouvrirMagasin() {
+function ouvrirMagasin(idOutil = null) {
   retourDepuis = vue;
-  $("message-magasin").textContent = "";
+  messageMagasin("");
   changerVue("magasin");
+  if (idOutil) avalerClicFantome();
+  const carte = idOutil && $("articles").querySelector(`article[data-instrument="${idOutil}"]`);
+  if (carte) requestAnimationFrame(() => { carte.scrollIntoView({ block: "center" }); carte.classList.add("vise"); });
+}
+// Ouvert au relâcher du doigt : le « click » du même appui arrive juste après, sur ce qui est maintenant dessous
+// (un bouton « Acheter » !). On l'avale : jamais d'achat involontaire.
+function avalerClicFantome() {
+  const avaler = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+  document.addEventListener("click", avaler, { capture: true });
+  setTimeout(() => document.removeEventListener("click", avaler, { capture: true }), 350);
+}
+// 0.24.0 : message d'achat flottant, visible même quand on a fait défiler le magasin
+function messageMagasin(texte) {
+  const m = $("message-magasin");
+  m.classList.remove("montre");
+  m.textContent = texte;
+  if (texte) { void m.offsetWidth; m.classList.add("montre"); }
+}
+// Prix d'une carte : déjà acheté → « Acheté » (un prix laissait croire qu'il fallait encore payer)
+function contenuPrix(prix, possede) {
+  if (possede || !prix) return [t(prix ? "magasin.deja" : "magasin.inclus")];
+  const p = document.createElement("span"); p.className = "piece";
+  return [p, String(prix)];
 }
 $("ouvrir-magasin").addEventListener("click", () => { audio.jouer("clic"); ouvrirMagasin(); });
 $("bilan-magasin").addEventListener("click", () => { audio.jouer("clic"); ouvrirMagasin(); });
@@ -1135,21 +1164,17 @@ function afficherMagasin() {
       effet.textContent = effetArticle(outil, index);
       const prix = document.createElement("span");
       prix.className = "prix";
-      if (a.prix) {
-        const p = document.createElement("span"); p.className = "piece";
-        prix.append(p, String(a.prix));
-      } else prix.textContent = t("magasin.inclus");
+      prix.append(...contenuPrix(a.prix, e.possede));
       const manque = a.prix - etat.solde;
-      // 0.16.0 : gamme pas encore débloquée par le niveau d'atelier → grisée, cadenas + « Débloqué avec la maisonnette »
+      // 0.16.0 : gamme pas encore débloquée par le niveau d'atelier → grisée, cadenas + « Atelier niveau 2 »
       const verrou = !e.debloque;
-      const nomRequis = nomNiveauPhrase(e.niveauRequis);
-      const texte = e.equipe ? t("magasin.equipe") : e.possede ? t("magasin.equiper") : verrou ? t("magasin.palier.verrou", { nom: nomRequis })
-        : manque > 0 ? t("magasin.manque", { n: manque }) : t("magasin.acheter");
+      const texte = e.equipe ? t("magasin.equipe") : e.possede ? t("magasin.equiper") : verrou ? t("magasin.palier.verrou", { n: e.niveauRequis })
+        : manque > 0 ? t("rue.encore", { n: manque }) : t("magasin.acheter");
       const action = bouton(texte, () => acheter(outil, index), `bouton${!e.possede && !e.equipe && !verrou && manque <= 0 ? " primaire" : ""}${verrou ? " verrouille" : ""}`);
       action.disabled = e.equipe || !e.abordable;
       action.dataset.outil = outil;
       action.dataset.palier = index;
-      action.setAttribute("aria-label", verrou ? t("magasin.palier.verrou.aria", { article: nomArticle(outil, index), nom: nomRequis })
+      action.setAttribute("aria-label", verrou ? t("magasin.palier.verrou.aria", { article: nomArticle(outil, index), n: e.niveauRequis })
         : t("magasin.aria", { action: texte, article: nomArticle(outil, index) }));
       if (verrou) {
         carte.classList.add("verrou");
@@ -1177,7 +1202,10 @@ function sectionOutils() {
   const aide = document.createElement("p");
   aide.className = "petit-texte";
   aide.textContent = t("magasin.outils.aide");
-  famille.append(h3, aide);
+  const regle = document.createElement("p"); // 0.24.0 (Jack : « on a l'impression qu'on peut l'avoir seulement avec une pub »)
+  regle.className = "regle-magasin";
+  regle.textContent = t(etat.boutique < NIVEAU_MAX ? "magasin.regle" : "magasin.regle.max");
+  famille.append(regle, h3, aide);
   const matiere = objetActif(etat)?.definition.matiere;
   for (const outil of OUTILS) {
     const titre = document.createElement("h4");
@@ -1193,17 +1221,16 @@ function sectionOutils() {
       const ideal = document.createElement("span"); ideal.className = "ideal";
       ideal.textContent = t("magasin.ideal", { matieres: i.e.map(m => nomMatiere(m)).join(", ") || "—" });
       const prix = document.createElement("span"); prix.className = "prix";
-      if (i.prix) { const p = document.createElement("span"); p.className = "piece"; prix.append(p, String(i.prix)); }
-      else prix.textContent = t("magasin.inclus");
-      const texte = e.choisi ? t("magasin.en.main") : e.possede ? t("magasin.prendre") : !e.debloque ? t("magasin.palier.verrou", { nom: nomNiveauPhrase(i.atelier) })
-        : e.manque > 0 ? t("magasin.manque", { n: e.manque }) : t("magasin.acheter");
+      prix.append(...contenuPrix(i.prix, e.possede));
+      const texte = e.choisi ? t("magasin.en.main") : e.possede ? t("magasin.prendre") : !e.debloque ? t("magasin.palier.verrou", { n: i.atelier })
+        : e.manque > 0 ? t("rue.encore", { n: e.manque }) : t("magasin.acheter");
       const acheterCetOutil = () => {
         const r = acheterInstrument(etat, i.id);
         if (!r.ok) return;
         sauver();
         audio.jouer("achat");
         vibrer(etat.reglages.vibration, 20);
-        $("message-magasin").textContent = t("magasin.outil.achete", { outil: nomInstrument(i.id), categorie: nomEtape(outil) });
+        messageMagasin(t(r.enMain ? "magasin.outil.main" : "magasin.outil.achete", { outil: nomInstrument(i.id), categorie: nomEtape(outil) }));
         majSolde();
         afficherMagasin();
       };
@@ -1247,15 +1274,15 @@ function sectionAtelier() {
     const nom = document.createElement("span"); nom.className = "nom"; nom.textContent = nomAmelioration(a.id);
     const effet = document.createElement("span"); effet.className = "effet"; effet.textContent = effetAmelioration(a.id);
     const prix = document.createElement("span"); prix.className = "prix";
-    const p = document.createElement("span"); p.className = "piece"; prix.append(p, String(a.prix));
+    prix.append(...contenuPrix(a.prix, possede));
     const manque = a.prix - etat.solde;
-    const texte = possede ? t("magasin.installe") : manque > 0 ? t("magasin.manque", { n: manque }) : t("magasin.acheter");
+    const texte = possede ? t("magasin.installe") : manque > 0 ? t("rue.encore", { n: manque }) : t("magasin.acheter");
     const action = bouton(texte, () => {
       const r = acheterAmelioration(etat, a.id);
       if (!r.ok) return;
       sauver();
       audio.jouer("achat");
-      $("message-magasin").textContent = t("magasin.atelier.installee", { nom: nomAmelioration(a.id) });
+      messageMagasin(t("magasin.atelier.installee", { nom: nomAmelioration(a.id) }));
       afficherMagasin();
     }, `bouton${!possede && manque <= 0 ? " primaire" : ""}`);
     action.disabled = possede || manque > 0;
@@ -1272,7 +1299,7 @@ function acheter(outil, index) {
   if (!r.ok) return;
   sauver();
   if (r.achat) { audio.jouer("achat"); vibrer(etat.reglages.vibration, 20); }
-  $("message-magasin").textContent = t(r.achat ? "magasin.achete" : "magasin.equipe.ok", { article: nomArticle(outil, index) });
+  messageMagasin(t(r.achat ? "magasin.achete" : "magasin.equipe.ok", { article: nomArticle(outil, index) }));
   majSolde();
   afficherMagasin();
 }

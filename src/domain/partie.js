@@ -189,7 +189,8 @@ export function etatInstrument(etat, id) {
   return { instrument: i, possede, debloque: ouvert, choisi: possede && instrumentChoisi(etat, i.categorie) === id,
     abordable: possede || (ouvert && etat.solde >= i.prix), manque: i ? Math.max(0, i.prix - etat.solde) : 0 };
 }
-// Achat d'un outil débloqué par le niveau d'atelier ; il devient l'outil choisi de sa catégorie.
+// Achat d'un outil débloqué par le niveau d'atelier ; il est pris en main, sauf si l'outil actuel convient mieux à l'objet
+// posé (0.24.0 : acheter le chiffon humide ne remplace plus la haute pression, idéale sur le métal).
 export function acheterInstrument(etat, id) {
   const e = etatInstrument(etat, id);
   if (!e.instrument) return { ok: false, raison: "inconnu" };
@@ -199,9 +200,14 @@ export function acheterInstrument(etat, id) {
   etat.solde -= e.instrument.prix;
   const cat = e.instrument.categorie;
   etat.instruments[cat] = [...etat.instruments[cat], id];
-  etat.outilsChoisis[cat] = id;
-  etat.choixManuels = { ...(etat.choixManuels ?? {}), [cat]: true }; // acheté puis pris en main : choix du joueur
-  return { ok: true, instrument: e.instrument };
+  const matiere = matiereActive(etat);
+  const rang = i => (matiere ? RANG_EFFICACITE[efficacite(i, matiere)] : 0);
+  const enMain = rang(id) <= rang(instrumentChoisi(etat, cat));
+  if (enMain) {
+    etat.outilsChoisis[cat] = id;
+    etat.choixManuels = { ...(etat.choixManuels ?? {}), [cat]: true }; // acheté puis pris en main : choix du joueur
+  }
+  return { ok: true, instrument: e.instrument, enMain };
 }
 
 export function etoilesPour(satisfaction, accepte) {
@@ -209,6 +215,7 @@ export function etoilesPour(satisfaction, accepte) {
   return satisfaction >= 98 ? 3 : satisfaction >= 94 ? 2 : 1;
 }
 
+export const PAIEMENT_INCOMPLET = .9; // 0.24.0
 export const PAIEMENT_MINIMUM = .3; // 0.21.0 : une commande acceptée rapporte toujours au moins 30 % de son prix
 export function evaluerCommande(etat) {
   const c = commandeEnCours(etat);
@@ -223,8 +230,10 @@ export function evaluerCommande(etat) {
   const prime = accepte && !limitee && objets.every((o, i) => o.fini && etat.objets[i].ordre) ? 4 : 0;
   // 0.21.0 : étape sautée → même règle, payée à hauteur du résultat
   const incomplete = accepte && (limitee || objets.some(o => !o.fini));
-  const prixPaye = incomplete ? Math.round(c.prix * Math.max(PAIEMENT_MINIMUM, satisfaction / 100)) : c.prix;
-  const reduite = prixPaye < c.prix; // trois fois rien d'oublié : plein tarif, bilan normal
+  // 0.24.0 : une étape pas terminée est toujours payée un peu moins (le jeu l'annonce) et jamais « Travail d'orfèvre »
+  const plafond = objets.some(o => !o.fini) ? PAIEMENT_INCOMPLET : 1;
+  const prixPaye = incomplete ? Math.round(c.prix * Math.max(PAIEMENT_MINIMUM, Math.min(plafond, satisfaction / 100))) : c.prix;
+  const reduite = prixPaye < c.prix;
   // un paiement réduit ne va jamais avec 3 étoiles
   const etoiles = Math.min(reduite ? 2 : 3, etoilesPour(satisfaction, accepte));
   const pourboire = etoiles === 3 ? Math.max(2, Math.round(c.prix * .15)) : 0;
