@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DICTIONNAIRES, t, definirLangue, insecable, histoireObjet } from "../src/domain/i18n.js";
+import { DICTIONNAIRES, t, definirLangue, insecable, histoireObjet, nomObjetPhrase, nomNiveau } from "../src/domain/i18n.js";
 import { IDS_PERMANENTS } from "../src/domain/objets.js";
 import { IDS_INSTRUMENTS } from "../src/domain/instruments.js";
 
@@ -38,4 +38,15 @@ test("« Rien à faire ici » s'efface au geste utile suivant ; pourcentages éc
   const app = lire("src/presentation/ui/app.js");
   assert.match(app, /dataset\.rien && trait\.travail > \.01/);
   assert.equal(app.match(/pourcent\(/g).length, 2);
+});
+
+test("relecture : pas de « de Inès », noms propres gardés dans les phrases, « Étape suivante » jamais écrasé", () => {
+  definirLangue("fr");
+  assert.doesNotMatch(Object.values(DICTIONNAIRES.fr).join("|"), /\b(de|que|le|la) \{client\}/);
+  assert.equal(nomObjetPhrase("pull"), "pull de Noël");
+  definirLangue("en");
+  assert.equal(nomObjetPhrase("persan"), "Persian rug");
+  assert.notEqual(nomNiveau(3).toLowerCase(), "the shop", "à ne pas confondre avec le magasin");
+  definirLangue("fr");
+  assert.equal(lire("src/presentation/ui/app.js").match(/delete \$\("indice"\)\.dataset\.rien;/g).length, 4);
 });

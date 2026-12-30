@@ -60,6 +60,8 @@ export function t(cle, params = {}) {
 const en = () => courante === "en";
 
 export const nomObjet = id => (en() && DONNEES_EN.objets[id]?.[0]) || OBJETS[id]?.nom || id;
+// 0.25.1 : dans une phrase, seule la 1re lettre baisse (« pull de Noël », « Persian rug » en anglais)
+export const nomObjetPhrase = id => { const s = nomObjet(id); return en() ? s : s.charAt(0).toLowerCase() + s.slice(1); };
 export const histoireObjet = id => (en() && DONNEES_EN.objets[id]?.[1]) || insecable(OBJETS[id]?.histoire ?? "");
 export const nomMatiere = m => (en() && DONNEES_EN.matieres[m]) || MATIERES[m]?.nom || m;
 export const nomEtape = o => (en() && DONNEES_EN.etapes[o]?.[0]) || ETAPES[o]?.nom || o;
@@ -71,9 +73,9 @@ export const nomNiveau = n => (en() && DONNEES_EN.niveaux[infosNiveau(n).niveau]
 // 0.16.0 : nom du niveau dans une phrase (« Améliorer la cabane », « Upgrade the shack »)
 export const nomNiveauPhrase = n => { const s = nomNiveau(n); return s.charAt(0).toLowerCase() + s.slice(1); };
 export const texteNiveau = n => (en() && DONNEES_EN.niveaux[infosNiveau(n).niveau]?.[1]) || insecable(infosNiveau(n).texte);
-export const nomAmelioration = id => (en() && DONNEES_EN.ameliorations[id]?.[0]) || amelioration(id)?.nom || id;
+export const nomAmelioration = id => (en() && DONNEES_EN.ameliorations[id]?.[0]) || insecable(amelioration(id)?.nom ?? id);
 export const effetAmelioration = id => (en() && DONNEES_EN.ameliorations[id]?.[1]) || insecable(amelioration(id)?.effet ?? "");
-export const nomDecoration = id => (en() && DONNEES_EN.decorations[id]) || decoration(id)?.nom || id;
+export const nomDecoration = id => (en() && DONNEES_EN.decorations[id]) || insecable(decoration(id)?.nom ?? id);
 
 // Mission du jour : texte refait à partir de son type (le texte enregistré dans la sauvegarde reste en secours).
 export function texteMission(m) {

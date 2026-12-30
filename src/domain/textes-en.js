@@ -233,7 +233,7 @@ export const EN = {
   "tuto.choisir.produit": "Great! Now take the cleaner spray.",
   "tuto.choisir.frotter": "Take the brush.",
   "tuto.choisir.rincer": "Take the pressure washer.",
-  "tuto.choisir.secher": "Last tool: the dryer.",
+  "tuto.choisir.secher": "Last tool: the hair dryer.",
   "tuto.nettoyer.aspirer": "Slide your finger over the doormat to vacuum up the dark grit.",
   "tuto.nettoyer.produit": "Cover the whole doormat in foam: it softens the grime. 100% = all covered.",
   "tuto.nettoyer.frotter": "Scrub the stains until they disappear.",
@@ -312,7 +312,7 @@ export const DONNEES_EN = {
   niveaux: {
     1: ["The shack", "A workbench under a plank roof: where the adventure begins."],
     2: ["The cottage", "Better-paid items… and some stubborn grime (Pro brushes)."],
-    3: ["The shop", "A shop window on the street: bigger, dirtier orders."],
+    3: ["The boutique", "A shop window on the street: bigger, dirtier orders."],
     4: ["The neighbourhood workshop", "The whole neighbourhood comes to you: very stubborn grime (Expert gear)."],
     5: ["The flagship store", "The town’s reference: the most precious items… and the dirtiest."]
   },

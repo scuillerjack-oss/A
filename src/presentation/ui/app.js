@@ -19,7 +19,7 @@ import { peutAfficherPubImposee, peutDoublerGain, pubsCoupDePouce, peutAfficherM
 import { dessinerRue, dessinerEvolution, preparerRue } from "../rendu/rue.js";
 import { phaseEvolution, DUREE_EVOLUTION_MS, DUREE_EVOLUTION_REDUITE_MS } from "./evolution.js";
 import { DECORATIONS, etatDecoration, acheterDecoration } from "../../domain/decorations.js";
-import {
+import { nomObjetPhrase,
   t, definirLangue, langue, langueEffective, nomObjet, histoireObjet, nomMatiere, nomEtape, aideEtape, nomArticle,
   effetArticle, nomPalier, nomNiveau, texteNiveau, nomAmelioration, effetAmelioration, nomDecoration, texteMission,
   traduireProbleme, nomInstrument, effetInstrument, instrumentLe, instrumentDe, matiereAvecArticle, nomNiveauPhrase
@@ -241,7 +241,7 @@ function afficherJeu() {
     (c.evenement ? t("evt.jeu", { nom: t(`evt.${c.evenement}.nom`) }) : "");
   $("alerte").hidden = true;
   if (c.tenace && !commandeRevenue(etat) && etat.equipes[c.tenace.outil] < c.tenace.palier) {
-    setTimeout(() => vue === "jeu" && toast(t(`jeu.attention.${c.tenace.outil}`, { client: c.client, objet: nomObjet(c.tenace.objet).toLowerCase() })), 500);
+    setTimeout(() => vue === "jeu" && toast(t(`jeu.attention.${c.tenace.outil}`, { client: c.client, objet: nomObjetPhrase(c.tenace.objet) })), 500);
   }
   $("client").textContent = c.client;
   const onglets = $("objets");
@@ -517,6 +517,7 @@ function etapeValidee(etape, m) {
   } else {
     toast(t("jeu.etape.ok", { etape: nomEtape(etape) }));
     const suivante = etapeSuivante(s, m);
+    delete $("indice").dataset.rien;
     if (suivante) $("indice").textContent = t("jeu.etape.suivante", { etape: nomEtape(suivante).toLowerCase(), aide: aideEtape(suivante) });
   }
   sauver();
@@ -542,6 +543,7 @@ $("alerte-finir").addEventListener("click", () => {
   audio.jouer("clic");
   $("alerte").hidden = true;
   const suivante = etapeSuivante(objetActif(etat));
+  delete $("indice").dataset.rien;
   if (suivante) $("indice").textContent = suivante === commandeEnCours(etat).tenace?.outil ? t("jeu.finir") : t("jeu.etape.suivante", { etape: nomEtape(suivante).toLowerCase(), aide: aideEtape(suivante) });
   majTuto();
 });

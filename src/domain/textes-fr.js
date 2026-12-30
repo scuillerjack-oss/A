@@ -97,7 +97,7 @@ export const FR = {
   "bilan.acceptee": "Commande acceptée",
   "bilan.refusee": "Commande refusée",
   "bilan.etoiles": p => `${p.n} étoile${p.n > 1 ? "s" : ""} sur 3`,
-  "bilan.satisfaction": "Satisfaction de {client} : {pourcentage} %",
+  "bilan.satisfaction": "{client} : satisfaction {pourcentage} %",
   "bilan.comparer": "Avant et après : fais glisser pour comparer",
   "bilan.avant": "Avant",
   "bilan.apres": "Après",
