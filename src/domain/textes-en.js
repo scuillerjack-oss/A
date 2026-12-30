@@ -3,6 +3,7 @@
 // decorations) by identifier: every identifier of the French data must exist here (checked by a test).
 import { EN_EVENEMENTS } from "./textes-evenements.js";
 import { OBJETS_LOT3_EN } from "./objets-lot3.js";
+import { OBJETS_LOT4_EN } from "./objets-lot4.js";
 import { OBJETS_VALENTIN_EN } from "./objets-valentin.js";
 
 export const EN = {
@@ -297,7 +298,7 @@ export const DONNEES_EN = {
     aspirer: ["Dust", "Remove the dust and dark grit: vacuum for fabric, feather duster for hard items."],
     produit: ["Cleaner", "Cover the whole item in foam: it makes the brush much more effective."],
     frotter: ["Scrub", "Scrub the brown stains. One pass lightens them, the cleaner speeds things up."],
-    rincer: ["Rinse", "Rinse off all the foam: pressure washer, gentle shower or damp cloth."],
+    rincer: ["Rinse", "Rinse off all the foam: jet, sponge or damp cloth."],
     secher: ["Dry", "Dry the blue areas. They appear after rinsing off the foam."]
   },
   paliers: ["Standard", "Pro", "Expert"],
@@ -338,4 +339,4 @@ export const DONNEES_EN = {
 
 // 0.13.0 : événements à thème (textes de l'interface et objets de la Saint-Valentin)
 Object.assign(EN, EN_EVENEMENTS);
-Object.assign(DONNEES_EN.objets, OBJETS_LOT3_EN, OBJETS_VALENTIN_EN);
+Object.assign(DONNEES_EN.objets, OBJETS_LOT3_EN, OBJETS_LOT4_EN, OBJETS_VALENTIN_EN);

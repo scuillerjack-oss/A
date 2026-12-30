@@ -127,7 +127,14 @@ export const FORMES_FR = {
   "seche-cheveux": ["le sèche-cheveux", "de sèche-cheveux"],
   serviette: ["la serviette", "de serviette"],
   "sechage-air": ["le ventilateur", "de ventilateur"],
-  chamoisine: ["la chamoisine", "de chamoisine"]
+  chamoisine: ["la chamoisine", "de chamoisine"],
+  "rouleau-adhesif": ["le rouleau adhésif", "de rouleau adhésif"],
+  "aspirateur-atelier": ["l’aspirateur d’atelier", "d’aspirateur"],
+  "brosse-rotative": ["la brosse rotative", "de brosse rotative"],
+  "eponge-seau": ["l’éponge", "d’éponge"],
+  "buse-rotative": ["la buse rotative", "de buse rotative"],
+  "air-chaud": ["le canon à air chaud", "d’air chaud"],
+  "lampe-chauffante": ["la lampe chauffante", "de lampe chauffante"]
 };
 
 export const INSTRUMENTS_EN = {
@@ -154,5 +161,12 @@ export const INSTRUMENTS_EN = {
   "seche-cheveux": ["Hair dryer", "Warm air, ideal on fabric."],
   serviette: ["Towel", "Wipes hard items dry."],
   "sechage-air": ["Fan", "Air drying, wide and gentle."],
-  chamoisine: ["Chamois", "Dries glass and metal streak-free."]
+  chamoisine: ["Chamois", "Dries glass and metal streak-free."],
+  "rouleau-adhesif": ["Lint roller", "Picks hair and fluff off fabrics."],
+  "aspirateur-atelier": ["Shop vacuum", "Huge: rugs, fabric, wood and plastic."],
+  "brosse-rotative": ["Drill brush", "Fitted on a drill: it spins by itself."],
+  "eponge-seau": ["Sponge & bucket", "Wide rinse: ceramic, plastic, glass, metal."],
+  "buse-rotative": ["Rotary nozzle", "Three spinning jets: rinses very wide."],
+  "air-chaud": ["Hot air blower", "Powerful: doormats, metal, plastic."],
+  "lampe-chauffante": ["Heat lamp", "Gentle and very wide warmth."]
 };

@@ -41,7 +41,7 @@ test("lot 3 : jamais avant le bon atelier, et la vedette juste après l'amélior
 });
 
 test("aucune marque réelle dans les dessins", () => {
-  for (const f of ["objets-lot2.js", "objets-lot3.js", "objets.js"]) {
+  for (const f of ["objets-lot2.js", "objets-lot3.js", "objets-lot4.js", "objets.js"]) {
     assert.doesNotMatch(readFileSync(new URL(`../src/presentation/rendu/${f}`, import.meta.url), "utf8"), /Rock-Ola|BR[ÉE]GUET|Vespa|Leica|Bialetti/i, f);
   }
 });

@@ -10,7 +10,7 @@ import {
   doublerGain, coupDePouce, optionsCommande,
   articleEnMain, instrumentChoisi, adapterOutils, efficaciteEnMain, outilConseille, choisirInstrument, etatInstrument, acheterInstrument
 } from "../../domain/partie.js";
-import { INSTRUMENTS, instrument, efficacite, nouveauxOutils } from "../../domain/instruments.js";
+import { LOT_OUTILS, OUTILS_DU_LOT, INSTRUMENTS, instrument, efficacite, nouveauxOutils } from "../../domain/instruments.js";
 import { vignetteInstrument } from "../rendu/instruments.js";
 import { agrandir, prochainNiveau, infosNiveau, NIVEAU_MAX, DEFIS } from "../../domain/boutique.js";
 import { actualiserJournal, reclamerMission, jourDe } from "../../domain/journalier.js";
@@ -972,11 +972,13 @@ function majBoutonAgrandir() {
 function annoncerNouveauxOutils() {
   const niveau = etat.boutique ?? 1;
   const vus = etat.nouveauxOutilsVus ?? 1;
-  if (niveau <= vus) return false;
-  const ids = [];
+  const lot = (etat.lotOutils ?? 0) < LOT_OUTILS ? OUTILS_DU_LOT.filter(id => instrument(id).atelier <= Math.min(vus, niveau)) : [];
+  if (niveau <= vus && !lot.length) return false;
+  const ids = [...lot];
   const gammes = [];
   for (let n = vus + 1; n <= niveau; n++) { ids.push(...nouveauxOutils(n)); gammes.push(...paliersDuNiveau(n)); }
-  etat.nouveauxOutilsVus = niveau;
+  etat.nouveauxOutilsVus = Math.max(vus, niveau);
+  etat.lotOutils = LOT_OUTILS;
   sauver();
   if (!ids.length && !gammes.length) return false;
   // 0.16.0 (coordinateur : « trop long ») : résumé en 2 lignes au plus (gammes, outils), chacune avec une petite

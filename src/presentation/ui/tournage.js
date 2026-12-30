@@ -79,7 +79,7 @@ export function installerTournage(jeu) {
   etat.reglages.vibration = false;
   etat.reglages.qualite = "haute";   // l'horloge du tournage est simulée : jamais de baisse de qualité automatique
   etat.tutoriel.fini = true;
-  etat.nouveauxOutilsVus = 5;        // 0.15.0 : jamais l'annonce « Nouveaux outils débloqués ! » à l'image
+  etat.lotOutils = 1; etat.nouveauxOutilsVus = 5;        // 0.15.0 : jamais l'annonce « Nouveaux outils débloqués ! » à l'image
   etat.tutoriel.astuces = ["missions", "pression", "atelier-2", "atelier-3", "atelier-4", "atelier-5"];
   etat.consentementPub = "refuse"; etat.refusPub = true; // aucune fenêtre de consentement, aucune pub
   musique.regler({ actif: false });

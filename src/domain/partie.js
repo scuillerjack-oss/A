@@ -9,7 +9,7 @@ import { creerSurface, mesurer, rendreTenace } from "./surface.js";
 import { OBJETS } from "./objets.js";
 import { amelioration, bonusAtelier } from "./atelier.js";
 import { deciderEvenement, noterRestaurations } from "./evenements.js";
-import { kitDepart, choixDepart, instrument, debloque, articleEffectif, efficacite, meilleurInstrument } from "./instruments.js";
+import { kitDepart, choixDepart, instrument, debloque, articleEffectif, efficacite, meilleurInstrument, puissance, LOT_OUTILS } from "./instruments.js";
 
 // 0.9.0 : langue ("auto" = celle du téléphone), musique d'ambiance séparée des bruitages (son/volume).
 export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite: "auto", langue: "auto", musique: true, volumeMusique: .5 };
@@ -63,6 +63,7 @@ export function nouvellePartie() {
     instruments: kitDepart(),
     outilsChoisis: choixDepart(),
     choixManuels: {},         // 0.16.1 : catégories où le joueur a choisi lui-même son outil
+    lotOutils: LOT_OUTILS,    // dernier lot d'outils ajoutés déjà annoncé (0.25.0)
     nouveauxOutilsVus: 1      // plus haut niveau d'atelier dont l'annonce « Nouveaux outils » a été vue
   };
 }
@@ -163,8 +164,8 @@ export function adapterOutils(etat, surface = objetActif(etat)) {
     const manuel = etat.choixManuels[categorie] === true;
     if (manuel && efficacite(actuel, matiere) !== "deconseille") continue;
     const meilleur = meilleurInstrument(etat.instruments[categorie], categorie, matiere);
-    if (meilleur && meilleur !== actuel &&
-        RANG_EFFICACITE[efficacite(meilleur, matiere)] < RANG_EFFICACITE[efficacite(actuel, matiere)]) {
+    const gain = RANG_EFFICACITE[efficacite(actuel, matiere)] - RANG_EFFICACITE[efficacite(meilleur, matiere)];
+    if (meilleur && meilleur !== actuel && (gain > 0 || (gain === 0 && puissance(meilleur) > puissance(actuel)))) {
       etat.outilsChoisis[categorie] = meilleur;
       delete etat.choixManuels[categorie];
       changes.push({ categorie, avant: actuel, apres: meilleur });

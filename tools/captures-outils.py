@@ -15,13 +15,13 @@ erreurs = []
 SEULEMENT = os.environ.get("SEULEMENT")  # une catégorie (essais)
 # objet adapté à chaque outil (matière où il est bon) et palier de la gamme
 OUTILS = {
-    "aspirer": [("aspirateur-tapis", "tapis"), ("plumeau", "theiere"), ("aspirateur-main", "peluche"), ("soufflette", "coffret")],
+    "aspirer": [("aspirateur-tapis", "tapis"), ("plumeau", "theiere"), ("aspirateur-main", "peluche"), ("soufflette", "coffret"), ("rouleau-adhesif", "pull"), ("aspirateur-atelier", "robot")],
     "produit": [("shampoing-textile", "coussin"), ("savon-doux", "canard"), ("degraissant", "theiere"), ("anticalcaire", "carafe"),
                 ("produit-metaux", "theiere"), ("cire-bois", "coffret"), ("mousse-active", "coussin")],
     "frotter": [("grosse-brosse", "paillasson"), ("eponge-douce", "canard"), ("petite-brosse", "peluche"), ("microfibre", "carafe"),
-                ("paille-de-fer", "theiere"), ("brosse-vapeur", "coffret")],
-    "rincer": [("haute-pression", "paillasson"), ("douchette", "peluche"), ("chiffon-humide", "coffret")],
-    "secher": [("seche-cheveux", "coussin"), ("serviette", "canard"), ("sechage-air", "coffret"), ("chamoisine", "carafe")],
+                ("paille-de-fer", "theiere"), ("brosse-vapeur", "coffret"), ("brosse-rotative", "robot")],
+    "rincer": [("haute-pression", "paillasson"), ("douchette", "peluche"), ("chiffon-humide", "coffret"), ("eponge-seau", "soupiere"), ("buse-rotative", "nain")],
+    "secher": [("seche-cheveux", "coussin"), ("serviette", "canard"), ("sechage-air", "coffret"), ("chamoisine", "carafe"), ("air-chaud", "robot"), ("lampe-chauffante", "dino")],
 }
 AVANT = {"aspirer": [], "produit": ["aspirer"], "frotter": ["aspirer", "produit"], "rincer": ["aspirer", "produit", "frotter"],
          "secher": ["aspirer", "produit", "frotter", "rincer"]}
@@ -44,7 +44,7 @@ with sync_playwright() as p:
               __aNeuf.etat().outilsChoisis['{cat}'] = '{idOutil}'; __tournage.outil('{cat}'); }}""")
             page.wait_for_timeout(300)
             b = page.evaluate("__tournage.boite()")
-            jet = cat == "rincer" and idOutil != "chiffon-humide"
+            jet = cat == "rincer" and idOutil not in ("chiffon-humide", "eponge-seau")
             dy = 50 if jet else 0  # le doigt tient le jet sous la zone rincée
             cy = (b["y0"] + b["y1"]) / 2
             ecran = lambda x, y: page.evaluate(f"__tournage.versEcran({x}, {y})")

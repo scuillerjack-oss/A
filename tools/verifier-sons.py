@@ -8,7 +8,7 @@ URL = sys.argv[1]
 JS = """async () => {
   const { Audio } = await import('./src/presentation/audio.js');
   const res = {};
-  for (const outil of ['aspirer','frotter','rincer','secher','plumeau','eponge','chiffon','douche','souffle','aspirateur-main','soufflette','ventilateur','vapeur','brosse-fine','paille','microfibre','chiffon-humide','serviette','chamoisine','aerosol','pate','cire']) {
+  for (const outil of ['aspirer','frotter','rincer','secher','plumeau','eponge','chiffon','douche','souffle','aspirateur-main','soufflette','ventilateur','vapeur','brosse-fine','paille','microfibre','chiffon-humide','serviette','chamoisine','aerosol','pate','cire','rouleau','aspirateur-atelier','brosse-rotative','eponge-seau','buse-rotative','air-chaud','lampe-chauffante']) {
     const sr = 22050, duree = 2.4;
     const ctx = new OfflineAudioContext(1, sr * duree, sr);
     let horloge = 0;

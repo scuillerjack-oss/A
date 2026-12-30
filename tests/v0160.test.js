@@ -316,18 +316,19 @@ test("outils : pour CHAQUE objet, le jeu prend en main le meilleur outil posséd
   const e = nouvellePartie();
   e.instruments = Object.fromEntries(OUTILS.map(o => [o, INSTRUMENTS[o].map(i => i.id)]));
   adapterOutils(e, creerSurface("theiere", 1));
-  assert.equal(instrumentChoisi(e, "aspirer"), "plumeau");
-  assert.equal(instrumentChoisi(e, "produit"), "degraissant");
-  assert.equal(instrumentChoisi(e, "secher"), "serviette");
+  // 0.25.0 : à efficacité égale, l'outil acheté passe avant celui du kit (jamais d'aspirateur sur une théière)
+  assert.equal(instrumentChoisi(e, "aspirer"), "soufflette");
+  assert.equal(instrumentChoisi(e, "produit"), "produit-metaux");
+  assert.equal(instrumentChoisi(e, "secher"), "air-chaud");
   adapterOutils(e, creerSurface("peluche", 1));
   assert.equal(instrumentChoisi(e, "aspirer"), "aspirateur-main");
   assert.equal(instrumentChoisi(e, "produit"), "shampoing-textile");
   assert.equal(instrumentChoisi(e, "frotter"), "petite-brosse");
   assert.equal(instrumentChoisi(e, "rincer"), "douchette");
-  assert.equal(instrumentChoisi(e, "secher"), "seche-cheveux");
+  assert.equal(instrumentChoisi(e, "secher"), "lampe-chauffante");
   // la barre montre l'outil réellement en main (vignette de l'outil, pas celle de la catégorie)
   assert.match(lire("src/presentation/ui/app.js"), /vignetteInstrument\(id, etat\.equipes\[o\], 44\)/);
-  assert.equal(IDS_INSTRUMENTS.length, 24);
+  assert.equal(IDS_INSTRUMENTS.length, 31);
 });
 
 test("annonce des nouveautés : résumée en 2 lignes au plus (gammes, outils) + bouton « Voir le magasin »", () => {

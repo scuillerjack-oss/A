@@ -399,6 +399,30 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.25.0 (Jack, 30/12, 12 h 08 : « 10 nouveaux objets à nettoyer et également des nouveaux outils »)
+10 objets de plus (51 à 60 ; 70 au total avec la Saint-Valentin), `objets-lot4.js`, surtout dans les matières les plus rares :
+
+| Atelier | Nouveaux objets (valeur) |
+|---|---|
+| Maisonnette | dinosaure en peluche (21), pull de Noël (22), bocal à poisson (23), nain de jardin (24) |
+| Boutique | chapeau de paille (28), robot jouet (29), blouson d'aviateur (31) |
+| Atelier de quartier | cheval à bascule (35), lampe en vitrail (37) |
+| Grande enseigne | soupière en porcelaine (49) |
+
+7 outils de plus (31 au total), chacun avec son dessin, son bruitage, son effet et son mouvement :
+
+| Atelier | Nouveaux outils (prix) |
+|---|---|
+| Maisonnette | rouleau adhésif (80), éponge et seau (100) |
+| Boutique | brosse rotative (160) |
+| Atelier de quartier | buse rotative à trois jets (200), canon à air chaud (190) |
+| Grande enseigne | aspirateur d'atelier (230), lampe chauffante (230) |
+
+- Choix automatique : à efficacité égale, le jeu prend l'outil acheté (il revenait aux outils gratuits). Choix manuels respectés.
+- Annonce « nouveaux outils arrivés au magasin », une seule fois, pour les joueurs déjà avancés.
+- Aspirateur à main un peu plus large, pour rester meilleur que le rouleau adhésif, moins cher.
+Tests : `tests/lot4.test.js`. Captures : `docs/assets/objets-lot4-propres.jpg`, `objets-lot4-salis.jpg`, `v025-outils-*.jpg`.
+
 ## Réalisé — 0.24.0 (Jack, 30/12, vidéo de 6 min : « l'anticalcaire est bloqué », « on a l'impression qu'on peut l'avoir seulement avec une pub »)
 - **Magasin** : phrase en tête « Tout s'achète avec tes pièces. Un cadenas ? Améliore ton atelier. » ; article verrouillé = « Atelier
   niveau 3 » (avant : « Débloqué avec la boutique », lu comme « déjà débloqué », et « la boutique » se confondait avec le magasin) ;

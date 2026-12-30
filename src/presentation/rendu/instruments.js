@@ -32,6 +32,14 @@ const P = {
   pommeau: D("M-4-18 Q8-22 14-12 Q18-4 12 4 L-10 10 Q-16 4-14-6 Q-12-15-4-18 Z"),
   // sécher
   serviette: D("M-24-12 L22-14 Q26-14 26-10 L24 14 Q24 18 20 18 L-22 20 Q-26 20-26 16 Z"),
+  // 0.25.0
+  tambour: D("M-26-14 Q-26-20-19-20 L15-20 Q22-20 22-14 L22 0 Q22 6 15 6 L-19 6 Q-26 6-26 0 Z"),
+  cuve: D("M-18-6 L18-6 L16 24 Q15 28 10 28 L-10 28 Q-15 28-16 24 Z"),
+  tete: D("M-20-8 Q-19-22 0-23 Q19-22 20-8 L20-4 L-20-4 Z"),
+  visseuse: D("M-10-20 L20-20 Q26-20 26-13 Q26-6 20-6 L12-6 L16 14 Q16 18 12 18 L2 18 Q-2 18-2 14 L-1-6 L-10-6 Z"),
+  seau: D("M-19 0 L19 0 L15 26 Q14 30 9 30 L-9 30 Q-14 30-15 26 Z"),
+  canon: D("M-20-16 L12-16 Q24-16 24-4 Q24 8 12 8 L-20 8 Z"),
+  cloche: D("M-22 8 Q-20-14-6-18 L6-18 Q20-14 22 8 Z"),
   pale: D("M0 0 C6-6 16-6 18 0 C16 4 6 4 0 0 Z")
 };
 
@@ -186,6 +194,71 @@ const DESSINS = {
     trait(g, [[-16, -6], [-4, -11]], "#fff8dcc0", 1.6);
     if (palier === 2) trait(g, [[8, 6], [18, 2]], DORE, 1.6);
   },
+  // ---- 0.25.0 ----
+  rouleau(g, palier) {
+    trait(g, [[24, -7], [30, -7], [30, 8], [12, 12], [18, 29]], "#4a5a5e", 3.4);
+    trait(g, [[12, 13], [18, 30]], ["#e0705c", "#3f84a3", "#2f3e52"][palier], 7);
+    forme(g, P.tambour, degrade(g, -20, 6, ["#ffffff", "#eef3f4", "#b9c8cc"]));
+    trait(g, [[8, -19], [14, 5]], "#9fb2b8", 1);
+    for (const [x, y, a] of [[-19, -12, 1], [-10, -4, 2], [-3, -14, 0], [4, -2, 1], [-16, 0, 2], [16, -9, 0]]) trait(g, [[x, y], [x + 3 - a, y + 3], [x + 5, y + a]], "#8a6a4a", 1.1);
+    if (palier === 2) trait(g, [[-20, -17], [14, -17]], DORE, 1.4);
+  },
+  "aspirateur-atelier"(g, palier) {
+    trait(g, [[17, -12], [30, -14], [31, 8], [24, 20]], "#26383a", 6);
+    trait(g, [[17, -12], [30, -14], [31, 8], [24, 20]], "#7a888c", 3);
+    forme(g, P.cuve, degrade(g, -6, 28, ["#eef2f3", "#b9c3c6", "#76848a"]));
+    forme(g, P.tete, degrade(g, -23, -4, [["#ff9a5c", "#d9542b"], ["#7fc0d9", "#2f6f8a"], ["#5b6f8c", "#1f2b3b"]][palier]));
+    trait(g, [[-7, -22], [-5, -28], [5, -28], [7, -22]], "#26383a", 3);
+    g.fillStyle = "#26383a"; g.fillRect(-18, -5, 36, 3.4);
+    ellipse(g, -8, -13, 3, 3, "#fff6e0"); trait(g, [[-13, 2], [-11, 22]], "#ffffffc0", 2);
+    for (const x of [-11, 11]) ellipse(g, x, 29, 4, 3.4, "#26383a");
+    if (palier === 2) trait(g, [[-15, 12], [15, 12]], DORE, 1.8);
+  },
+  rotative(g, palier) {
+    trait(g, [[-10, -13], [-17, -13]], "#5c686c", 5);
+    for (let k = -4; k <= 4; k++) trait(g, [[-18, -13 + k * 2.6], [-29, -13 + k * 3.8]], k % 2 ? "#f3c53d" : "#fff0b8", 2.2);
+    forme(g, D("M-20-24 L-16-24 L-16-2 L-20-2 Z"), "#c98a1c", BORD, .9);
+    forme(g, P.visseuse, degrade(g, -20, 18, [["#6fc0a8", "#2f8068", "#174a3b"], ["#ff9a6b", "#d9542b", "#8d2e15"], ["#5b6f8c", "#2f3e52", "#151c27"]][palier]));
+    forme(g, D("M-3 17 L19 17 L19 26 Q19 29 16 29 L0 29 Q-3 29-3 26 Z"), "#2b373a");
+    trait(g, [[-1, -3], [-4, 3]], "#26383a", 3);
+    trait(g, [[-6, -16], [18, -16]], palier === 2 ? DORE : "#ffffffa0", 1.6);
+  },
+  seau(g, palier) {
+    g.lineWidth = 2; g.strokeStyle = "#7a888c"; g.beginPath(); g.arc(0, 0, 19, Math.PI * 1.02, Math.PI * 1.98); g.stroke();
+    forme(g, P.seau, degrade(g, 0, 30, [["#7fc4e8", "#3f8fc0", "#235f88"], ["#ffb08a", "#e0663f", "#96381a"], ["#5b6f8c", "#2f3e52", "#151c27"]][palier]));
+    ellipse(g, 0, 0, 19, 4.6, "#26383a"); ellipse(g, 0, 0, 17.6, 3.6, "#c9ecfa");
+    forme(g, D("M-15-13 Q-15-17-10-17 L10-15 Q14-14 14-10 L13 0 Q12 3 8 3 L-11 2 Q-15 2-15-3 Z"), degrade(g, -17, 3, ["#ffe68a", "#f2c53d", "#c7951a"]));
+    for (const [x, y] of [[-9, -11], [-1, -9], [7, -10], [-6, -4], [4, -3]]) ellipse(g, x, y, 1.5, 1.2, "#b98312");
+    for (const [x, y, r] of [[-13, -2, 3], [12, 0, 3.4], [17, -3, 2]]) ellipse(g, x, y, r, r, "#ffffffd8");
+    trait(g, [[-12, 8], [-10, 24]], "#ffffffa0", 2);
+    if (palier === 2) trait(g, [[-14, 20], [14, 20]], DORE, 1.6);
+  },
+  buse(g, palier) {
+    // même repère que le pistolet : la buse est vers x = 34 + palier × 3, y = -8
+    const bout = 34 + palier * 3;
+    trait(g, [[-4, 0], [-6, 18], [-16, 27]], "#26383a", 7); trait(g, [[-4, 0], [-6, 18]], ["#3f8fc0", "#d9542b", "#2f3e52"][palier], 4.4);
+    trait(g, [[-14, -8], [bout - 10, -8]], "#26383a", 9); trait(g, [[-14, -8], [bout - 10, -8]], "#aebec2", 6);
+    trait(g, [[-10, -10], [bout - 12, -10]], "#ffffffb0", 1.4);
+    ellipse(g, bout - 6, -8, 6, 11, "#26383a"); ellipse(g, bout - 5.4, -8, 4.8, 9.6, ["#7fc4e8", "#ff9a6b", "#5b6f8c"][palier]);
+    for (const y of [-14, -8, -2]) ellipse(g, bout - 3, y, 1.7, 2.1, "#173c4e");
+    if (palier === 2) trait(g, [[2, -8], [10, -8]], DORE, 6);
+  },
+  "air-chaud"(g, palier) {
+    trait(g, [[-10, 8], [-14, 24]], "#26383a", 4); trait(g, [[12, 8], [16, 24]], "#26383a", 4); trait(g, [[-18, 25], [20, 25]], "#26383a", 4);
+    forme(g, P.canon, degrade(g, -16, 8, [["#ffb04a", "#e8761c", "#96410c"], ["#ff8a6c", "#c93a26", "#7a1c10"], ["#5b6f8c", "#2f3e52", "#151c27"]][palier]));
+    ellipse(g, -20, -4, 6, 12, "#26383a"); ellipse(g, -20.5, -4, 4.4, 9.6, "#ff8a3c"); ellipse(g, -21, -4, 2.6, 6, "#ffe08a");
+    for (const y of [-9, -4, 1]) trait(g, [[-29, y], [-36, y - 1.5]], "#ff9a5c", 2);
+    trait(g, [[-4, -16], [-2, -23], [10, -23], [12, -16]], "#26383a", 3);
+    trait(g, [[-10, -12], [12, -12]], palier === 2 ? DORE : "#ffffffa0", 1.8);
+  },
+  "lampe-chauffante"(g, palier) {
+    trait(g, [[0, -18], [0, -27], [18, -29], [26, -20]], "#4a5a5e", 3.4);
+    for (const [x, y] of [[-14, 25], [0, 28], [14, 25]]) trait(g, [[x * .7, 15], [x, y]], "#ff9a3c", 2.4);
+    ellipse(g, 0, 9, 14, 6.5, "#ff7a2c"); ellipse(g, 0, 10, 9, 5, "#ffd86a");
+    forme(g, P.cloche, degrade(g, -18, 8, [["#ffe0a0", "#e0a03a", "#94601a"], ["#ff9a80", "#c9402c", "#7a1c10"], ["#5b6f8c", "#2f3e52", "#151c27"]][palier]));
+    trait(g, [[-14, 0], [-8, -12]], "#ffffffb0", 2);
+    if (palier === 2) trait(g, [[-20, 5], [20, 5]], DORE, 1.6);
+  },
   ventilateur(g, palier) {
     trait(g, [[0, 16], [0, 28]], "#3a4648", 4);
     ellipse(g, 0, 29, 12, 3.4, "#3a4648");
@@ -225,7 +298,8 @@ export function vignetteInstrument(id, palier, taille = 48) {
   c.width = c.height = taille * d;
   const g = c.getContext("2d");
   g.scale(d, d);
-  dessinerInstrument(g, id, palier, taille / 2, taille / 2 + 1, taille / 66, -.2);
+  const longue = instrument(id)?.dessin === "buse"; // 0.25.0 : lance longue, réduite pour tenir dans la vignette
+  dessinerInstrument(g, id, palier, taille * (longue ? .38 : .5), taille / 2 + 1, taille / (longue ? 78 : 66), -.2);
   return c;
 }
 
