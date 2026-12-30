@@ -47,7 +47,7 @@ export const OBJETS_LOT2 = {
   },
   telephone: {
     nom: "Téléphone à cadran", matiere: "plastique", teinte: "#a32020", valeur: 23, debloque: 29, atelierMin: 2,
-    histoire: "Le téléphone en bakélite de la mercerie, gras de doigts et jauni de tabac.",
+    histoire: "Le téléphone en bakélite de la mercerie, couvert de traces de doigts et jauni par le tabac.",
     silhouette: "M84 258 Q70 258 74 244 L100 160 Q80 150 66 120 Q56 96 72 82 Q90 70 112 80 Q130 90 140 98 H260 Q270 90 288 80 Q310 70 328 82 Q344 96 334 120 Q320 150 300 160 L326 244 Q330 258 316 258 Z",
     poussiere: [[200, 120, 22, .8], [110, 236, 20, .78]],
     taches: [[200, 196, 34, .94], [86, 110, 18, .88], [292, 226, 22, .86]]

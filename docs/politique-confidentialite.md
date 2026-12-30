@@ -1,6 +1,6 @@
 # Politique de confidentialité — À neuf ! (JS GAMES)
 
-Dernière mise à jour : 23 décembre 2026. Version publiée en ligne : https://scuillerjack-oss.github.io/A/privacy.html (même texte, avec la version anglaise : `docs/privacy-policy-en.md`).
+Dernière mise à jour : 30 décembre 2026. Version publiée en ligne : https://scuillerjack-oss.github.io/A/privacy.html (même texte, avec la version anglaise : `docs/privacy-policy-en.md`).
 
 **En bref : À neuf ! ne collecte aucune donnée personnelle.**
 
@@ -27,10 +27,9 @@ Le jeu ne collecte aucune donnée, y compris auprès des enfants.
 **Aucun dans la version actuelle.** La version de test (bêta) affiche un écran de choix (accepter ou refuser les
 publicités personnalisées) et des emplacements de démonstration : aucune vraie publicité, aucun service publicitaire,
 aucune donnée transmise. Ton choix est enregistré uniquement sur ton téléphone et modifiable dans les réglages.
-_Section à compléter par Jack le jour où il activera une publicité récompensée facultative ou l’achat « Sans pub » :
-nom du service publicitaire (par ex. Google AdMob), données que ce service peut traiter (identifiant publicitaire de
-l’appareil, données techniques), demande de consentement (RGPD) affichée au premier lancement, lien vers la politique de
-Google ; pour les achats : traités par Google Play, JS GAMES ne reçoit aucune donnée bancaire._
+Avant toute vraie publicité ou tout achat intégré, cette section sera complétée : nom du service publicitaire, données
+qu’il peut traiter et demande de consentement. Un éventuel achat serait traité par Google Play : JS GAMES ne recevrait
+aucune donnée bancaire.
 
 ## Tes droits
 Comme aucune donnée personnelle n’est collectée, il n’y a rien à consulter, corriger ou supprimer chez JS GAMES.

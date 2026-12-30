@@ -1,6 +1,6 @@
 # Privacy policy — À neuf! (JS GAMES)
 
-Last updated: 23 December 2026. Published online: https://scuillerjack-oss.github.io/A/privacy.html#en (same text).
+Last updated: 30 December 2026. Published online: https://scuillerjack-oss.github.io/A/privacy.html#en (same text).
 
 **In short: À neuf! does not collect any personal data.**
 
@@ -26,9 +26,8 @@ The game collects no data, including from children.
 **None in the current version.** The test (beta) version shows a choice screen (accept or refuse personalised ads)
 and demonstration placeholders: no real ads, no advertising service, no data sent. Your choice is stored only on your
 phone and can be changed in the settings.
-_This section will be completed before any real ad or the "No ads" purchase is switched on: name of the ad service
-(e.g. Google AdMob), data it may process (device advertising ID, technical data), consent request (GDPR) shown at first
-launch, link to Google's policy; purchases are handled by Google Play, JS GAMES never receives any payment data._
+Before any real ad or in-app purchase is switched on, this section will be completed: name of the ad service, data it may
+process and consent request. Any purchase would be handled by Google Play: JS GAMES would never receive payment data.
 
 ## Your rights
 As no personal data is collected, there is nothing to access, correct or delete at JS GAMES.

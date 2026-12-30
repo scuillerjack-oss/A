@@ -399,6 +399,16 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.25.1 (Jack, 30/12, 19 h 48 : « vérifie qu'il n'y ait pas de faute d'orthographe ou de petites erreurs »)
+- Tous les textes relus (interface, 70 objets, 31 outils, ateliers, français et anglais).
+- Accords : « Brosse rotative acheté », « Râtelier à outils installée », « installé(e) », « tirelire très incrusté »… → tournures neutres.
+- « arrive avec la boutique » (Collection) → « atelier niveau 3 », comme au magasin.
+- Espaces insécables : un « ! » ou un « : » ne passe plus seul à la ligne.
+- « Rien à faire ici » restait affiché après un geste utile ; bourse qui recouvrait le titre à 10 000 pièces sur petit écran ;
+  textes collés aux cartes (missions, décorations) ; captures Google Play refaites.
+- Fiche Google Play : 60 objets et 31 outils (elle annonçait 40 objets et du matériel disparu) ; page de confidentialité : note
+  interne retirée.
+
 ## Réalisé — 0.25.0 (Jack, 30/12, 12 h 08 : « 10 nouveaux objets à nettoyer et également des nouveaux outils »)
 10 objets de plus (51 à 60 ; 70 au total avec la Saint-Valentin), `objets-lot4.js`, surtout dans les matières les plus rares :
 
