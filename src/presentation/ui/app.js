@@ -111,6 +111,7 @@ function appliquerLangue() {
   for (const e of document.querySelectorAll("[data-i18n-aria]")) e.setAttribute("aria-label", t(e.dataset.i18nAria));
   const lien = document.querySelector('#consentement a[href^="privacy.html"]');
   if (lien) lien.setAttribute("href", langue() === "en" ? "privacy.html#en" : "privacy.html");
+  for (const b of document.querySelectorAll(".langues [data-choix-langue]")) b.setAttribute("aria-pressed", String(b.dataset.choixLangue === langue()));
 }
 appliquerLangue();
 
@@ -137,7 +138,7 @@ const scene = new Scene($("surface"), {
   article: () => articleEnMain(etat, selection),       // 0.15.0 : gamme × outil choisi × matière de l'objet
   instrument: () => instrumentChoisi(etat, selection),
   onDebutGeste: trait => { fermerTiroir(); conseillerOutil(trait); },
-  onRestantes: () => { if (!toastZonesVu.has(`${etat.numero}-${etat.actif}-${selection}`)) { toastZonesVu.add(`${etat.numero}-${etat.actif}-${selection}`); toast(t("jeu.zones.restantes")); } },
+  onRestantes: () => { if (!toastZonesVu.has(`${etat.numero}-${etat.actif}-${selection}`)) { toastZonesVu.add(`${etat.numero}-${etat.actif}-${selection}`); $("indice").textContent = t("jeu.zones.restantes"); delete $("indice").dataset.rien; } },
   peutJouer: () => vue === "jeu" && !etat.livree && !document.querySelector("dialog[open]") && !tutoBloque(),
   qualiteAuto: () => etat.reglages.qualite === "auto",
   vibrer: ms => vibrer(etat.reglages.vibration, ms), // légère vibration continue du nettoyeur haute pression
@@ -192,6 +193,9 @@ let minuterieToast;
 // 0.15.0 : un message long (conseil d'outil) reste plus longtemps et passe à la ligne.
 function toast(texte, duree = 1900) {
   const t = $("toast");
+  // 0.26.0 : à l'établi, à la place de l'aide ; ailleurs (bilan, rue, accueil), en haut de l'écran (il était invisible)
+  const hote = vue === "jeu" ? document.querySelector(".zone-indice") : $("app");
+  if (t.parentElement !== hote) hote.append(t);
   t.hidden = true;
   void t.offsetWidth;
   t.textContent = texte;
@@ -237,7 +241,7 @@ function changerVue(nouvelle) {
 function afficherJeu() {
   const c = commandeEnCours(etat);
   $("numero").textContent = t("jeu.commande", { n: etat.numero + 1 }) + (c.guidee ? t("jeu.guidee") : "") +
-    (c.decouverte ? t("jeu.nouvel") : "") + (c.rare ? t("jeu.doree") : "") + (c.tenace ? t(`jeu.tenace.${c.tenace.outil}`) : "") + (commandeRevenue(etat) ? t("jeu.retour") : "") +
+    (c.rare ? t("jeu.doree") : "") + (c.tenace ? t(`jeu.tenace.${c.tenace.outil}`) : "") + (commandeRevenue(etat) ? t("jeu.retour") : "") +
     (c.evenement ? t("evt.jeu", { nom: t(`evt.${c.evenement}.nom`) }) : "");
   $("alerte").hidden = true;
   if (c.tenace && !commandeRevenue(etat) && etat.equipes[c.tenace.outil] < c.tenace.palier) {
@@ -282,13 +286,7 @@ function choisirObjet(index, enregistrerChoix = true) {
   scene.charger(s);
   // 0.15.1 : outil mémorisé déconseillé pour cette matière → meilleur outil possédé, petit message discret
   const changes = adapterOutils(etat, s);
-  if (changes.length) {
-    const matiere = t(`matle.${s.definition.matiere}`);
-    const noms = changes.map(c => nomInstrument(c.apres));
-    setTimeout(() => vue === "jeu" && toast(noms.length === 1 ? t("outil.auto.un", { outil: noms[0], matiere })
-      : t("outil.auto.plusieurs", { matiere, outils: noms.join(", ") }), 2400), 350);
-    enregistrerChoix = true;
-  }
+  if (changes.length) enregistrerChoix = true; // 0.26.0 : sans message, l'outil et sa pastille ✓ se voient déjà en bas
   const suivante = etapeSuivante(s);
   // 0.24.0 : objet posé → on reprend à son étape à faire (l'aide disait encore « Sèche… » sur un objet tout sale)
   // (retour du magasin sur le même objet : l'outil en main ne change pas, sauf si son étape est finie)
@@ -446,7 +444,6 @@ function ouvrirTiroir(outil) {
       sauver();
       fermerTiroir();
       choisirOutil(outil, false);
-      toast(t("outil.choisi", { outil: nomInstrument(i.id) }));
     });
     return carte;
   }));
@@ -511,11 +508,11 @@ function etapeValidee(etape, m) {
     if (!m.limitee) { scene.briller(); audio.jouer("propre"); }
     vibrer(etat.reglages.vibration, [20, 40, 30]);
     const reste = etat.objets.findIndex(o => !mesurer(o).fini);
-    toast(reste >= 0 ? t(m.limitee ? "jeu.objet.mieux" : "jeu.objet.fini", { objet: nomObjet(s.id) })
+    $("indice").textContent = (reste >= 0 ? t(m.limitee ? "jeu.objet.mieux" : "jeu.objet.fini", { objet: nomObjet(s.id) })
       : t(etat.objets.some(o => mesurer(o).limitee) ? "jeu.peut.livrer.mieux" : "jeu.peut.livrer"));
+    delete $("indice").dataset.rien;
     if (reste >= 0 && reste !== etat.actif) setTimeout(() => { if (vue === "jeu" && etat.actif !== reste) choisirObjet(reste); }, 1300);
   } else {
-    toast(t("jeu.etape.ok", { etape: nomEtape(etape) }));
     const suivante = etapeSuivante(s, m);
     delete $("indice").dataset.rien;
     if (suivante) $("indice").textContent = t("jeu.etape.suivante", { etape: nomEtape(suivante).toLowerCase(), aide: aideEtape(suivante) });
@@ -1360,7 +1357,7 @@ function carteCollection(id, arrivee = null) {
 $("ouvrir-reglages").addEventListener("click", () => {
   audio.jouer("clic");
   scene.terminerGeste();
-  $("r-langue").value = etat.reglages.langue;
+  $("r-langue").value = langue();
   $("r-musique").checked = etat.reglages.musique;
   $("r-volume-musique").value = etat.reglages.volumeMusique;
   if ($("r-pub-perso")) $("r-pub-perso").checked = etat.consentementPub === "accepte";
@@ -1379,12 +1376,25 @@ $("r-musique").addEventListener("change", e => {
   sauver();
 });
 $("r-volume-musique").addEventListener("input", e => { etat.reglages.volumeMusique = Number(e.target.value); musique.regler({ volume: etat.reglages.volumeMusique }); sauver(); });
-$("r-langue").addEventListener("change", e => {
-  etat.reglages.langue = e.target.value;
+function choisirLangue(l) {
+  etat.reglages.langue = l;
   sauver();
   appliquerLangue();
   rafraichirTextes();
+}
+$("r-langue").addEventListener("change", e => choisirLangue(e.target.value));
+// 0.26.0 : choix Français / English — plein écran tant que rien n'a été choisi (« auto »), puis deux boutons à l'accueil.
+function fermerChoixLangue() { $("choix-langue").hidden = true; $("app").inert = false; }
+for (const b of document.querySelectorAll("[data-choix-langue]")) b.addEventListener("click", () => {
+  audio.preparer(etat.reglages.musique);
+  audio.jouer("clic");
+  choisirLangue(b.dataset.choixLangue);
+  if (!$("choix-langue").hidden) { fermerChoixLangue(); $("jouer").focus({ preventScroll: true }); }
 });
+if (etat.reglages.langue === "auto") {
+  $("choix-langue").hidden = false;
+  $("app").inert = true;
+}
 $("r-pub-perso")?.addEventListener("change", e => { repondreConsentement(etat, e.target.checked); sauver(); });
 // Après un changement de langue : l'écran en cours est redessiné dans la nouvelle langue.
 function rafraichirTextes() {
@@ -1634,6 +1644,7 @@ if (evenementActif()) dessinerVitrine();
 // Mode « tournage » caché (0.10.0) : vidéos publicitaires (tools/videos/). Bêta seulement (?tournage=1) ;
 // le module est retiré du build Google Play (scripts/build.js) et ce code n'y est jamais exécuté.
 if (OUTILS_BETA && new URLSearchParams(location.search).get("tournage") === "1") {
+  fermerChoixLangue();
   chargement = { ...chargement, lectureSeule: true }; // sauvegarde du joueur bloquée AVANT tout chargement du module
   window.__tournagePret = import("./tournage.js").then(m => m.installerTournage({
     etat: () => etat, scene, audio, musique, $, changerVue, choisirObjet, choisirOutil,
@@ -1688,6 +1699,7 @@ window.__aNeuf = {
   try { note = sessionStorage.getItem(MAJ.cleReprise); sessionStorage.removeItem(MAJ.cleReprise); } catch { return; }
   if (!note || !doitReprendre(note, Date.now())) return;
   $("studio")?.remove();
+  fermerChoixLangue(); // retour en pleine partie : la question attendra le prochain lancement
   ouvrirAtelier();
   document.addEventListener("pointerdown", () => { audio.preparer(etat.reglages.musique); lancerMusique(); }, { once: true, capture: true });
 })();

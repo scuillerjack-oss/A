@@ -9,10 +9,10 @@ export const GUIDEES = [
   { client: "Noé", objets: ["coussin"], prix: 16 },
   { client: "Inès", objets: ["tapis"], prix: 19 },
   { client: "Jules", objets: ["canard"], prix: 16 },
-  { client: "Aya", objets: ["doudou", "paillasson"], prix: 26 },
+  { client: "Aya", objets: ["doudou", "basket"], prix: 26 },
   { client: "Lina", objets: ["peluche"], prix: 20 },
   { client: "Hugo", objets: ["theiere"], prix: 23 },
-  { client: "Rose", objets: ["canard", "coussin"], prix: 27 }
+  { client: "Rose", objets: ["botte", "coffret"], prix: 34 }
 ];
 
 const CLIENTS = ["Sam", "Nina", "Robin", "Léa", "Amir", "Zoé", "Lou", "Sacha", "Nora", "Yanis",
@@ -36,9 +36,7 @@ export function tailleCommande(numero, rand) {
   return 3;
 }
 
-// collection (facultative) : objets déjà restaurés par le joueur ({ id: {...} }). Un objet débloqué que le joueur
-// n'a JAMAIS restauré devient la vedette de sa prochaine commande générée, même s'il a dépassé la commande
-// où cet objet est apparu (joueur déjà loin quand une mise à jour ajoute des objets, partie reprise du prototype…).
+// collection (facultative) : objets déjà restaurés par le joueur ({ id: {...} }), voir objetsNeufs().
 // Objets rares (0.3.0) : à partir de la commande RARES.depuis, environ 1 commande générée sur 8 contient
 // UNE « édition dorée » d'un de ses objets (même nettoyage, prime ×2 sur cet objet, trophée dans la collection).
 export const RARES = { depuis: 50, chance: .125 };
@@ -80,7 +78,7 @@ export function tenacePour(numero, objets, niveau = niveauDifficulte(numero), pr
 // 0.13.0 : options.evenement — objets d'événement DÉCIDÉS à la création de la commande (evenements.js, enregistrés).
 export function commande(numero, collection = null, options = {}) {
   const boutique = options.boutique ?? 1;
-  let c = avecRare(avecObjets(avecEvenement(commandeSansRare(numero, collection, boutique), options.evenement), options.objets));
+  let c = avecRare(avecObjets(avecEvenement(commandeSansRare(numero, collection, boutique, options.exclus), options.evenement), options.objets));
   const valeur = infosNiveau(boutique).valeur;
   if (!c.guidee && valeur !== 1) c = { ...c, prix: Math.round(c.prix * valeur), boutique };
   const t = options.tenace;
@@ -91,7 +89,7 @@ export function commande(numero, collection = null, options = {}) {
 // 0.19.0 : une commande reportée revient avec SES objets, même si la collection du joueur a changé entre-temps.
 function avecObjets(c, objets) {
   if (c.guidee || !Array.isArray(objets) || !objets.length || !objets.every(id => OBJETS[id]) || objets.join() === c.objets.join()) return c;
-  return { ...c, objets: [...objets], prix: prixDe(objets, c.numero), decouverte: undefined };
+  return { ...c, objets: [...objets], prix: prixDe(objets, c.numero) };
 }
 
 // Remplace les objets désignés par la décision d'événement ({ id, numero, objets: [[index, idObjet], …] }).
@@ -100,20 +98,41 @@ function avecEvenement(c, e) {
   const objets = [...c.objets];
   for (const [index, id] of e.objets) if (index < objets.length && OBJETS[id] && !objets.includes(id)) objets[index] = id;
   if (objets.join() === c.objets.join()) return c;
-  return { ...c, objets, prix: prixDe(objets, c.numero), evenement: e.id,
-    decouverte: objets.includes(c.decouverte) ? c.decouverte : undefined };
+  return { ...c, objets, prix: prixDe(objets, c.numero), evenement: e.id };
 }
 
-function commandeSansRare(numero, collection, boutique = 1) {
+// 0.26.0 (Jack : « un objet nettoyé ne peut plus réapparaître ») : on ne propose que les objets les MOINS restaurés.
+// Tant qu'il reste un objet jamais nettoyé, aucun ancien ne revient ; si l'atelier du joueur n'en a plus, les objets des
+// ateliers suivants arrivent en avance. Catalogue entièrement restauré : un nouveau tour commence, chacun une fois.
+// exclus : objets d'une commande reportée (ils reviendront avec elle).
+export const exclusDe = etat => (etat.reports ?? []).flatMap(r => r.objets ?? []);
+function objetsNeufs(numero, collection, boutique, taille, rand, exclus) {
+  const fois = id => (Object.hasOwn(collection, id) ? collection[id].restaurations ?? 1 : 0);
+  const atelier = id => OBJETS[id].atelierMin ?? 1;
+  const parArrivee = (a, b) => OBJETS[a].debloque - OBJETS[b].debloque;
+  const tous = Object.keys(OBJETS).filter(id => !OBJETS[id].evenement);
+  const libres = tous.filter(id => !exclus.includes(id));
+  const catalogue = libres.length ? libres : tous;
+  const tour = Math.min(...catalogue.map(fois));
+  const neufs = catalogue.filter(id => fois(id) === tour);
+  const ouverts = new Set(disponibles(numero, boutique));
+  const ici = neufs.filter(id => ouverts.has(id)).sort(parArrivee);
+  const avance = neufs.filter(id => !ouverts.has(id)).sort((a, b) => atelier(a) - atelier(b) || parArrivee(a, b));
+  const objets = [];
+  // après une amélioration, une nouveauté de CET atelier ouvre chaque commande tant qu'il en reste
+  const vedette = boutique > 1 ? ici.findIndex(id => atelier(id) === boutique) : -1;
+  if (vedette >= 0) objets.push(ici.splice(vedette, 1)[0]);
+  while (objets.length < taille && ici.length) objets.push(ici.splice(Math.floor(rand() * Math.min(ici.length, 5)), 1)[0]);
+  while (objets.length < taille && avance.length) objets.push(avance.shift());
+  return objets;
+}
+
+function commandeSansRare(numero, collection, boutique = 1, exclus = []) {
   if (numero < GUIDEES.length) return { numero, guidee: true, ...GUIDEES[numero] };
   const c = commandeDeBase(numero, boutique);
   if (!collection) return c;
-  const jamaisVus = disponibles(numero, boutique)
-    .filter(id => !Object.hasOwn(collection, id))
-    .sort((a, b) => OBJETS[a].debloque - OBJETS[b].debloque);
-  if (!jamaisVus.length || c.objets.some(id => jamaisVus.includes(id))) return c;
-  const objets = [jamaisVus[0], ...c.objets.filter(id => id !== jamaisVus[0])].slice(0, c.objets.length);
-  return { ...c, objets, prix: prixDe(objets, numero), decouverte: jamaisVus[0] };
+  const objets = objetsNeufs(numero, collection, boutique, c.objets.length, hasard(numero * 607 + 43), exclus);
+  return { ...c, objets, prix: prixDe(objets, numero) };
 }
 
 export const prixDe = (objets, numero) => objets.reduce((s, id) => s + OBJETS[id].valeur, 0) + Math.floor(numero / 10) * 2;

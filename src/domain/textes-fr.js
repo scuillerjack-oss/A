@@ -33,7 +33,6 @@ export const FR = {
   "jeu.livrer": "Livrer",
   "jeu.commande": "Commande {n}",
   "jeu.guidee": " · guidée",
-  "jeu.nouvel": " · nouvel objet !",
   "jeu.doree": " · édition dorée ✦",
   "jeu.tenace.frotter": " · ⚠ tache incrustée",
   "jeu.tenace.aspirer": " · ⚠ poussière incrustée",
@@ -48,7 +47,6 @@ export const FR = {
   "jeu.rien": "Rien à faire ici avec « {outil} » : cherche une zone que cet outil peut traiter.",
   "jeu.objet.fini": "{objet} à neuf ! Au suivant.",
   "jeu.peut.livrer": "Tout est à neuf ! Tu peux livrer.",
-  "jeu.etape.ok": "✓ {etape} : terminé",
   "jeu.etape.suivante": "Étape suivante : {etape}. {aide}",
   "jeu.qualite.reduite": "Qualité réduite pour plus de fluidité",
   "jeu.stockage.plein": "Stockage du téléphone plein : progression non enregistrée",
@@ -207,7 +205,6 @@ export const FR = {
   // Réglages
   "reglages.titre": "Réglages",
   "reglages.langue": "Langue",
-  "reglages.langue.auto": "Automatique (téléphone)",
   "reglages.musique": "Musique",
   "reglages.volume.musique": "Volume de la musique",
   "reglages.son": "Bruitages",

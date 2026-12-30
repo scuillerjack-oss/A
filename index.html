@@ -15,6 +15,16 @@
 <body>
 <!-- 0.23.0 : logo du studio plein écran au lancement (décoratif : le logo reste sur l’écran titre) -->
 <div id="studio" class="ecran-studio" aria-hidden="true"><img src="icons/js-games.webp" width="480" height="473" alt=""></div>
+<!-- 0.26.0 : choix de la langue au premier lancement (sous le logo du studio), affiché par app.js tant que rien n’est choisi -->
+<section id="choix-langue" class="choix-langue" role="dialog" aria-modal="true" aria-labelledby="choix-langue-titre" hidden>
+  <div class="choix-langue-contenu">
+    <p class="logo">À neuf<span>&nbsp;!</span></p>
+    <h2 id="choix-langue-titre"><span lang="fr">Choisis ta langue</span> <span lang="en">Choose your language</span></h2>
+    <button type="button" class="bouton primaire grand" id="choix-fr" data-choix-langue="fr" lang="fr">Français</button>
+    <button type="button" class="bouton primaire grand" id="choix-en" data-choix-langue="en" lang="en">English</button>
+  </div>
+</section>
+
 <div id="app" class="app" data-vue="titre">
 
   <!-- ===== Écran titre ===== -->
@@ -26,6 +36,10 @@
       <p class="accroche" data-i18n="titre.accroche">L’atelier de restauration</p>
       <canvas id="vitrine" class="vitrine" width="800" height="600" aria-hidden="true"></canvas>
       <button id="jouer" type="button" class="bouton primaire grand" data-i18n="titre.ouvrir">Ouvrir l’atelier</button>
+      <div class="langues" role="group" aria-label="Langue" data-i18n-aria="reglages.langue">
+        <button type="button" data-choix-langue="fr" lang="fr">Français</button>
+        <button type="button" data-choix-langue="en" lang="en">English</button>
+      </div>
       <p class="version"><!--BETA--><span data-i18n="titre.beta">VERSION BÊTA</span><!--/BETA--> <span id="app-version">__VERSION__</span></p>
     </div>
   </section>
@@ -60,7 +74,6 @@
           <canvas id="surface" tabindex="0" role="application" aria-label="Surface de nettoyage" data-i18n-aria="jeu.surface" aria-describedby="indice"><span data-i18n="jeu.canvas">Ce jeu nécessite Canvas 2D.</span>
           </canvas>
           <span class="etiquette" id="nom-objet"></span>
-          <div id="toast" class="toast" role="status" hidden></div>
           <div id="alerte" class="alerte" role="alert" hidden>
             <p id="alerte-texte"></p>
             <div class="alerte-actions">
@@ -74,7 +87,11 @@
 
       <div class="colonne-outils">
         <ol id="etapes" class="etapes" aria-label="Ordre de nettoyage conseillé" data-i18n-aria="jeu.etapes"></ol>
-        <p id="indice" class="indice" role="status"></p>
+        <div class="zone-indice">
+          <p id="indice" class="indice" role="status"></p>
+          <!-- 0.26.0 : messages courts à la place de l'aide, jamais sur l'objet -->
+          <div id="toast" class="toast" role="status" hidden></div>
+        </div>
         <div class="barre-outils">
           <!-- 0.15.0 : tiroir des outils de la catégorie (adaptés aux matières) -->
           <div id="tiroir" class="tiroir" role="region" aria-labelledby="tiroir-titre" hidden>
@@ -236,7 +253,6 @@
   <h2 id="titre-reglages" data-i18n="reglages.titre">Réglages</h2>
   <label class="ligne-reglage"><span data-i18n="reglages.langue">Langue</span>
     <select id="r-langue">
-      <option value="auto" data-i18n="reglages.langue.auto">Automatique (téléphone)</option>
       <option value="fr">Français</option>
       <option value="en">English</option>
     </select>

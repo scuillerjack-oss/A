@@ -41,7 +41,8 @@ with sync_playwright() as p:
                         locale=LOCALE)
     page = ctx.new_page()
     page.goto(BASE + "/index.html"); page.wait_for_selector("#studio", state="detached"); page.wait_for_timeout(500)  # après le logo JS GAMES
-    page.evaluate("document.querySelector('.version').style.visibility = 'hidden'")  # pas de « BÊTA dev » en boutique
+    if page.is_visible("#choix-langue"): page.click("#choix-en" if LOCALE.startswith("en") else "#choix-fr"); page.wait_for_timeout(200)  # 0.26.0
+    page.evaluate("document.querySelectorAll('.version, .langues').forEach(e => e.style.visibility = 'hidden')")  # pas de « BÊTA dev » en boutique
     page.screenshot(path=f"{OUT}/{PREFIXE}1-titre.png")
     page.click("#jouer"); page.wait_for_timeout(400)
     if page.is_visible("#consentement"): page.click("#consent-accepter"); page.wait_for_timeout(200)  # bêta (0.9.0)

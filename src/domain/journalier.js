@@ -2,7 +2,6 @@
 // 3 missions simples renouvelées chaque jour. Aucune donnée envoyée : tout reste sur le téléphone.
 // La date est injectée (jour = "AAAA-MM-JJ") pour rester testable.
 import { hasard } from "./util.js";
-import { MATIERES } from "./matieres.js";
 import { OBJETS } from "./objets.js";
 
 export const BONUS_COMMANDE_DU_JOUR = .5; // +50 % de pièces
@@ -11,16 +10,12 @@ export const jourDe = (date = new Date()) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 const MODELES = [
-  { type: "matiere", texte: m => `Restaurer 3 objets en ${MATIERES[m].nom.toLowerCase()}`, cible: 3, recompense: 40 },
+  // 0.26.0 : plus de « 3 objets en telle matière » (chaque objet ne vient qu'une fois) ; celles déjà données restent valables
   { type: "etoiles", texte: () => "Finir une commande à 3 étoiles", cible: 1, recompense: 35 },
   { type: "objets", texte: () => "Restaurer 5 objets", cible: 5, recompense: 45 },
   { type: "commandes", texte: () => "Livrer 3 commandes acceptées", cible: 3, recompense: 40 },
   { type: "ordre", texte: () => "Finir 2 commandes dans l’ordre conseillé", cible: 2, recompense: 35 }
 ];
-
-function matieresPresentes() {
-  return [...new Set(Object.values(OBJETS).map(f => f.matiere))];
-}
 
 export function missionsDuJour(jour) {
   const graine = [...jour].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -28,11 +23,7 @@ export function missionsDuJour(jour) {
   const modeles = [...MODELES];
   const choisis = [];
   while (choisis.length < 3) choisis.push(modeles.splice(Math.floor(rand() * modeles.length), 1)[0]);
-  const matieres = matieresPresentes();
-  return choisis.map((m, i) => {
-    const matiere = m.type === "matiere" ? matieres[Math.floor(rand() * matieres.length)] : null;
-    return { id: `${jour}-${i}`, type: m.type, matiere, texte: m.texte(matiere), cible: m.cible, progression: 0, recompense: m.recompense, reclamee: false };
-  });
+  return choisis.map((m, i) => ({ id: `${jour}-${i}`, type: m.type, matiere: null, texte: m.texte(), cible: m.cible, progression: 0, recompense: m.recompense, reclamee: false }));
 }
 
 // Remet à jour le journal si on a changé de jour.

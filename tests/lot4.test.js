@@ -42,12 +42,9 @@ test("chaque matière a au moins 3 objets permanents (la céramique et le verre 
 test("lot 4 : un joueur déjà avancé (maisonnette, commande 25) découvre les 4 nouveautés de son niveau à la suite", () => {
   const collection = Object.fromEntries(IDS_OBJETS.filter(id => !LOT4.includes(id)).map(id => [id, {}]));
   const vus = [];
-  for (let n = 25; n < 29; n++) {
+  for (let n = 25; vus.length < 4; n++) {
     const c = commande(n, collection, { boutique: 2 });
-    const id = c.objets.find(o => LOT4.includes(o));
-    assert.ok(id && OBJETS[id].atelierMin === 2, `commande ${n}`);
-    for (const o of c.objets) collection[o] = {};
-    vus.push(id);
+    for (const o of c.objets) { assert.ok(LOT4.includes(o) && OBJETS[o].atelierMin === 2, `commande ${n} : ${o}`); collection[o] = {}; vus.push(o); }
   }
   assert.equal(new Set(vus).size, 4, vus.join());
 });

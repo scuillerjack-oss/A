@@ -80,6 +80,7 @@ with sync_playwright() as pw:
     # D : même chose mais en pleine partie : pas de rechargement visible ; rechargement quand l'appli passe en arrière-plan hors partie
     p.evaluate("(() => { const s = JSON.parse(localStorage.getItem('a-neuf-sauvegarde-v2')); s.solde = 777; __aNeuf.etat().solde = 777; localStorage.setItem('a-neuf-sauvegarde-v2', JSON.stringify(s)); })()"); p.wait_for_timeout(300)
     servir(V162)  # « nouvelle » version différente
+    if p.is_visible('#choix-langue'): p.click('#choix-fr'); p.wait_for_timeout(200)  # 0.26.0
     p.click('#jouer'); p.wait_for_timeout(6000); s_d = solde(p)
     p.evaluate("""() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__h });
       window.__h = true; document.dispatchEvent(new Event('visibilitychange')); window.__h = false; document.dispatchEvent(new Event('visibilitychange')); }""")

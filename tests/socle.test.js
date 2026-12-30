@@ -56,7 +56,7 @@ test("AAB Google Play : jeu embarqué, signé seulement avec les secrets, target
   assert.ok(aab.includes("secrets.PLAY_UPLOAD_KEYSTORE_BASE64"));
   assert.ok(aab.includes("ANEUF_AAB_NON_SIGNE"));
   assert.ok(aab.includes("bundleRelease"));
-  assert.ok(/TARGET_SDK_MINIMUM = (3[5-9]|[4-9]\d)/.test(lire("scripts/android-prepare.js")));
+  assert.ok(/TARGET_SDK_MINIMUM = (3[6-9]|[4-9]\d)/.test(lire("scripts/android-prepare.js")));
 });
 
 test("politique de confidentialité publiée sur le site, fiche Play prête", () => {

@@ -77,8 +77,8 @@ const appId = (gradle.match(/applicationId\s+"([^"]+)"/) || [])[1];
 const namespace = (gradle.match(/namespace\s*=?\s*"([^"]+)"/) || [])[1];
 if (appId !== attendu) throw new Error(`build.gradle : applicationId ${appId} ≠ ${attendu}`);
 if (namespace && namespace !== attendu) throw new Error(`build.gradle : namespace ${namespace} ≠ ${attendu}`);
-// 6. Exigence Google Play : nouvelles applis et mises à jour en targetSdk 35 minimum (Android 15) ; Capacitor 8 = 36.
-export const TARGET_SDK_MINIMUM = 35;
+// 6. Exigence Google Play : nouvelles applis et mises à jour en targetSdk 36 minimum (Android 16) depuis le 31/08/2026 ; Capacitor 8 = 36.
+export const TARGET_SDK_MINIMUM = 36;
 const variables = readFileSync(join(root, 'android', 'variables.gradle'), 'utf8');
 const target = Number((variables.match(/targetSdkVersion\s*=\s*(\d+)/) || [])[1]);
 if (!(target >= TARGET_SDK_MINIMUM)) throw new Error(`targetSdkVersion ${target} < ${TARGET_SDK_MINIMUM} exigé par Google Play`);

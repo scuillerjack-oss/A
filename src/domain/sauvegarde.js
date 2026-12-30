@@ -251,7 +251,8 @@ function deserialiserBrut(texte) {
   const suite = estEntier(data.suite) && data.suite > data.numero ? data.suite : null; // 0.19.0
   const objetsImposes = suite !== null ? idsValides(data.objetsImposes) : null;
   const evenementCommande = decisionValide(data.evenement, data.numero); // 0.13.0
-  const options = { boutique: boutiqueCommande, tenace, evenement: evenementCommande, objets: objetsImposes };
+  const reports = reportsValides(data.reports, suite ?? data.numero);
+  const options = { boutique: boutiqueCommande, tenace, evenement: evenementCommande, objets: objetsImposes, exclus: reports.flatMap(r => r.objets) };
   let restauree = null;
   try {
     restauree = restaurerCommande(data, collection, options);
@@ -274,7 +275,7 @@ function deserialiserBrut(texte) {
     defisVus: Array.isArray(data.defisVus) ? DEFIS.map(cleDefi).filter(k => data.defisVus.includes(k)) : [], // 0.20.0
     niveauTenaceVu: Number.isInteger(data.niveauTenaceVu) && data.niveauTenaceVu >= 0 && data.niveauTenaceVu <= 2 ? data.niveauTenaceVu : 0,
     derniereTenace: estEntier(data.derniereTenace) && data.derniereTenace <= Math.max(data.numero, suite ?? 0) ? data.derniereTenace : tenace?.numero ?? null,
-    suite, objetsImposes, reports: reportsValides(data.reports, suite ?? data.numero),
+    suite, objetsImposes, reports,
     journal: journalValide(data.journal),
     pub: pubValide(data.pub),
     sansPub: data.sansPub === true,

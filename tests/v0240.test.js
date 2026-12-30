@@ -22,7 +22,7 @@ const faire = (s, o) => { for (let k = 0; k < 40 && !mesurer(s).etapes[o]; k++) 
 const salir = (s, o, part) => {
   const champ = { aspirer: "poussiere", frotter: "tache", rincer: "mousse", secher: "eau" }[o];
   const concernees = s.cellules.filter(c => ({ aspirer: c.poussiereDepart > .035, frotter: c.initiale > .05, rincer: c.couverture > .02, secher: c.eauMax > .06 })[o]);
-  concernees.slice(0, Math.max(1, Math.floor(concernees.length * part))).forEach(c => { c[champ] = .2; });
+  concernees.slice(0, Math.max(1, Math.floor(concernees.length * part))).forEach(c => { c[champ] = .065; }); // 0.26.0 : à peine au-dessus du seuil visible
 };
 
 test("plus que des miettes (≥ 97 %) : le geste termine l'étape ; en dessous, rien ne se termine tout seul", () => {
@@ -35,7 +35,7 @@ test("plus que des miettes (≥ 97 %) : le geste termine l'étape ; en dessous, 
     assert.ok(finirEtape(s, o, article(o, 0)).length > 0);
     assert.equal(mesurer(s).etapes[o], true, o);
     assert.equal(cellulesRestantes(s, o).length, 0);
-    salir(s, o, .1);
+    salir(s, o, .1); // trop de cellules
     assert.equal(finirEtape(s, o, article(o, 0)).length, 0, `${o} à 90 % : au joueur de finir`);
   }
   const s = poser(20).objets[0];
