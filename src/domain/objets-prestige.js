@@ -1,7 +1,9 @@
-// Fiches des 10 objets du Pack Prestige (0.29.0 ; Jack, 31/12/2026 : « le mot d'ordre reste objet qualitatif », « plusieurs
+// Fiches des 10 premiers objets du Pack Prestige (0.29.0 ; Jack, 31/12/2026 : « le mot d'ordre reste objet qualitatif », « plusieurs
 // niveaux de crasse selon le niveau de l'atelier », « aucun doublon »). Mêmes champs que objets-lot5.js, avec `prestige: true` :
 // ces objets ne sont ni dans ORDRE (programme.js) ni dans IDS_PERMANENTS. Dessins : src/presentation/rendu/objets-prestige.js
-// (chaque silhouette est le contour de la peinture de l'objet).
+// (chaque silhouette est le contour de la peinture de l'objet). Les objets 11 à 20 (objets-prestige2.js) sont ajoutés à la fin :
+// l'ordre de ces tables fait les commandes Prestige (2 par 2), ne pas le changer.
+import { OBJETS_PRESTIGE2, FOYERS_SUP_PRESTIGE2, CRASSE_PRESTIGE2, OBJETS_PRESTIGE2_EN } from "./objets-prestige2.js";
 
 export const OBJETS_PRESTIGE = {
   renard: {nom: "Renard en peluche", matiere: "peluche", teinte: "#e0763a", valeur: 40, debloque: 0, prestige: true, histoire: "Il a gardé son écharpe tout l’été, au cas où. Depuis, Lili a trouvé la rivière, et lui aussi.", silhouette: "M126 14.2 L123.8 19.2 L121.5 27.5 L120.2 37.5 L120.2 44.8 L121.2 53.8 L123.2 62.8 L127 73.5 L130.8 81.2 L130.8 83 L124.8 93.8 L117.2 104.2 L107 115.2 L97.5 123.2 L97.5 124.2 L108 129.8 L114.5 134 L137.8 152 L138 154.5 L136.2 157.8 L135 162 L135 170 L136 173.8 L138.2 178.2 L142.8 183.2 L143 186 L139 193.5 L135.5 201.8 L131.8 213.5 L130.2 221 L129 223.8 L125 229.5 L123 233.8 L121.5 238.2 L120.2 243.8 L119.8 248 L119.8 255.5 L120.2 258 L120 260.8 L119 261.8 L117 262.5 L113 265.2 L110.5 267.8 L108.8 270.8 L108.2 272.2 L108.2 277 L108.8 279.2 L110.2 282.2 L113 285 L119.5 288 L130.5 289.2 L147.5 289.2 L153.8 288.5 L160.5 286.8 L165.2 284 L167.8 284.2 L169.8 286.2 L172.2 287.8 L175.5 289 L178.2 289.2 L187.2 289 L190.5 287.5 L192.2 286 L194.8 285.2 L205 285.2 L207 285.8 L209.2 287.5 L212.5 289 L224.2 289 L228.8 287 L232.5 284 L234.5 284 L236.2 285.2 L241.5 287.5 L247.8 288.8 L252.2 289.2 L272.5 289 L278.2 288 L280.2 288 L286.8 285 L289.5 282.2 L290.5 280.2 L292 279 L300.2 277.8 L307.8 276 L318.8 272 L326 268.2 L334.5 262.2 L341.5 255.5 L346 249.8 L349.8 243.8 L353.5 235.5 L356.2 225.8 L357.8 217.2 L358.2 212.5 L358.2 200 L357.2 191.5 L356.2 186.5 L354.5 180 L351 170.8 L347.5 163.8 L343.2 157 L337 149.2 L332.2 144.5 L325.8 139.2 L320.5 135.8 L318.2 135.8 L316.5 142.5 L313.2 149.5 L307 158.5 L296.5 171.8 L293 178.5 L289.2 189.5 L285.5 207 L284.5 210 L282.5 214 L280.8 216.5 L277.2 220 L273 222.8 L270.5 222.5 L269.2 220.8 L267.2 211.5 L264.2 202.2 L260.2 192.8 L256.8 186.2 L257 183.2 L259.8 180.5 L262.5 176.5 L263.8 173.8 L264.8 170 L264.8 162 L263.5 157.8 L261.8 154.5 L262 152 L285.2 134 L291.8 129.8 L302.2 124.2 L302.2 123.2 L292.8 115.2 L282.5 104.2 L275 93.8 L269 83 L269 81.2 L272.8 73.5 L276.5 62.8 L278.2 55.2 L279.2 48 L279.5 37.5 L278.8 30.5 L276.8 21.5 L274 14.5 L273.2 14 L272 14 L266.5 16.2 L259.2 20 L251.5 25 L245.2 29.8 L238.8 35.5 L232.2 42.2 L229 46.2 L227 48 L224.5 48 L221.5 47.2 L212.5 46.2 L187.2 46.2 L178.2 47.2 L175.2 48 L172.8 48 L170.8 46.2 L167.5 42.2 L161.2 35.8 L154.5 29.8 L148.2 25 L140.5 20 L133.2 16.2 L127.8 14 Z", poussiere: [[132,32,33,0.84],[220,272,29,0.8]], taches: [[172,164,36,0.94],[336,232,33,0.9],[268,28,30,0.88]]},
@@ -56,3 +58,9 @@ export const OBJETS_PRESTIGE_EN = {
   oeufbijou: ["Jewelled egg","Given one Easter morning to someone who was hoping for chocolate."],
   lustre: ["Crystal chandelier","It lit up a hundred balls. The last one ended in a custard pie fight."]
 };
+
+// 0.31.0 : objets 11 à 20, toujours À LA SUITE des 10 premiers.
+Object.assign(OBJETS_PRESTIGE, OBJETS_PRESTIGE2);
+Object.assign(FOYERS_SUP_PRESTIGE, FOYERS_SUP_PRESTIGE2);
+Object.assign(CRASSE_PRESTIGE, CRASSE_PRESTIGE2);
+Object.assign(OBJETS_PRESTIGE_EN, OBJETS_PRESTIGE2_EN);
