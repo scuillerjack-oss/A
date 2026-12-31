@@ -239,7 +239,8 @@ Object.assign(OBJETS, OBJETS_VALENTIN);
 
 export const IDS_OBJETS = Object.keys(OBJETS);
 // Objets du tirage normal des commandes (sans les objets d'événement).
-export const IDS_PERMANENTS = IDS_OBJETS.filter(id => !OBJETS[id].evenement);
+export const IDS_PERMANENTS = IDS_OBJETS.filter(id => !OBJETS[id].evenement && !OBJETS[id].prestige);
+export const IDS_PRESTIGE = IDS_OBJETS.filter(id => OBJETS[id].prestige);
 
 export function fiche(id) {
   const f = OBJETS[id];

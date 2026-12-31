@@ -4,19 +4,34 @@ import { peindreObjet, cheminObjet } from "./objets.js";
 import { OBJETS } from "../../domain/objets.js";
 import { forme } from "../../domain/geometrie.js";
 import { hasard } from "../../domain/util.js";
+import { etabliNuit, etabliMarbre } from "./ambiances.js";
 import { peindreEtabliEvenement } from "./decor-evenement.js";
 
 const ECHELLE = 2; // les fonds sont peints en 800 × 600 pour rester nets sur les écrans denses
 
 const etablis = new Map();
+// 0.29.0 : ambiance de l'établi (Pack Prestige) ; « classique » = le bois.
+const PEINTRES = { nuit: etabliNuit, marbre: etabliMarbre };
+let ambiance = "classique";
+export function definirAmbiance(a) {
+  if (a === ambiance) return;
+  ambiance = a;
+  fonds.clear(); // fonds de l'ancienne ambiance : place rendue tout de suite (téléphones modestes)
+}
 // decor : liste des améliorations d'atelier achetées (src/domain/atelier.js), dessinées en bord d'établi,
 // hors de la zone des objets.
 export function etabli(decor = []) {
-  const cle = [...decor].sort().join();
+  const cle = `${ambiance}|${[...decor].sort().join()}`;
   if (etablis.has(cle)) return etablis.get(cle);
   const c = toile(W * ECHELLE, H * ECHELLE);
   const g = c.getContext("2d");
   g.scale(ECHELLE, ECHELLE);
+  if (PEINTRES[ambiance]) {
+    PEINTRES[ambiance](g);
+    peindreDecor(g, decor);
+    etablis.set(cle, c);
+    return c;
+  }
   const rand = hasard(77);
   const planches = [-2, 58, 121, 183, 246, 310];
   const teintes = ["#c89058", "#d29c62", "#bf8650", "#cd965c", "#c48c55"];
@@ -187,7 +202,7 @@ const cheminBoite = id => forme(OBJETS[id].silhouette).boite;
 
 const fonds = new Map();
 export function fondObjet(id, decor = [], rare = false) {
-  const cle = `${id}|${[...decor].sort().join()}|${rare ? "or" : ""}`;
+  const cle = `${ambiance}|${id}|${[...decor].sort().join()}|${rare ? "or" : ""}`;
   if (fonds.has(cle)) return fonds.get(cle);
   const c = toile(W * ECHELLE, H * ECHELLE);
   const g = c.getContext("2d");

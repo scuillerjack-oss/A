@@ -3,6 +3,7 @@
 import { hasard } from "./util.js";
 import { OBJETS } from "./objets.js";
 import { infosNiveau } from "./boutique.js";
+import { estCommandePrestige, objetsPrestige, clientPrestige } from "./prestige.js";
 import { ORDRE, COMMANDES_GUIDEES, objetsProgramme, tailleCommande } from "./programme.js";
 
 // 0.27.0 : pièces par point de `valeur` d'un objet (réglé avec tests/economie.test.js : tout se paie avant la fin du jeu).
@@ -58,6 +59,12 @@ export function tenacePour(numero, objets, niveau = niveauDifficulte(numero), pr
 // 0.13.0 : options.evenement — objets d'événement DÉCIDÉS à la création de la commande (evenements.js, enregistrés).
 export function commande(numero, collection = null, options = {}) {
   const boutique = options.boutique ?? 1;
+  // 0.29.0 : commande Prestige (pack), hors programme : ses 2 objets, sans crasse incrustée ni édition dorée
+  if (estCommandePrestige(options.prestige)) {
+    const objets = objetsPrestige(options.prestige);
+    return { numero, guidee: false, prestige: options.prestige, client: clientPrestige(options.prestige), objets, boutique,
+      prix: Math.round(prixDe(objets, numero) * infosNiveau(boutique).valeur) };
+  }
   let c = avecRare(avecObjets(avecEvenement(commandeSansRare(numero, collection, options.exclus), options.evenement), options.objets));
   const valeur = infosNiveau(boutique).valeur;
   if (!c.guidee && valeur !== 1) c = { ...c, prix: Math.round(c.prix * valeur), boutique };

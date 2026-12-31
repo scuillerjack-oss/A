@@ -32,12 +32,12 @@ export const INSTRUMENTS = {
       e: [...DURS, "bois"], d: ["fibre", "laine"], effet: "Pour le métal, le plastique, le verre, la céramique et le bois." },
     { id: "aspirateur-main", nom: "Aspirateur à main", atelier: 2, prix: 90, dessin: "aspirateur-main", son: "aspirateur-main", rayon: .95, force: 1.15,
       e: ["peluche", "tissu", "cuir"], d: ["metal", "verre", "ceramique"], effet: "Embout brosse : peluches, doudous et cuir." },
-    { id: "soufflette", nom: "Soufflette", atelier: 3, prix: 150, dessin: "soufflette", son: "soufflette", rayon: 1.15,
+    { id: "soufflette", nom: "Soufflette", atelier: 3, prix: 210, dessin: "soufflette", son: "soufflette", rayon: 1.15,
       e: ["bois", "metal", "ceramique", "cuir"], d: [], effet: "Chasse la poussière des recoins, sur tout." },
     // 0.25.0 (Jack, 30/12 : « également des nouveaux outils pour diversifier le plus possible le jeu ») : 7 outils
     { id: "rouleau-adhesif", nom: "Rouleau adhésif", atelier: 2, prix: 80, dessin: "rouleau", son: "rouleau", geste: "rouleau", rayon: .9, force: 1.15,
       e: ["peluche", "laine", "tissu"], d: ["metal", "verre", "ceramique", "bois"], effet: "Attrape poils et peluches sur les textiles." },
-    { id: "aspirateur-atelier", nom: "Aspirateur d’atelier", atelier: 5, prix: 230, dessin: "aspirateur-atelier", son: "aspirateur-atelier", geste: "tremble", rayon: 1.3, force: 1.1,
+    { id: "aspirateur-atelier", nom: "Aspirateur d’atelier", atelier: 5, prix: 690, dessin: "aspirateur-atelier", son: "aspirateur-atelier", geste: "tremble", rayon: 1.3, force: 1.1,
       e: [...TEXTILES, "plastique", "bois"], d: ["verre", "ceramique"], effet: "Énorme : tapis, tissus, bois et plastique." } // on n'aspire pas une théière
   ],
   produit: [
@@ -47,17 +47,17 @@ export const INSTRUMENTS = {
       e: ["plastique", "verre", "ceramique"], d: [], effet: "Doux pour tout, idéal sur le plastique et le verre." },
     { id: "degraissant", nom: "Dégraissant", atelier: 2, prix: 100, dessin: "degraissant", son: "gachette",
       e: ["plastique", "metal", "ceramique"], d: ["peluche", "tissu", "laine", "cuir", "bois"], effet: "Graisse et suie sur les objets durs." },
-    { id: "anticalcaire", nom: "Anticalcaire", atelier: 3, prix: 140, dessin: "anticalcaire", son: "brumisateur", rayon: 1.1, force: 1.1, // 0.24.0 : ne faisait pas mieux que le savon doux gratuit
+    { id: "anticalcaire", nom: "Anticalcaire", atelier: 3, prix: 200, dessin: "anticalcaire", son: "brumisateur", rayon: 1.1, force: 1.1, // 0.24.0 : ne faisait pas mieux que le savon doux gratuit
       e: ["verre", "ceramique"], d: ["peluche", ...TEXTILES, "cuir", "bois"], effet: "Plus rapide que le savon sur le verre et la céramique." },
     // 0.28.0 (Jack, 31/12 : « si certains objets nécessitent un nouvel outil alors on part dessus ») : rien d'idéal pour
     // savonner le bois et le cuir avant l'atelier 4 (locomotive, coucou, gant de boxe…)
     { id: "savon-noir", nom: "Savon noir", atelier: 2, prix: 100, dessin: "savon-noir", son: "savon-noir", geste: "chiffon",
       e: ["bois", "cuir"], d: ["verre", ...TEXTILES], effet: "Le secret des grands-mères pour le bois et le cuir." },
-    { id: "produit-metaux", nom: "Produit pour métaux", atelier: 4, prix: 180, dessin: "metaux", son: "pate", geste: "chiffon", force: 1.1,
+    { id: "produit-metaux", nom: "Produit pour métaux", atelier: 4, prix: 360, dessin: "metaux", son: "pate", geste: "chiffon", force: 1.1,
       e: ["metal"], d: ["peluche", ...TEXTILES, "cuir", "bois", "plastique"], effet: "Rouille et ternissure : fait briller le métal." },
-    { id: "cire-bois", nom: "Cire et cirage", atelier: 4, prix: 160, dessin: "cire", son: "cire", geste: "chiffon", rayon: 1.1, force: 1.1, // 0.28.0 : mieux que le savon noir
+    { id: "cire-bois", nom: "Cire et cirage", atelier: 4, prix: 320, dessin: "cire", son: "cire", geste: "chiffon", rayon: 1.1, force: 1.1, // 0.28.0 : mieux que le savon noir
       e: ["bois", "cuir"], d: ["peluche", ...TEXTILES, "verre", "metal"], effet: "Nourrit le bois et le cuir." },
-    { id: "mousse-active", nom: "Mousse active", atelier: 5, prix: 220, dessin: "mousse", son: "aerosol", rayon: 1.25,
+    { id: "mousse-active", nom: "Mousse active", atelier: 5, prix: 660, dessin: "mousse", son: "aerosol", rayon: 1.25,
       e: [...TEXTILES, "plastique", "ceramique"], d: [], effet: "Couvre très large, sur tout." }
   ],
   frotter: [
@@ -70,13 +70,13 @@ export const INSTRUMENTS = {
     // 0.28.0 : rien d'idéal pour frotter le bois avant l'atelier 3, ni pour les petits recoins (boutons, sculptures)
     { id: "coton-tige", nom: "Coton-tige géant", atelier: 2, prix: 90, dessin: "coton-tige", son: "coton-tige", geste: "chiffon", rayon: .8, force: 1.35,
       e: ["bois", "plastique"], d: ["fibre", "laine"], effet: "Se glisse partout : boutons, sculptures, rainures." },
-    { id: "microfibre", nom: "Chiffon microfibre", atelier: 3, prix: 130, dessin: "microfibre", son: "microfibre", geste: "chiffon",
+    { id: "microfibre", nom: "Chiffon microfibre", atelier: 3, prix: 180, dessin: "microfibre", son: "microfibre", geste: "chiffon",
       e: ["verre", "metal", "bois"], d: ["fibre", "laine"], effet: "Fait briller le verre, le métal et le bois." },
-    { id: "paille-de-fer", nom: "Paille de fer", atelier: 4, prix: 170, dessin: "paille", son: "paille", force: 1.2,
+    { id: "paille-de-fer", nom: "Paille de fer", atelier: 4, prix: 340, dessin: "paille", son: "paille", force: 1.2,
       e: ["metal"], d: ["peluche", ...TEXTILES, "cuir", "bois", "plastique", "verre", "ceramique"], effet: "Arrache la rouille. Seulement sur le métal !" },
-    { id: "brosse-vapeur", nom: "Brosse vapeur", atelier: 5, prix: 240, dessin: "vapeur", son: "vapeur", rayon: 1.15, force: 1.15,
+    { id: "brosse-vapeur", nom: "Brosse vapeur", atelier: 5, prix: 720, dessin: "vapeur", son: "vapeur", rayon: 1.15, force: 1.15,
       e: ["tissu", "cuir", "ceramique", "plastique", "bois"], d: [], effet: "La vapeur décolle tout, en douceur." },
-    { id: "brosse-rotative", nom: "Brosse rotative", atelier: 3, prix: 160, dessin: "rotative", son: "brosse-rotative", geste: "tourne", rayon: 1.1, force: 1.15,
+    { id: "brosse-rotative", nom: "Brosse rotative", atelier: 3, prix: 220, dessin: "rotative", son: "brosse-rotative", geste: "tourne", rayon: 1.1, force: 1.15,
       e: ["fibre", "laine", "plastique", "ceramique"], d: ["peluche", "verre"], effet: "Montée sur visseuse : elle tourne toute seule." }
   ],
   rincer: [
@@ -91,7 +91,7 @@ export const INSTRUMENTS = {
       e: ["bois", "cuir", "verre"], d: ["fibre", "laine"], effet: "Rince sans tremper : bois, cuir, verre." },
     { id: "eponge-seau", nom: "Éponge et seau", atelier: 2, prix: 100, dessin: "seau", son: "eponge-seau", geste: "chiffon", decalage: 0, mouille: .8, rayon: 1.15,
       e: ["ceramique", "plastique", "verre", "metal"], d: ["fibre", "laine"], effet: "Rince large : céramique, plastique, verre, métal." },
-    { id: "buse-rotative", nom: "Buse rotative", atelier: 4, prix: 200, dessin: "buse", son: "buse-rotative", jet: "tourne", rayon: 1.35, force: 1.05,
+    { id: "buse-rotative", nom: "Buse rotative", atelier: 4, prix: 400, dessin: "buse", son: "buse-rotative", jet: "tourne", rayon: 1.35, force: 1.05,
       e: ["fibre", "laine", "plastique", "metal", "ceramique"], d: ["peluche", "tissu", "cuir"], effet: "Trois jets qui tournent : rince très large." }
   ],
   secher: [
@@ -101,11 +101,11 @@ export const INSTRUMENTS = {
       e: ["plastique", "ceramique", "metal", "bois"], d: [], effet: "Essuie les objets durs." },
     { id: "sechage-air", nom: "Ventilateur", atelier: 2, prix: 80, dessin: "ventilateur", son: "ventilateur", rayon: 1.4, force: .85,
       e: ["laine", "cuir", "bois"], d: [], effet: "Séchage à l’air, large et en douceur." },
-    { id: "chamoisine", nom: "Chamoisine", atelier: 3, prix: 120, dessin: "chamoisine", son: "chamoisine", geste: "chiffon", force: 1.2,
+    { id: "chamoisine", nom: "Chamoisine", atelier: 3, prix: 170, dessin: "chamoisine", son: "chamoisine", geste: "chiffon", force: 1.2,
       e: ["verre", "metal", "cuir"], d: ["fibre", "laine", "peluche"], effet: "Sèche sans traces le verre et le métal." },
-    { id: "air-chaud", nom: "Canon à air chaud", atelier: 4, prix: 190, dessin: "air-chaud", son: "air-chaud", geste: "tremble", rayon: 1.2, force: 1.15,
+    { id: "air-chaud", nom: "Canon à air chaud", atelier: 4, prix: 380, dessin: "air-chaud", son: "air-chaud", geste: "tremble", rayon: 1.2, force: 1.15,
       e: ["fibre", "metal", "plastique", "ceramique"], d: ["cuir", "peluche"], effet: "Puissant : paillassons, métal, plastique." },
-    { id: "lampe-chauffante", nom: "Lampe chauffante", atelier: 5, prix: 230, dessin: "lampe-chauffante", son: "lampe-chauffante", rayon: 1.5, force: 1.05,
+    { id: "lampe-chauffante", nom: "Lampe chauffante", atelier: 5, prix: 690, dessin: "lampe-chauffante", son: "lampe-chauffante", rayon: 1.5, force: 1.05,
       e: ["tissu", "peluche", "laine", "cuir", "bois"], d: [], effet: "Chaleur douce et très large." }
   ]
 };

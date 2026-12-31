@@ -1,4 +1,5 @@
 // État d'une partie et règles de progression : commandes, livraison, pièces, magasin, collection.
+import { prochainePrestige } from "./prestige.js";
 import { OUTILS, MATERIEL, article, niveauPalier } from "./outils.js";
 import { commande, exclusDe, graineObjet, prixDe, GAIN, GUIDEES } from "./commandes.js";
 import { defisOuverts, cleDefi, chanceTenace, infosNiveau } from "./boutique.js";
@@ -13,7 +14,7 @@ import { deciderEvenement, noterRestaurations } from "./evenements.js";
 import { kitDepart, choixDepart, instrument, debloque, articleEffectif, efficacite, meilleurInstrument, puissance, LOT_OUTILS } from "./instruments.js";
 
 // 0.9.0 : langue ("auto" = celle du téléphone), musique d'ambiance séparée des bruitages (son/volume).
-export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite: "auto", langue: "auto", musique: true, volumeMusique: .5 };
+export const REGLAGES_DEFAUT = { son: true, volume: .8, vibration: true, qualite: "auto", langue: "auto", musique: true, volumeMusique: .5, ambiance: "classique" };
 
 // options : { boutique, tenace } (voir optionsCommande)
 export function creerObjets(numero, collection = null, options = {}) {
@@ -52,6 +53,7 @@ export function nouvellePartie() {
     journal: null,        // commande du jour et missions (journalier.js)
     pub: { derniereMs: 0, depuis: null }, // depuis : commandes livrées depuis la dernière pub imposée (null : aucune vue)
     sansPub: false,       // achat « Sans pub » (mode test en 0.7.0)
+    prestige: null,       // 0.29.0 : numéro (0, 1, …) de la commande Prestige en cours, sinon null
     refusPub: false,      // consentement publicitaire refusé
     // 0.9.0
     consentementPub: null, // null = jamais demandé ; "accepte" ou "refuse" (écran de consentement, bêta)
@@ -70,7 +72,7 @@ export function nouvellePartie() {
   };
 }
 
-export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, tenace: etat.tenace ?? null, evenement: etat.evenement ?? null, objets: etat.objetsImposes ?? null, exclus: exclusDe(etat) });
+export const optionsCommande = etat => ({ boutique: etat.boutiqueCommande ?? 1, tenace: etat.tenace ?? null, evenement: etat.evenement ?? null, objets: etat.objetsImposes ?? null, prestige: etat.prestige ?? null, exclus: exclusDe(etat) });
 
 // Crasse incrustée de la prochaine commande, décidée à sa création (0.7.0) : la difficulté vient du niveau de
 // boutique. GARANTIE : la première crasse d'un nouveau palier n'apparaît que si le joueur possède déjà l'outil requis
@@ -302,6 +304,7 @@ function reportAServir(etat, ecoule = 0) {
 function avancer(etat, date) {
   if (etat.tourLibre && !catalogueRestaure(etat)) etat.tourLibre = false; // une mise à jour a ajouté des objets
   const nouveau = numeroNouveau(etat);
+  etat.prestige = null;
   etat.reports = (etat.reports ?? []).map(r => ({ ...r, dans: r.dans - 1 }));
   const i = reportAServir(etat);
   if (i < 0) {
@@ -319,7 +322,18 @@ export function prochaineCommande(etat) {
   const r = (etat.reports ?? [])[reportAServir(etat, 1)];
   return { client: commande(r ? r.numero : numeroNouveau(etat)).client, retour: Boolean(r) };
 }
-export const commandeRevenue = etat => etat.suite != null;
+export const commandeRevenue = etat => etat.suite != null && etat.prestige == null;
+
+// 0.29.0 : commande Prestige (pack), quand le joueur la demande, depuis le bilan. Elle s'intercale : la prochaine commande
+// normale (etat.suite) et les commandes reportées attendent, rien n'est perdu ni avancé.
+export function commencerPrestige(etat) {
+  const k = prochainePrestige(etat);
+  if (k === null || !etat.livree) return false;
+  Object.assign(etat, { suite: numeroNouveau(etat), prestige: k, livree: false, tenace: null, evenement: null, objetsImposes: null,
+    boutiqueCommande: etat.boutique ?? 1, actif: 0 });
+  etat.objets = creerObjets(etat.numero, etat.collection, optionsCommande(etat));
+  return true;
+}
 
 // Reporter une commande à crasse incrustée (0.6.0) : sans pénalité, on passe à la suivante.
 // 0.19.0 (Jack) : elle revient vraiment, après RETOUR_REPORT autres commandes, le temps d'économiser pour la brosse.

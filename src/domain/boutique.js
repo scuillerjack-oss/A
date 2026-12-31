@@ -9,11 +9,11 @@ export const NIVEAUX_BOUTIQUE = [
     texte: "Un établi sous un toit de planches : le début de l’aventure." },
   { niveau: 2, nom: "La maisonnette", prix: 300, valeur: 1.5, difficulte: 1, chanceTenace: .25,
     texte: "Des objets mieux payés… et quelques crasses incrustées (Brosserie Pro)." },
-  { niveau: 3, nom: "La boutique", prix: 650, valeur: 2, difficulte: 1, chanceTenace: .35,
+  { niveau: 3, nom: "La boutique", prix: 750, valeur: 2, difficulte: 1, chanceTenace: .35,
     texte: "Une vitrine sur la rue : des objets plus sales, et bien mieux payés." },
-  { niveau: 4, nom: "L’atelier de quartier", prix: 1200, valeur: 2.5, difficulte: 2, chanceTenace: .35,
+  { niveau: 4, nom: "L’atelier de quartier", prix: 1700, valeur: 2.5, difficulte: 2, chanceTenace: .35,
     texte: "Tout le quartier vient chez toi : crasses très incrustées (matériel Expert)." },
-  { niveau: 5, nom: "La grande enseigne", prix: 2000, valeur: 3, difficulte: 2, chanceTenace: .45,
+  { niveau: 5, nom: "La grande enseigne", prix: 3200, valeur: 3, difficulte: 2, chanceTenace: .45,
     texte: "La référence de la ville : les objets les plus sales, au meilleur prix." }
 ];
 export const NIVEAU_MAX = 5;

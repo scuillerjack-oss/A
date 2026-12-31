@@ -10,6 +10,7 @@
 //   (charger() renvoie lectureSeule : true et le jeu continue en mémoire).
 // - Le stockage peut renvoyer n'importe quoi : aucune exception ne sort de charger() (jamais d'écran noir).
 // - stockage.ecrire(cle, texte) renvoie true si l'écriture a réussi (false ou exception sinon).
+import { AMBIANCES, estCommandePrestige } from "./prestige.js";
 import { OUTILS, MATERIEL } from "./outils.js";
 import { OBJETS } from "./objets.js";
 import { nouvellePartie, creerObjets, REGLAGES_DEFAUT } from "./partie.js";
@@ -80,6 +81,7 @@ export function serialiser(etat) {
     collection: etat.collection, atelier: etat.atelier, tutoriel: etat.tutoriel,
     boutique: etat.boutique, boutiqueCommande: etat.boutiqueCommande, tenace: etat.tenace, niveauTenaceVu: etat.niveauTenaceVu, defisVus: etat.defisVus ?? [], derniereTenace: etat.derniereTenace ?? null,
     reports: etat.reports ?? [], suite: etat.suite ?? null, objetsImposes: etat.objetsImposes ?? null, // 0.19.0
+    prestige: etat.prestige ?? null, // 0.29.0
     journal: etat.journal, pub: etat.pub, sansPub: etat.sansPub, refusPub: etat.refusPub, reglages: etat.reglages,
     consentementPub: etat.consentementPub ?? null, decorations: etat.decorations ?? [], tourLibre: etat.tourLibre === true,
     evenement: etat.evenement ?? null, evenements: etat.evenements ?? {}, recompensesEvenement: etat.recompensesEvenement ?? [],
@@ -167,6 +169,7 @@ function reglagesValides(r) {
   if (typeof r.vibration === "boolean") d.vibration = r.vibration;
   if (QUALITES.includes(r.qualite)) d.qualite = r.qualite;
   if (["auto", "fr", "en"].includes(r.langue)) d.langue = r.langue;
+  if (AMBIANCES.includes(r.ambiance)) d.ambiance = r.ambiance;
   if (typeof r.musique === "boolean") d.musique = r.musique;
   if (Number.isFinite(r.volumeMusique) && r.volumeMusique >= 0 && r.volumeMusique <= 1) d.volumeMusique = r.volumeMusique;
   return d;
@@ -249,10 +252,11 @@ function deserialiserBrut(texte) {
   const boutiqueCommande = Math.min(boutique, niveau(data.boutiqueCommande));
   const tenace = tenaceValide(data.tenace, data.numero);
   const suite = estEntier(data.suite) && data.suite > data.numero ? data.suite : null; // 0.19.0
+  const prestige = suite !== null && estCommandePrestige(data.prestige) ? data.prestige : null; // 0.29.0
   const objetsImposes = suite !== null ? idsValides(data.objetsImposes) : null;
   const evenementCommande = decisionValide(data.evenement, data.numero); // 0.13.0
   const reports = reportsValides(data.reports, suite ?? data.numero);
-  const options = { boutique: boutiqueCommande, tenace, evenement: evenementCommande, objets: objetsImposes, exclus: reports.flatMap(r => r.objets) };
+  const options = { boutique: boutiqueCommande, tenace, evenement: evenementCommande, objets: objetsImposes, prestige, exclus: reports.flatMap(r => r.objets) };
   let restauree = null;
   try {
     restauree = restaurerCommande(data, collection, options);
@@ -275,7 +279,7 @@ function deserialiserBrut(texte) {
     defisVus: Array.isArray(data.defisVus) ? DEFIS.map(cleDefi).filter(k => data.defisVus.includes(k)) : [], // 0.20.0
     niveauTenaceVu: Number.isInteger(data.niveauTenaceVu) && data.niveauTenaceVu >= 0 && data.niveauTenaceVu <= 2 ? data.niveauTenaceVu : 0,
     derniereTenace: estEntier(data.derniereTenace) && data.derniereTenace <= Math.max(data.numero, suite ?? 0) ? data.derniereTenace : tenace?.numero ?? null,
-    suite, objetsImposes, reports,
+    suite, objetsImposes, reports, prestige,
     journal: journalValide(data.journal),
     pub: pubValide(data.pub),
     sansPub: data.sansPub === true,
