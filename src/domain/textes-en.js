@@ -5,6 +5,7 @@ import { EN_EVENEMENTS } from "./textes-evenements.js";
 import { OBJETS_LOT3_EN } from "./objets-lot3.js";
 import { OBJETS_LOT4_EN } from "./objets-lot4.js";
 import { OBJETS_LOT5_EN } from "./objets-lot5.js";
+import { OBJETS_PRESTIGE_EN } from "./objets-prestige.js";
 import { OBJETS_VALENTIN_EN } from "./objets-valentin.js";
 
 export const EN = {
@@ -352,4 +353,4 @@ export const DONNEES_EN = {
 
 // 0.13.0 : événements à thème (textes de l'interface et objets de la Saint-Valentin)
 Object.assign(EN, EN_EVENEMENTS);
-Object.assign(DONNEES_EN.objets, OBJETS_LOT3_EN, OBJETS_LOT4_EN, OBJETS_LOT5_EN, OBJETS_VALENTIN_EN);
+Object.assign(DONNEES_EN.objets, OBJETS_LOT3_EN, OBJETS_LOT4_EN, OBJETS_LOT5_EN, OBJETS_PRESTIGE_EN, OBJETS_VALENTIN_EN);

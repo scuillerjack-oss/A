@@ -34,7 +34,7 @@ test("page hors ligne lisible dans les deux langues", () => {
 });
 
 test("un objet nettoyé ne revient jamais tant qu'il reste un objet à découvrir (même sans jamais agrandir), puis un tour complet", () => {
-  const total = Object.values(OBJETS).filter(o => !o.evenement).length;
+  const total = Object.values(OBJETS).filter(o => !o.evenement && !o.prestige).length;
   for (const boutique of [1]) {
     const etat = nouvellePartie();
     etat.boutique = boutique;

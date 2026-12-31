@@ -19,7 +19,7 @@ const STRATEGIES = {
 };
 
 test("programme : chaque objet permanent une seule fois, dans des commandes fixes de 1 à 3 objets", () => {
-  assert.deepEqual([...ORDRE].sort(), Object.keys(OBJETS).filter(id => !OBJETS[id].evenement).sort());
+  assert.deepEqual([...ORDRE].sort(), Object.keys(OBJETS).filter(id => !OBJETS[id].evenement && !OBJETS[id].prestige).sort());
   assert.deepEqual(Array.from({ length: NB_COMMANDES }, (_, n) => objetsProgramme(n)).flat(), ORDRE);
   for (let n = 0; n < NB_COMMANDES; n++) {
     const t = objetsProgramme(n).length;
