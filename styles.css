@@ -692,3 +692,26 @@ html[data-ambiance="nuit"] .recompense-evenement { color: var(--encre); }
 #fin .actions { flex-wrap: wrap; }
 #fin-evenement, #fin-prestige { flex: 1 1 100%; }
 #fin-evenement { background: linear-gradient(180deg, #c9445c, #a32a41) !important; color: #fff !important; border-color: #7e1c31 !important; }
+
+/* 0.30.0 : très petits écrans (320 px) : la rue et les réglages dépassaient à droite (croix coupée) */
+.ligne-reglage select { min-width: 0; max-width: 58%; }
+@media (max-width: 345px) {
+  .entete-carte h2 { font-size: 1.15rem; overflow-wrap: anywhere; }
+  .entete-carte .bourse { font-size: .9rem; padding-right: .5rem; }
+  .outil-precis { font-size: .52rem; letter-spacing: -.02em; padding: 0; }
+}
+/* Titre long à côté de la bourse, noms d'articles plus larges que leur carte (petit téléphone couché) */
+.entete-carte .bourse { flex: none; }
+.article { min-width: 0; }
+@media (max-width: 429px) { .paliers .article .nom { font-size: clamp(.58rem, 2.9vw, .78rem); } }
+.article > * { min-width: 0; max-width: 100%; }
+@media (max-width: 345px) {
+  .barre:has(#changer-ambiance:not([hidden])) .barre-droite { gap: .2rem; }
+  .barre:has(#changer-ambiance:not([hidden])) .bourse { padding-left: .15rem; padding-right: .45rem; font-size: .9rem; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #rue .entete-carte h2 { font-size: 1.15rem; }
+  /* plusieurs objets : la rangée d'onglets poussait le bas de l'objet hors de l'écran */
+  .colonne-plateau:has(#objets:not([hidden])) { width: calc((100dvh - 7.7rem) * 4 / 3 * .84); }
+}
+@media (orientation: landscape) and (max-width: 760px) { .famille .article .nom { font-size: .68rem; } }

@@ -39,7 +39,7 @@ import { appliquerHabillage, ongletsEvenements, carteRecompenseRue, afficherLign
 const languesTelephone = () => (navigator.languages?.length ? [...navigator.languages] : [navigator.language]);
 import { ORDRE, commandePrevue, programmeFini, catalogueRestaure } from "../../domain/programme.js";
 import { Scene } from "./scene.js";
-import { fondObjet, objetSeul, definirAmbiance } from "../rendu/etabli.js";
+import { fondObjet, vignetteObjet, definirAmbiance } from "../rendu/etabli.js";
 import { PRESTIGE, ambianceDe, prochainePrestige, clientPrestige, nbCommandesPrestige } from "../../domain/prestige.js";
 import { installerPrestige } from "./prestige.js";
 import { cheminObjet } from "../rendu/objets.js";
@@ -224,8 +224,24 @@ function majSolde(gain = false) {
   }
 }
 
+// 0.30.0 : double appui rapide (« Livrer » livrait puis passait aussitôt à la commande suivante, sans montrer le bilan ;
+// « Commande Prestige » ouvrait la rue) : juste après un changement d'écran, le 2e appui du même geste tombe sur un
+// bouton que le joueur n'a pas encore vu. On l'ignore, comme le « click » qui suit un appui (magasin ouvert depuis le
+// tiroir : jamais d'achat involontaire). Le nettoyage, lui, marche tout de suite ; le clavier et les lecteurs d'écran aussi.
+// Seulement au même endroit (à 48 px près) : un appui voulu sur un autre bouton passe toujours.
+const PAUSE_BOUTONS_MS = 350;
+let boutonsJusqua = 0, dernierAppui = { x: -999, y: -999 }, lieuGarde = dernierAppui;
+const avalerClicFantome = () => { boutonsJusqua = performance.now() + PAUSE_BOUTONS_MS; lieuGarde = dernierAppui; };
+for (const type of ["pointerdown", "click"]) document.addEventListener(type, e => {
+  if (!e.isTrusted || (type === "click" && e.detail === 0)) return;
+  if (performance.now() < boutonsJusqua && e.target.closest?.("button") && Math.hypot(e.clientX - lieuGarde.x, e.clientY - lieuGarde.y) < 48) {
+    e.preventDefault(); e.stopImmediatePropagation();
+  } else dernierAppui = { x: e.clientX, y: e.clientY };
+}, true);
+
 function changerVue(nouvelle) {
   fermerTutoAtelier();
+  const change = nouvelle !== vue;
   scene.terminerGeste();
   fermerTiroir();
   audio.arreter();
@@ -241,6 +257,7 @@ function changerVue(nouvelle) {
   majPastilleMissions();
   window.scrollTo(0, 0);
   majTuto();
+  if (change) avalerClicFantome(); // après le dessin de l'écran : un appui fait pendant ce temps est ignoré aussi
 }
 
 // ---------- Atelier ----------
@@ -517,7 +534,12 @@ function etapeValidee(etape, m) {
     $("indice").textContent = (reste >= 0 ? t(m.limitee ? "jeu.objet.mieux" : "jeu.objet.fini", { objet: nomObjet(s.id) })
       : t(etat.objets.some(o => mesurer(o).limitee) ? "jeu.peut.livrer.mieux" : "jeu.peut.livrer"));
     delete $("indice").dataset.rien;
-    if (reste >= 0 && reste !== etat.actif) setTimeout(() => { if (vue === "jeu" && etat.actif !== reste && etat.objets[reste]) choisirObjet(reste); }, 1300);
+    // 0.30.0 : seulement si le joueur n'a rien choisi entre-temps (il était arraché à l'objet qu'il nettoyait)
+    const passer = () => {
+      if (vue !== "jeu" || etat.livree || objetActif(etat) !== s) return;
+      if (scene.geste) setTimeout(passer, 300); else choisirObjet(reste); // doigt encore posé : on attend qu'il se lève
+    };
+    if (reste >= 0 && reste !== etat.actif) setTimeout(passer, 1300);
   } else {
     const suivante = etapeSuivante(s, m);
     delete $("indice").dataset.rien;
@@ -579,6 +601,7 @@ $("livrer").addEventListener("click", () => {
     return li;
   }));
   $("livrer-cout").textContent = t(ev.accepte ? "livrer.moins" : "livrer.refus");
+  avalerClicFantome();
   $("confirmation").showModal();
 });
 function resumeOubli(m) {
@@ -631,6 +654,7 @@ function ouvrirFin() {
   $("fin-texte").textContent = t("fin.texte", { n: ORDRE.length });
   $("fin-bilan").textContent = t("fin.bilan", { commandes: etat.stats.acceptees, pieces: etat.stats.pieces });
   audio.jouer("propre");
+  avalerClicFantome();
   $("fin").showModal();
 }
 $("fin-collection").addEventListener("click", () => { audio.jouer("clic"); $("fin").close(); retourDepuis = "bilan"; changerVue("collection"); });
@@ -1169,16 +1193,8 @@ function ouvrirMagasin(idOutil = null) {
   retourDepuis = vue;
   messageMagasin("");
   changerVue("magasin");
-  if (idOutil) avalerClicFantome();
   const carte = idOutil && $("articles").querySelector(`article[data-instrument="${idOutil}"]`);
   if (carte) requestAnimationFrame(() => { carte.scrollIntoView({ block: "center" }); carte.classList.add("vise"); });
-}
-// Ouvert au relâcher du doigt : le « click » du même appui arrive juste après, sur ce qui est maintenant dessous
-// (un bouton « Acheter » !). On l'avale : jamais d'achat involontaire.
-function avalerClicFantome() {
-  const avaler = e => { e.preventDefault(); e.stopImmediatePropagation(); };
-  document.addEventListener("click", avaler, { capture: true });
-  setTimeout(() => document.removeEventListener("click", avaler, { capture: true }), 350);
 }
 // 0.24.0 : message d'achat flottant, visible même quand on a fait défiler le magasin
 function messageMagasin(texte) {
@@ -1396,7 +1412,19 @@ $("fermer-collection").addEventListener("click", fermerCollection);
 $("croix-collection").addEventListener("click", fermerCollection);
 
 let ongletCollection = "jeu";
+// 0.30.0 : vignettes peintes au fil des images, de haut en bas (100 dessins d'un coup figeaient l'écran à l'ouverture).
+let aPeindre = [], imageVignettes = 0;
+function peindreVignettes() {
+  imageVignettes = 0;
+  const fin = performance.now() + 14;
+  while (aPeindre.length && performance.now() < fin) {
+    const [c, id, rare] = aPeindre.shift();
+    if (c.isConnected) c.getContext("2d").drawImage(vignetteObjet(id, rare), 0, 0);
+  }
+  if (aPeindre.length && vue === "collection") imageVignettes = requestAnimationFrame(peindreVignettes);
+}
 function afficherCollection() {
+  aPeindre = [];
   // 0.29.1 (Jack) : trois objectifs séparés : la collection du jeu (100), celle de l'événement en cours (10), celle du Pack Prestige (20)
   const ids = ORDRE; // 0.27.0 : dans l'ordre du jeu
   const onglets = [
@@ -1415,6 +1443,7 @@ function afficherCollection() {
   $("compte-collection").textContent = `${actif.n} / ${actif.total}`;
   $("compte-collection").classList.toggle("complet", actif.n >= actif.total);
   $("vitrines").replaceChildren(...actif.contenu());
+  if (!imageVignettes) imageVignettes = requestAnimationFrame(peindreVignettes);
 }
 
 // arrivee : texte d'un objet pas encore restauré (par défaut : la commande où il arrive)
@@ -1425,7 +1454,7 @@ function carteCollection(id, arrivee = null) {
   d.className = `vitrine-objet${fiche ? "" : " inconnu"}`;
   const c = document.createElement("canvas");
   c.width = 280; c.height = 210;
-  c.getContext("2d").drawImage(objetSeul(id, Boolean(fiche?.rare)), 0, 0, 280, 210);
+  aPeindre.push([c, id, Boolean(fiche?.rare)]);
   const nom = document.createElement("strong");
   nom.textContent = fiche ? `${fiche.rare ? "✦ " : ""}${nomObjet(id)}` : "???";
   const info = document.createElement("span");

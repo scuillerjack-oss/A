@@ -134,11 +134,33 @@ export function boite(polygones) {
   return { x0, y0, x1, y1 };
 }
 
+// 0.30.0 : même réponse que pointDans(), sans parcourir les contours loin du point (lustre, masque et tapisserie : des
+// centaines de petits contours, donc 0,2 s de calcul par objet posé sur un PC, bien plus sur un téléphone), et gardée en
+// mémoire pour les centres de cellules, toujours les mêmes d'une commande à l'autre.
+function testeur(polygones) {
+  const contours = polygones.map(p => ({ p: [p], b: boite([p]) }));
+  const connus = new Map();
+  const calculer = (x, y) => {
+    let dedans = false;
+    for (const { p, b } of contours) {
+      if (y < b.y0 || y > b.y1 || x > b.x1 + .001) continue; // aucun croisement possible à droite du point
+      if (pointDans(p, x, y)) dedans = !dedans;
+    }
+    return dedans;
+  };
+  return (x, y) => {
+    if (x % 5 !== 2.5 || y % 5 !== 2.5) return calculer(x, y);
+    const cle = x * 1000 + y;
+    if (!connus.has(cle)) connus.set(cle, calculer(x, y));
+    return connus.get(cle);
+  };
+}
+
 const cache = new Map();
 export function forme(d) {
   if (!cache.has(d)) {
     const polygones = aplatir(d);
-    cache.set(d, { polygones, boite: boite(polygones), dans: (x, y) => pointDans(polygones, x, y) });
+    cache.set(d, { polygones, boite: boite(polygones), dans: testeur(polygones) });
   }
   return cache.get(d);
 }
