@@ -133,6 +133,7 @@
       <p id="recompense" class="recompense"></p>
       <div id="emplacement-pub" class="emplacement-pub" data-mode="test" hidden></div>
       <!--BETA--><button id="doubler" type="button" class="bouton pub-recompense" hidden><span data-i18n="bilan.doubler">▶ ×2 sur le gain de cette commande</span> <small data-i18n="bilan.pub.test">(pub de test)</small></button><!--/BETA-->
+      <button id="prestige-suivante" type="button" class="bouton prestige" hidden></button>
       <div class="actions">
         <button id="bilan-magasin" type="button" class="bouton" data-i18n="jeu.magasin">Magasin</button>
         <button id="suivante" type="button" class="bouton primaire" data-i18n="bilan.suivante">Commande suivante</button>
@@ -271,10 +272,18 @@
     </select>
   </label>
   <!--BETA--><label class="ligne-reglage"><span data-i18n="reglages.pub.perso">Publicités personnalisées</span><input id="r-pub-perso" type="checkbox"></label><!--/BETA-->
-  <!--BETA--><div class="ligne-reglage"><span><span data-i18n="reglages.sans.pub">Pack Prestige — 3,99 €</span> <small data-i18n="reglages.sans.pub.test">(bêta : gratuit pour tester)</small></span><button id="r-sans-pub" type="button" class="bouton petit" data-i18n="reglages.activer">Activer</button></div><!--/BETA-->
+  <div class="ligne-reglage" id="ligne-prestige" hidden><span data-i18n="prestige.titre">Pack Prestige</span><button id="r-prestige" type="button" class="bouton petit prestige" data-i18n="prestige.voir">Voir</button></div>
+  <!--BETA--><div class="ligne-reglage"><span><span data-i18n="reglages.sans.pub">Pack Prestige : accès de test</span> <small data-i18n="reglages.sans.pub.test">(bêta : gratuit pour tester)</small></span><button id="r-sans-pub" type="button" class="bouton petit" data-i18n="reglages.activer">Activer</button></div><!--/BETA-->
   <p class="petit-texte" data-i18n="reglages.sauvegarde">Ta progression est enregistrée sur cet appareil, sans compte ni serveur.</p>
   <p class="petit-texte"><span data-i18n="reglages.credits">Idée et prototype : Jack — JS GAMES. Musique et sons synthétisés en direct.</span> <span id="version-reglages"></span></p>
   <div class="actions"><button id="fermer-reglages" type="button" class="bouton primaire" data-i18n="reglages.fermer">Fermer</button></div>
+</dialog>
+
+<!-- 0.29.0 : Pack Prestige (contenu rempli par ui/prestige.js) ; jamais ouvert tout seul -->
+<dialog id="prestige" aria-labelledby="titre-prestige">
+  <button type="button" class="croix" id="croix-prestige" aria-label="Fermer" data-i18n-aria="fermer.croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <h2 id="titre-prestige" data-i18n="prestige.titre">Pack Prestige</h2>
+  <div id="prestige-contenu"></div>
 </dialog>
 
 <!-- 0.27.0 : fin du jeu, tous les objets sont restaurés -->
@@ -284,6 +293,7 @@
   <p id="fin-bilan"></p>
   <p class="petit-texte" data-i18n="fin.suite">De nouveaux objets arriveront avec les prochaines mises à jour.</p>
   <div class="actions">
+    <button id="fin-prestige" type="button" class="bouton prestige" data-i18n="prestige.titre" hidden>Pack Prestige</button>
     <button id="fin-rejouer" type="button" class="bouton" data-i18n="fin.rejouer">Renettoyer mes objets</button>
     <button id="fin-collection" type="button" class="bouton primaire" data-i18n="fin.collection">Voir ma collection</button>
   </div>

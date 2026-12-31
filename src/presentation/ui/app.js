@@ -6,7 +6,7 @@ import { graineObjet } from "../../domain/commandes.js";
 import { creerSurface, mesurer, etapeSuivante } from "../../domain/surface.js";
 import {
   evaluerCommande, livrer, commandeSuivante, acheterOuEquiper, etatArticle, objetActif, articleEquipe, commandeEnCours,
-  nouvellePartie, acheterAmelioration, reporterCommande, peutReporter, materielManquant, prochaineCommande, commandeRevenue,
+  nouvellePartie, acheterAmelioration, reporterCommande, peutReporter, materielManquant, prochaineCommande, commandeRevenue, commencerPrestige,
   doublerGain, coupDePouce, optionsCommande,
   articleEnMain, instrumentChoisi, adapterOutils, efficaciteEnMain, outilConseille, choisirInstrument, etatInstrument, acheterInstrument
 } from "../../domain/partie.js";
@@ -39,7 +39,9 @@ import { appliquerHabillage, sectionsCollection, carteRecompenseRue, afficherLig
 const languesTelephone = () => (navigator.languages?.length ? [...navigator.languages] : [navigator.language]);
 import { ORDRE, commandePrevue, programmeFini } from "../../domain/programme.js";
 import { Scene } from "./scene.js";
-import { fondObjet, objetSeul } from "../rendu/etabli.js";
+import { fondObjet, objetSeul, definirAmbiance } from "../rendu/etabli.js";
+import { PRESTIGE, ambianceDe, prochainePrestige, clientPrestige, nbCommandesPrestige } from "../../domain/prestige.js";
+import { installerPrestige } from "./prestige.js";
 import { cheminObjet } from "../rendu/objets.js";
 import { CoucheSalete } from "../rendu/salissures.js";
 import { vignetteOutil, COULEURS_PALIER } from "../rendu/outils.js";
@@ -115,6 +117,7 @@ function appliquerLangue() {
   const lien = document.querySelector('#consentement a[href^="privacy.html"]');
   if (lien) lien.setAttribute("href", langue() === "en" ? "privacy.html#en" : "privacy.html");
   for (const b of document.querySelectorAll(".langues [data-choix-langue]")) b.setAttribute("aria-pressed", String(b.dataset.choixLangue === langue()));
+  document.dispatchEvent(new Event("langue"));
 }
 appliquerLangue();
 
@@ -141,7 +144,7 @@ const scene = new Scene($("surface"), {
   article: () => articleEnMain(etat, selection),       // 0.15.0 : gamme × outil choisi × matière de l'objet
   instrument: () => instrumentChoisi(etat, selection),
   onDebutGeste: trait => { fermerTiroir(); conseillerOutil(trait); },
-  onRestantes: () => { if (!toastZonesVu.has(`${etat.numero}-${etat.actif}-${selection}`)) { toastZonesVu.add(`${etat.numero}-${etat.actif}-${selection}`); $("indice").textContent = t("jeu.zones.restantes"); delete $("indice").dataset.rien; } },
+  onRestantes: () => { if (!toastZonesVu.has(`${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${selection}`)) { toastZonesVu.add(`${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${selection}`); $("indice").textContent = t("jeu.zones.restantes"); delete $("indice").dataset.rien; } },
   peutJouer: () => vue === "jeu" && !etat.livree && !document.querySelector("dialog[open]") && !tutoBloque(),
   qualiteAuto: () => etat.reglages.qualite === "auto",
   vibrer: ms => vibrer(etat.reglages.vibration, ms), // légère vibration continue du nettoyeur haute pression
@@ -151,7 +154,7 @@ const scene = new Scene($("surface"), {
   onFinGeste: trait => {
     const bloque = trait.outil === trait.surface.tenaceOutil && bloqueParIncrustation(trait.surface, etat.equipes[trait.outil]);
     // 0.18.0 : prévenu UNE fois par objet, puis le joueur finit tranquillement (payé selon le résultat)
-    const cle = `${etat.numero}-${etat.actif}-${etat.equipes[trait.outil]}`;
+    const cle = `${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${etat.equipes[trait.outil]}`;
     if (bloque && !incrustationsVues.has(cle)) {
       incrustationsVues.add(cle);
       afficherIncrustation(true);
@@ -243,7 +246,7 @@ function changerVue(nouvelle) {
 // ---------- Atelier ----------
 function afficherJeu() {
   const c = commandeEnCours(etat);
-  $("numero").textContent = t("jeu.commande", { n: etat.numero + 1 }) + (c.guidee ? t("jeu.guidee") : "") +
+  $("numero").textContent = (c.prestige != null ? `✦ ${t("prestige.jeu", { n: c.prestige + 1, total: nbCommandesPrestige() })}` : t("jeu.commande", { n: etat.numero + 1 })) + (c.guidee ? t("jeu.guidee") : "") +
     (c.rare ? t("jeu.doree") : "") + (c.tenace ? t(`jeu.tenace.${c.tenace.outil}`) : "") + (commandeRevenue(etat) ? t("jeu.retour") : "") +
     (c.evenement ? t("evt.jeu", { nom: t(`evt.${c.evenement}.nom`) }) : "");
   $("alerte").hidden = true;
@@ -632,6 +635,44 @@ $("suivante").addEventListener("click", () => {
   changerVue("jeu");
 });
 
+// ---------- Pack Prestige (0.29.0) ----------
+function appliquerAmbiance() {
+  const a = ambianceDe(etat);
+  document.documentElement.dataset.ambiance = a;
+  definirAmbiance(a);
+  if (scene.surface) scene.demander(); // l'établi change tout de suite
+}
+function basculerPrestige(actif) {
+  etat.sansPub = actif;
+  sauver();
+  appliquerAmbiance();
+  prestige.maj();
+  if ($("r-sans-pub")) $("r-sans-pub").textContent = t(actif ? "reglages.desactiver" : "reglages.activer");
+  if (vue === "bilan") afficherBilan();
+  else if (vue === "magasin") afficherMagasin();
+  else if (vue === "collection") afficherCollection();
+}
+function lancerPrestige() {
+  if (!commencerPrestige(etat)) return;
+  audio.jouer("clic");
+  selection = premiereEtape();
+  sauver();
+  changerVue("jeu");
+}
+$("prestige-suivante").addEventListener("click", lancerPrestige);
+const prestige = installerPrestige({
+  etat: () => etat,
+  // Vente : bêta (gratuite, pour tester) ou vraie vente quand elle sera branchée. Google Play : rien d'affiché d'ici là.
+  enVente: OUTILS_BETA || PRESTIGE.actif,
+  debloquer: () => { if (!OUTILS_BETA) return; basculerPrestige(true); audio.jouer("succes"); toast(t("prestige.merci")); },
+  choisir: a => { audio.jouer("clic"); etat.reglages.ambiance = a; sauver(); appliquerAmbiance(); if (vue === "bilan") preparerComparaison(); },
+  commencer: lancerPrestige,
+  peutCommencer: () => etat.livree,
+  clic: () => { audio.jouer("clic"); scene.terminerGeste(); }
+});
+appliquerAmbiance();
+prestige.maj();
+
 // ---------- Bilan avec avant / après ----------
 let partage = .5;
 let animationReveal = 0;
@@ -639,7 +680,7 @@ let animationReveal = 0;
 function afficherBilan() {
   const b = etat.bilan;
   if (!b) { changerVue("jeu"); return; }
-  $("bilan-numero").textContent = t("bilan.numero", { n: b.numero + 1, client: b.client });
+  $("bilan-numero").textContent = etat.prestige != null ? `✦ ${t("prestige.jeu", { n: etat.prestige + 1, total: nbCommandesPrestige() })} · ${b.client}` : t("bilan.numero", { n: b.numero + 1, client: b.client });
   $("titre-bilan").textContent = b.accepte ? (b.etoiles === 3 ? t("bilan.orfevre") : t("bilan.acceptee")) : t("bilan.refusee");
   $("etoiles").replaceChildren(...[0, 1, 2].map(i => {
     const s = document.createElement("span");
@@ -678,6 +719,10 @@ function afficherBilan() {
   preparerComparaison();
   const suivante = prochaineCommande(etat);
   $("suivante").textContent = jeuFini() ? t("fin.voir") : t(suivante.retour ? "bilan.suivante.retour" : "bilan.suivante.client", { client: suivante.client });
+  // 0.29.0 : commande Prestige, proposée à côté de la suivante (jamais imposée)
+  const k = prochainePrestige(etat);
+  $("prestige-suivante").hidden = k === null;
+  if (k !== null) $("prestige-suivante").textContent = `✦ ${t("prestige.commencer", { client: clientPrestige(k) })}`;
   const bDoubler = $("doubler");
   // pub récompensée : seulement PROPOSÉE (bouton) ; elle ne démarre que si le joueur appuie (demande explicite)
   if (bDoubler) bDoubler.hidden = !(OUTILS_BETA && peutDoublerGain({ accepte: b.accepte, dejaDouble: b.double,
@@ -790,9 +835,7 @@ $("doubler")?.addEventListener("click", () => {
   });
 });
 $("r-sans-pub")?.addEventListener("click", () => {
-  etat.sansPub = !etat.sansPub;
-  $("r-sans-pub").textContent = etat.sansPub ? t("reglages.desactiver") : t("reglages.activer");
-  sauver();
+  basculerPrestige(!etat.sansPub);
   toast(etat.sansPub ? t("reglages.sans.pub.on") : t("reglages.sans.pub.off"));
 });
 
@@ -1215,7 +1258,7 @@ function afficherMagasin() {
     famille.append(h3, paliers);
     return famille;
   });
-  $("articles").replaceChildren(sectionOutils(), ...famillesHtml, sectionAtelier());
+  $("articles").replaceChildren(...prestige.carteMagasin(), sectionOutils(), ...famillesHtml, sectionAtelier());
 }
 
 // 0.15.0 : outils par matière, débloqués par le niveau d'atelier, rangés par catégorie.
@@ -1341,7 +1384,7 @@ function afficherCollection() {
   const ids = ORDRE; // 0.27.0 : dans l'ordre du jeu
   const connus = ids.filter(id => etat.collection[id]);
   $("compte-collection").textContent = `${connus.length} / ${ids.length}`;
-  $("vitrines").replaceChildren(...ids.map(id => carteCollection(id)), ...sectionsCollection(etat, carteCollection));
+  $("vitrines").replaceChildren(...ids.map(id => carteCollection(id)), ...prestige.sectionCollection(carteCollection), ...sectionsCollection(etat, carteCollection));
 }
 
 // arrivee : texte d'un objet pas encore restauré (par défaut : la commande où il arrive)
@@ -1413,6 +1456,7 @@ $("r-pub-perso")?.addEventListener("change", e => { repondreConsentement(etat, e
 function rafraichirTextes() {
   majTexteJouer();
   majVersion();
+  prestige.maj();
   if ($("r-sans-pub")) $("r-sans-pub").textContent = etat.sansPub ? t("reglages.desactiver") : t("reglages.activer");
   if (vue === "jeu") afficherJeu();
   else if (vue === "bilan") afficherBilan();
@@ -1672,6 +1716,7 @@ let studioActif = false;
 if (OUTILS_BETA) import("./studio-video.js").then(m => {
   const textes = m.installerStudio({
     ancre: $("ligne-evenement") ?? $("ligne-fps"),
+    ancreAtelier: $("rue-decorations"),
     actif: () => studioActif,
     reglages: () => etat.reglages,
     filmer: partie => {
@@ -1683,7 +1728,9 @@ if (OUTILS_BETA) import("./studio-video.js").then(m => {
       etat = partie;
       selection = premiereEtape();
       niveauAffiche = etat.boutique;
-      $("reglages").close();
+      appliquerAmbiance();
+      prestige.maj();
+      if ($("reglages").open) $("reglages").close();
       changerVue("jeu");
       lancerMusique(); // l'ambiance du niveau filmé
       toast(t("studio.ouvert"));
@@ -1691,7 +1738,7 @@ if (OUTILS_BETA) import("./studio-video.js").then(m => {
     quitter: () => location.reload()                         // la vraie partie est relue depuis le téléphone
   });
   $("ouvrir-reglages").addEventListener("click", textes);
-  $("r-langue").addEventListener("change", textes);
+  document.addEventListener("langue", textes);
   // mise à jour reçue pendant le studio : retour à l'écran titre, jamais directement dans la vraie partie sans le dire
   addEventListener("pagehide", () => { if (studioActif) try { sessionStorage.removeItem(MAJ.cleReprise); } catch { /* rien */ } });
 }).catch(() => { /* hors ligne et module absent du cache : pas de studio, le jeu continue */ });
@@ -1710,11 +1757,11 @@ window.__aNeuf = {
   musique: () => ({ actif: musique.actif, enCours: musique.enCours, ambiance: musique.ambiance, suspendue: musique.suspendue }),
   // bêta/tests seulement : aller directement à une commande (absent du build Google Play)
   pubDerniere: () => etat.pub.derniereMs,
-  allerA: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.suite = null; etat.objetsImposes = null; etat.livree = false; etat.tutoriel.fini = true;
+  allerA: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.suite = null; etat.prestige = null; etat.objetsImposes = null; etat.livree = false; etat.tutoriel.fini = true;
     etat.objets = creerObjetsPour(n); etat.actif = 0; selection = premiereEtape(); changerVue("jeu"); },
   fps: () => scene.dernierFps ?? null,
   // bêta/tests seulement (0.13.0) : préparer la commande n comme en jeu, avec la décision d'événement
-  preparerCommande: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.suite = null; etat.objetsImposes = null; etat.livree = false; etat.tutoriel.fini = true;
+  preparerCommande: n => { if (!OUTILS_BETA) return; etat.numero = n; etat.suite = null; etat.prestige = null; etat.objetsImposes = null; etat.livree = false; etat.tutoriel.fini = true;
     etat.boutiqueCommande = etat.boutique; etat.tenace = null; etat.evenement = deciderEvenement(etat, n);
     etat.objets = creerObjetsDomaine(n, etat.collection, optionsCommande(etat)); etat.actif = 0; selection = premiereEtape(); changerVue("jeu"); },
   evenement: () => evenementActif()?.id ?? null,

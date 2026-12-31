@@ -3,7 +3,8 @@
 import { hasard } from "./util.js";
 import { OBJETS } from "./objets.js";
 import { infosNiveau } from "./boutique.js";
-import { ORDRE, COMMANDES_GUIDEES, objetsProgramme, tailleCommande } from "./programme.js";
+import { estCommandePrestige, objetsPrestige, clientPrestige } from "./prestige.js";
+import { ORDRE, COMMANDES_GUIDEES, NB_COMMANDES, objetsProgramme, tailleCommande } from "./programme.js";
 
 // 0.27.0 : pièces par point de `valeur` d'un objet (réglé avec tests/economie.test.js : tout se paie avant la fin du jeu).
 export const GAIN = 4;
@@ -53,11 +54,25 @@ export function tenacePour(numero, objets, niveau = niveauDifficulte(numero), pr
   return { outil: TENACES.outil, palier, objet: objets[index], index };
 }
 
+// 0.29.0 (relecture) : une commande Prestige paie comme une commande normale de 2 objets du même moment du jeu, + 25 %.
+// Payée à la valeur de ses objets, une seule suffisait pour l'atelier 2 dès la 1re commande : le début du jeu était sauté.
+export const BONUS_PRESTIGE = 1.25;
+function prixPrestige(numero) {
+  const p = objetsProgramme(Math.min(numero, NB_COMMANDES - 1)), n = Math.min(numero, NB_COMMANDES - 1);
+  return prixDe(p, n) / p.length * 2 * BONUS_PRESTIGE;
+}
+
 // options (0.7.0) : { boutique, tenace } — niveau de boutique au moment de la commande (valeur, taille) et crasse
 // incrustée DÉCIDÉE à la création de la commande (partie.js, enregistrée dans la sauvegarde).
 // 0.13.0 : options.evenement — objets d'événement DÉCIDÉS à la création de la commande (evenements.js, enregistrés).
 export function commande(numero, collection = null, options = {}) {
   const boutique = options.boutique ?? 1;
+  // 0.29.0 : commande Prestige (pack), hors programme : ses 2 objets, sans crasse incrustée ni édition dorée
+  if (estCommandePrestige(options.prestige)) {
+    const objets = objetsPrestige(options.prestige);
+    return { numero, guidee: false, prestige: options.prestige, client: clientPrestige(options.prestige), objets, boutique,
+      prix: Math.round(prixPrestige(numero) * infosNiveau(boutique).valeur) };
+  }
   let c = avecRare(avecObjets(avecEvenement(commandeSansRare(numero, collection, options.exclus), options.evenement), options.objets));
   const valeur = infosNiveau(boutique).valeur;
   if (!c.guidee && valeur !== 1) c = { ...c, prix: Math.round(c.prix * valeur), boutique };

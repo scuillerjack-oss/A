@@ -310,7 +310,7 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.click('button[data-decoration="jardinieres"]'); page.wait_for_timeout(300)
     page.click('button[data-decoration="velo"]'); page.wait_for_timeout(300)
     e = page.evaluate("__aNeuf.etat()")
-    ok(e["decorations"] == ["jardinieres", "velo"] and e["solde"] == 1100 - 150 - 350, f"décorations achetées ({e['decorations']}, reste {e['solde']})")
+    ok(e["decorations"] == ["jardinieres", "velo"] and e["solde"] == 1100 - 350 - 750, f"décorations achetées ({e['decorations']}, reste {e['solde']})")
     ok(page.is_disabled('button[data-decoration="fontaine"]'), "décoration de la grande enseigne verrouillée")
     page.screenshot(path=f"{OUT}/{nom}-12-rue.png", full_page=True)
     page.click("#fermer-rue"); page.wait_for_timeout(900)

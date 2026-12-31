@@ -399,6 +399,19 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.29.0 (31/12/2026, Pack Prestige en mode test, prix sur 100 objets)
+- **Pack Prestige** (3,99 €, achat unique, **aucune vente branchée** : `PRESTIGE.actif = false`, rien d'affiché dans la version Google Play) :
+  plus de pub imposée, commandes exclusives de 2 objets avec leur propre collection, 2 ambiances. Règles : `src/domain/prestige.js` ;
+  écran : `src/presentation/ui/prestige.js`. Jamais de fenêtre qui s'ouvre seule : magasin, réglages, écran de fin, bilan.
+- **Commandes Prestige** : proposées au bilan, elles s'intercalent sans décaler le programme gratuit ni les commandes reportées.
+- **10 premiers objets Prestige** (`objets-prestige.js`), 5 niveaux de salissure chacun : `docs/assets/objets-prestige-*.jpg`. Le 2e lot de 10
+  s'ajoute À LA SUITE dans `OBJETS_PRESTIGE` (l'ordre donne les commandes).
+- **Ambiances** « Atelier de nuit » et « Marbre et or » (validées par Jack) : établi dans `rendu/ambiances.js`, couleurs dans `styles.css`.
+- **Prix réglés sur 100 objets** (décision de Jack) : ateliers 300 / 750 / 1 700 / 3 200, outils des ateliers 3 à 5 plus chers, rue 16 450.
+- **Bêta** : accès Prestige gratuit (réglages ou bouton « Débloquer »), et 5 boutons sous l'atelier pour essayer n'importe quel niveau
+  dans une partie à part (`studio-video.js`), la vraie partie n'est jamais modifiée. Absents de la version Google Play.
+- Reste : 30 objets gratuits (3 lots), 10 objets Prestige (1 lot), puis vente réelle (Google Play Billing + restauration d'achat).
+
 ## Réalisé — 0.28.1 (31/12/2026, outils de bêta : studio vidéo et Pack Prestige à tester)
 - **Studio vidéo** (réglages, bêta seulement) : Jack choisit un niveau d'atelier (1 à 5) et, s'il veut, l'objet ; le jeu ouvre
   une partie à part, avec le matériel de ce niveau et de quoi filmer l'agrandissement suivant. La vraie partie est

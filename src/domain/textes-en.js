@@ -5,6 +5,7 @@ import { EN_EVENEMENTS } from "./textes-evenements.js";
 import { OBJETS_LOT3_EN } from "./objets-lot3.js";
 import { OBJETS_LOT4_EN } from "./objets-lot4.js";
 import { OBJETS_LOT5_EN } from "./objets-lot5.js";
+import { OBJETS_PRESTIGE_EN } from "./objets-prestige.js";
 import { OBJETS_VALENTIN_EN } from "./objets-valentin.js";
 
 export const EN = {
@@ -211,11 +212,35 @@ export const EN = {
   "reglages.qualite.haute": "High",
   "reglages.qualite.reduite": "Reduced (modest phone)",
   "reglages.pub.perso": "Personalised ads",
-  "reglages.sans.pub": "Prestige Pack — €3.99",
+  "reglages.sans.pub": "Prestige Pack: test access",
+  "prestige.titre": "Prestige Pack",
+  "prestige.voir": "View",
+  "prestige.objets": ({ commandes, objets }) => `${commandes} exclusive orders and ${objets} new items, with their own collection.`,
+  "prestige.pubs": "Removes all forced ads. Bonus ads stay optional.",
+  "prestige.ambiances": "2 workshop looks: Night Workshop, Marble and Gold.",
+  "prestige.libre": "One-time purchase. Without the pack, the rest of the game and its collection stay free.",
+  "prestige.acheter": "Unlock — {prix}",
+  "prestige.beta": "Beta: free to test, no payment.",
+  "prestige.merci": "Prestige Pack unlocked!",
+  "prestige.ambiance.classique": "Classic",
+  "prestige.ambiance.nuit": "Night Workshop",
+  "prestige.ambiance.marbre": "Marble and Gold",
+  "prestige.choisir": "Choose the look of your workshop:",
+  "prestige.progression": "Prestige orders completed: {n} / {total}",
+  "prestige.commencer": "Prestige order: {client}",
+  "prestige.apres": "Deliver your current order first: you’ll be offered the Prestige order right after.",
+  "prestige.toutes": "All Prestige orders are complete. Well done!",
+  "prestige.magasin": "Exclusive items, workshop looks, no forced ads",
+  "prestige.magasin.a": "Exclusive orders and looks for your workshop",
+  "prestige.jeu": "Prestige {n} / {total}",
+  "prestige.collection": "Prestige collection · {n} / {total}",
+  "prestige.collection.aide": "The exclusive items of the Prestige Pack. They don’t count towards the main collection.",
+  "prestige.arrive": "Prestige Pack",
+  "prestige.arrive.n": "Prestige order {n}",
   "reglages.sans.pub.test": "(beta: free to test)",
   "reglages.activer": "Enable",
   "reglages.desactiver": "Disable (test)",
-  "reglages.sans.pub.on": "Prestige Pack on for testing: no more forced ads",
+  "reglages.sans.pub.on": "Prestige Pack on for testing",
   "reglages.sans.pub.off": "Prestige Pack off: back to the free game",
   "studio.titre": "Video studio (beta)",
   "studio.niveau": "Workshop level",
@@ -226,6 +251,8 @@ export const EN = {
   "studio.quitter": "Back to my game",
   "studio.note": "Opens a separate game for filming. Your real game is not changed.",
   "studio.note.actif": "Studio open: nothing is saved.",
+  "studio.niveaux": "Beta: try a workshop level (your real game is not changed)",
+  "studio.prestige": "Prestige Pack",
   "studio.ouvert": "Video studio: nothing is saved",
   "reglages.sauvegarde": "Your progress is saved on this device, with no account and no server.",
   "reglages.credits": "Idea and prototype: Jack — JS GAMES. Music and sounds synthesised live.",
@@ -352,4 +379,4 @@ export const DONNEES_EN = {
 
 // 0.13.0 : événements à thème (textes de l'interface et objets de la Saint-Valentin)
 Object.assign(EN, EN_EVENEMENTS);
-Object.assign(DONNEES_EN.objets, OBJETS_LOT3_EN, OBJETS_LOT4_EN, OBJETS_LOT5_EN, OBJETS_VALENTIN_EN);
+Object.assign(DONNEES_EN.objets, OBJETS_LOT3_EN, OBJETS_LOT4_EN, OBJETS_LOT5_EN, OBJETS_PRESTIGE_EN, OBJETS_VALENTIN_EN);

@@ -14,6 +14,7 @@ import { OBJETS_LOT2 } from "./objets-lot2.js";
 import { OBJETS_LOT3 } from "./objets-lot3.js";
 import { OBJETS_LOT4 } from "./objets-lot4.js";
 import { OBJETS_LOT5 } from "./objets-lot5.js";
+import { OBJETS_PRESTIGE } from "./objets-prestige.js";
 import { OBJETS_VALENTIN } from "./objets-valentin.js";
 
 export const OBJETS = {
@@ -234,12 +235,16 @@ Object.assign(OBJETS, OBJETS_LOT4);
 // ---- Objets 61 à 70 (lot 5, 0.28.0) : fiches dans objets-lot5.js ----
 Object.assign(OBJETS, OBJETS_LOT5);
 
+// ---- Objets du Pack Prestige (0.29.0) : fiches dans objets-prestige.js, hors du tirage normal (champ `prestige`) ----
+Object.assign(OBJETS, OBJETS_PRESTIGE);
+
 // ---- Objets d'événement (0.13.0) : fiches dans objets-valentin.js, hors du tirage normal (champ `evenement`) ----
 Object.assign(OBJETS, OBJETS_VALENTIN);
 
 export const IDS_OBJETS = Object.keys(OBJETS);
-// Objets du tirage normal des commandes (sans les objets d'événement).
-export const IDS_PERMANENTS = IDS_OBJETS.filter(id => !OBJETS[id].evenement);
+// Objets du tirage normal des commandes (ni objets d'événement, ni objets Prestige).
+export const IDS_PERMANENTS = IDS_OBJETS.filter(id => !OBJETS[id].evenement && !OBJETS[id].prestige);
+export const IDS_PRESTIGE = Object.keys(OBJETS_PRESTIGE);
 
 export function fiche(id) {
   const f = OBJETS[id];
