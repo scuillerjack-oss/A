@@ -28,3 +28,9 @@ test("un seul message à la fois : commande du jour écrite dans le bilan, merci
 test("crasse incrustée en paysage : les trois boutons tiennent dans le plateau", () => {
   assert.match(css, /orientation: landscape\) and \(max-width: 960px\), \(max-width: 340px\) \{[\s\S]*?\.alerte-actions \.bouton \{ flex: 1 1 0; min-width: min-content;/);
 });
+
+test("dessins : aucune marque réelle écrite sur un objet (la malle portait le nom d'une compagnie maritime)", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const dossier = new URL("../src/presentation/rendu/", import.meta.url);
+  for (const f of readdirSync(dossier)) assert.doesNotMatch(readFileSync(new URL(f, dossier), "utf8"), /cunard|nike|adidas|vespa|gibson|singer|vuitton|chanel|lego|sony|nintendo|polaroid|kodak|moulinex|bialetti/i, f);
+});
