@@ -200,6 +200,16 @@ export class Audio {
         { type: "lowpass", f: 320, q: .5, g: .6 }
       ], moteur: { type: "triangle", f: 100, g: .05, filtre: 420, harmoniques: [[2, .4], [3, .15]], montee: .5 }, volume: .2, eclat: 700 };
       // cire : frottement cireux, doux et grave
+      // 0.28.0 : savon noir : pâte qui glisse et mousse, grave et onctueux
+      case "savon-noir": return { couches: [
+        { type: "bandpass", f: 520, q: 1.1, g: .8 },
+        { type: "bandpass", f: 2900, q: .6, g: .22 }
+      ], rythme: 2.7, profondeur: .5, grain: 9, volume: .21, eclat: 1100 };
+      // coton-tige géant : petits frottements feutrés et rapides
+      case "coton-tige": return { couches: [
+        { type: "bandpass", f: 2700, q: 1.6, g: .6 },
+        { type: "lowpass", f: 600, q: .5, g: .35 }
+      ], rythme: 9, profondeur: .6, grain: 23, volume: .17, eclat: 3200 };
       case "cire": return { couches: [
         { type: "bandpass", f: 650, q: .9, g: .8 },
         { type: "lowpass", f: 300, q: .5, g: .3 }

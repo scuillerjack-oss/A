@@ -328,7 +328,7 @@ test("outils : pour CHAQUE objet, le jeu prend en main le meilleur outil posséd
   assert.equal(instrumentChoisi(e, "secher"), "lampe-chauffante");
   // la barre montre l'outil réellement en main (vignette de l'outil, pas celle de la catégorie)
   assert.match(lire("src/presentation/ui/app.js"), /vignetteInstrument\(id, etat\.equipes\[o\], 44\)/);
-  assert.equal(IDS_INSTRUMENTS.length, 31);
+  assert.equal(IDS_INSTRUMENTS.length, 33);
 });
 
 test("annonce des nouveautés : résumée en 2 lignes au plus (gammes, outils) + bouton « Voir le magasin »", () => {

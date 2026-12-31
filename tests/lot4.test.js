@@ -9,7 +9,7 @@ import { forme } from "../src/domain/geometrie.js";
 import { creerSurface, W, H } from "../src/domain/surface.js";
 import { commande } from "../src/domain/commandes.js";
 import { MATIERES } from "../src/domain/matieres.js";
-import { INSTRUMENTS, instrument, nouveauxOutils } from "../src/domain/instruments.js";
+import { INSTRUMENTS, LOT_OUTILS, instrument, nouveauxOutils } from "../src/domain/instruments.js";
 import { nouvellePartie, acheterInstrument, choisirInstrument, adapterOutils, objetActif } from "../src/domain/partie.js";
 import { serialiser, deserialiser } from "../src/domain/sauvegarde.js";
 import { aUnDessinDedie } from "../src/presentation/rendu/objets.js";
@@ -78,7 +78,7 @@ test("relecture : un outil acheté n'est plus oublié au profit d'un outil gratu
 });
 
 test("annonce des outils ajoutés : une fois pour une sauvegarde d'avant, jamais pour une nouvelle partie", () => {
-  assert.equal(nouvellePartie().lotOutils, 1);
+  assert.equal(nouvellePartie().lotOutils, LOT_OUTILS);
   const d = JSON.parse(serialiser(nouvellePartie()));
   delete d.lotOutils;
   assert.equal(deserialiser(JSON.stringify(d)).lotOutils, 0);

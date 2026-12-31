@@ -128,7 +128,9 @@ export const FORMES_FR = {
   "eponge-seau": ["l’éponge", "d’éponge"],
   "buse-rotative": ["la buse rotative", "de buse rotative"],
   "air-chaud": ["le canon à air chaud", "d’air chaud"],
-  "lampe-chauffante": ["la lampe chauffante", "de lampe chauffante"]
+  "lampe-chauffante": ["la lampe chauffante", "de lampe chauffante"],
+  "savon-noir": ["le savon noir", "de savon noir"],
+  "coton-tige": ["le coton-tige géant", "de coton-tige géant"]
 };
 
 export const INSTRUMENTS_EN = {
@@ -162,5 +164,7 @@ export const INSTRUMENTS_EN = {
   "eponge-seau": ["Sponge & bucket", "Wide rinse: ceramic, plastic, glass, metal."],
   "buse-rotative": ["Rotary nozzle", "Three spinning jets: rinses very wide."],
   "air-chaud": ["Hot air blower", "Powerful: doormats, metal, plastic."],
-  "lampe-chauffante": ["Heat lamp", "Gentle and very wide warmth."]
+  "lampe-chauffante": ["Heat lamp", "Gentle and very wide warmth."],
+  "savon-noir": ["Black soap", "Grandma’s secret for wood and leather."],
+  "coton-tige": ["Giant cotton bud", "Gets in everywhere: buttons, carvings, grooves."]
 };

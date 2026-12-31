@@ -31,7 +31,7 @@ test("lot 3 : 100 % atteignable avec le matériel de départ", () => {
 });
 
 test("aucune marque réelle dans les dessins", () => {
-  for (const f of ["objets-lot2.js", "objets-lot3.js", "objets-lot4.js", "objets.js"]) {
+  for (const f of ["objets-lot2.js", "objets-lot3.js", "objets-lot4.js", "objets-lot5.js", "objets.js"]) {
     assert.doesNotMatch(readFileSync(new URL(`../src/presentation/rendu/${f}`, import.meta.url), "utf8"), /Rock-Ola|BR[ÉE]GUET|Vespa|Leica|Bialetti/i, f);
   }
 });
