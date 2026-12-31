@@ -58,10 +58,10 @@ récompensées de plus pendant ses 10 commandes Prestige. En prudent : pas plus 
 | Joueurs qui refusent la personnalisation | 40 % | 30 % | 20 % |
 | Pubs imposées (2 € / 4 € / 7 € les 1 000 ; servies 60 / 80 / 90 %) | 4,5 € | 14 € | 31 € |
 | Pubs imposées non personnalisées, pour ceux qui refusent (hypothèse : 15 / 25 / 40 % du revenu normal) | 0,5 € | 1,5 € | 3 € |
-| Pubs récompensées (5 € / 9 € / 15 € les 1 000 ; regardées ×0,5 / ×1 / ×1,6 par rapport au tableau des profils) | 4 € | 20 € | 61 € |
+| Pubs récompensées (5 € / 9 € / 15 € les 1 000 ; regardées ×0,5 / ×1 / ×1,6 par rapport au tableau des profils ; même baisse pour ceux qui refusent) | 2,5 € | 15,5 € | 54 € |
 | Packs vendus | 1,5 | 7 | 15 |
 | Pack Prestige, net 2,80 € par achat | 4 € | 20 € | 42 € |
-| **Total avec le Pack Prestige** | **≈ 13 €** | **≈ 56 €** | **≈ 138 €** |
+| **Total avec le Pack Prestige** | **≈ 12 €** | **≈ 51 €** | **≈ 130 €** |
 | Rappel : ancien modèle « Sans pub » à 2,99 € | ≈ 12 € | ≈ 41 € | ≈ 109 € |
 
 Tarifs, parts de joueurs et taux d'achat restent des hypothèses jusqu'aux premiers chiffres AdMob et Play Console.
@@ -70,13 +70,13 @@ Tarifs, parts de joueurs et taux d'achat restent des hypothèses jusqu'aux premi
 
 | Téléchargements par mois | Prudent | Central | Optimiste |
 |---|---|---|---|
-| 500 (sans promotion) | 7 € | 28 € | 69 € |
-| 2 000 (fiche soignée, quelques vidéos courtes) | 27 € | 111 € | 275 € |
-| 10 000 (vidéos courtes régulières qui prennent) | 133 € | 557 € | 1 375 € |
+| 500 (sans promotion) | 6 € | 26 € | 65 € |
+| 2 000 (fiche soignée, quelques vidéos courtes) | 24 € | 102 € | 260 € |
+| 10 000 (vidéos courtes régulières qui prennent) | 119 € | 512 € | 1 300 € |
 
 **Seuil de rentabilité : 1 joueur** (0 € de coût de fonctionnement). Avis franc : sans promotion, un nouveau jeu casual fait
 souvent quelques centaines de téléchargements par mois. Ce qui pèse le plus : le nombre de téléchargements (vidéos), puis les pubs
-récompensées et le Pack Prestige (environ 20 € chacun pour 1 000 joueurs en central).
+récompensées et le Pack Prestige (environ 15 € et 20 € pour 1 000 joueurs en central).
 
 ## 5. Économie du jeu (0.29.0, réglée sur 100 objets, vérifiée à chaque version par `tests/economie100.test.js`)
 
@@ -101,12 +101,12 @@ réglages), avec une fiche Play anglaise (`docs/fiche-play-store.md`). Effets at
 | Pour 1 000 joueurs anglophones (mélange de pays) | Prudent | Central | Optimiste |
 |---|---|---|---|
 | Valeur des pubs par rapport à la France | ×0,7 | ×1,2 | ×2 |
-| **Total pour 1 000 joueurs** (même comportement de jeu qu’en §3) | **≈ 11 €** | **≈ 63 €** | **≈ 233 €** |
+| **Total pour 1 000 joueurs** (même comportement de jeu qu’en §3) | **≈ 10 €** | **≈ 57 €** | **≈ 218 €** |
 
 | Téléchargements par mois (France + anglais) | Prudent | Central | Optimiste |
 |---|---|---|---|
-| 1 000 (500 FR + 500 EN, sans promotion) | 12 € | 59 € | 185 € |
-| 5 000 (1 000 FR + 4 000 EN, vidéos courtes en anglais) | 57 € | 308 € | 1 070 € |
+| 1 000 (500 FR + 500 EN, sans promotion) | 11 € | 54 € | 174 € |
+| 5 000 (1 000 FR + 4 000 EN, vidéos courtes en anglais) | 50 € | 281 € | 1 000 € |
 
 Avis franc : l’anglais ne garantit pas des téléchargements (la concurrence des jeux de nettoyage est forte en anglais),
 mais il multiplie le public possible pour un coût de 0 €. Le levier reste la vidéo courte « avant/après ». Les vrais

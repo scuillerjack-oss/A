@@ -81,7 +81,7 @@ export function installerTournage(jeu) {
   etat.tutoriel.fini = true;
   etat.lotOutils = LOT_OUTILS; etat.nouveauxOutilsVus = 5;        // 0.15.0 : jamais l'annonce « Nouveaux outils débloqués ! » à l'image
   etat.tutoriel.astuces = ["missions", "pression", "atelier-2", "atelier-3", "atelier-4", "atelier-5"];
-  etat.consentementPub = "refuse"; etat.refusPub = true; // aucune fenêtre de consentement, aucune pub
+  etat.consentementPub = "refuse"; etat.refusPub = true; // aucune fenêtre de consentement (le tournage ne livre jamais : aucune pub à l'image)
   musique.regler({ actif: false });
   scene.regler({ qualite: "haute" });
 
