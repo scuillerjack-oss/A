@@ -37,7 +37,7 @@ Gagne des pièces à chaque commande et trouve l’outil idéal pour chaque mati
 brosse rotative, canon à air chaud… en qualité Pro puis Expert. Puis embellis ton atelier.
 
 🏠 DE LA CABANE À LA GRANDE ENSEIGNE
-Améliore ton atelier en 5 étapes : des commandes plus grosses, mieux payées… et des objets
+Améliore ton atelier en 5 étapes : des commandes mieux payées… et des objets
 de plus en plus crasseux. Décore ta rue, relève les missions du jour, sur une musique douce d’atelier.
 
 ⭐ ÉTOILES, PRIMES ET ÉDITIONS DORÉES
@@ -78,7 +78,7 @@ Earn coins with every order and find the ideal tool for each material among 33: 
 steam brush, drill brush, hot air blower… in Pro then Expert quality. Stubborn grime needs the right one!
 
 🏠 FROM SHACK TO FLAGSHIP STORE
-Upgrade your workshop in 5 stages: bigger, better-paid orders… and ever dirtier items.
+Upgrade your workshop in 5 stages: better-paid orders… and ever dirtier items.
 Decorate your street, complete daily missions, all to a gentle workshop soundtrack.
 
 ⭐ STARS, BONUSES AND GOLDEN EDITIONS

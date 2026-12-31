@@ -51,7 +51,7 @@ export const OBJETS_LOT7_EN = {
   flamant: ["Flamingo pool float","Summers on the lake, winters at the back of the garage. You can guess which he prefers."],
   koala: ["Plush koala","He sleeps twenty hours a day. For the other four, he refuses to let go of his branch."],
   cerfvolant: ["Dragon kite","A dragon with a fear of heights: he has landed in the same tree three times."],
-  macrame: ["Macramé owl","Grandma knotted her in one winter and lost count of the knots. The owl did not."],
+  macrame: ["Macrame owl","Grandma knotted her in one winter and lost count of the knots. The owl did not."],
   boitelettres: ["Mailbox","The robin reads every postcard before we do. He thinks we should travel more."],
   sacoche: ["Mail carrier’s satchel","Thirty years of rounds in all weathers. There are three letters left inside, and not a single bill."],
   terrarium: ["Terrarium","A whole garden under glass. The snail set off on a tour of it in March and is nearly done."]

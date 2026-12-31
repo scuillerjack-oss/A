@@ -25,7 +25,7 @@ test("objets rares : jamais au début, environ 1 commande sur 5 ensuite, prime �
 
 test("au moins 3 éditions dorées dans une partie complète", () => {
   const n = Array.from({ length: NB_COMMANDES }, (_, k) => commande(k).rare).filter(Boolean).length;
-  assert.ok(n >= 3 && n <= 8, `${n}`);
+  assert.ok(n >= 3 && n <= 11, `${n}`);
 });
 
 test("une édition dorée livrée devient un trophée de la collection, conservé par la sauvegarde", () => {

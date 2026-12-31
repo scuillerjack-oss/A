@@ -46,7 +46,7 @@ export const CRASSE_PRESTIGE2 = {
 
 export const OBJETS_PRESTIGE2_EN = {
   escarpin: ["Ballroom slipper","She danced until well past midnight, then took a short cut through the vegetable patch. The other shoe is still there."],
-  sacluxe: ["Quilted handbag","Grandma kept her powder compact in it, her keys and, one day, a chocolate éclair."],
+  sacluxe: ["Quilted handbag","Grandma kept her powder compact in it, her keys and, one day, a chocolate eclair."],
   lion: ["Royal plush lion","He has ruled the big bed for three generations. His kingdom reaches right under the wardrobe, where nobody ever sweeps."],
   montre: ["Gold pocket watch","It has been ten minutes slow since 1900. No one in the family has ever been on time."],
   paon: ["Porcelain peacock","He has been showing off on the mantelpiece for a hundred years. The cat still takes it personally."],
