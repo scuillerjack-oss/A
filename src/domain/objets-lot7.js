@@ -40,7 +40,7 @@ export const CRASSE_LOT7 = {
   cerfvolant: ["boue-sechee","moisi","suie","goudron"],
   macrame: ["suie","graisse","moisi","goudron"],
   boitelettres: ["boue-sechee","graisse","moisi","goudron"],
-  sacoche: ["boue-sechee","moisi","graisse","goudron"],
+  sacoche: ["boue-sechee","suie","moisi","goudron"],
   terrarium: ["graisse","boue-sechee","moisi","goudron"]
 };
 
