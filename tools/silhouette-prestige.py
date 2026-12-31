@@ -1,0 +1,29 @@
+"""Silhouettes des objets Prestige, tirées de leur peinture (contour de ce qui est dessiné).
+Usage : python3 -m http.server 8765, puis python3 -I tools/silhouette-prestige.py couronne,harpe [port]
+Affiche, pour chaque objet, le champ `silhouette` à recopier dans src/domain/objets-prestige.js.
+(Vérifier ensuite que les foyers restent dans la silhouette : tests/objets-prestige.test.js.)"""
+import base64, sys
+import cv2, numpy as np
+from playwright.sync_api import sync_playwright
+
+SANS_TROU = {"harpe", "lustre"}  # l'établi se voit entre les cordes et les bras, mais tout se nettoie
+port = sys.argv[2] if len(sys.argv) > 2 else "8765"
+rond = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+PEINDRE = """async id => { const m = await import('/src/presentation/rendu/objets-prestige.js'); const c = document.createElement('canvas');
+  c.width = 1600; c.height = 1200; const g = c.getContext('2d'); g.scale(4, 4); m.PEINTURES_PRESTIGE[id](g, null); return c.toDataURL(); }"""
+
+with sync_playwright() as pw:
+    page = pw.chromium.launch().new_page()
+    page.goto(f"http://localhost:{port}/tools/apercu-objets.html?sale=0&ids=tasse")
+    for objet in sys.argv[1].split(","):
+        png = base64.b64decode(page.evaluate(PEINDRE, objet).split(",")[1])
+        m = (cv2.imdecode(np.frombuffer(png, np.uint8), -1)[:, :, 3] > 150).astype(np.uint8) * 255
+        m = cv2.copyMakeBorder(m, 40, 40, 40, 40, cv2.BORDER_CONSTANT)
+        # bouche les fentes, retire les filaments, rentre d'un cheveu, puis lisse
+        m = cv2.erode(cv2.morphologyEx(cv2.morphologyEx(m, cv2.MORPH_CLOSE, rond(15)), cv2.MORPH_OPEN, rond(13)), rond(5))
+        m = (cv2.GaussianBlur(m, (0, 0), 2) > 127).astype(np.uint8)
+        contours, h = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+        grand = max((i for i in range(len(contours)) if h[0][i][3] < 0), key=lambda i: cv2.contourArea(contours[i]))
+        gardes = [grand] + [i for i in range(len(contours)) if h[0][i][3] == grand and cv2.contourArea(contours[i]) / 16 > 120 and objet not in SANS_TROU]
+        d = " ".join("M" + " L".join(f"{round((x - 40) / 4, 1):g} {round((y - 40) / 4, 1):g}" for x, y in cv2.approxPolyDP(contours[i], 1.0, True)[:, 0, :]) + " Z" for i in gardes)
+        print(f"{objet}: {d}")
