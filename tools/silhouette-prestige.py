@@ -1,6 +1,7 @@
-"""Silhouettes des objets Prestige, tirées de leur peinture (contour de ce qui est dessiné).
+"""Silhouettes des objets Prestige et du lot 6, tirées de leur peinture (contour de ce qui est dessiné).
 Usage : python3 -m http.server 8765, puis python3 -I tools/silhouette-prestige.py couronne,harpe [port]
-Affiche, pour chaque objet, le champ `silhouette` à recopier dans src/domain/objets-prestige.js.
+ou, pour le lot 6 : python3 -I tools/silhouette-prestige.py moufles,poule 8765 lot6
+Affiche, pour chaque objet, le champ `silhouette` à recopier dans src/domain/objets-prestige.js (ou objets-lot6.js).
 (Vérifier ensuite que les foyers restent dans la silhouette : tests/objets-prestige.test.js.)"""
 import base64, sys
 import cv2, numpy as np
@@ -8,15 +9,16 @@ from playwright.sync_api import sync_playwright
 
 SANS_TROU = {"harpe", "lustre"}  # l'établi se voit entre les cordes et les bras, mais tout se nettoie
 port = sys.argv[2] if len(sys.argv) > 2 else "8765"
+lot = sys.argv[3] if len(sys.argv) > 3 else "prestige"
 rond = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
-PEINDRE = """async id => { const m = await import('/src/presentation/rendu/objets-prestige.js'); const c = document.createElement('canvas');
-  c.width = 1600; c.height = 1200; const g = c.getContext('2d'); g.scale(4, 4); m.PEINTURES_PRESTIGE[id](g, null); return c.toDataURL(); }"""
+PEINDRE = """async ([id, lot]) => { const m = await import(`/src/presentation/rendu/objets-${lot}.js`); const c = document.createElement('canvas');
+  c.width = 1600; c.height = 1200; const g = c.getContext('2d'); g.scale(4, 4); m[`PEINTURES_${lot.toUpperCase()}`][id](g, null); return c.toDataURL(); }"""
 
 with sync_playwright() as pw:
     page = pw.chromium.launch().new_page()
     page.goto(f"http://localhost:{port}/tools/apercu-objets.html?sale=0&ids=tasse")
     for objet in sys.argv[1].split(","):
-        png = base64.b64decode(page.evaluate(PEINDRE, objet).split(",")[1])
+        png = base64.b64decode(page.evaluate(PEINDRE, [objet, lot]).split(",")[1])
         m = (cv2.imdecode(np.frombuffer(png, np.uint8), -1)[:, :, 3] > 150).astype(np.uint8) * 255
         m = cv2.copyMakeBorder(m, 40, 40, 40, 40, cv2.BORDER_CONSTANT)
         # bouche les fentes, retire les filaments, rentre d'un cheveu, puis lisse

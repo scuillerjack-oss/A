@@ -10,6 +10,7 @@ import { DESSINS_LOT2 } from "./objets-lot2.js";
 import { DESSINS_LOT3 } from "./objets-lot3.js";
 import { DESSINS_LOT4 } from "./objets-lot4.js";
 import { DESSINS_LOT5 } from "./objets-lot5.js";
+import { DESSINS_LOT6 } from "./objets-lot6.js";
 import { DESSINS_PRESTIGE } from "./objets-prestige.js";
 import { DESSINS_VALENTIN } from "./objets-valentin.js";
 import { langue } from "../../domain/i18n.js";
@@ -1020,7 +1021,7 @@ function generique(g, chemin, fiche) {
   finition(g, chemin, { volume: 16 });
 }
 
-const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe, trousse, jante, casque, tableau, fauteuil, ...DESSINS_LOT2, ...DESSINS_LOT3, ...DESSINS_LOT4, ...DESSINS_LOT5, ...DESSINS_PRESTIGE, ...DESSINS_VALENTIN };
+const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe, trousse, jante, casque, tableau, fauteuil, ...DESSINS_LOT2, ...DESSINS_LOT3, ...DESSINS_LOT4, ...DESSINS_LOT5, ...DESSINS_LOT6, ...DESSINS_PRESTIGE, ...DESSINS_VALENTIN };
 
 export function aUnDessinDedie(id) {
   return Boolean(DESSINS[id]);

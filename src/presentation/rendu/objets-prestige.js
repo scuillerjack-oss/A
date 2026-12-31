@@ -801,3 +801,5 @@ export const DESSINS_PRESTIGE = Object.fromEntries(Object.entries(PEINTURES_PRES
   finition(g, chemin, FINITIONS[id][0]);
   dansForme(g, chemin, () => FINITIONS[id][1]?.(g));
 }]));
+// Outils partagés avec les lots suivants (rendu/objets-lot6.js).
+export { dansForme, finition, orH, orV, orR, vol, cercle, ovale, rr, ligne, boule, perle, bouleOr, voluteOr, filOr, perlage, bez, fleurette, feuilleT, poils };
