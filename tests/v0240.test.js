@@ -91,7 +91,7 @@ test("magasin : verrou = niveau d'atelier, prix remplacé par « Acheté », la 
 
 test("tiroir → magasin : le clic du même appui est avalé (il achetait l'article placé dessous)", () => {
   const app = lire("src/presentation/ui/app.js");
-  assert.match(app, /if \(idOutil\) avalerClicFantome\(\);/);
+  assert.match(app, /if \(change\) avalerClicFantome\(\);/); // 0.30.0 : à chaque changement d'écran
   assert.match(app, /stopImmediatePropagation\(\)/);
 });
 
