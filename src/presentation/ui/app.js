@@ -257,6 +257,7 @@ function changerVue(nouvelle) {
   majPastilleMissions();
   window.scrollTo(0, 0);
   majTuto();
+  suivreEvenement();
   if (change) avalerClicFantome(); // après le dessin de l'écran : un appui fait pendant ce temps est ignoré aussi
 }
 
@@ -617,7 +618,6 @@ function effectuerLivraison() {
   sauver();
   objetBilan = 0;
   changerVue("bilan");
-  if (ev.bonusJour) setTimeout(() => toast(t("bilan.jour", { n: ev.bonusJour })), 900);
   // Pub imposée (rythme décidé par Jack) : en bêta, emplacement de TEST uniquement ; rien de réel n'est branché.
   if (OUTILS_BETA && peutAfficherPubImposee({ moment: "bilan", commandesLivrees: etat.stats.livrees,
     commandesDepuisPub: etat.pub.depuis, nbObjets: etat.objets.length, enGeste: false,
@@ -749,6 +749,9 @@ function afficherBilan() {
   $("recompense").textContent = b.accepte
     ? t("bilan.gain", { n: b.pieces }) + (b.limitee ? t("bilan.limitee") : "") + (details.length ? t("bilan.dont", { details: details.join(t("bilan.et")) }) : "")
     : t("bilan.aucune");
+  // 0.31.0 : écrit sous le gain (le message flottant cachait le titre du bilan et s'ajoutait à la bulle du tutoriel)
+  $("bilan-jour").hidden = !b.bonusJour;
+  $("bilan-jour").textContent = b.bonusJour ? t("bilan.jour", { n: b.bonusJour }) : "";
   afficherLigneBilan($("recompense"), b.evenement); // 0.13.0 : progression de la collection d'événement
   const onglets = $("bilan-objets");
   onglets.hidden = etat.objets.length < 2;
@@ -1541,7 +1544,7 @@ function astuceCourante() {
   const vues = etat.tutoriel.astuces ?? (etat.tutoriel.astuces = []);
   const pas = id => !vues.includes(id);
   if (pas("missions") && etat.numero >= 2) return { astuce: "missions", texte: t("astuce.missions"), cible: $("ouvrir-missions"), ok: true };
-  if (pas("pression") && selection === "rincer" && etat.numero >= 1) return { astuce: "pression", texte: t("astuce.pression"), cible: $("surface"), ok: true, haut: true };
+  if (pas("pression") && selection === "rincer" && instrumentChoisi(etat, "rincer") === "haute-pression" && etat.numero >= 1) return { astuce: "pression", texte: t("astuce.pression"), cible: $("surface"), ok: true, haut: true };
   return null;
 }
 
@@ -1694,8 +1697,8 @@ function repondre(accepte) {
   repondreConsentement(etat, accepte);
   sauver();
   $("consentement").close();
-  toast(accepte ? t("consent.merci.ok") : t("consent.merci.non"));
   majTuto();
+  if (!etapeTutoCourante) toast(accepte ? t("consent.merci.ok") : t("consent.merci.non")); // 0.31.0 : un seul message à la fois
 }
 $("consent-accepter")?.addEventListener("click", () => { audio.jouer("clic"); repondre(true); });
 $("consent-refuser")?.addEventListener("click", () => { audio.jouer("clic"); repondre(false); });
@@ -1755,6 +1758,14 @@ if (OUTILS_BETA) {
 if (OUTILS_BETA) installerReglageBeta(stockage, () => location.reload());
 appliquerHabillage({ qualiteReduite: () => etat.reglages.qualite === "reduite" });
 if (evenementActif()) dessinerVitrine();
+// 0.31.0 : appli restée ouverte à minuit → le décor suit les objets (il restait jusqu'au prochain lancement, avant comme après l'événement)
+function suivreEvenement() {
+  if ((evenementActif()?.id ?? null) === (document.documentElement.dataset.evenement ?? null)) return;
+  appliquerHabillage({ qualiteReduite: () => etat.reglages.qualite === "reduite" });
+  dessinerVitrine();
+  if (scene.surface) scene.demander();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) suivreEvenement(); });
 
 /*TOURNAGE*/
 // Mode « tournage » caché (0.10.0) : vidéos publicitaires (tools/videos/). Bêta seulement (?tournage=1) ;
