@@ -11,7 +11,7 @@ import {
 } from "../src/domain/evenements.js";
 import { commande, GUIDEES } from "../src/domain/commandes.js";
 import { ORDRE, programmeFini } from "../src/domain/programme.js";
-import { nouvellePartie, livrer, commandeSuivante, creerObjets, optionsCommande, commandeEnCours } from "../src/domain/partie.js";
+import { nouvellePartie, livrer, commandeSuivante, reporterCommande, peutReporter, creerObjets, optionsCommande, commandeEnCours } from "../src/domain/partie.js";
 import { serialiser, deserialiser, charger, enregistrer } from "../src/domain/sauvegarde.js";
 import { forme } from "../src/domain/geometrie.js";
 import { creerSurface, W, H } from "../src/domain/surface.js";
@@ -291,4 +291,32 @@ test("bannière de l'événement : retraduite quand le joueur choisit sa langue"
   const { readFileSync } = await import("node:fs");
   const ui = readFileSync(new URL("../src/presentation/ui/decor-evenement.js", import.meta.url), "utf8");
   for (const cle of ["bandeau", "periode"]) assert.ok(ui.includes(`dataset.i18n = \`evt.\${ev.id}.${cle}\``), cle);
+});
+
+test("relecture : dernier objet d'événement dans une commande reportée, jeu fini → elle revient tout de suite, rien n'est resservi", () => {
+  for (const [annee, date] of [[2027, FEV(9)], [2027, HORS], [2028, FEV(9, 2028)]]) {
+    const e = nouvellePartie(), edition = `saint-valentin-${annee}`;
+    Object.assign(e, { numero: 40, boutique: 4, boutiqueCommande: 4 });
+    for (const id of ORDRE) e.collection[id] = { restaurations: 1, meilleure: 90 };
+    for (const id of IDS_VALENTIN) if (id !== "cadenas" || annee === 2028) e.collection[id] = { restaurations: 1, meilleure: 90 };
+    e.evenements[edition] = IDS_VALENTIN.filter(id => id !== "cadenas");
+    e.reports = [{ numero: 30, boutique: 4, dans: 5, objets: ["cadenas"], evenement: { id: SV, edition, numero: 30, objets: [[0, "cadenas"]] },
+      tenace: { numero: 30, outil: "frotter", palier: 2, objet: "cadenas", index: 0 } }];
+    e.livree = true;
+    assert.ok(!programmeFini(e), "il reste un objet");
+    commandeSuivante(e, date);
+    assert.deepEqual(e.objets.map(s => s.id), ["cadenas"]);
+    assert.equal(peutReporter(e, date), false, "plus rien d'autre : on la finit");
+    assert.equal(reporterCommande(e, date), false);
+    noterRestaurations(e, ["cadenas"]); e.collection.cadenas = { restaurations: 1, meilleure: 95 }; e.livree = true;
+    assert.ok(programmeFini(e) && !objetsEvenementRestants(e, date).length);
+    assert.deepEqual(e.recompensesEvenement, ["arche-roses"]);
+  }
+});
+
+test("la fin du jeu est indépendante des événements (écran affiché dès que le programme est restauré)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const app = readFileSync(new URL("../src/presentation/ui/app.js", import.meta.url), "utf8");
+  assert.match(app, /finAMontrer = \(\) => jeuFini\(\) \|\| \(catalogueRestaure\(etat\) && !etat\.tourLibre/);
+  assert.match(app, /if \(finAMontrer\(\)\) \{ ouvrirFin\(\); return; \}/);
 });

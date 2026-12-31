@@ -37,7 +37,7 @@ import { decorAvecEvenement, dessinerRueEvenement } from "../rendu/decor-eveneme
 import { appliquerHabillage, ongletsEvenements, carteRecompenseRue, afficherLigneBilan, lireForcage, installerReglageBeta } from "./decor-evenement.js";
 // langue : choix des réglages, sinon celle du téléphone (français si français, anglais sinon)
 const languesTelephone = () => (navigator.languages?.length ? [...navigator.languages] : [navigator.language]);
-import { ORDRE, commandePrevue, programmeFini } from "../../domain/programme.js";
+import { ORDRE, commandePrevue, programmeFini, catalogueRestaure } from "../../domain/programme.js";
 import { Scene } from "./scene.js";
 import { fondObjet, objetSeul, definirAmbiance } from "../rendu/etabli.js";
 import { PRESTIGE, ambianceDe, prochainePrestige, clientPrestige, nbCommandesPrestige } from "../../domain/prestige.js";
@@ -619,16 +619,25 @@ function effectuerLivraison() {
 // reprend tout seul. Le joueur peut aussi renettoyer ses objets (jamais imposé).
 // 0.29.1 : pendant un événement, le jeu continue avec les objets de l'événement pas encore restaurés.
 const jeuFini = () => programmeFini(etat) && !etat.tourLibre && !objetsEvenementRestants(etat).length;
+// 0.29.1 (Jack : « l'avancement du jeu est indépendant des événements ») : la fin du jeu s'affiche dès 100 / 100, même en plein
+// événement ; ses objets restants continuent ensuite (bouton de l'écran de fin, ou commande suivante). Une fois par taille de catalogue.
+const cleFin = () => `fin-${ORDRE.length}`;
+const finAMontrer = () => jeuFini() || (catalogueRestaure(etat) && !etat.tourLibre && !(etat.tutoriel.astuces ?? []).includes(cleFin()));
 function ouvrirFin() {
+  if (!(etat.tutoriel.astuces ??= []).includes(cleFin())) { etat.tutoriel.astuces.push(cleFin()); sauver(); majSuivante(); }
+  const ev = evenementActif(), reste = objetsEvenementRestants(etat).length;
+  $("fin-evenement").hidden = !reste;
+  if (reste) $("fin-evenement").textContent = `♥ ${t("fin.evenement", { nom: t(`evt.${ev.id}.nom`), n: ev.objets.length - reste, total: ev.objets.length })}`;
   $("fin-texte").textContent = t("fin.texte", { n: ORDRE.length });
   $("fin-bilan").textContent = t("fin.bilan", { commandes: etat.stats.acceptees, pieces: etat.stats.pieces });
   audio.jouer("propre");
   $("fin").showModal();
 }
 $("fin-collection").addEventListener("click", () => { audio.jouer("clic"); $("fin").close(); retourDepuis = "bilan"; changerVue("collection"); });
+$("fin-evenement").addEventListener("click", () => { $("fin").close(); $("suivante").click(); });
 $("fin-rejouer").addEventListener("click", () => { $("fin").close(); etat.tourLibre = true; $("suivante").click(); });
 $("suivante").addEventListener("click", () => {
-  if (jeuFini()) { ouvrirFin(); return; }
+  if (finAMontrer()) { ouvrirFin(); return; }
   if (!commandeSuivante(etat)) return;
   audio.jouer("clic");
   selection = premiereEtape();
@@ -679,6 +688,12 @@ prestige.maj();
 let partage = .5;
 let animationReveal = 0;
 
+// Rafraîchi aussi au retour dans l'appli : un événement a pu commencer ou finir entre-temps (0.29.1).
+function majSuivante() {
+  const suivante = prochaineCommande(etat);
+  $("suivante").textContent = finAMontrer() ? t("fin.voir") : t(suivante.retour ? "bilan.suivante.retour" : "bilan.suivante.client", { client: suivante.client });
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && vue === "bilan" && etat.bilan) majSuivante(); });
 function afficherBilan() {
   const b = etat.bilan;
   if (!b) { changerVue("jeu"); return; }
@@ -719,8 +734,7 @@ function afficherBilan() {
     return bt;
   }));
   preparerComparaison();
-  const suivante = prochaineCommande(etat);
-  $("suivante").textContent = jeuFini() ? t("fin.voir") : t(suivante.retour ? "bilan.suivante.retour" : "bilan.suivante.client", { client: suivante.client });
+  majSuivante();
   // 0.29.0 : commande Prestige, proposée à côté de la suivante (jamais imposée)
   const k = prochainePrestige(etat);
   $("prestige-suivante").hidden = k === null;

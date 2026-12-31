@@ -233,6 +233,7 @@ export const EN = {
   "prestige.magasin": "Exclusive items, workshop looks, no forced ads",
   "prestige.magasin.a": "Exclusive orders and looks for your workshop",
   "prestige.jeu": "Prestige {n} / {total}",
+  "fin.evenement": "Continue: {nom} · {n} / {total}",
   "prestige.changer": "Change the look of the workshop",
   "collection.onglets": "Collections",
   "collection.onglet.jeu": "Main game",

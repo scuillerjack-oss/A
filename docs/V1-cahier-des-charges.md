@@ -405,6 +405,8 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - **Saint-Valentin : du 7 au 16 février** (une semaine avant ; c'était le 1er). Environ 1 objet sur 2 tant que les 10 ne sont pas trouvés.
 - **Accessibles à tout moment du jeu** : l'objet de l'événement passe devant un objet du programme, qui vient après. Jeu déjà fini :
   des commandes faites seulement d'objets de l'événement arrivent, puis l'écran de fin revient (testé à 8, 28, 63 et 70 objets).
+- **La fin du jeu ne dépend pas des événements** (Jack) : 100 / 100 (120 avec le Pack Prestige) hors événement ; l'écran de fin s'affiche dès
+  100 / 100 même pendant un événement, avec un bouton pour continuer l'événement.
 
 - **Trois collections, trois objectifs** (onglets) : le jeu (100/100), l'événement en cours (10/10, année en cours), le Pack Prestige (20/20).
   Hors événement, l'onglet d'un événement ne reste que si le joueur y a déjà des objets.

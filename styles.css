@@ -688,3 +688,7 @@ html[data-ambiance="nuit"] .recompense-evenement { color: var(--encre); }
 .compte.complet { color: var(--laiton); }
 @media (max-width: 430px) { .barre.riche:has(#changer-ambiance:not([hidden])) .logo { display: none; } .barre.riche:has(#changer-ambiance:not([hidden])) { justify-content: flex-end; } }
 @media (max-width: 400px) { .barre:has(#changer-ambiance:not([hidden])) .logo { display: none; } .barre:has(#changer-ambiance:not([hidden])) { justify-content: flex-end; } }
+@media (max-width: 380px) { .onglets-collection button { padding-inline: .3rem; font-size: .76rem; } }
+#fin .actions { flex-wrap: wrap; }
+#fin-evenement, #fin-prestige { flex: 1 1 100%; }
+#fin-evenement { background: linear-gradient(180deg, #c9445c, #a32a41) !important; color: #fff !important; border-color: #7e1c31 !important; }

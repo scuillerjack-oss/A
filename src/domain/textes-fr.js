@@ -242,6 +242,7 @@ export const FR = {
   "prestige.magasin": "Objets exclusifs, ambiances, zéro pub imposée",
   "prestige.magasin.a": "Commandes exclusives et ambiances de ton atelier",
   "prestige.jeu": "Prestige {n} / {total}",
+  "fin.evenement": "Continuer : {nom} · {n} / {total}",
   "prestige.changer": "Changer l’ambiance de l’atelier",
   "collection.onglets": "Collections",
   "collection.onglet.jeu": "Le jeu",
