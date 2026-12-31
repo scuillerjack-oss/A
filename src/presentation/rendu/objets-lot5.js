@@ -86,10 +86,9 @@ function parapluie(g, chemin) {
       remplir(g, d, lineaire(g, a, 60, b, 170, tons[k % 2]));
       // semis : pois sur le crème, étoiles sur le rouge
       g.save(); g.clip(new Path2D(d));
-      for (let r = 1; r <= 5; r++) for (let q = 0; q < r + 1; q++) {
-        const v = r / 5.600, u = (q + .5) / (r + 1), x = 200 + ((a + (b - a) * u) - 200) * Math.sqrt(v), y = 34 + v * 128;
-        if (k % 2) ellipse(g, x, y, 2 + v * 3.200, 2 + v * 2.800, ["#d84a38", "#3f86a8", "#f0b13c"][(q + r) % 3]);
-        else ellipse(g, x, y, 1.600 + v * 2, 1.600 + v * 1.800, "rgba(255,244,216,.85)");
+      for (const [u, v] of [[.5, .2], [.3, .42], [.72, .46], [.5, .66], [.2, .74], [.84, .78], [.5, .95], [.16, .99], [.86, 1.02]]) { // pois espacés, en quinconce
+        const x = 200 + (a + (b - a) * u - 200) * Math.sqrt(v), y = 34 + v * 122, t = 3 + v * 3.600;
+        ellipse(g, x, y, t, t * .94, k % 2 ? ["#d84a38", "#3f86a8", "#f0b13c"][Math.round(u * 10 + v * 7) % 3] : "rgba(255,244,216,.95)");
       }
       g.restore();
       // baleine : creux sombre et arête claire

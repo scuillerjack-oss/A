@@ -10,6 +10,7 @@ import { forme } from "../src/domain/geometrie.js";
 import { creerSurface, W, H } from "../src/domain/surface.js";
 import { MATIERES } from "../src/domain/matieres.js";
 import { INSTRUMENTS, outilsDesLots, instrument, LOT_OUTILS } from "../src/domain/instruments.js";
+import { nouvellePartie, acheterInstrument, adapterOutils, objetActif } from "../src/domain/partie.js";
 import { FORMES_FR, INSTRUMENTS_EN } from "../src/domain/textes-outils.js";
 import { STYLE_OUTIL } from "../src/presentation/rendu/particules.js";
 import { aUnDessinDedie } from "../src/presentation/rendu/objets.js";
@@ -57,4 +58,13 @@ test("outils : dès l'atelier 2, un outil idéal pour chaque matière en produit
   assert.deepEqual(outilsDesLots(1), ["savon-noir", "coton-tige"], "seuls les nouveaux sont annoncés aux joueurs de la 0.27");
   assert.deepEqual(outilsDesLots(LOT_OUTILS), []);
   for (const id of outilsDesLots(1)) assert.ok(FORMES_FR[id] && INSTRUMENTS_EN[id] && STYLE_OUTIL[id] && instrument(id), id);
+});
+
+test("relecture : la cire (bois et cuir) n'est jamais mise en main toute seule sur du métal", () => {
+  const e = nouvellePartie();
+  e.boutique = 5; e.solde = 5000;
+  assert.ok(acheterInstrument(e, "cire-bois").ok);
+  const poser = matiere => { e.objets[e.actif].definition = { ...objetActif(e).definition, matiere }; adapterOutils(e); return e.outilsChoisis.produit; };
+  assert.equal(poser("bois"), "cire-bois");
+  assert.notEqual(poser("metal"), "cire-bois");
 });

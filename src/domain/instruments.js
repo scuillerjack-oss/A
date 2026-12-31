@@ -56,7 +56,7 @@ export const INSTRUMENTS = {
     { id: "produit-metaux", nom: "Produit pour métaux", atelier: 4, prix: 180, dessin: "metaux", son: "pate", geste: "chiffon", force: 1.1,
       e: ["metal"], d: ["peluche", ...TEXTILES, "cuir", "bois", "plastique"], effet: "Rouille et ternissure : fait briller le métal." },
     { id: "cire-bois", nom: "Cire et cirage", atelier: 4, prix: 160, dessin: "cire", son: "cire", geste: "chiffon", rayon: 1.1, force: 1.1, // 0.28.0 : mieux que le savon noir
-      e: ["bois", "cuir"], d: ["peluche", ...TEXTILES, "verre"], effet: "Nourrit le bois et le cuir." },
+      e: ["bois", "cuir"], d: ["peluche", ...TEXTILES, "verre", "metal"], effet: "Nourrit le bois et le cuir." },
     { id: "mousse-active", nom: "Mousse active", atelier: 5, prix: 220, dessin: "mousse", son: "aerosol", rayon: 1.25,
       e: [...TEXTILES, "plastique", "ceramique"], d: [], effet: "Couvre très large, sur tout." }
   ],
