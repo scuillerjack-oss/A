@@ -1,4 +1,4 @@
-# Fiche de rentabilité — À neuf ! (mise à jour 0.28.1, 31/12/2026 : recalcul avec le Pack Prestige à 3,99 €, demande de Jack)
+# Fiche de rentabilité — À neuf ! (mise à jour 0.29.0, 31/12/2026 : prix sur 100 objets, recalcul avec le Pack Prestige à 3,99 €, demande de Jack)
 
 Règle du studio : « aucun jeu à perte ». Fiche à mettre à jour avant chaque publication.
 Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffres viendront d’AdMob et de la Play Console.
@@ -32,7 +32,7 @@ Jeu « une session » : beaucoup de joueurs ne jouent qu'une journée. D'où :
   (1 ou 2 pubs quand il manque un peu de pièces pour un achat ; 1 pub = environ une commande).
 - **Pack Prestige à 3,99 €** (net ≈ 2,80 € après TVA et commission Google ; remplace « Sans pub » à 2,99 €, décision de Jack du 31/12/2026) :
   10 commandes de 2 objets (20 objets, collection à part : le jeu gratuit reste à 100/100), plus de pub imposée, les
-  récompensées restent facultatives, ambiances d'atelier si Jack valide les images. Achat unique, restaurable.
+  récompensées restent facultatives, 2 ambiances d'atelier. Achat unique, restaurable.
 - Rétention légère : commande du jour (+50 %), 3 missions par jour, agrandissement de l'atelier (5 niveaux).
 
 ## 3. Revenu par joueur, base 100 objets (recalcul du 31/12/2026)
@@ -73,11 +73,13 @@ Tarifs, parts de joueurs et taux d'achat restent des hypothèses jusqu'aux premi
 souvent quelques centaines de téléchargements par mois. Ce qui pèse le plus : le nombre de téléchargements (vidéos), puis les pubs
 récompensées et le Pack Prestige (environ 20 € chacun pour 1 000 joueurs en central).
 
-## 5. Économie du jeu (0.27.0, vérifiée à chaque version par `tests/economie.test.js`)
+## 5. Économie du jeu (0.29.0, réglée sur 100 objets, vérifiée à chaque version par `tests/economie100.test.js`)
 
-- 70 objets en 41 commandes ; joueur correct, sans pub ni bonus : tout est acheté vers le 63e objet, quel que soit l'ordre d'achat.
-- Dépenses : ateliers 4 150, gammes 1 830, outils 3 360, intérieur 1 660, rue 7 500. Rien de payant.
-- À chaque lot d'objets ajouté : remonter les prix (rue d'abord) jusqu'à ce que le test repasse.
+- 100 objets en 56 commandes ; joueur correct, sans pub ni bonus : tout est acheté vers le 88e objet, quel que soit l'ordre d'achat.
+- Dépenses : ateliers 5 950 (300 / 750 / 1 700 / 3 200), gammes 1 830, outils 6 380, intérieur 1 660, rue 16 450. Rien de payant.
+- Tant que le jeu n'a pas ses 100 objets gratuits, un joueur ne peut pas tout acheter : **ne pas publier avant les 100 objets**
+  (ou redescendre les prix). Le test complète la liste avec des objets fictifs de même valeur.
+- Les commandes du Pack Prestige paient comme les autres (valeur des objets × niveau d'atelier) : un bonus, jamais nécessaire.
 
 ## 6. Marché anglophone (0.9.0)
 

@@ -75,3 +75,10 @@ test("écran : la fenêtre du pack ne s'ouvre jamais seule, et l'achat de test n
   assert.equal((ui.match(/showModal/g) ?? []).length, 1);
   assert.ok(!/setTimeout|prestige\.ouvrir/.test(ui + app.replace(/import .*/g, "").match(/prestige\.ouvrir/g)), "aucune ouverture automatique");
 });
+
+test("version Google Play : ni offre visible, ni bouton de test, tant que la vente n'est pas branchée", () => {
+  const html = lire("index.html").replace(/<!--BETA-->[\s\S]*?<!--\/BETA-->/g, "");
+  assert.ok(!html.includes("r-sans-pub"));
+  for (const id of ["ligne-prestige", "fin-prestige", "prestige-suivante"]) assert.match(html, new RegExp(`id="${id}"[^>]*hidden`), id);
+  assert.match(lire("src/presentation/ui/prestige.js"), /const visible = \(\) => enVente \|\| aPrestige\(etat\(\)\)/);
+});

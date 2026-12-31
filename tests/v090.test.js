@@ -85,7 +85,7 @@ test("musique et sons : aucun fichier audio dans le dépôt du jeu (tout est syn
 // ---------- Décorations ----------
 test("décorations de la rue : 10 décorations, prix croissants, débloquées par niveau, rien de payant", () => {
   assert.equal(DECORATIONS.length, 10);
-  assert.equal(TOTAL_DECORATIONS, 7500);
+  assert.equal(TOTAL_DECORATIONS, 16450);
   for (let i = 1; i < DECORATIONS.length; i++) {
     assert.ok(DECORATIONS[i].prix > DECORATIONS[i - 1].prix);
     assert.ok(DECORATIONS[i].niveauMin >= DECORATIONS[i - 1].niveauMin);
