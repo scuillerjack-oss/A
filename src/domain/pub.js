@@ -4,7 +4,7 @@
 // Décision de Jack (31/12/2026, 0.31.1) : pub imposée seulement au BILAN ; la 1re à la fin de la 4e commande, puis une toutes
 // les 3 commandes si la commande n'a qu'un objet, toutes les 2 si elle en a plusieurs. Aucun minimum de minutes (« si le
 // joueur va vite, il passe à côté de trop de pubs »). Donc jamais entre deux objets, ni à deux commandes de suite.
-// Jamais pendant un geste, jamais dans le tutoriel, jamais si le joueur a refusé le consentement, jamais avec le Pack Prestige.
+// Jamais pendant un geste, jamais dans le tutoriel, jamais avec le Pack Prestige. Refus = non personnalisée (0.31.2).
 // Pubs récompensées (toujours facultatives) : « ×2 sur le gain de cette commande » (une fois par commande) et le « coup de
 // pouce » : il manque un peu de pièces pour un achat → 1 ou 2 pubs. Le Pack Prestige garde les récompensées facultatives.
 export const PUB = {
@@ -19,11 +19,12 @@ export const PUB = {
   prixSansPub: "3,99 €"  // 0.28.1 : Pack Prestige (décision de Jack du 31/12/2026)
 };
 
+// sansReponse = la question du consentement n'a pas encore de réponse.
 // Pub imposée au bilan ? commandesLivrees = nombre de commandes livrées, y compris celle du bilan affiché ;
 // commandesDepuisPub = commandes livrées depuis la dernière pub imposée (null : aucune pub encore vue) ;
 // nbObjets = objets de la commande livrée.
-export function peutAfficherPubImposee({ moment, commandesLivrees, commandesDepuisPub = null, nbObjets = 1, enGeste, tutoriel, refus, sansPub }, config = PUB) {
-  if (moment !== "bilan" || enGeste || tutoriel || refus || sansPub) return false;
+export function peutAfficherPubImposee({ moment, commandesLivrees, commandesDepuisPub = null, nbObjets = 1, enGeste, tutoriel, sansReponse, sansPub }, config = PUB) {
+  if (moment !== "bilan" || enGeste || tutoriel || sansReponse || sansPub) return false;
   if (commandesLivrees < config.premiereCommande) return false;
   return commandesDepuisPub === null || commandesDepuisPub >= (nbObjets > 1 ? config.toutesLesPlusieurs : config.toutesLes);
 }
@@ -34,13 +35,12 @@ export function peutAfficherPub(contexte, config = PUB) {
   return peutAfficherPubImposee({ ...contexte, sansPub: contexte.sansPub ?? contexte.premium }, config);
 }
 
-// Consentement (0.9.0). Règle de Jack : « jamais de pub quand le joueur dit non ».
-//  - consentement REFUSÉ : AUCUNE pub imposée (peutAfficherPubImposee) ;
-//  - les pubs RÉCOMPENSÉES ne sont jamais imposées : un bouton les PROPOSE, la pub ne démarre que si le joueur appuie
-//    dessus (demande explicite = il dit oui à CETTE pub). Elles restent donc proposées après un refus, mais la pub
-//    servie serait NON personnalisée (pubPersonnalisee = false). Sans demande explicite (demandeParJoueur faux),
-//    un refus bloque aussi les récompensées.
-// Conforme au RGPD tel que Google l'applique (UMP) : sans consentement, seules des annonces non personnalisées.
+// Consentement (0.9.0, revu avec Jack le 31/12/2026, 0.31.2). La question porte sur la PERSONNALISATION :
+//  - « Accepter » : pubs personnalisées ; « Refuser » : mêmes pubs, au même rythme, mais NON personnalisées (mode « limited
+//    ads » de Google AdMob, prévu quand l'utilisateur ne consent pas) ; seul le Pack Prestige supprime les pubs imposées ;
+//  - pas encore de réponse : aucune pub imposée, la question revient au lancement suivant ;
+//  - pubs RÉCOMPENSÉES : jamais imposées. Un bouton les propose, elles ne démarrent que si le joueur appuie dessus
+//    (règle de Jack « jamais de pub quand le joueur dit non »).
 export function pubPersonnalisee({ refus, consentement }) {
   return !refus && consentement === "accepte";
 }

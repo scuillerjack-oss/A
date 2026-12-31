@@ -1,7 +1,7 @@
 # Parcours réel dans un Chrome mobile simulé (Playwright) : tutoriel, nettoyage à 100 % au doigt
 # (vrais événements tactiles via CDP), livraison, achat, rechargement de la sauvegarde.
 # 0.9.0 : joué en FRANÇAIS (téléphone fr-FR, consentement pub accepté) puis en ANGLAIS (téléphone en-US, consentement
-# refusé : aucune pub imposée, récompensée seulement sur demande) ; captures anglaises dans /tmp (3 copiées dans docs/assets).
+# refusé : pubs non personnalisées, récompensée seulement sur demande) ; captures anglaises dans /tmp (3 copiées dans docs/assets).
 # Usage : python3 -I tools/parcours.py URL dossier_captures [fr|en|tout]
 import sys, json, os, shutil
 from playwright.sync_api import sync_playwright
@@ -329,7 +329,8 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
         page.wait_for_timeout(5300); page.click("#pub-test-fermer"); page.wait_for_timeout(200)
         ok(not page.is_visible("#pub-test"), "pub de test fermée après le délai")
     else:
-        ok(not page.is_visible("#pub-test") and page.evaluate("__aNeuf.pubDerniere()") == 0, "consentement refusé : AUCUNE pub imposée au bilan de la 4e commande")
+        ok(page.is_visible("#pub-test") and "non-personalised" in page.inner_text("#pub-test-texte"), "consentement refusé : pub NON personnalisée au bilan de la 4e commande")
+        page.wait_for_timeout(5300); page.click("#pub-test-fermer"); page.wait_for_timeout(200)
         ok(page.is_visible("#doubler"), "pub récompensée ×2 toujours proposée (seulement si le joueur la demande)")
         page.click("#doubler"); page.wait_for_timeout(300)
         ok(page.is_visible("#pub-test") and "non-personalised" in page.inner_text("#pub-test-texte"), "pub demandée : non personnalisée")

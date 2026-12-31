@@ -138,13 +138,13 @@ export const FR = {
   "pub.pouce.aria.un": "Regarder 1 pub pour obtenir : {article}",
   "pub.pouce.aria.n": "Regarder {n} pubs pour obtenir : {article}",
   "consent.titre": "Tes choix pour la publicité",
-  "consent.texte": "À neuf ! est gratuit. Plus tard, il affichera parfois une courte publicité entre deux commandes (jamais pendant un geste). Acceptes-tu des publicités personnalisées ? Si tu refuses : aucune pub imposée ; les pubs récompensées (×2, coup de pouce) restent possibles uniquement quand tu les demandes, sans personnalisation.",
+  "consent.texte": "À neuf ! est gratuit grâce à de courtes publicités, de temps en temps, entre deux commandes (jamais pendant que tu nettoies). Acceptes-tu des publicités personnalisées ? Si tu refuses, tu verras des publicités non personnalisées. Tu peux changer d’avis dans les réglages.",
   "consent.test": "Bêta : mode test, aucune vraie publicité, aucune donnée envoyée.",
   "consent.accepter": "Accepter",
   "consent.refuser": "Refuser",
   "consent.lien": "Politique de confidentialité",
   "consent.merci.ok": "Merci ! Modifiable dans les réglages.",
-  "consent.merci.non": "C’est noté : aucune pub imposée.",
+  "consent.merci.non": "C’est noté : pubs non personnalisées.",
 
   // Magasin
   "magasin.surtitre": "Matériel",

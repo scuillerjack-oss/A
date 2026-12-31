@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PUB, peutAfficherMaintenant, peutAfficherPub, peutAfficherPubImposee, peutDoublerGain, pubsCoupDePouce, valeurCoupDePouce, peutProposerPubRecompensee } from "../src/domain/pub.js";
 
-const ctx = { moment: "bilan", commandesLivrees: 5, enGeste: false, tutoriel: false, refus: false, sansPub: false };
+const ctx = { moment: "bilan", commandesLivrees: 5, enGeste: false, tutoriel: false, sansReponse: false, sansPub: false };
 
 test("aucune pub réelle active", () => {
   assert.equal(PUB.active, false);
@@ -29,7 +29,8 @@ test("pub imposée (Jack, 31/12) : 1re au bout de la 4e ; toutes les 3 commandes
   assert.equal(peutAfficherPubImposee({ ...ctx, moment: "nettoyage" }), false, "seulement au bilan");
   assert.equal(peutAfficherPubImposee({ ...ctx, enGeste: true }), false, "jamais pendant un geste");
   assert.equal(peutAfficherPubImposee({ ...ctx, tutoriel: true }), false, "jamais dans le tutoriel");
-  assert.equal(peutAfficherPubImposee({ ...ctx, refus: true }), false, "jamais après refus");
+  assert.ok(peutAfficherPubImposee({ ...ctx, refus: true }), "0.31.2 : refus = pub non personnalisée, même rythme");
+  assert.equal(peutAfficherPubImposee({ ...ctx, sansReponse: true }), false, "jamais avant la réponse au consentement");
   assert.equal(peutAfficherPubImposee({ ...ctx, sansPub: true }), false, "jamais pour « Sans pub »");
 });
 

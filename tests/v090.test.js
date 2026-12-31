@@ -115,7 +115,7 @@ test("décorations de la rue : 10 décorations, prix croissants, débloquées pa
 });
 
 // ---------- Consentement ----------
-test("consentement : demandé au premier lancement, refus réellement posé et respecté par TOUTES les pubs", () => {
+test("consentement : demandé au premier lancement, refus réellement posé ; pubs non personnalisées (0.31.2)", () => {
   const e = nouvellePartie();
   assert.ok(doitDemanderConsentement(e));
   repondreConsentement(e, false);
@@ -125,10 +125,10 @@ test("consentement : demandé au premier lancement, refus réellement posé et r
   const relu = deserialiser(serialiser(e));
   assert.equal(relu.refusPub, true);
   assert.equal(relu.consentementPub, "refuse");
-  // pub imposée : jamais après refus
+  // 0.31.2 (Jack) : refus = même rythme, sans personnalisation ; sans réponse = aucune
   const ctx = { moment: "bilan", commandesLivrees: 5, enGeste: false, tutoriel: false, sansPub: false };
-  assert.equal(peutAfficherPubImposee({ ...ctx, refus: relu.refusPub }), false);
-  assert.equal(peutAfficherPubImposee({ ...ctx, refus: false }), true);
+  assert.equal(peutAfficherPubImposee({ ...ctx, sansReponse: true }), false);
+  assert.equal(peutAfficherPubImposee({ ...ctx, sansReponse: false }), true);
   // récompensées : seulement si le joueur la DEMANDE (bouton), non personnalisée
   assert.equal(peutDoublerGain({ accepte: true, refus: true, demandeParJoueur: true }), true);
   assert.equal(peutDoublerGain({ accepte: true, refus: true, demandeParJoueur: false }), false);
