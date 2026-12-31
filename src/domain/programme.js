@@ -14,9 +14,10 @@ export const ORDRE = [
   "bonnet", "carafe", "valise", "gant", "moufles", "vase", "tasse", "mouton", "trousse", "poele", "ballon", "tirelire", "cactus", "chausson",
   "poule", "arrosoir", "sac", "toupie", "parapluie", "lampe", "dino", "flamant", "reveil", "casque", "fauteuil", "skate", "pingouin", "plaid",
   "pull", "lanterne", "licorne", "guitare", "telephone", "koala", "casquette", "boxe", "cafetiere", "parfum", "cerfvolant", "bocal", "panier",
-  "jante", "macrame", "nain", "train", "ruche", "tableau", "boitelettres", "poupee", "pieuvre", "manette", "radio", "selle", "chapeau", "sacoche",
-  "bouleneige", "patin", "robot", "terrarium", "accordeon", "gramophone", "moulin", "photo", "blouson", "malle", "abatjour", "machine", "cheval",
-  "sablier", "coucou", "vitrail", "violon", "trophee", "voiture", "soupiere", "persan", "scooter", "jukebox", "globe", "horloge"
+  "jante", "tortue", "macrame", "nain", "train", "ruche", "tableau", "boitelettres", "poupee", "pieuvre", "phare", "manette", "radio", "selle",
+  "chapeau", "sacoche", "lama", "bouleneige", "patin", "robot", "terrarium", "epouvantail", "accordeon", "gramophone", "carnet", "moulin", "photo",
+  "blouson", "malle", "lampelave", "abatjour", "machine", "cheval", "sablier", "montgolfiere", "coucou", "vitrail", "violon", "television",
+  "trophee", "voiture", "maisonpoupee", "soupiere", "persan", "scooter", "couture", "jukebox", "globe", "horloge"
 ];
 
 const RYTHME = [2, 1, 2, 3, 2]; // à partir de la 21e commande : 2 objets en moyenne

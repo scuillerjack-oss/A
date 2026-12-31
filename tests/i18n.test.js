@@ -75,7 +75,7 @@ test("i18n : toutes les données du jeu sont traduites en anglais (objets, mati�
 
 test("i18n : l'anglais ne contient pas de français oublié", () => {
   // mots autorisés avec accent : la marque, des prénoms, des mots empruntés par l'anglais
-  const autorises = /À neuf|Inès|Zoé|Maël|Noé|Léa|Éli|Café|café|château|€/g;
+  const autorises = /À neuf|Inès|Zoé|Maël|Noé|Léa|Éli|Café|café|château|Macramé|éclair|€/g;
   const valeurs = [...Object.values(EN).filter(v => typeof v === "string"), ...JSON.stringify(DONNEES_EN).split('","')];
   for (const v of valeurs) {
     const reste = v.replace(autorises, "");

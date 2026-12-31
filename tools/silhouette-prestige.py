@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 SANS_TROU = {"harpe", "lustre"}  # l'établi se voit entre les cordes et les bras, mais tout se nettoie
 # aire minimale d'un trou gardé : les petits jours (rayons des roues, volutes) se nettoient avec le reste
-TROU_MIN = {"carrosse": 500, "yacht": 250, "lion": 250, "trone": 250, "piano": 250}
+TROU_MIN = {"carrosse": 500, "yacht": 250, "lion": 250, "trone": 250, "piano": 250, "montgolfiere": 900}
 port = sys.argv[2] if len(sys.argv) > 2 else "8765"
 lot = sys.argv[3] if len(sys.argv) > 3 else "prestige"
 rond = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))

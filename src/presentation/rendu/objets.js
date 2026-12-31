@@ -12,6 +12,7 @@ import { DESSINS_LOT4 } from "./objets-lot4.js";
 import { DESSINS_LOT5 } from "./objets-lot5.js";
 import { DESSINS_LOT6 } from "./objets-lot6.js";
 import { DESSINS_LOT7 } from "./objets-lot7.js";
+import { DESSINS_LOT8 } from "./objets-lot8.js";
 import { DESSINS_PRESTIGE } from "./objets-prestige.js";
 import { DESSINS_PRESTIGE2 } from "./objets-prestige2.js";
 import { DESSINS_VALENTIN } from "./objets-valentin.js";
@@ -1023,7 +1024,7 @@ function generique(g, chemin, fiche) {
   finition(g, chemin, { volume: 16 });
 }
 
-const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe, trousse, jante, casque, tableau, fauteuil, ...DESSINS_LOT2, ...DESSINS_LOT3, ...DESSINS_LOT4, ...DESSINS_LOT5, ...DESSINS_LOT6, ...DESSINS_LOT7, ...DESSINS_PRESTIGE, ...DESSINS_PRESTIGE2, ...DESSINS_VALENTIN };
+const DESSINS = { paillasson, coussin, tapis, doudou, peluche, canard, theiere, botte, coffret, carafe, basket, valise, sac, arrosoir, vase, gant, bonnet, chausson, guitare, lampe, trousse, jante, casque, tableau, fauteuil, ...DESSINS_LOT2, ...DESSINS_LOT3, ...DESSINS_LOT4, ...DESSINS_LOT5, ...DESSINS_LOT6, ...DESSINS_LOT7, ...DESSINS_LOT8, ...DESSINS_PRESTIGE, ...DESSINS_PRESTIGE2, ...DESSINS_VALENTIN };
 
 export function aUnDessinDedie(id) {
   return Boolean(DESSINS[id]);
