@@ -486,3 +486,5 @@ export const DESSINS_LOT6 = Object.fromEntries(Object.entries(PEINTURES_LOT6).ma
   finition(g, chemin, FINITIONS[id][0]);
   dansForme(g, chemin, () => FINITIONS[id][1]?.(g));
 }]));
+// Outils partagés avec les lots suivants (rendu/objets-lot7.js).
+export { posee, place, boudin, joue, refletV, jersey, oeilBrode };

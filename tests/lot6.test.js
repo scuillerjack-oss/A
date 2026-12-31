@@ -15,8 +15,8 @@ const LOT6 = Object.keys(OBJETS_LOT6);
 
 test("lot 6 : 10 objets dessinés, traduits, dans le cadre, foyers dans la silhouette", () => {
   assert.equal(LOT6.length, 10);
-  assert.equal(ORDRE.length, 80);
-  assert.equal(IDS_PERMANENTS.length, 80);
+  assert.equal(ORDRE.length, 90);
+  assert.equal(IDS_PERMANENTS.length, 90);
   assert.deepEqual(Object.keys(DESSINS_LOT6).sort(), [...LOT6].sort());
   for (const id of LOT6) {
     const o = OBJETS[id];

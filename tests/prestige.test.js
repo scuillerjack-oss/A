@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { OBJETS, IDS_PERMANENTS, IDS_PRESTIGE } from "../src/domain/objets.js";
-import { ORDRE, catalogueRestaure } from "../src/domain/programme.js";
+import { ORDRE, NB_COMMANDES, catalogueRestaure } from "../src/domain/programme.js";
 import { PRESTIGE, ambianceDe, prochainePrestige, nbCommandesPrestige, objetsPrestige, commandesPrestigeFaites } from "../src/domain/prestige.js";
 import { nouvellePartie, commencerPrestige, commandeEnCours, commandeSuivante, commandeRevenue, peutReporter } from "../src/domain/partie.js";
 import { serialiser, deserialiser } from "../src/domain/sauvegarde.js";
@@ -87,7 +87,7 @@ test("relecture : une commande Prestige ne fait pas sauter le début du jeu (un 
   const { commande } = await import("../src/domain/commandes.js");
   const { NIVEAUX_BOUTIQUE } = await import("../src/domain/boutique.js");
   for (const n of [0, 5, 9, 20, 35, 80]) {
-    const p = commande(n, null, { prestige: 0, boutique: 2 }).prix, normal = commande(Math.min(n, 40), null, { boutique: 2 });
+    const p = commande(n, null, { prestige: 0, boutique: 2 }).prix, normal = commande(Math.min(n, NB_COMMANDES - 1), null, { boutique: 2 });
     assert.ok(p > 0 && p <= normal.prix / normal.objets.length * 2 * 1.9, `commande ${n} : ${p}`);
   }
   assert.ok(commande(0, null, { prestige: 0 }).prix < NIVEAUX_BOUTIQUE[2].prix / 2);

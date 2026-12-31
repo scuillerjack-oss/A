@@ -2,13 +2,14 @@
 <style>body{margin:0;background:#222;display:grid;grid-template-columns:repeat(var(--col,5),400px);gap:6px;padding:6px}canvas{width:400px;height:300px}</style>
 <body><script type="module">
 // Paramètres : ?sale=0 (propres) · ?or=1 (éditions dorées) · ?niveau=1..5 (versions plus sales, 0.8.0)
-// · ?ids=poele,ballon (objets choisis) · ?lot=2 (objets 26 à 40) · ?lot=6 · ?lot=prestige · ?niveaux=tapis (un objet aux niveaux 1 à 5) · ?col=5
+// · ?ids=poele,ballon (objets choisis) · ?lot=2 (objets 26 à 40) · ?lot=6 · ?lot=7 · ?lot=prestige · ?niveaux=tapis (un objet aux niveaux 1 à 5) · ?col=5
 import { IDS_OBJETS } from "../src/domain/objets.js";
 import { OBJETS_LOT2 } from "../src/domain/objets-lot2.js";
 import { OBJETS_LOT3 } from "../src/domain/objets-lot3.js";
 import { OBJETS_LOT4 } from "../src/domain/objets-lot4.js";
 import { OBJETS_LOT5 } from "../src/domain/objets-lot5.js";
 import { OBJETS_LOT6 } from "../src/domain/objets-lot6.js";
+import { OBJETS_LOT7 } from "../src/domain/objets-lot7.js";
 import { OBJETS_PRESTIGE } from "../src/domain/objets-prestige.js";
 import { creerSurface } from "../src/domain/surface.js";
 import { typeCrasse, TYPES_CRASSE } from "../src/domain/salissures-niveaux.js";
@@ -20,7 +21,7 @@ const sale = params.get("sale") !== "0";
 const or = params.get("or") === "1";
 const niveau = Number(params.get("niveau") || 1);
 if (params.get("col")) document.body.style.setProperty("--col", params.get("col"));
-let cases = (params.get("ids")?.split(",") ?? (params.get("lot") === "2" ? Object.keys(OBJETS_LOT2) : params.get("lot") === "3" ? Object.keys(OBJETS_LOT3) : params.get("lot") === "4" ? Object.keys(OBJETS_LOT4) : params.get("lot") === "5" ? Object.keys(OBJETS_LOT5) : params.get("lot") === "6" ? Object.keys(OBJETS_LOT6) : params.get("lot") === "prestige" ? Object.keys(OBJETS_PRESTIGE) : IDS_OBJETS)).map(id => [id, niveau]);
+let cases = (params.get("ids")?.split(",") ?? (params.get("lot") === "2" ? Object.keys(OBJETS_LOT2) : params.get("lot") === "3" ? Object.keys(OBJETS_LOT3) : params.get("lot") === "4" ? Object.keys(OBJETS_LOT4) : params.get("lot") === "5" ? Object.keys(OBJETS_LOT5) : params.get("lot") === "6" ? Object.keys(OBJETS_LOT6) : params.get("lot") === "7" ? Object.keys(OBJETS_LOT7) : params.get("lot") === "prestige" ? Object.keys(OBJETS_PRESTIGE) : IDS_OBJETS)).map(id => [id, niveau]);
 if (params.get("niveaux")) cases = params.get("niveaux").split(",").flatMap(id => [1, 2, 3, 4, 5].map(n => [id, n]));
 for (const [id, n] of cases) {
   const c = document.createElement("canvas"); c.width = 800; c.height = 600; document.body.append(c);
