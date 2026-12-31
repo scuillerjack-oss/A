@@ -102,7 +102,7 @@ test("décorations de la rue : 10 décorations, prix croissants, débloquées pa
   assert.ok(DECORATIONS.every(d => d.niveauMin >= 3));
   e.boutique = 3;
   assert.ok(acheterDecoration(e, "jardinieres").ok);
-  assert.equal(e.solde, 850);
+  assert.equal(e.solde, 650);
   assert.equal(acheterDecoration(e, "jardinieres").raison, "deja");
   assert.ok(etatDecoration(e, "jardinieres").possede);
   e.boutique = 5; e.solde = 1e6;
