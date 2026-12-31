@@ -37,15 +37,21 @@ if (process.env.ANEUF_PLAY_BUILD) {
   if (!app.includes('"__OUTILS_BETA__"')) throw new Error('app.js : marqueur __OUTILS_BETA__ absent');
   writeFileSync(appPath, app.replace('"__OUTILS_BETA__"', '"non"'));
   // 0.10.0 : le mode « tournage » (vidéos publicitaires) n'existe pas dans l'AAB : module supprimé et retiré du cache.
-  rmSync(join(out, 'src', 'presentation', 'ui', 'tournage.js'));
+  // 0.28.1 : le « studio vidéo » de la bêta non plus.
+  const reserves = ['tournage.js', 'studio-video.js'];
+  for (const f of reserves) rmSync(join(out, 'src', 'presentation', 'ui', f));
   const appPlay = readFileSync(appPath, 'utf8');
   const sansTournage = appPlay.replace(/\/\*TOURNAGE\*\/[\s\S]*?\/\*\/TOURNAGE\*\/\n?/g, '');
-  if (sansTournage === appPlay || sansTournage.includes('tournage.js')) throw new Error('app.js : bloc TOURNAGE mal balisé');
+  if (sansTournage === appPlay || reserves.some(f => sansTournage.includes(f))) throw new Error('app.js : bloc TOURNAGE mal balisé');
   writeFileSync(appPath, sansTournage);
   const swPath = join(out, 'sw.js');
-  const sw = readFileSync(swPath, 'utf8');
-  if (!sw.includes("  './src/presentation/ui/tournage.js',\n")) throw new Error('sw.js : tournage.js absent de ASSETS');
-  writeFileSync(swPath, sw.replace("  './src/presentation/ui/tournage.js',\n", ''));
+  let sw = readFileSync(swPath, 'utf8');
+  for (const f of reserves) {
+    const ligne = `  './src/presentation/ui/${f}',\n`;
+    if (!sw.includes(ligne)) throw new Error(`sw.js : ${f} absent de ASSETS`);
+    sw = sw.replace(ligne, '');
+  }
+  writeFileSync(swPath, sw);
 }
 writeFileSync(join(out, '.nojekyll'), '');
 writeFileSync(join(out, 'version.txt'), `${version}\n`);

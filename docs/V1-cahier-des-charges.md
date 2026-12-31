@@ -399,6 +399,17 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.28.1 (31/12/2026, outils de bêta : studio vidéo et Pack Prestige à tester)
+- **Studio vidéo** (réglages, bêta seulement) : Jack choisit un niveau d'atelier (1 à 5) et, s'il veut, l'objet ; le jeu ouvre
+  une partie à part, avec le matériel de ce niveau et de quoi filmer l'agrandissement suivant. La vraie partie est
+  enregistrée juste avant, puis plus rien n'est écrit ; « Revenir à ma partie » recharge le jeu.
+  Module `src/presentation/ui/studio-video.js`, retiré du build Google Play (testé).
+- **Pack Prestige** : l'interrupteur de test « Sans pub » devient « Pack Prestige — 3,99 € (bêta : gratuit pour tester) ». Pour l'instant il
+  retire les pubs imposées ; les 20 objets et les ambiances viendront avec le pack. Aucun paiement branché.
+- Décision de Jack : 100 objets gratuits (collection à 100/100) + 20 objets Prestige dans une collection à part.
+- Ambiances « Atelier de nuit » et « Marbre et or » : images simulées envoyées à Jack, PAS intégrées (accord attendu).
+- Fiche de rentabilité recalculée avec le Pack Prestige.
+
 ## Réalisé — 0.28.0 (31/12/2026, lot 5 : objets 61 à 70)
 - **10 objets dessinés un par un** (`objets-lot5.js`) : tasse chat, parapluie à pois, plaid au crochet, licorne en peluche, gant de
   boxe, locomotive en bois, manette de jeu, boule à neige, coucou suisse, voiture à pédales. Règle de Jack : jamais plus de 10 d'un coup.
