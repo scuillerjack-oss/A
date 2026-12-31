@@ -20,7 +20,7 @@ const LOT5 = Object.keys(OBJETS_LOT5);
 
 test("lot 5 : 10 objets dessinés, traduits, dans le cadre, à leur place dans l'ordre du jeu", () => {
   assert.equal(LOT5.length, 10);
-  assert.equal(ORDRE.length, 80);
+  assert.equal(ORDRE.length, 90);
   for (const id of LOT5) {
     assert.ok(ORDRE.includes(id) && aUnDessinDedie(id) && OBJETS_LOT5_EN[id]?.length === 2 && OBJETS[id].histoire, id);
     const f = forme(OBJETS[id].silhouette), { x0, y0, x1, y1 } = f.boite;
