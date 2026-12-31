@@ -54,4 +54,6 @@ export function commandePrevue(id, etat = null) {
 // Tout le catalogue est restauré, et plus aucune commande reportée n'apporte d'objet à nettoyer : fin du jeu (app.js).
 export const catalogueRestaure = etat => ORDRE.every(id => Object.hasOwn(etat.collection ?? {}, id));
 export const programmeFini = etat => catalogueRestaure(etat) &&
-  !(etat.reports ?? []).some(r => (r.objets ?? []).some(id => !Object.hasOwn(etat.collection, id)));
+  !(etat.reports ?? []).some(r => (r.objets ?? []).some(id => !Object.hasOwn(etat.collection, id) ||
+    // objet d'événement déjà restauré une autre année, pas encore pour cette édition (0.29.1)
+    ((r.evenement?.objets ?? []).some(([, o]) => o === id) && !(etat.evenements?.[r.evenement.edition] ?? []).includes(id))));

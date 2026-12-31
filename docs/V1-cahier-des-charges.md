@@ -399,6 +399,19 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.29.1 (31/12/2026, règle des événements décidée par Jack)
+- **Règle pour tous les événements** (Saint-Valentin, puis Halloween, Noël…) : gratuits, décor à thème, 10 objets de l'événement en plus.
+  Contenu total : 100 objets gratuits + 10 par événement + 20 Prestige.
+- **Saint-Valentin : du 7 au 16 février** (une semaine avant ; c'était le 1er). Environ 1 objet sur 2 tant que les 10 ne sont pas trouvés.
+- **Accessibles à tout moment du jeu** : l'objet de l'événement passe devant un objet du programme, qui vient après. Jeu déjà fini :
+  des commandes faites seulement d'objets de l'événement arrivent, puis l'écran de fin revient (testé à 8, 28, 63 et 70 objets).
+- **La fin du jeu ne dépend pas des événements** (Jack) : 100 / 100 (120 avec le Pack Prestige) hors événement ; l'écran de fin s'affiche dès
+  100 / 100 même pendant un événement, avec un bouton pour continuer l'événement.
+
+- **Trois collections, trois objectifs** (onglets) : le jeu (100/100), l'événement en cours (10/10, année en cours), le Pack Prestige (20/20).
+  Hors événement, l'onglet d'un événement ne reste que si le joueur y a déjà des objets.
+- **Bouton d'ambiance** (palette, barre du haut), seulement avec le Pack Prestige : une touche = ambiance suivante.
+
 ## Réalisé — 0.29.0 (31/12/2026, Pack Prestige en mode test, prix sur 100 objets)
 - **Pack Prestige** (3,99 €, achat unique, **aucune vente branchée** : `PRESTIGE.actif = false`, rien d'affiché dans la version Google Play) :
   plus de pub imposée, commandes exclusives de 2 objets avec leur propre collection, 2 ambiances. Règles : `src/domain/prestige.js` ;
@@ -446,7 +459,7 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - Relecture : une commande reportée revient tout de suite quand il ne reste plus rien de neuf (sinon des objets déjà nettoyés
   revenaient en fin de partie) ; « Reporter » masqué pour la toute dernière ; « arrive vers la commande N » suit le joueur.
 - Connu : un joueur de la bêta 0.26 au-delà de la 24e commande a gagné ses pièces à l'ancien tarif, il ne pourra pas tout
-  acheter avant la fin ; un joueur qui a tout fini ne voit pas la Saint-Valentin sans « Renettoyer » : à revoir avant février.
+  acheter avant la fin ; un joueur qui a tout fini ne voyait pas la Saint-Valentin sans « Renettoyer » : corrigé en 0.29.1.
 - **Objectif fin janvier : 100 objets** (il en manque 40) : les insérer dans `ORDRE`, dessin + textes FR/EN, puis remonter les prix
   (rue surtout) jusqu'à ce que le test d'économie repasse. 100 objets = environ 56 commandes.
 

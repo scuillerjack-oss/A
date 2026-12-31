@@ -96,3 +96,11 @@ test("relecture : une commande Prestige ne fait pas sauter le début du jeu (un 
 test("relecture : en Atelier de nuit, le message de crasse incrustée a un fond sombre (texte clair)", () => {
   assert.match(lire("styles.css"), /html\[data-ambiance="nuit"\] \.alerte \{ background: rgba\(31, 41, 51/);
 });
+
+test("0.29.1 : trois collections séparées (onglets) ; le bouton d'ambiance est réservé au pack", () => {
+  const app = lire("src/presentation/ui/app.js"), ui = lire("src/presentation/ui/prestige.js"), html = lire("index.html");
+  assert.match(app, /cle: "jeu"[^\n]*total: ids\.length/);
+  assert.match(app, /\.\.\.ongletsEvenements\(etat, carteCollection\), \.\.\.prestige\.onglet\(carteCollection\)/);
+  assert.match(html, /id="changer-ambiance"[^>]*hidden/);
+  assert.match(ui, /\$\("changer-ambiance"\)\.hidden = !aPrestige\(etat\(\)\)/);
+});

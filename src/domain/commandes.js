@@ -90,6 +90,8 @@ function avecObjets(c, objets) {
 // Remplace les objets désignés par la décision d'événement ({ id, numero, objets: [[index, idObjet], …] }).
 function avecEvenement(c, e) {
   if (c.guidee || !e || e.numero !== c.numero || !Array.isArray(e.objets)) return c;
+  const seuls = e.objets.map(([, id]) => id).filter(id => OBJETS[id]);
+  if (e.seul && seuls.length) return { ...c, objets: seuls, prix: prixDe(seuls, c.numero), evenement: e.id }; // 0.29.1 : jeu fini
   const objets = [...c.objets];
   for (const [index, id] of e.objets) if (index < objets.length && OBJETS[id] && !objets.includes(id)) objets[index] = id;
   if (objets.join() === c.objets.join()) return c;

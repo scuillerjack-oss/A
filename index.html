@@ -53,6 +53,7 @@
         <button id="ouvrir-missions" type="button" class="bouton rond" aria-label="Missions du jour" data-i18n-aria="barre.missions"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="17" rx="2.2" fill="#f6ecd8" stroke="currentColor" stroke-width="1.6"/><rect x="8.5" y="2.6" width="7" height="3.6" rx="1.2" fill="#d9a93f" stroke="currentColor" stroke-width="1.3"/><path d="M8.2 11.2l1.3 1.3 2.3-2.5M8.2 16.2l1.3 1.3 2.3-2.5" fill="none" stroke="#2d604c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.6 11.4h2.6M13.6 16.4h2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><i id="pastille-missions" class="pastille-notif" hidden></i></button>
         <!-- 0.16.0 (Jack) : la Collection passe en haut ; la maison (atelier) est en bas, à portée du pouce -->
         <button id="ouvrir-collection" type="button" class="bouton rond" aria-label="Collection" data-i18n-aria="jeu.collection"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.4C9.6 4.9 6.6 4.6 3.2 5.2v13.3c3.4-.6 6.4-.3 8.8 1.2 2.4-1.5 5.4-1.8 8.8-1.2V5.2c-3.4-.6-6.4-.3-8.8 1.2z" fill="#f6ecd8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.4v13.3" stroke="currentColor" stroke-width="1.3"/><path d="M7.4 8.6l.8 1.7 1.8.2-1.4 1.2.4 1.8-1.6-.9-1.6.9.4-1.8-1.4-1.2 1.8-.2z" fill="#d9a93f" stroke="#8a5a16" stroke-width=".6" stroke-linejoin="round"/><path d="M5.4 15.4c1.6-.3 3.2-.2 4.6.3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".55"/><rect x="13.9" y="8.3" width="5" height="4.4" rx=".6" fill="#7fa7c9" stroke="currentColor" stroke-width="1"/><path d="M13.9 12l1.8-1.6 1.3 1.1 1-.8.9.9" fill="none" stroke="#2d604c" stroke-width=".9" stroke-linejoin="round"/><path d="M14 15.3c1.5-.4 3.1-.4 4.6-.1" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".55"/></svg></button>
+        <button id="changer-ambiance" type="button" class="bouton rond" aria-label="Changer l’ambiance de l’atelier" data-i18n-aria="prestige.changer" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.6 0 2.2-1 1.9-2.2-.4-1.500.5-2.600 2-2.600H18a3.200 3.200 0 0 0 3-3.400C20.700 7.200 16.900 3 12 3z" fill="#f6ecd8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.600" cy="11.500" r="1.700" fill="#c4783c"/><circle cx="11" cy="7.400" r="1.700" fill="#3b5670"/><circle cx="16" cy="8.600" r="1.700" fill="#d9a93f"/></svg></button>
         <button id="ouvrir-reglages" type="button" class="bouton rond" aria-label="Réglages" data-i18n-aria="barre.reglages"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l1.6.2.5 2.3 1.6.7 2-1.3 2.2 2.2-1.3 2 .7 1.6 2.3.5.2 1.6-.2 1.6-2.3.5-.7 1.6 1.3 2-2.2 2.2-2-1.3-1.6.7-.5 2.3-1.6.2-1.6-.2-.5-2.3-1.6-.7-2 1.3-2.2-2.2 1.3-2-.7-1.6-2.3-.5L2.8 12l.2-1.6 2.3-.5.7-1.6-1.3-2 2.2-2.2 2 1.3 1.6-.7.5-2.3z" fill="#e9d6b0" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="#fffaf0" stroke="currentColor" stroke-width="1.5"/></svg></button>
       </div>
     </header>
@@ -163,6 +164,8 @@
         <strong id="compte-collection" class="compte"></strong>
         <button type="button" class="croix" id="croix-collection" aria-label="Fermer" data-i18n-aria="fermer.croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
       </div>
+      <!-- 0.29.1 (Jack) : une collection par objectif : le jeu, l'événement en cours, le Pack Prestige -->
+      <nav id="collection-onglets" class="onglets-objets onglets-collection" aria-label="Collections" data-i18n-aria="collection.onglets" hidden></nav>
       <div id="vitrines" class="vitrines"></div>
       <button id="fermer-collection" type="button" class="bouton primaire" data-i18n="magasin.retour">Retour</button>
     </div>
@@ -293,6 +296,7 @@
   <p id="fin-bilan"></p>
   <p class="petit-texte" data-i18n="fin.suite">De nouveaux objets arriveront avec les prochaines mises à jour.</p>
   <div class="actions">
+    <button id="fin-evenement" type="button" class="bouton" hidden></button>
     <button id="fin-prestige" type="button" class="bouton prestige" data-i18n="prestige.titre" hidden>Pack Prestige</button>
     <button id="fin-rejouer" type="button" class="bouton" data-i18n="fin.rejouer">Renettoyer mes objets</button>
     <button id="fin-collection" type="button" class="bouton primaire" data-i18n="fin.collection">Voir ma collection</button>

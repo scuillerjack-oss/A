@@ -10,7 +10,7 @@ import { creerSurface, mesurer, rendreTenace } from "./surface.js";
 import { OBJETS } from "./objets.js";
 import { objetsRestants, catalogueRestaure } from "./programme.js";
 import { amelioration, bonusAtelier } from "./atelier.js";
-import { deciderEvenement, noterRestaurations } from "./evenements.js";
+import { objetsEvenementRestants, deciderEvenement, noterRestaurations } from "./evenements.js";
 import { kitDepart, choixDepart, instrument, debloque, articleEffectif, efficacite, meilleurInstrument, puissance, LOT_OUTILS } from "./instruments.js";
 
 // 0.9.0 : langue ("auto" = celle du téléphone), musique d'ambiance séparée des bruitages (son/volume).
@@ -109,7 +109,7 @@ export function deciderTenace(etat, numero) {
 function preparerCommande(etat, date = new Date()) {
   etat.boutiqueCommande = etat.boutique ?? 1;
   etat.evenement = deciderEvenement(etat, etat.numero, date); // 0.13.0 : avant la crasse incrustée (mêmes objets)
-  etat.tenace = deciderTenace(etat, etat.numero);
+  etat.tenace = etat.evenement?.seul ? null : deciderTenace(etat, etat.numero);
   etat.objets = creerObjets(etat.numero, etat.collection, optionsCommande(etat));
   etat.actif = 0;
 }
@@ -295,10 +295,11 @@ export function commandeSuivante(etat, date = new Date()) {
 const numeroNouveau = etat => etat.suite ?? etat.numero + 1;
 // 0.27.0 (relecture) : commande reportée à servir maintenant : échue, ou la plus proche s'il ne reste rien de neuf ailleurs
 // (sinon des objets déjà nettoyés reviendraient en attendant). ecoule : 1 si les compteurs n'ont pas encore avancé.
-function reportAServir(etat, ecoule = 0) {
+// 0.29.1 (relecture) : tout le programme restauré, il ne reste qu'une commande reportée (objets d'un événement) : elle revient tout de suite.
+function reportAServir(etat, ecoule = 0, date = new Date()) {
   const reports = etat.reports ?? [];
   const i = reports.findIndex(x => x.dans <= ecoule);
-  if (i >= 0 || !reports.length || catalogueRestaure(etat) || objetsRestants(etat).length) return i;
+  if (i >= 0 || !reports.length || (catalogueRestaure(etat) ? etat.tourLibre || objetsEvenementRestants(etat, date).length : objetsRestants(etat).length)) return i;
   return reports.indexOf(reports.reduce((a, b) => (b.dans < a.dans ? b : a)));
 }
 function avancer(etat, date) {
@@ -306,7 +307,7 @@ function avancer(etat, date) {
   const nouveau = numeroNouveau(etat);
   etat.prestige = null;
   etat.reports = (etat.reports ?? []).map(r => ({ ...r, dans: r.dans - 1 }));
-  const i = reportAServir(etat);
+  const i = reportAServir(etat, 0, date);
   if (i < 0) {
     etat.numero = nouveau; etat.suite = null; etat.objetsImposes = null;
     preparerCommande(etat, date);
@@ -338,13 +339,14 @@ export function commencerPrestige(etat) {
 // Reporter une commande à crasse incrustée (0.6.0) : sans pénalité, on passe à la suivante.
 // 0.19.0 (Jack) : elle revient vraiment, après RETOUR_REPORT autres commandes, le temps d'économiser pour la brosse.
 export const RETOUR_REPORT = 5;
-export function peutReporter(etat) {
+export function peutReporter(etat, date = new Date()) {
+  if (catalogueRestaure(etat) && !etat.tourLibre && !objetsEvenementRestants(etat, date).some(id => !etat.objets.some(s => s.id === id))) return false;
   // rien d'autre à nettoyer en attendant : on la finit telle quelle (« Finir quand même ») ou on passe au magasin
   if (!catalogueRestaure(etat) && !objetsRestants(etat, etat.objets.map(s => s.id)).length) return false;
   return !etat.livree && Boolean(commandeEnCours(etat).tenace);
 }
 export function reporterCommande(etat, date = new Date()) {
-  if (!peutReporter(etat)) return false;
+  if (!peutReporter(etat, date)) return false;
   const report = { numero: etat.numero, boutique: etat.boutiqueCommande ?? 1, tenace: etat.tenace, evenement: etat.evenement ?? null,
     objets: etat.objets.map(s => s.id), dans: RETOUR_REPORT + 1 }; // + 1 : avancer() compte déjà la commande qui suit
   // une autre commande reportée revient au même moment : chacune son tour

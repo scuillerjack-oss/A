@@ -72,9 +72,9 @@ test("événement : jamais deux fois le même objet pendant une édition", () =>
   const tous = Object.keys(OBJETS).filter(id => OBJETS[id].evenement);
   etat.boutique = 5;
   etat.evenements = { "saint-valentin-2027": tous.slice(1) };
-  for (let n = 10; n < 80; n++) for (const [, id] of deciderEvenement(etat, n, new Date(2027, 1, 5))?.objets ?? []) assert.equal(id, tous[0]);
+  for (let n = 10; n < 80; n++) for (const [, id] of deciderEvenement(etat, n, new Date(2027, 1, 8))?.objets ?? []) assert.equal(id, tous[0]);
   etat.evenements["saint-valentin-2027"] = tous;
-  for (let n = 10; n < 80; n++) assert.equal(deciderEvenement(etat, n, new Date(2027, 1, 5)), null);
+  for (let n = 10; n < 80; n++) assert.equal(deciderEvenement(etat, n, new Date(2027, 1, 8)), null);
 });
 
 test("missions : plus de « 3 objets de telle matière », infaisable sans doublon", () => {

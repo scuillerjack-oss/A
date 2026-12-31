@@ -45,8 +45,10 @@ function majBandeau(ev) {
     accroche.after(b);
   }
   const titre = document.createElement("strong");
+  titre.dataset.i18n = `evt.${ev.id}.bandeau`; // retraduit si le joueur change de langue (0.29.1)
   titre.textContent = t(`evt.${ev.id}.bandeau`);
   const periode = document.createElement("small");
+  periode.dataset.i18n = `evt.${ev.id}.periode`;
   periode.textContent = t(`evt.${ev.id}.periode`);
   b.replaceChildren(titre, periode);
 }
@@ -101,25 +103,27 @@ function arreterPetales() {
   petales = null;
 }
 
-// ---------- Collection : une section par événement (objets gardés pour toujours) ----------
-// carte(id) : fabrique de vignette de l'écran collection (app.js). Renvoie les éléments à ajouter à la grille.
-export function sectionsCollection(etat, carte) {
+// ---------- Collection : un onglet par événement (0.29.1), objectif 10 / 10 ----------
+// Pendant l'événement : ce qui est restauré CETTE année ; le reste de l'année, l'onglet ne reste que si le joueur a déjà des objets
+// (gardés pour toujours). carte(id) : fabrique de vignette de l'écran collection (app.js).
+export function ongletsEvenements(etat, carte) {
+  return Object.values(EVENEMENTS).map(ev => {
+    const enCours = evenementActif()?.id === ev.id;
+    const n = enCours ? restauresEdition(etat, editionDe(ev)).length : ev.objets.filter(id => etat.collection[id]).length;
+    return { cle: ev.id, nom: `♥ ${t(`evt.${ev.id}.nom`)}`, n, total: ev.objets.length, visible: enCours || n > 0, contenu: () => sectionsCollection(etat, carte, ev.id) };
+  }).filter(o => o.visible);
+}
+function sectionsCollection(etat, carte, seulement) {
   const elements = [];
-  for (const ev of Object.values(EVENEMENTS)) {
-    const connus = ev.objets.filter(id => etat.collection[id]).length;
+  for (const ev of [EVENEMENTS[seulement]]) {
     const entete = document.createElement("div");
     entete.className = "collection-evenement";
     entete.dataset.evenement = ev.id;
-    const h = document.createElement("h3");
-    h.textContent = t("evt.collection.titre", { nom: t(`evt.${ev.id}.nom`), n: connus, total: ev.objets.length });
     const aide = document.createElement("p");
     const gagnee = (etat.recompensesEvenement ?? []).includes(ev.recompense);
-    const enCours = evenementActif()?.id === ev.id;
-    const faits = enCours ? restauresEdition(etat, editionDe(ev)).length : 0;
     aide.textContent = gagnee ? t("evt.collection.gagnee")
-      : enCours ? `${t(`evt.${ev.id}.aide`, { total: ev.objets.length })} ${t("evt.collection.progression", { n: faits, total: ev.objets.length })}`
       : t(`evt.${ev.id}.aide`, { total: ev.objets.length });
-    entete.append(h, aide);
+    entete.append(aide);
     elements.push(entete, ...ev.objets.map(id => {
       const c = carte(id, t(`evt.${ev.id}.arrive`));
       c.classList.add("objet-evenement");
