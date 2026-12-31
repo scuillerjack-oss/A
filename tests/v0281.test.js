@@ -40,7 +40,7 @@ test("studio vidéo : objet choisi, et valeurs bizarres sans erreur", () => {
 test("studio vidéo : la sauvegarde est bloquée AVANT de remplacer la partie", () => {
   const app = lire("src/presentation/ui/app.js");
   const bloc = app.slice(app.indexOf("filmer: partie =>"));
-  assert.ok(bloc.indexOf("sauver();") < bloc.indexOf("lectureSeule: true") && bloc.indexOf("lectureSeule: true") < bloc.indexOf("etat = partie"));
+  assert.ok(bloc.indexOf("!sauver()") < bloc.indexOf("lectureSeule: true") && bloc.indexOf("lectureSeule: true") < bloc.indexOf("etat = partie"));
   assert.ok(!/localStorage|enregistrer\(/.test(lire("src/presentation/ui/studio-video.js")));
 });
 
@@ -54,4 +54,14 @@ test("studio vidéo et pack de test : absents du build Google Play", () => {
     assert.ok(!d("src/presentation/ui/app.js").includes("studio-video") && !d("src/presentation/ui/app.js").includes("studioActif"));
     assert.ok(!d("sw.js").includes("studio-video") && !d("index.html").includes("r-sans-pub"));
   } finally { rmSync(copie, { recursive: true, force: true }); }
+});
+
+test("bilan : l'image « avant » a la même saleté que l'objet reçu (niveau d'atelier compris)", async () => {
+  const { creerSurface } = await import("../src/domain/surface.js");
+  const { graineObjet } = await import("../src/domain/commandes.js");
+  for (let n = 1; n <= 5; n++) {
+    const e = partieStudio(n, "licorne");
+    assert.deepEqual(creerSurface("licorne", graineObjet(e.numero, 0), true, { niveau: e.boutiqueCommande }).cellules, e.objets[0].cellules);
+  }
+  assert.match(lire("src/presentation/ui/app.js"), /graineObjet\(etat\.numero, objetBilan\), !c\.guidee,\s*\{ niveau: c\.guidee \? 1 : etat\.boutiqueCommande/);
 });

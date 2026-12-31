@@ -27,7 +27,7 @@ d’arrêter le site de bêta (ou de garder un dépôt public pour la bêta). À
 Jeu « une session » : beaucoup de joueurs ne jouent qu'une journée. D'où :
 - **Pub imposée au bilan** : dès la 5e commande, puis toutes les 3 commandes à un objet, toutes les 2 à plusieurs objets,
   au moins 3 min d'écart (simulation sans la limite des 3 min : 3 pubs en 10 commandes, 7 en 20, 17 en 40) ; jamais pendant
-  un geste, jamais dans le tutoriel, jamais après refus du consentement, jamais pour « Sans pub ».
+  un geste, jamais dans le tutoriel, jamais après refus du consentement, jamais avec le Pack Prestige.
 - **Pubs récompensées facultatives** : « ×2 sur le gain de cette commande » (une fois par commande) et « coup de pouce »
   (1 ou 2 pubs quand il manque un peu de pièces pour un achat ; 1 pub = environ une commande).
 - **Pack Prestige à 3,99 €** (net ≈ 2,80 € après TVA et commission Google ; remplace « Sans pub » à 2,99 €, décision de Jack du 31/12/2026) :
@@ -53,7 +53,7 @@ récompensées de plus pendant ses 10 commandes Prestige. En prudent : pas plus 
 |---|---|---|---|
 | Joueurs qui refusent les pubs (aucune pub imposée) | 40 % | 30 % | 20 % |
 | Pubs imposées (2 € / 4 € / 7 € les 1 000 ; servies 60 / 80 / 90 %) | 4,5 € | 14 € | 31 € |
-| Pubs récompensées (5 € / 9 € / 15 € les 1 000) | 4 € | 20 € | 61 € |
+| Pubs récompensées (5 € / 9 € / 15 € les 1 000 ; regardées ×0,5 / ×1 / ×1,6 par rapport au tableau des profils) | 4 € | 20 € | 61 € |
 | Packs vendus | 1,5 | 7 | 15 |
 | Pack Prestige, net 2,80 € par achat | 4 € | 20 € | 42 € |
 | **Total avec le Pack Prestige** | **≈ 13 €** | **≈ 54 €** | **≈ 134 €** |

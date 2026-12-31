@@ -9,6 +9,7 @@ import { INSTRUMENTS } from "../../domain/instruments.js";
 import { DECORATIONS } from "../../domain/decorations.js";
 import { infosNiveau, NIVEAU_MAX, defisOuverts, cleDefi } from "../../domain/boutique.js";
 import { IDS_PERMANENTS } from "../../domain/objets.js";
+import { graineObjet } from "../../domain/commandes.js";
 import { objetsProgramme } from "../../domain/programme.js";
 import { t, nomObjet } from "../../domain/i18n.js";
 
@@ -35,7 +36,7 @@ export function partieStudio(niveau, objet = null, reglages = null) {
   // rien ne doit couper une prise : ni tutoriel, ni question sur les pubs, ni pub imposée
   e.tutoriel.fini = true;
   e.consentementPub = "refuse"; e.sansPub = true;
-  if (IDS_PERMANENTS.includes(objet)) e.objets = [creerSurface(objet, 7, true, { niveau: n })];
+  if (IDS_PERMANENTS.includes(objet)) e.objets = [creerSurface(objet, graineObjet(e.numero, 0), true, { niveau: n })];
   else {
     e.tenace = deciderTenace(e, e.numero);
     e.objets = creerObjets(e.numero, e.collection, optionsCommande(e));

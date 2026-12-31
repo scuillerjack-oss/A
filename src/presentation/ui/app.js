@@ -72,11 +72,13 @@ let etat = chargement.etat;
 let alerteStockage = false;
 function sauver() {
   // Stockage plein et copie de secours impossible : on n'écrase pas l'ancienne sauvegarde.
-  if (chargement.lectureSeule) return;
-  if (!enregistrer(stockagePartie, etat) && !alerteStockage) {
+  if (chargement.lectureSeule) return false;
+  if (enregistrer(stockagePartie, etat)) return true;
+  if (!alerteStockage) {
     alerteStockage = true;
     setTimeout(() => toast(t("jeu.stockage.plein")), 400);
   }
+  return false;
 }
 if (chargement.origine !== "v2") sauver();
 
@@ -512,7 +514,7 @@ function etapeValidee(etape, m) {
     $("indice").textContent = (reste >= 0 ? t(m.limitee ? "jeu.objet.mieux" : "jeu.objet.fini", { objet: nomObjet(s.id) })
       : t(etat.objets.some(o => mesurer(o).limitee) ? "jeu.peut.livrer.mieux" : "jeu.peut.livrer"));
     delete $("indice").dataset.rien;
-    if (reste >= 0 && reste !== etat.actif) setTimeout(() => { if (vue === "jeu" && etat.actif !== reste) choisirObjet(reste); }, 1300);
+    if (reste >= 0 && reste !== etat.actif) setTimeout(() => { if (vue === "jeu" && etat.actif !== reste && etat.objets[reste]) choisirObjet(reste); }, 1300);
   } else {
     const suivante = etapeSuivante(s, m);
     delete $("indice").dataset.rien;
@@ -697,7 +699,8 @@ function preparerComparaison() {
   [...$("bilan-objets").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === objetBilan)));
   const s = etat.objets[objetBilan];
   const c = commandeEnCours(etat);
-  const avant = creerSurface(s.id, graineObjet(etat.numero, objetBilan), !c.guidee);
+  const avant = creerSurface(s.id, graineObjet(etat.numero, objetBilan), !c.guidee,
+    { niveau: c.guidee ? 1 : etat.boutiqueCommande ?? 1 }); // 0.28.1 : l'« avant » a la saleté du niveau d'atelier, comme sur l'établi
   imagesComparaison = { avant: imageSurface(avant), apres: imageSurface(s) };
   cancelAnimationFrame(animationReveal);
   const debut = performance.now();
@@ -1672,7 +1675,8 @@ if (OUTILS_BETA) import("./studio-video.js").then(m => {
     actif: () => studioActif,
     reglages: () => etat.reglages,
     filmer: partie => {
-      sauver();                                              // la vraie partie, une dernière fois…
+      // la vraie partie, une dernière fois ; impossible à enregistrer → pas de studio (rien ne doit être perdu)
+      if (!studioActif && !sauver()) { toast(t("jeu.stockage.plein")); return; }
       chargement = { ...chargement, lectureSeule: true };    // … puis plus rien n'est écrit
       studioActif = true;
       partie.tutoriel.astuces = [...ASTUCES, ...[2, 3, 4, 5].map(n => `atelier-${n}`)]; // aucune bulle pendant une prise
@@ -1681,11 +1685,15 @@ if (OUTILS_BETA) import("./studio-video.js").then(m => {
       niveauAffiche = etat.boutique;
       $("reglages").close();
       changerVue("jeu");
+      lancerMusique(); // l'ambiance du niveau filmé
       toast(t("studio.ouvert"));
     },
     quitter: () => location.reload()                         // la vraie partie est relue depuis le téléphone
   });
   $("ouvrir-reglages").addEventListener("click", textes);
+  $("r-langue").addEventListener("change", textes);
+  // mise à jour reçue pendant le studio : retour à l'écran titre, jamais directement dans la vraie partie sans le dire
+  addEventListener("pagehide", () => { if (studioActif) try { sessionStorage.removeItem(MAJ.cleReprise); } catch { /* rien */ } });
 }).catch(() => { /* hors ligne et module absent du cache : pas de studio, le jeu continue */ });
 /*/TOURNAGE*/
 
