@@ -56,7 +56,8 @@ depuis le site : chaque fusion met à jour l'appli déjà installée.
 - **Aucun jeu à perte** : fiche de rentabilité dans `docs/`, mise à jour avant chaque publication ; 0 € de fonctionnement.
 - **Jamais de pub quand le joueur dit non** ; jamais pendant un geste ni dans le tutoriel ; jamais pour un « Sans pub ».
   **À neuf ! : décision de Jack du 31/12/2026 : 1re pub au bilan de la 4e commande, puis toutes les 3 commandes à un objet,
-  toutes les 2 à plusieurs objets, sans minimum de minutes ; « coup de pouce » facultatif : 1 ou 2 pubs au plus par achat** (règles codées et testées dans `src/domain/pub.js` ; rien de réel tant que `PUB.active = false`).
+  toutes les 2 à plusieurs objets, sans minimum de minutes ; refus du consentement = pubs NON personnalisées au même rythme
+  (« limited ads » de Google), seul le Pack Prestige les supprime (0.31.2) ; « coup de pouce » facultatif : 1 ou 2 pubs au plus par achat** (règles codées et testées dans `src/domain/pub.js` ; rien de réel tant que `PUB.active = false`).
 - **Identifiant d'application Google Play** : `fr.jsgames.<nom-du-jeu>` pour tous les jeux publiés (décision de Jack du
   28/12/2026) ; à fixer avant la toute première publication, il ne change plus ensuite. À neuf ! : `fr.jsgames.aneuf`
   (l'APK de bêta garde `io.github.scuillerjackoss.aneuf`, voir `scripts/identifiants-appli.js`).

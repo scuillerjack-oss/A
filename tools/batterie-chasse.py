@@ -284,7 +284,7 @@ def s_valentin(nav):
     page.goto(URL + "?evenement=saint-valentin"); demarrer(page)
     ok(page.evaluate("__aNeuf.evenement()") == "saint-valentin" and etat(page, "e.numero") == 0, "événement forcé : partie de test séparée")
     # joueur à 100 % : l'écran de fin d'abord, puis les objets de l'événement
-    page.evaluate("() => { __avancer(5, 200, 100); const e = __aNeuf.etat(); for (const id of __m.prog.ORDRE.slice(0, -1)) e.collection[id] = { restaurations: 1, meilleure: 100 }; delete e.collection[__m.prog.ORDRE.at(-1)]; e.evenements = {}; __aNeuf.preparerCommande(45); }")
+    page.evaluate("() => { __avancer(5, 200, 100); const e = __aNeuf.etat(); for (const id of __m.prog.ORDRE.slice(0, -1)) e.collection[id] = { restaurations: 1, meilleure: 100 }; delete e.collection[__m.prog.ORDRE.at(-1)]; e.evenements = {}; e.sansPub = true; __aNeuf.preparerCommande(45); }")
     for k in range(5):  # finit le jeu (le dernier objet peut laisser sa place à un objet de l'événement)
         page.evaluate("() => { __finir(); document.getElementById('livrer').click(); }"); page.wait_for_timeout(200)
         if page.evaluate("__m.prog.catalogueRestaure(__aNeuf.etat())"): break

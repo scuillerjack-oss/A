@@ -623,7 +623,7 @@ function effectuerLivraison() {
   if (OUTILS_BETA && peutAfficherPubImposee({ moment: "bilan", commandesLivrees: etat.stats.livrees,
     commandesDepuisPub: etat.pub.depuis, nbObjets: etat.objets.length, enGeste: false,
     // pas encore de réponse au consentement = pas de pub imposée (la question revient au lancement suivant)
-    tutoriel: !etat.tutoriel.fini, refus: etat.refusPub || doitDemanderConsentement(etat), sansPub: etat.sansPub })) {
+    tutoriel: !etat.tutoriel.fini, sansReponse: doitDemanderConsentement(etat), sansPub: etat.sansPub })) {
     // affichée tout de suite, au bilan ; comptée (derniereMs) seulement si elle s'affiche vraiment
     if (peutAfficherMaintenant({ vue, enGeste: Boolean(scene.geste) })) {
       montrerPubTest(t("pub.imposee"), 5, () => {});
@@ -1701,8 +1701,8 @@ $("jouer").addEventListener("click", () => {
 });
 
 // ---------- Consentement publicitaire (0.9.0, bêta : mode test, rien de réel) ----------
-// Premier lancement : Accepter / Refuser. Refus = etat.refusPub posé : plus aucune pub imposée ; les pubs récompensées
-// restent proposées (bouton) et ne démarrent que si le joueur les demande, non personnalisées. Modifiable dans les réglages.
+// Premier lancement : Accepter / Refuser. Refus = etat.refusPub posé : pubs NON personnalisées, au même rythme (0.31.2) ;
+// les récompensées ne démarrent que si le joueur les demande. Modifiable dans les réglages.
 function demanderConsentement() {
   const d = $("consentement");
   if (!d || !OUTILS_BETA || !doitDemanderConsentement(etat)) return;
