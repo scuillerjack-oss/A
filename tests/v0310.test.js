@@ -46,3 +46,10 @@ test("politique de confidentialité accessible dans l'appli Google Play (réglag
   assert.match(html, /id="r-confidentialite" href="privacy\.html"/);
   assert.match(lire("privacy.html"), /<a href="index\.html">/);
 });
+
+test("confidentialité : lisible hors ligne, et sans mention de la bêta dans la version Google Play", () => {
+  const sw = lire("sw.js");
+  assert.ok(sw.includes("'./privacy.html'") && sw.indexOf("endsWith('/privacy.html')") < sw.indexOf("req.mode === 'navigate'"));
+  assert.doesNotMatch(lire("privacy.html").replace(/<!--BETA-->[\s\S]*?<!--\/BETA-->/g, ""), /bêta|beta/i);
+  assert.match(lire("scripts/build.js"), /confPath/);
+});

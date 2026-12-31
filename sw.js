@@ -2,6 +2,7 @@
 // (tamponnée par scripts/build.js), ce qui force la mise à jour à chaque déploiement.
 const CACHE = 'a-neuf-__VERSION__';
 const ASSETS = [
+  './privacy.html',
   './',
   './index.html',
   './offline.html',
@@ -149,6 +150,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/version.txt')) return; // 0.16.2 : toujours le réseau (contrôle de mise à jour)
+  // 0.31.0 : politique de confidentialité (lien des réglages) : sa vraie page, même hors ligne
+  if (url.pathname.endsWith('/privacy.html')) { e.respondWith(caches.open(CACHE).then(c => c.match('./privacy.html')).then(r => r || fetch(req))); return; }
   if (req.mode === 'navigate') { e.respondWith(servirPage(req)); return; }
   e.respondWith(caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true })).then(r => r || fetch(req)));
 });

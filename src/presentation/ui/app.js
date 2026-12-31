@@ -106,6 +106,8 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+// 0.31.0 : page rouverte telle quelle par « Retour » (après la confidentialité) : relue depuis la sauvegarde, jamais un ancien état
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 window.addEventListener("pagehide", () => sauver()); // 0.16.2 : rien de perdu si la page est rechargée
 
 // ---------- Traduction de la page (0.9.0) ----------

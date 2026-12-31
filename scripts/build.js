@@ -32,6 +32,8 @@ if (process.env.ANEUF_PLAY_BUILD) {
   const sansBeta = html.replace(/<!--BETA-->[\s\S]*?<!--\/BETA-->/g, '');
   if (sansBeta.includes('r-fps')) throw new Error('index.html : bloc BETA mal balisé');
   writeFileSync(indexPath, sansBeta);
+  const confPath = join(out, 'privacy.html'); // 0.31.0 : la page est ouverte depuis les réglages du jeu
+  writeFileSync(confPath, readFileSync(confPath, 'utf8').replace(/<!--BETA-->[\s\S]*?<!--\/BETA-->/g, ''));
   const appPath = join(out, 'src', 'presentation', 'ui', 'app.js');
   const app = readFileSync(appPath, 'utf8');
   if (!app.includes('"__OUTILS_BETA__"')) throw new Error('app.js : marqueur __OUTILS_BETA__ absent');
