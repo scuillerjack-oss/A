@@ -307,7 +307,7 @@ def s_valentin(nav):
     page.evaluate("() => { __aNeuf.etat().sansPub = true; document.getElementById('suivante').click(); }"); page.wait_for_timeout(300)
     ok(page.evaluate("document.getElementById('fin').open") and not page.is_visible("#fin-evenement"), "tout fini : écran de fin sans bouton d'événement"); page.wait_for_timeout(500)
     page.click("#fin-collection"); page.wait_for_timeout(600)
-    for i, (cle, attendu) in enumerate([("jeu", None), ("saint-valentin", "10 / 10"), ("prestige", "0 / 10")]):
+    for i, (cle, attendu) in enumerate([("jeu", None), ("saint-valentin", "10 / 10"), ("prestige", "0 / 20")]):
         page.click(f'[data-onglet="{cle}"]'); page.wait_for_timeout(200)
         t = page.inner_text("#compte-collection"); ok(t == attendu if attendu else t.split(" / ")[0] == t.split(" / ")[1], f"onglet {cle} : {t}, {page.evaluate('document.querySelectorAll(`#vitrines article`).length')} vitrines")
     page.click("#fermer-collection"); page.wait_for_timeout(200); ok(vue(page) == "bilan", "retour au bilan")

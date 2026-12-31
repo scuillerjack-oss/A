@@ -1,0 +1,30 @@
+// 0.31.0 : écarts trouvés par l'audit avant la grande bêta. Scénarios complets joués dans un Chrome mobile simulé.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const lire = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+const app = lire("src/presentation/ui/app.js"), html = lire("index.html"), css = lire("styles.css");
+
+test("appli ouverte à minuit : le décor de l'événement commence et s'arrête sans relancer le jeu", () => {
+  const suivre = app.slice(app.indexOf("function suivreEvenement()"), app.indexOf("function suivreEvenement()") + 420);
+  assert.match(suivre, /evenementActif\(\)\?\.id \?\? null\) === \(document\.documentElement\.dataset\.evenement \?\? null\)/);
+  assert.match(suivre, /appliquerHabillage\(/);
+  assert.match(app, /if \(!document\.hidden\) suivreEvenement\(\)/, "au retour dans l'appli");
+  assert.match(app, /suivreEvenement\(\);\s*if \(change\) avalerClicFantome/, "à chaque changement d'écran");
+});
+
+test("astuce « Haute pression » : seulement quand c'est cet outil qui est en main (pas la douchette)", () => {
+  assert.match(app, /pas\("pression"\) && selection === "rincer" && instrumentChoisi\(etat, "rincer"\) === "haute-pression"/);
+});
+
+test("un seul message à la fois : commande du jour écrite dans le bilan, merci du consentement jamais avec une bulle", () => {
+  assert.doesNotMatch(app, /toast\(t\("bilan\.jour"/);
+  assert.match(html, /id="bilan-jour"/);
+  assert.match(app, /\$\("bilan-jour"\)\.hidden = !b\.bonusJour/);
+  assert.match(app, /if \(!etapeTutoCourante\) toast\(accepte/);
+});
+
+test("crasse incrustée en paysage : les trois boutons tiennent dans le plateau", () => {
+  assert.match(css, /orientation: landscape\) and \(max-width: 960px\), \(max-width: 340px\) \{[\s\S]*?\.alerte-actions \.bouton \{ flex: 1 1 0; min-width: min-content;/);
+});
