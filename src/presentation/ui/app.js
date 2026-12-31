@@ -117,6 +117,7 @@ function appliquerLangue() {
   const lien = document.querySelector('#consentement a[href^="privacy.html"]');
   if (lien) lien.setAttribute("href", langue() === "en" ? "privacy.html#en" : "privacy.html");
   for (const b of document.querySelectorAll(".langues [data-choix-langue]")) b.setAttribute("aria-pressed", String(b.dataset.choixLangue === langue()));
+  document.dispatchEvent(new Event("langue"));
 }
 appliquerLangue();
 
@@ -639,6 +640,7 @@ function appliquerAmbiance() {
   const a = ambianceDe(etat);
   document.documentElement.dataset.ambiance = a;
   definirAmbiance(a);
+  if (scene.surface) scene.demander(); // l'établi change tout de suite
 }
 function basculerPrestige(actif) {
   etat.sansPub = actif;
@@ -1454,6 +1456,7 @@ $("r-pub-perso")?.addEventListener("change", e => { repondreConsentement(etat, e
 function rafraichirTextes() {
   majTexteJouer();
   majVersion();
+  prestige.maj();
   if ($("r-sans-pub")) $("r-sans-pub").textContent = etat.sansPub ? t("reglages.desactiver") : t("reglages.activer");
   if (vue === "jeu") afficherJeu();
   else if (vue === "bilan") afficherBilan();
@@ -1735,7 +1738,7 @@ if (OUTILS_BETA) import("./studio-video.js").then(m => {
     quitter: () => location.reload()                         // la vraie partie est relue depuis le téléphone
   });
   $("ouvrir-reglages").addEventListener("click", textes);
-  $("r-langue").addEventListener("change", textes);
+  document.addEventListener("langue", textes);
   // mise à jour reçue pendant le studio : retour à l'écran titre, jamais directement dans la vraie partie sans le dire
   addEventListener("pagehide", () => { if (studioActif) try { sessionStorage.removeItem(MAJ.cleReprise); } catch { /* rien */ } });
 }).catch(() => { /* hors ligne et module absent du cache : pas de studio, le jeu continue */ });

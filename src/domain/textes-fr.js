@@ -245,7 +245,7 @@ export const FR = {
   "prestige.collection": "Collection Prestige · {n} / {total}",
   "prestige.collection.aide": "Les objets exclusifs du Pack Prestige. Ils ne comptent pas dans la collection principale.",
   "prestige.arrive": "Pack Prestige",
-  "prestige.arrive.n": "commande Prestige {n}",
+  "prestige.arrive.n": "Commande Prestige {n}",
   "reglages.sans.pub.test": "(bêta : gratuit pour tester)",
   "reglages.activer": "Activer",
   "reglages.desactiver": "Désactiver (test)",
