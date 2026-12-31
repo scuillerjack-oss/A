@@ -22,7 +22,7 @@ Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffre
 (il faut GitHub Pro, ~4 $/mois). L’AAB Google Play embarque le jeu et n’a pas besoin du site : il suffira alors
 d’arrêter le site de bêta (ou de garder un dépôt public pour la bêta). À trancher avec Jack avant de passer en privé.
 
-## 2. Modèle retenu par Jack (22/12/2026, rythme revu le 29/12/2026 en 0.23.0) : emplacements de TEST seulement, rien de réel n'est branché
+## 2. Modèle retenu par Jack (22/12/2026, rythme revu le 31/12/2026 en 0.31.1) : emplacements de TEST seulement, rien de réel n'est branché
 
 Jeu « une session » : beaucoup de joueurs ne jouent qu'une journée. D'où :
 - **Pub imposée au bilan** (Jack, 31/12/2026) : la 1re à la fin de la 4e commande, puis toutes les 3 commandes à un objet, toutes les 2 à
