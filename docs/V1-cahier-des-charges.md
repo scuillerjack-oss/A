@@ -399,6 +399,11 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.31.1 (31/12/2026, rythme des pubs corrigé par Jack)
+- **Pub imposée** : la 1re à la fin de la 4e commande (c'était la 5e), puis toutes les 3 commandes à un objet, toutes les 2 à plusieurs ;
+  **plus aucun minimum de minutes**. Toujours au bilan, jamais entre deux objets ni deux commandes de suite ; jamais dans le tutoriel, après un
+  refus ou avec le Pack Prestige. Remplace les règles des 29/12 (0.23.0).
+
 ## Réalisé — 0.31.0 (nuit du 31/12/2026 : tous les objets sont là, 100 gratuits + 20 Prestige + 10 Saint-Valentin)
 - **Lot 7** (81 à 90) : mouton, cactus, toupie, flamant, koala, cerf-volant, chouette en macramé, boîte aux lettres, sacoche, terrarium.
 - **Lot 8** (91 à 100) : tortue, phare, lama, épouvantail, carnet de voyage, lampe à lave, montgolfière, télévision, machine à coudre, maison de poupée.

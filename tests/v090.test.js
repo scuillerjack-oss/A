@@ -126,7 +126,7 @@ test("consentement : demandé au premier lancement, refus réellement posé et r
   assert.equal(relu.refusPub, true);
   assert.equal(relu.consentementPub, "refuse");
   // pub imposée : jamais après refus
-  const ctx = { moment: "bilan", commandesLivrees: 5, enGeste: false, tutoriel: false, sansPub: false, tempsDepuisDerniereMs: 1e9 };
+  const ctx = { moment: "bilan", commandesLivrees: 5, enGeste: false, tutoriel: false, sansPub: false };
   assert.equal(peutAfficherPubImposee({ ...ctx, refus: relu.refusPub }), false);
   assert.equal(peutAfficherPubImposee({ ...ctx, refus: false }), true);
   // récompensées : seulement si le joueur la DEMANDE (bouton), non personnalisée

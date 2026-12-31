@@ -60,7 +60,7 @@ test("commande Prestige non acceptée : elle est proposée de nouveau", () => {
 });
 
 test("pack : pubs imposées supprimées, ambiance enregistrée ; valeurs abîmées ignorées", () => {
-  assert.equal(peutAfficherPubImposee({ moment: "bilan", commandesLivrees: 30, commandesDepuisPub: 9, nbObjets: 2, tempsDepuisDerniereMs: 1e9, sansPub: true }), false);
+  assert.equal(peutAfficherPubImposee({ moment: "bilan", commandesLivrees: 30, commandesDepuisPub: 9, nbObjets: 2, sansPub: true }), false);
   const e = nouvellePartie(); e.sansPub = true; e.reglages.ambiance = "marbre";
   assert.equal(ambianceDe(deserialiser(serialiser(e))), "marbre");
   const d = JSON.parse(serialiser(e)); d.reglages.ambiance = "piège"; d.prestige = 99;
