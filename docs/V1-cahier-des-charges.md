@@ -404,7 +404,11 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
   café, sablier ; 5 niveaux de salissure chacun, éparpillés dans l'ordre du jeu (80 objets, 46 commandes). `docs/assets/objets-lot6-*.jpg`.
 - **Batteries de tests réutilisables** : `node tools/batterie-objets.mjs` (chaque objet × 5 niveaux × matériel), `tools/batterie-ecran.py`
   (dessin, saleté visible puis disparue, nettoyage au doigt), `tools/batterie-chasse.py` (gestes et enchaînements tordus). À relancer à chaque lot.
-- **Bugs corrigés** : @@BUGS@@
+- **Bugs corrigés** : double appui (Livrer sautait le bilan, Commande Prestige ouvrait la rue) ; joueur arraché à l'objet qu'il venait de choisir ;
+  mémoire des dessins sans limite (267 Mo → 59 Mo) ; ouverture de la collection qui figeait ; objets complexes lents à poser ; progression qui
+  sautait en rouvrant en plein rinçage ; paillasson dans la mauvaise langue ; débordements sur petits écrans et en paysage.
+- **Résultat** : 100 objets × 5 niveaux × 3 graines avec le matériel de base, celui du niveau et les pires outils : 50 500 vérifications, 0 échec.
+- **À juger par Jack** (goût) : crasse peu contrastée sur la poêle niv. 3 et le gant niv. 2 ; lustre long au niv. 1, lampe très rapide.
 - Reste : 20 objets gratuits (2 lots), 10 objets Prestige (1 lot).
 
 ## Réalisé — 0.29.1 (31/12/2026, règle des événements décidée par Jack)
