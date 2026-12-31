@@ -399,6 +399,14 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.30.0 (31/12/2026, lot 6 : objets 71 à 80, et grande batterie de tests avant la bêta de Jack)
+- **10 objets gratuits** (`objets-lot6.js`) : moufles, pichet poule, réveil, pingouin, flacon de parfum, ruche, pieuvre, patin à roulettes, moulin à
+  café, sablier ; 5 niveaux de salissure chacun, éparpillés dans l'ordre du jeu (80 objets, 46 commandes). `docs/assets/objets-lot6-*.jpg`.
+- **Batteries de tests réutilisables** : `node tools/batterie-objets.mjs` (chaque objet × 5 niveaux × matériel), `tools/batterie-ecran.py`
+  (dessin, saleté visible puis disparue, nettoyage au doigt), `tools/batterie-chasse.py` (gestes et enchaînements tordus). À relancer à chaque lot.
+- **Bugs corrigés** : @@BUGS@@
+- Reste : 20 objets gratuits (2 lots), 10 objets Prestige (1 lot).
+
 ## Réalisé — 0.29.1 (31/12/2026, règle des événements décidée par Jack)
 - **Règle pour tous les événements** (Saint-Valentin, puis Halloween, Noël…) : gratuits, décor à thème, 10 objets de l'événement en plus.
   Contenu total : 100 objets gratuits + 10 par événement + 20 Prestige.
