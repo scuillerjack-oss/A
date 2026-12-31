@@ -399,6 +399,18 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.31.0 (nuit du 31/12/2026 : tous les objets sont là, 100 gratuits + 20 Prestige + 10 Saint-Valentin)
+- **Lot 7** (81 à 90) : mouton, cactus, toupie, flamant, koala, cerf-volant, chouette en macramé, boîte aux lettres, sacoche, terrarium.
+- **Lot 8** (91 à 100) : tortue, phare, lama, épouvantail, carnet de voyage, lampe à lave, montgolfière, télévision, machine à coudre, maison de poupée.
+- **Prestige de luxe** (11 à 20, demande de Jack) : escarpin, sac matelassé, lion royal, montre à gousset, paon, yacht, trône, collier, piano, carrosse.
+  Le pack est complet : 10 commandes, 20 objets.
+- **Saleté plus visible** sur la poêle, le gant, la botte, le ballon, la selle, le blouson et la malle (défaut trouvé par la batterie de la 0.30.0).
+- **Audit des décisions de Jack** avant sa grande bêta : décor d'événement qui suit la date même si l'appli reste ouverte à minuit, un seul message à la fois
+  (bonus du jour écrit sous le gain), alerte de crasse incrustée entière en paysage, astuce haute pression seulement avec cet outil. Une vraie marque
+  écrite sur la malle remplacée (test ajouté). Collection : seules les vignettes visibles sont peintes (100 objets). Politique de confidentialité
+  dans les réglages (exigée par Google Play).
+- **À juger par Jack** : un très bon joueur a tout acheté vers le 70e objet (les missions paient bien) ; faut-il un but de plus pour la fin ?
+
 ## Réalisé — 0.30.0 (31/12/2026, lot 6 : objets 71 à 80, et grande batterie de tests avant la bêta de Jack)
 - **10 objets gratuits** (`objets-lot6.js`) : moufles, pichet poule, réveil, pingouin, flacon de parfum, ruche, pieuvre, patin à roulettes, moulin à
   café, sablier ; 5 niveaux de salissure chacun, éparpillés dans l'ordre du jeu (80 objets, 46 commandes). `docs/assets/objets-lot6-*.jpg`.

@@ -307,7 +307,7 @@ def s_valentin(nav):
     page.evaluate("() => { __aNeuf.etat().sansPub = true; document.getElementById('suivante').click(); }"); page.wait_for_timeout(300)
     ok(page.evaluate("document.getElementById('fin').open") and not page.is_visible("#fin-evenement"), "tout fini : écran de fin sans bouton d'événement"); page.wait_for_timeout(500)
     page.click("#fin-collection"); page.wait_for_timeout(600)
-    for i, (cle, attendu) in enumerate([("jeu", None), ("saint-valentin", "10 / 10"), ("prestige", "0 / 10")]):
+    for i, (cle, attendu) in enumerate([("jeu", None), ("saint-valentin", "10 / 10"), ("prestige", "0 / 20")]):
         page.click(f'[data-onglet="{cle}"]'); page.wait_for_timeout(200)
         t = page.inner_text("#compte-collection"); ok(t == attendu if attendu else t.split(" / ")[0] == t.split(" / ")[1], f"onglet {cle} : {t}, {page.evaluate('document.querySelectorAll(`#vitrines article`).length')} vitrines")
     page.click("#fermer-collection"); page.wait_for_timeout(200); ok(vue(page) == "bilan", "retour au bilan")
@@ -406,7 +406,10 @@ def s_memoire(nav):
     ok(z[2] < a[2] + 40, f"mémoire des dessins stable ({a[2]} → {z[2]} Mo)")
     ok(z[4] < a[4] * 1.6 + 8, f"temps par image stable ({a[4]:.0f} → {z[4]:.0f} ms)")
     page.evaluate("() => { const e = __aNeuf.etat(); for (const id of Object.keys(__m.obj.OBJETS)) e.collection[id] = { restaurations: 1, meilleure: 100 }; e.sansPub = true; }")
-    t = page.evaluate("() => { const a = performance.now(); document.getElementById('ouvrir-collection').click(); return performance.now() - a; }"); page.wait_for_timeout(2500)
+    t = page.evaluate("() => { const a = performance.now(); document.getElementById('ouvrir-collection').click(); return performance.now() - a; }"); page.wait_for_timeout(1500)
+    haut = page.evaluate("document.documentElement.scrollHeight")
+    for y in range(0, haut, 500): page.evaluate("y => window.scrollTo(0, y)", y); page.wait_for_timeout(450)
+    page.wait_for_timeout(1500)
     ok(page.evaluate("[...document.querySelectorAll('#vitrines canvas')].every(c => c.getContext('2d').getImageData(60, 30, 160, 150).data.some(v => v))"), "collection : toutes les vignettes sont peintes"); m = mesure()
     print(f"  collection : ouverte en {t:.0f} ms, dessins {m[1]} Mo ({m[2]})"); page.evaluate("document.getElementById('fermer-collection').click()"); m2 = mesure(); print(f"  collection refermée : dessins {m2[1]} Mo ({m2[2]})")
     ok(m2[1] < a[2] + 90, f"collection refermée : la mémoire des dessins reste raisonnable ({m2[1]} Mo)")

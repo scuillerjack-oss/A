@@ -378,6 +378,11 @@ dialog .actions { margin-top: .8rem; }
 }
 .alerte-actions { display: flex; gap: .4rem; justify-content: flex-end; }
 .alerte-actions .bouton { min-height: 38px; font-size: .8rem; }
+@media (orientation: landscape) and (max-width: 960px), (max-width: 340px) { /* 0.31.0 : le bouton « Magasin » sortait du plateau */
+  .alerte { padding: .45rem .5rem; }
+  .alerte-actions { gap: .25rem; }
+  .alerte-actions .bouton { flex: 1 1 0; min-width: min-content; padding: .2rem .3rem; font-size: .7rem; line-height: 1.1; }
+}
 .surtitre .incruste { color: var(--corail); }
 
 /* 0.7.0 : rue, missions, pubs de test */
@@ -715,3 +720,5 @@ html[data-ambiance="nuit"] .recompense-evenement { color: var(--encre); }
   .colonne-plateau:has(#objets:not([hidden])) { width: calc((100dvh - 7.7rem) * 4 / 3 * .84); }
 }
 @media (orientation: landscape) and (max-width: 760px) { .famille .article .nom { font-size: .68rem; } }
+.bilan-jour { margin-top: -.35rem; font-size: .88rem; }
+#r-confidentialite { color: inherit; }

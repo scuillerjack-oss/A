@@ -391,7 +391,7 @@ function malle(g, chemin) {
     ellipse(g, 200, 134, 3.6, 3.6, "#2a1a04");
     // étiquettes de voyage
     for (const [x, y, rot, fond, texte, encre] of [
-      [96, 210, -.2, "#f3e3b5", "NEW YORK", "#24456b"], [300, 136, .15, "#c0392b", "LE HAVRE", "#f3e3b5"], [246, 216, -.08, "#2f6f4e", "CUNARD", "#f3e3b5"]
+      [96, 210, -.2, "#f3e3b5", "NEW YORK", "#24456b"], [300, 136, .15, "#c0392b", "LE HAVRE", "#f3e3b5"], [246, 216, -.08, "#2f6f4e", "LISBONNE", "#f3e3b5"]
     ]) {
       g.save(); g.translate(x, y); g.rotate(rot);
       remplir(g, "M-30 -15 H30 V15 H-30 Z", fond);

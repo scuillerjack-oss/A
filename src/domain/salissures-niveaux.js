@@ -12,6 +12,8 @@ import { FOYERS_SUP_LOT3, CRASSE_LOT3 } from "./objets-lot3.js";
 import { FOYERS_SUP_LOT4, CRASSE_LOT4 } from "./objets-lot4.js";
 import { FOYERS_SUP_LOT5, CRASSE_LOT5 } from "./objets-lot5.js";
 import { FOYERS_SUP_LOT6, CRASSE_LOT6 } from "./objets-lot6.js";
+import { FOYERS_SUP_LOT7, CRASSE_LOT7 } from "./objets-lot7.js";
+import { FOYERS_SUP_LOT8, CRASSE_LOT8 } from "./objets-lot8.js";
 import { FOYERS_SUP_PRESTIGE, CRASSE_PRESTIGE } from "./objets-prestige.js";
 import { FOYERS_SUP_VALENTIN, CRASSE_VALENTIN } from "./objets-valentin.js";
 
@@ -73,7 +75,14 @@ export const CRASSE_PAR_OBJET = {
   trophee:    ["graisse", "suie", "vert-de-gris", "goudron"],
   arrosoir:   ["boue-sechee", "graisse", "suie", "goudron"],
   lanterne:   ["suie", "graisse", "boue-sechee", "goudron"],
-  poele:      ["graisse", "suie", "boue-sechee", "goudron"],
+  poele:      ["boue-sechee", "calcaire", "vert-de-gris", "rouille"], // 0.31.0 : la suie et la graisse ne se voyaient pas sur la fonte noire
+  // 0.31.0 : la boue séchée a la couleur du cuir et du bois bruns ; suie et traces de sel ou de calcaire se voient
+  botte:      ["suie", "calcaire", "moisi", "goudron"],
+  ballon:     ["suie", "calcaire", "moisi", "goudron"],
+  selle:      ["suie", "calcaire", "moisi", "goudron"],
+  blouson:    ["suie", "calcaire", "moisi", "goudron"],
+  malle:      ["graisse", "calcaire", "suie", "goudron"],
+  gant:       ["suie", "graisse", "moisi", "goudron"], // 0.31.0 : la boue avait la couleur du cuir
   basket:     ["boue-sechee", "graisse", "moisi", "goudron"],
   casque:     ["boue-sechee", "suie", "moisi", "goudron"],
   horloge:    ["suie", "graisse", "boue-sechee", "goudron"],
@@ -142,6 +151,12 @@ Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT5);
 // 0.30.0 : objets 71 à 80 (données dans objets-lot6.js).
 Object.assign(FOYERS_SUP, FOYERS_SUP_LOT6);
 Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT6);
+// 0.31.0 : objets 81 à 90 (données dans objets-lot7.js).
+Object.assign(FOYERS_SUP, FOYERS_SUP_LOT7);
+Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT7);
+// 0.31.0 : objets 91 à 100 (données dans objets-lot8.js).
+Object.assign(FOYERS_SUP, FOYERS_SUP_LOT8);
+Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT8);
 // 0.29.0 : objets du Pack Prestige (données dans objets-prestige.js).
 Object.assign(FOYERS_SUP, FOYERS_SUP_PRESTIGE);
 Object.assign(CRASSE_PAR_OBJET, CRASSE_PRESTIGE);

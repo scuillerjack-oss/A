@@ -2,6 +2,7 @@
 // (tamponnée par scripts/build.js), ce qui force la mise à jour à chaque déploiement.
 const CACHE = 'a-neuf-__VERSION__';
 const ASSETS = [
+  './privacy.html',
   './',
   './index.html',
   './offline.html',
@@ -25,7 +26,10 @@ const ASSETS = [
   './src/domain/objets-lot4.js',
   './src/domain/objets-lot5.js',
   './src/domain/objets-lot6.js',
+  './src/domain/objets-lot7.js',
+  './src/domain/objets-lot8.js',
   './src/domain/objets-prestige.js',
+  './src/domain/objets-prestige2.js',
   './src/domain/objets-valentin.js',
   './src/domain/evenements.js',
   './src/domain/textes-evenements.js',
@@ -59,7 +63,10 @@ const ASSETS = [
   './src/presentation/rendu/objets-lot4.js',
   './src/presentation/rendu/objets-lot5.js',
   './src/presentation/rendu/objets-lot6.js',
+  './src/presentation/rendu/objets-lot7.js',
+  './src/presentation/rendu/objets-lot8.js',
   './src/presentation/rendu/objets-prestige.js',
+  './src/presentation/rendu/objets-prestige2.js',
   './src/presentation/rendu/objets-valentin.js',
   './src/presentation/rendu/decor-evenement.js',
   './src/presentation/ui/decor-evenement.js',
@@ -143,6 +150,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/version.txt')) return; // 0.16.2 : toujours le réseau (contrôle de mise à jour)
+  // 0.31.0 : politique de confidentialité (lien des réglages) : sa vraie page, même hors ligne
+  if (url.pathname.endsWith('/privacy.html')) { e.respondWith(caches.open(CACHE).then(c => c.match('./privacy.html')).then(r => r || fetch(req))); return; }
   if (req.mode === 'navigate') { e.respondWith(servirPage(req)); return; }
   e.respondWith(caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true })).then(r => r || fetch(req)));
 });

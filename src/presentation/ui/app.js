@@ -106,6 +106,8 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+// 0.31.0 : page rouverte telle quelle par « Retour » (après la confidentialité) : relue depuis la sauvegarde, jamais un ancien état
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 window.addEventListener("pagehide", () => sauver()); // 0.16.2 : rien de perdu si la page est rechargée
 
 // ---------- Traduction de la page (0.9.0) ----------
@@ -114,8 +116,7 @@ function appliquerLangue() {
   document.documentElement.lang = langue();
   for (const e of document.querySelectorAll("[data-i18n]")) e.textContent = t(e.dataset.i18n);
   for (const e of document.querySelectorAll("[data-i18n-aria]")) e.setAttribute("aria-label", t(e.dataset.i18nAria));
-  const lien = document.querySelector('#consentement a[href^="privacy.html"]');
-  if (lien) lien.setAttribute("href", langue() === "en" ? "privacy.html#en" : "privacy.html");
+  for (const lien of document.querySelectorAll('a[href^="privacy.html"]')) lien.setAttribute("href", langue() === "en" ? "privacy.html#en" : "privacy.html");
   for (const b of document.querySelectorAll(".langues [data-choix-langue]")) b.setAttribute("aria-pressed", String(b.dataset.choixLangue === langue()));
   document.dispatchEvent(new Event("langue"));
 }
@@ -257,6 +258,7 @@ function changerVue(nouvelle) {
   majPastilleMissions();
   window.scrollTo(0, 0);
   majTuto();
+  suivreEvenement();
   if (change) avalerClicFantome(); // après le dessin de l'écran : un appui fait pendant ce temps est ignoré aussi
 }
 
@@ -617,7 +619,6 @@ function effectuerLivraison() {
   sauver();
   objetBilan = 0;
   changerVue("bilan");
-  if (ev.bonusJour) setTimeout(() => toast(t("bilan.jour", { n: ev.bonusJour })), 900);
   // Pub imposée (rythme décidé par Jack) : en bêta, emplacement de TEST uniquement ; rien de réel n'est branché.
   if (OUTILS_BETA && peutAfficherPubImposee({ moment: "bilan", commandesLivrees: etat.stats.livrees,
     commandesDepuisPub: etat.pub.depuis, nbObjets: etat.objets.length, enGeste: false,
@@ -749,6 +750,9 @@ function afficherBilan() {
   $("recompense").textContent = b.accepte
     ? t("bilan.gain", { n: b.pieces }) + (b.limitee ? t("bilan.limitee") : "") + (details.length ? t("bilan.dont", { details: details.join(t("bilan.et")) }) : "")
     : t("bilan.aucune");
+  // 0.31.0 : écrit sous le gain (le message flottant cachait le titre du bilan et s'ajoutait à la bulle du tutoriel)
+  $("bilan-jour").hidden = !b.bonusJour;
+  $("bilan-jour").textContent = b.bonusJour ? t("bilan.jour", { n: b.bonusJour }) : "";
   afficherLigneBilan($("recompense"), b.evenement); // 0.13.0 : progression de la collection d'événement
   const onglets = $("bilan-objets");
   onglets.hidden = etat.objets.length < 2;
@@ -1414,6 +1418,15 @@ $("croix-collection").addEventListener("click", fermerCollection);
 let ongletCollection = "jeu";
 // 0.30.0 : vignettes peintes au fil des images, de haut en bas (100 dessins d'un coup figeaient l'écran à l'ouverture).
 let aPeindre = [], imageVignettes = 0;
+// 0.31.0 : à 100 objets très détaillés, tout peindre faisait saccader le défilement plusieurs secondes sur un téléphone.
+// Seules les vignettes proches de l'écran sont peintes ; un objet inconnu n'est qu'une silhouette, remplie d'un trait.
+const guetteur = "IntersectionObserver" in window ? new IntersectionObserver(entrees => {
+  for (const e of entrees) if (e.isIntersecting && e.target.vignette) {
+    guetteur.unobserve(e.target);
+    aPeindre.push(e.target.vignette);
+  }
+  if (aPeindre.length && !imageVignettes) imageVignettes = requestAnimationFrame(peindreVignettes);
+}, { rootMargin: "350px 0px" }) : null;
 function peindreVignettes() {
   imageVignettes = 0;
   const fin = performance.now() + 14;
@@ -1425,6 +1438,7 @@ function peindreVignettes() {
 }
 function afficherCollection() {
   aPeindre = [];
+  guetteur?.disconnect();
   // 0.29.1 (Jack) : trois objectifs séparés : la collection du jeu (100), celle de l'événement en cours (10), celle du Pack Prestige (20)
   const ids = ORDRE; // 0.27.0 : dans l'ordre du jeu
   const onglets = [
@@ -1454,7 +1468,12 @@ function carteCollection(id, arrivee = null) {
   d.className = `vitrine-objet${fiche ? "" : " inconnu"}`;
   const c = document.createElement("canvas");
   c.width = 280; c.height = 210;
-  aPeindre.push([c, id, Boolean(fiche?.rare)]);
+  if (!fiche) {
+    const g = c.getContext("2d");
+    g.scale(280 / W, 210 / H);
+    g.fill(cheminObjet(id), "evenodd");
+  } else if (guetteur) { c.vignette = [c, id, Boolean(fiche.rare)]; guetteur.observe(c); }
+  else aPeindre.push([c, id, Boolean(fiche.rare)]);
   const nom = document.createElement("strong");
   nom.textContent = fiche ? `${fiche.rare ? "✦ " : ""}${nomObjet(id)}` : "???";
   const info = document.createElement("span");
@@ -1541,7 +1560,7 @@ function astuceCourante() {
   const vues = etat.tutoriel.astuces ?? (etat.tutoriel.astuces = []);
   const pas = id => !vues.includes(id);
   if (pas("missions") && etat.numero >= 2) return { astuce: "missions", texte: t("astuce.missions"), cible: $("ouvrir-missions"), ok: true };
-  if (pas("pression") && selection === "rincer" && etat.numero >= 1) return { astuce: "pression", texte: t("astuce.pression"), cible: $("surface"), ok: true, haut: true };
+  if (pas("pression") && selection === "rincer" && instrumentChoisi(etat, "rincer") === "haute-pression" && etat.numero >= 1) return { astuce: "pression", texte: t("astuce.pression"), cible: $("surface"), ok: true, haut: true };
   return null;
 }
 
@@ -1694,8 +1713,8 @@ function repondre(accepte) {
   repondreConsentement(etat, accepte);
   sauver();
   $("consentement").close();
-  toast(accepte ? t("consent.merci.ok") : t("consent.merci.non"));
   majTuto();
+  if (!etapeTutoCourante) toast(accepte ? t("consent.merci.ok") : t("consent.merci.non")); // 0.31.0 : un seul message à la fois
 }
 $("consent-accepter")?.addEventListener("click", () => { audio.jouer("clic"); repondre(true); });
 $("consent-refuser")?.addEventListener("click", () => { audio.jouer("clic"); repondre(false); });
@@ -1755,6 +1774,14 @@ if (OUTILS_BETA) {
 if (OUTILS_BETA) installerReglageBeta(stockage, () => location.reload());
 appliquerHabillage({ qualiteReduite: () => etat.reglages.qualite === "reduite" });
 if (evenementActif()) dessinerVitrine();
+// 0.31.0 : appli restée ouverte à minuit → le décor suit les objets (il restait jusqu'au prochain lancement, avant comme après l'événement)
+function suivreEvenement() {
+  if ((evenementActif()?.id ?? null) === (document.documentElement.dataset.evenement ?? null)) return;
+  appliquerHabillage({ qualiteReduite: () => etat.reglages.qualite === "reduite" });
+  dessinerVitrine();
+  if (scene.surface) scene.demander();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) suivreEvenement(); });
 
 /*TOURNAGE*/
 // Mode « tournage » caché (0.10.0) : vidéos publicitaires (tools/videos/). Bêta seulement (?tournage=1) ;

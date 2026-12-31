@@ -209,7 +209,7 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     ok(page.evaluate("__aNeuf.tuto()") is None, "tutoriel terminé")
     verifier_v015(page, doigt, nom, langue)
     ok(nettoyer_objet(page, doigt), "coussin nettoyé à 100 %")
-    ok("pression" in ASTUCES_VUES, f"astuce haute pression affichée une fois ({ASTUCES_VUES})")
+    ok("pression" not in ASTUCES_VUES, f"douchette en main : pas d'astuce haute pression ({ASTUCES_VUES})")
     page.wait_for_timeout(500)
     page.click("#livrer"); page.wait_for_timeout(1500)
     solde = page.evaluate("__aNeuf.etat().solde")
