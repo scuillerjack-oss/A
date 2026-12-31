@@ -73,7 +73,8 @@ export const CRASSE_PAR_OBJET = {
   trophee:    ["graisse", "suie", "vert-de-gris", "goudron"],
   arrosoir:   ["boue-sechee", "graisse", "suie", "goudron"],
   lanterne:   ["suie", "graisse", "boue-sechee", "goudron"],
-  poele:      ["graisse", "suie", "boue-sechee", "goudron"],
+  poele:      ["boue-sechee", "calcaire", "moisi", "rouille"], // 0.31.0 : la suie et la graisse ne se voyaient pas sur la fonte noire
+  gant:       ["suie", "graisse", "moisi", "goudron"], // 0.31.0 : la boue avait la couleur du cuir
   basket:     ["boue-sechee", "graisse", "moisi", "goudron"],
   casque:     ["boue-sechee", "suie", "moisi", "goudron"],
   horloge:    ["suie", "graisse", "boue-sechee", "goudron"],
