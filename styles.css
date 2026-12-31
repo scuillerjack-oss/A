@@ -721,3 +721,4 @@ html[data-ambiance="nuit"] .recompense-evenement { color: var(--encre); }
 }
 @media (orientation: landscape) and (max-width: 760px) { .famille .article .nom { font-size: .68rem; } }
 .bilan-jour { margin-top: -.35rem; font-size: .88rem; }
+#r-confidentialite { color: inherit; }

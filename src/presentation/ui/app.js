@@ -114,8 +114,7 @@ function appliquerLangue() {
   document.documentElement.lang = langue();
   for (const e of document.querySelectorAll("[data-i18n]")) e.textContent = t(e.dataset.i18n);
   for (const e of document.querySelectorAll("[data-i18n-aria]")) e.setAttribute("aria-label", t(e.dataset.i18nAria));
-  const lien = document.querySelector('#consentement a[href^="privacy.html"]');
-  if (lien) lien.setAttribute("href", langue() === "en" ? "privacy.html#en" : "privacy.html");
+  for (const lien of document.querySelectorAll('a[href^="privacy.html"]')) lien.setAttribute("href", langue() === "en" ? "privacy.html#en" : "privacy.html");
   for (const b of document.querySelectorAll(".langues [data-choix-langue]")) b.setAttribute("aria-pressed", String(b.dataset.choixLangue === langue()));
   document.dispatchEvent(new Event("langue"));
 }
@@ -1417,6 +1416,15 @@ $("croix-collection").addEventListener("click", fermerCollection);
 let ongletCollection = "jeu";
 // 0.30.0 : vignettes peintes au fil des images, de haut en bas (100 dessins d'un coup figeaient l'écran à l'ouverture).
 let aPeindre = [], imageVignettes = 0;
+// 0.31.0 : à 100 objets très détaillés, tout peindre faisait saccader le défilement plusieurs secondes sur un téléphone.
+// Seules les vignettes proches de l'écran sont peintes ; un objet inconnu n'est qu'une silhouette, remplie d'un trait.
+const guetteur = "IntersectionObserver" in window ? new IntersectionObserver(entrees => {
+  for (const e of entrees) if (e.isIntersecting && e.target.vignette) {
+    guetteur.unobserve(e.target);
+    aPeindre.push(e.target.vignette);
+  }
+  if (aPeindre.length && !imageVignettes) imageVignettes = requestAnimationFrame(peindreVignettes);
+}, { rootMargin: "350px 0px" }) : null;
 function peindreVignettes() {
   imageVignettes = 0;
   const fin = performance.now() + 14;
@@ -1428,6 +1436,7 @@ function peindreVignettes() {
 }
 function afficherCollection() {
   aPeindre = [];
+  guetteur?.disconnect();
   // 0.29.1 (Jack) : trois objectifs séparés : la collection du jeu (100), celle de l'événement en cours (10), celle du Pack Prestige (20)
   const ids = ORDRE; // 0.27.0 : dans l'ordre du jeu
   const onglets = [
@@ -1457,7 +1466,12 @@ function carteCollection(id, arrivee = null) {
   d.className = `vitrine-objet${fiche ? "" : " inconnu"}`;
   const c = document.createElement("canvas");
   c.width = 280; c.height = 210;
-  aPeindre.push([c, id, Boolean(fiche?.rare)]);
+  if (!fiche) {
+    const g = c.getContext("2d");
+    g.scale(280 / W, 210 / H);
+    g.fill(cheminObjet(id), "evenodd");
+  } else if (guetteur) { c.vignette = [c, id, Boolean(fiche.rare)]; guetteur.observe(c); }
+  else aPeindre.push([c, id, Boolean(fiche.rare)]);
   const nom = document.createElement("strong");
   nom.textContent = fiche ? `${fiche.rare ? "✦ " : ""}${nomObjet(id)}` : "???";
   const info = document.createElement("span");

@@ -34,3 +34,15 @@ test("dessins : aucune marque réelle écrite sur un objet (la malle portait le 
   const dossier = new URL("../src/presentation/rendu/", import.meta.url);
   for (const f of readdirSync(dossier)) assert.doesNotMatch(readFileSync(new URL(f, dossier), "utf8"), /cunard|nike|adidas|vespa|gibson|singer|vuitton|chanel|lego|sony|nintendo|polaroid|kodak|moulinex|bialetti/i, f);
 });
+
+test("collection : seules les vignettes proches de l'écran sont peintes (100 objets), silhouettes simples pour les inconnus", () => {
+  const app = lire("src/presentation/ui/app.js");
+  assert.match(app, /new IntersectionObserver/);
+  assert.match(app, /if \(!fiche\) \{[\s\S]{0,140}g\.fill\(cheminObjet\(id\), "evenodd"\)/);
+});
+
+test("politique de confidentialité accessible dans l'appli Google Play (réglages, hors blocs de bêta), avec un retour au jeu", () => {
+  const html = lire("index.html").replace(/<!--BETA-->[\s\S]*?<!--\/BETA-->/g, "");
+  assert.match(html, /id="r-confidentialite" href="privacy\.html"/);
+  assert.match(lire("privacy.html"), /<a href="index\.html">/);
+});

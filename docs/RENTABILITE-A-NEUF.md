@@ -1,4 +1,4 @@
-# Fiche de rentabilité — À neuf ! (mise à jour 0.29.0, 31/12/2026 : prix sur 100 objets, recalcul avec le Pack Prestige à 3,99 €, demande de Jack)
+# Fiche de rentabilité — À neuf ! (mise à jour 0.31.0, 31/12/2026 : prix sur 100 objets, recalcul avec le Pack Prestige à 3,99 €, demande de Jack)
 
 Règle du studio : « aucun jeu à perte ». Fiche à mettre à jour avant chaque publication.
 Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffres viendront d’AdMob et de la Play Console.
@@ -75,10 +75,10 @@ récompensées et le Pack Prestige (environ 20 € chacun pour 1 000 joueurs en 
 
 ## 5. Économie du jeu (0.29.0, réglée sur 100 objets, vérifiée à chaque version par `tests/economie100.test.js`)
 
-- 100 objets en 56 commandes ; joueur correct, sans pub ni bonus : tout est acheté vers le 90e objet, quel que soit l'ordre d'achat.
+- 100 objets en 56 commandes ; joueur correct, sans pub ni bonus : tout est acheté au 90e objet, quel que soit l'ordre d'achat.
 - Dépenses : ateliers 5 950 (300 / 750 / 1 700 / 3 200), gammes 1 830, outils 6 380, intérieur 1 660, rue 16 450. Rien de payant.
-- Tant que le jeu n'a pas ses 100 objets gratuits, un joueur ne peut pas tout acheter : **ne pas publier avant les 100 objets**
-  (ou redescendre les prix). Le test complète la liste avec des objets fictifs de même valeur.
+- **Les 100 objets sont là (0.31.0)** : calcul fait sur le vrai catalogue. Joueur modeste (ni prime, ni mission, ni pub) : tout acheté au 90e objet,
+  quel que soit l'ordre d'achat. Très bon joueur (3 étoiles, toutes les missions) : vers le 70e ; à ajuster selon la bêta de Jack.
 - Les commandes du Pack Prestige paient comme une commande de 2 objets du même moment, + 25 % : un petit bonus,
   jamais nécessaire, qui ne fait pas sauter le début du jeu.
 

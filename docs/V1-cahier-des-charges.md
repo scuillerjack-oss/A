@@ -407,7 +407,9 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - **Saleté plus visible** sur la poêle, le gant, la botte, le ballon, la selle, le blouson et la malle (défaut trouvé par la batterie de la 0.30.0).
 - **Audit des décisions de Jack** avant sa grande bêta : décor d'événement qui suit la date même si l'appli reste ouverte à minuit, un seul message à la fois
   (bonus du jour écrit sous le gain), alerte de crasse incrustée entière en paysage, astuce haute pression seulement avec cet outil. Une vraie marque
-  écrite sur la malle remplacée (test ajouté).
+  écrite sur la malle remplacée (test ajouté). Collection : seules les vignettes visibles sont peintes (100 objets). Politique de confidentialité
+  dans les réglages (exigée par Google Play).
+- **À juger par Jack** : un très bon joueur a tout acheté vers le 70e objet (les missions paient bien) ; faut-il un but de plus pour la fin ?
 
 ## Réalisé — 0.30.0 (31/12/2026, lot 6 : objets 71 à 80, et grande batterie de tests avant la bêta de Jack)
 - **10 objets gratuits** (`objets-lot6.js`) : moufles, pichet poule, réveil, pingouin, flacon de parfum, ruche, pieuvre, patin à roulettes, moulin à
