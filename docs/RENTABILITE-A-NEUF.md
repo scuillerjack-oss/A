@@ -1,4 +1,4 @@
-# Fiche de rentabilité — À neuf ! (mise à jour 0.31.0, 31/12/2026 : prix sur 100 objets, recalcul avec le Pack Prestige à 3,99 €, demande de Jack)
+# Fiche de rentabilité — À neuf ! (mise à jour 0.31.1, 31/12/2026 : prix sur 100 objets, recalcul avec le Pack Prestige à 3,99 €, demande de Jack)
 
 Règle du studio : « aucun jeu à perte ». Fiche à mettre à jour avant chaque publication.
 Chiffres = **ordres de grandeur prudents**, pas des promesses. Les vrais chiffres viendront d’AdMob et de la Play Console.
@@ -25,9 +25,9 @@ d’arrêter le site de bêta (ou de garder un dépôt public pour la bêta). À
 ## 2. Modèle retenu par Jack (22/12/2026, rythme revu le 29/12/2026 en 0.23.0) : emplacements de TEST seulement, rien de réel n'est branché
 
 Jeu « une session » : beaucoup de joueurs ne jouent qu'une journée. D'où :
-- **Pub imposée au bilan** : dès la 5e commande, puis toutes les 3 commandes à un objet, toutes les 2 à plusieurs objets,
-  au moins 3 min d'écart (simulation sans la limite des 3 min : 3 pubs en 10 commandes, 7 en 20, 17 en 40) ; jamais pendant
-  un geste, jamais dans le tutoriel, jamais après refus du consentement, jamais avec le Pack Prestige.
+- **Pub imposée au bilan** (Jack, 31/12/2026) : la 1re à la fin de la 4e commande, puis toutes les 3 commandes à un objet, toutes les 2 à
+  plusieurs objets, sans minimum de minutes ; soit 3 pubs en 10 commandes, 12 en 30, 22 en 56, à n'importe quelle vitesse. Jamais entre
+  deux objets, ni pendant un geste, ni dans le tutoriel, ni après refus du consentement, ni avec le Pack Prestige.
 - **Pubs récompensées facultatives** : « ×2 sur le gain de cette commande » (une fois par commande) et « coup de pouce »
   (1 ou 2 pubs quand il manque un peu de pièces pour un achat ; 1 pub = environ une commande).
 - **Pack Prestige à 3,99 €** (net ≈ 2,80 € après TVA et commission Google ; remplace « Sans pub » à 2,99 €, décision de Jack du 31/12/2026) :
@@ -38,7 +38,8 @@ Jeu « une session » : beaucoup de joueurs ne jouent qu'une journée. D'où :
 ## 3. Revenu par joueur, base 100 objets (recalcul du 31/12/2026)
 
 100 objets = 56 commandes (19 à un objet, 30 à deux, 7 à trois) = environ 2 h de jeu (hypothèse : 1 min par objet + 30 s de menus
-par commande). Nombre de pubs imposées calculé avec les vraies règles du jeu (`peutAfficherPubImposee`, 3 min d'écart comprises).
+par commande). Nombre de pubs imposées calculé avec les vraies règles du jeu (`peutAfficherPubImposee`). Sans les 3 min d'écart (0.31.1), le total ne change pas à vitesse normale ; un joueur
+rapide voit maintenant autant de pubs que les autres.
 
 | Profil | Part des joueurs (hypothèse) | Jeu | Pubs imposées | Pubs récompensées | Achète le Pack Prestige (prudent / central / optimiste) |
 |---|---|---|---|---|---|

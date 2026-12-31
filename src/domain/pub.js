@@ -1,18 +1,18 @@
 // Publicité et Pack Prestige (`sansPub` dans la sauvegarde). 0.7.0 : RIEN de réel n'est branché (PUB.active = false) ; en bêta, des
 // emplacements de TEST simulent le rythme décidé par Jack, pour qu'il le juge en jouant.
 //
-// Décision de Jack (29/12/2026) : pub imposée seulement au BILAN, à partir de la 5e commande ; puis une toutes les
-// 3 commandes tant qu'elles n'ont qu'un objet, toutes les 2 quand la commande en a plusieurs ; au moins 3 minutes d'écart.
+// Décision de Jack (31/12/2026, 0.31.1) : pub imposée seulement au BILAN ; la 1re à la fin de la 4e commande, puis une toutes
+// les 3 commandes si la commande n'a qu'un objet, toutes les 2 si elle en a plusieurs. Aucun minimum de minutes (« si le
+// joueur va vite, il passe à côté de trop de pubs »). Donc jamais entre deux objets, ni à deux commandes de suite.
 // Jamais pendant un geste, jamais dans le tutoriel, jamais si le joueur a refusé le consentement, jamais avec le Pack Prestige.
 // Pubs récompensées (toujours facultatives) : « ×2 sur le gain de cette commande » (une fois par commande) et le « coup de
 // pouce » : il manque un peu de pièces pour un achat → 1 ou 2 pubs. Le Pack Prestige garde les récompensées facultatives.
 export const PUB = {
   active: false,            // Ne passer à true qu'avec l'accord écrit de Jack (SDK, consentement, fiche Play à jour).
   mode: "test",
-  premiereCommande: 5,
+  premiereCommande: 4,
   toutesLes: 3,             // commandes d'un seul objet
   toutesLesPlusieurs: 2,    // commandes de 2 objets ou plus
-  ecartMinMs: 3 * 60 * 1000,
   // Coup de pouce : 1 pub = à peu près le gain d'une commande, selon le niveau d'atelier (1 à 5 ; mesuré par simulation).
   coupDePouce: [70, 150, 330, 500, 800],
   coupDePoucePubsMax: 2,    // jamais plus de 2 pubs pour un achat : au-delà, il faut jouer
@@ -22,11 +22,10 @@ export const PUB = {
 // Pub imposée au bilan ? commandesLivrees = nombre de commandes livrées, y compris celle du bilan affiché ;
 // commandesDepuisPub = commandes livrées depuis la dernière pub imposée (null : aucune pub encore vue) ;
 // nbObjets = objets de la commande livrée.
-export function peutAfficherPubImposee({ moment, commandesLivrees, commandesDepuisPub = null, nbObjets = 1, enGeste, tutoriel, refus, sansPub, tempsDepuisDerniereMs }, config = PUB) {
+export function peutAfficherPubImposee({ moment, commandesLivrees, commandesDepuisPub = null, nbObjets = 1, enGeste, tutoriel, refus, sansPub }, config = PUB) {
   if (moment !== "bilan" || enGeste || tutoriel || refus || sansPub) return false;
   if (commandesLivrees < config.premiereCommande) return false;
-  if (commandesDepuisPub !== null && commandesDepuisPub < (nbObjets > 1 ? config.toutesLesPlusieurs : config.toutesLes)) return false;
-  return tempsDepuisDerniereMs >= config.ecartMinMs;
+  return commandesDepuisPub === null || commandesDepuisPub >= (nbObjets > 1 ? config.toutesLesPlusieurs : config.toutesLes);
 }
 
 // Compatibilité 0.1-0.6 : même règle, sous l'ancien nom, et seulement si la pub réelle est active.

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PUB, peutAfficherMaintenant, peutAfficherPub, peutAfficherPubImposee, peutDoublerGain, pubsCoupDePouce, valeurCoupDePouce, peutProposerPubRecompensee } from "../src/domain/pub.js";
 
-const ctx = { moment: "bilan", commandesLivrees: 5, enGeste: false, tutoriel: false, refus: false, sansPub: false, tempsDepuisDerniereMs: 4 * 60000 };
+const ctx = { moment: "bilan", commandesLivrees: 5, enGeste: false, tutoriel: false, refus: false, sansPub: false };
 
 test("aucune pub réelle active", () => {
   assert.equal(PUB.active, false);
@@ -19,11 +19,13 @@ function numerosAvecPub(total, objets) {
   }
   return vues;
 }
-test("pub imposée (Jack, 29/12) : dès la 5e ; toutes les 3 commandes à un objet, toutes les 2 à plusieurs objets, ≥ 3 min", () => {
-  assert.deepEqual(numerosAvecPub(14, () => 1), [5, 8, 11, 14]);
-  assert.deepEqual(numerosAvecPub(12, () => 2), [5, 7, 9, 11]);
-  assert.deepEqual(numerosAvecPub(16, n => (n < 10 ? 1 : 3)), [5, 8, 10, 12, 14, 16]);
-  assert.equal(peutAfficherPubImposee({ ...ctx, tempsDepuisDerniereMs: 2 * 60000 }), false, "≥ 3 min");
+test("pub imposée (Jack, 31/12) : 1re au bout de la 4e ; toutes les 3 commandes à un objet, toutes les 2 à plusieurs, sans minimum de minutes", () => {
+  assert.deepEqual(numerosAvecPub(14, () => 1), [4, 7, 10, 13]);
+  assert.deepEqual(numerosAvecPub(12, () => 2), [4, 6, 8, 10, 12]);
+  assert.deepEqual(numerosAvecPub(16, n => (n < 10 ? 1 : 3)), [4, 7, 10, 12, 14, 16]);
+  assert.ok(peutAfficherPubImposee({ ...ctx, commandesLivrees: 6, commandesDepuisPub: 2, nbObjets: 2, tempsDepuisDerniereMs: 1000 }), "joueur rapide : la pub n'est pas sautée");
+  for (let nb = 1; nb <= 3; nb++) assert.equal(peutAfficherPubImposee({ ...ctx, commandesLivrees: 20, commandesDepuisPub: 1, nbObjets: nb }), false, "jamais à deux commandes de suite");
+  assert.equal(peutAfficherPubImposee({ ...ctx, commandesLivrees: 3 }), false, "pas avant la 4e");
   assert.equal(peutAfficherPubImposee({ ...ctx, moment: "nettoyage" }), false, "seulement au bilan");
   assert.equal(peutAfficherPubImposee({ ...ctx, enGeste: true }), false, "jamais pendant un geste");
   assert.equal(peutAfficherPubImposee({ ...ctx, tutoriel: true }), false, "jamais dans le tutoriel");
