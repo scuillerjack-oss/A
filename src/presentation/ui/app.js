@@ -34,7 +34,7 @@ import { MAJ, doitReprendre } from "../../domain/maj.js";
 import { Audio, vibrer } from "../audio.js";
 import { evenementActif, deciderEvenement, stockageDeTest, objetsEvenementRestants } from "../../domain/evenements.js";
 import { decorAvecEvenement, dessinerRueEvenement } from "../rendu/decor-evenement.js";
-import { appliquerHabillage, sectionsCollection, carteRecompenseRue, afficherLigneBilan, lireForcage, installerReglageBeta } from "./decor-evenement.js";
+import { appliquerHabillage, ongletsEvenements, carteRecompenseRue, afficherLigneBilan, lireForcage, installerReglageBeta } from "./decor-evenement.js";
 // langue : choix des réglages, sinon celle du téléphone (français si français, anglais sinon)
 const languesTelephone = () => (navigator.languages?.length ? [...navigator.languages] : [navigator.language]);
 import { ORDRE, commandePrevue, programmeFini } from "../../domain/programme.js";
@@ -669,7 +669,8 @@ const prestige = installerPrestige({
   choisir: a => { audio.jouer("clic"); etat.reglages.ambiance = a; sauver(); appliquerAmbiance(); if (vue === "bilan") preparerComparaison(); },
   commencer: lancerPrestige,
   peutCommencer: () => etat.livree,
-  clic: () => { audio.jouer("clic"); scene.terminerGeste(); }
+  clic: () => { audio.jouer("clic"); scene.terminerGeste(); },
+  annoncer: texte => toast(texte)
 });
 appliquerAmbiance();
 prestige.maj();
@@ -1375,17 +1376,31 @@ function acheter(outil, index) {
 }
 
 // ---------- Collection ----------
-$("ouvrir-collection").addEventListener("click", () => { audio.jouer("clic"); retourDepuis = vue; changerVue("collection"); });
+$("ouvrir-collection").addEventListener("click", () => { audio.jouer("clic"); ongletCollection = "jeu"; retourDepuis = vue; changerVue("collection"); });
 const fermerCollection = () => { audio.jouer("clic"); changerVue(retourDepuis === "bilan" ? "bilan" : "jeu"); };
 $("fermer-collection").addEventListener("click", fermerCollection);
 $("croix-collection").addEventListener("click", fermerCollection);
 
+let ongletCollection = "jeu";
 function afficherCollection() {
-  // 0.13.0 : les objets d'événement ont leur propre catégorie (sectionsCollection), hors du compte principal
+  // 0.29.1 (Jack) : trois objectifs séparés : la collection du jeu (100), celle de l'événement en cours (10), celle du Pack Prestige (20)
   const ids = ORDRE; // 0.27.0 : dans l'ordre du jeu
-  const connus = ids.filter(id => etat.collection[id]);
-  $("compte-collection").textContent = `${connus.length} / ${ids.length}`;
-  $("vitrines").replaceChildren(...ids.map(id => carteCollection(id)), ...prestige.sectionCollection(carteCollection), ...sectionsCollection(etat, carteCollection));
+  const onglets = [
+    { cle: "jeu", nom: t("collection.onglet.jeu"), n: ids.filter(id => etat.collection[id]).length, total: ids.length, contenu: () => ids.map(id => carteCollection(id)) },
+    ...ongletsEvenements(etat, carteCollection), ...prestige.onglet(carteCollection)
+  ];
+  const actif = onglets.find(o => o.cle === ongletCollection) ?? onglets[0];
+  $("collection-onglets").hidden = onglets.length < 2;
+  $("collection-onglets").replaceChildren(...onglets.map(o => {
+    const b = bouton(o.nom, () => { ongletCollection = o.cle; afficherCollection(); }, "");
+    b.append(Object.assign(document.createElement("span"), { textContent: `${o.n} / ${o.total}` }));
+    b.dataset.onglet = o.cle;
+    b.setAttribute("aria-pressed", String(o === actif));
+    return b;
+  }));
+  $("compte-collection").textContent = `${actif.n} / ${actif.total}`;
+  $("compte-collection").classList.toggle("complet", actif.n >= actif.total);
+  $("vitrines").replaceChildren(...actif.contenu());
 }
 
 // arrivee : texte d'un objet pas encore restauré (par défaut : la commande où il arrive)

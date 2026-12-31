@@ -680,3 +680,11 @@ html[data-ambiance="nuit"] .carte-outil .effet-correct { color: #f0c878; }
 html[data-ambiance="nuit"] .carte-outil .effet-deconseille { color: #ffa08c; }
 html[data-ambiance="nuit"] .amelioration-details li.attention { color: #ffb08a; }
 html[data-ambiance="nuit"] .recompense-evenement { color: var(--encre); }
+
+/* 0.29.1 : collections par objectif et bouton d'ambiance */
+.onglets-collection { margin-bottom: .6rem; }
+.onglets-collection button { flex: 1; white-space: nowrap; text-align: center; }
+.onglets-collection button span { display: block; }
+.compte.complet { color: var(--laiton); }
+@media (max-width: 430px) { .barre.riche:has(#changer-ambiance:not([hidden])) .logo { display: none; } .barre.riche:has(#changer-ambiance:not([hidden])) { justify-content: flex-end; } }
+@media (max-width: 400px) { .barre:has(#changer-ambiance:not([hidden])) .logo { display: none; } .barre:has(#changer-ambiance:not([hidden])) { justify-content: flex-end; } }

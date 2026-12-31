@@ -406,6 +406,10 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - **Accessibles à tout moment du jeu** : l'objet de l'événement passe devant un objet du programme, qui vient après. Jeu déjà fini :
   des commandes faites seulement d'objets de l'événement arrivent, puis l'écran de fin revient (testé à 8, 28, 63 et 70 objets).
 
+- **Trois collections, trois objectifs** (onglets) : le jeu (100/100), l'événement en cours (10/10, année en cours), le Pack Prestige (20/20).
+  Hors événement, l'onglet d'un événement ne reste que si le joueur y a déjà des objets.
+- **Bouton d'ambiance** (palette, barre du haut), seulement avec le Pack Prestige : une touche = ambiance suivante.
+
 ## Réalisé — 0.29.0 (31/12/2026, Pack Prestige en mode test, prix sur 100 objets)
 - **Pack Prestige** (3,99 €, achat unique, **aucune vente branchée** : `PRESTIGE.actif = false`, rien d'affiché dans la version Google Play) :
   plus de pub imposée, commandes exclusives de 2 objets avec leur propre collection, 2 ambiances. Règles : `src/domain/prestige.js` ;
