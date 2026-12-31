@@ -19,7 +19,8 @@ html[data-evenement="saint-valentin"] body {
 }
 
 /* Bouton principal : framboise profonde, liseré rose */
-html[data-evenement="saint-valentin"] .bouton.primaire {
+html[data-evenement="saint-valentin"] .bouton.primaire, html[data-evenement="saint-valentin"][data-ambiance] .bouton.primaire {
+  color: #fff;
   background: linear-gradient(180deg, #c9445c, var(--evt-framboise) 55%, #a32a41);
   border-color: var(--evt-framboise-sombre);
   box-shadow: 0 2px 0 var(--evt-framboise-sombre), inset 0 1px 0 rgba(255, 214, 222, .55);

@@ -109,7 +109,7 @@ export function deciderTenace(etat, numero) {
 function preparerCommande(etat, date = new Date()) {
   etat.boutiqueCommande = etat.boutique ?? 1;
   etat.evenement = deciderEvenement(etat, etat.numero, date); // 0.13.0 : avant la crasse incrustée (mêmes objets)
-  etat.tenace = deciderTenace(etat, etat.numero);
+  etat.tenace = etat.evenement?.seul ? null : deciderTenace(etat, etat.numero);
   etat.objets = creerObjets(etat.numero, etat.collection, optionsCommande(etat));
   etat.actif = 0;
 }

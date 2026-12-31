@@ -32,7 +32,7 @@ import { AMELIORATIONS, bonusAtelier } from "../../domain/atelier.js";
 import { charger, enregistrer } from "../../domain/sauvegarde.js";
 import { MAJ, doitReprendre } from "../../domain/maj.js";
 import { Audio, vibrer } from "../audio.js";
-import { evenementActif, deciderEvenement, stockageDeTest } from "../../domain/evenements.js";
+import { evenementActif, deciderEvenement, stockageDeTest, objetsEvenementRestants } from "../../domain/evenements.js";
 import { decorAvecEvenement, dessinerRueEvenement } from "../rendu/decor-evenement.js";
 import { appliquerHabillage, sectionsCollection, carteRecompenseRue, afficherLigneBilan, lireForcage, installerReglageBeta } from "./decor-evenement.js";
 // langue : choix des réglages, sinon celle du téléphone (français si français, anglais sinon)
@@ -617,7 +617,8 @@ function effectuerLivraison() {
 
 // 0.27.0 : tous les objets restaurés → écran de fin. On reste sur le bilan : si une mise à jour ajoute des objets, le jeu
 // reprend tout seul. Le joueur peut aussi renettoyer ses objets (jamais imposé).
-const jeuFini = () => programmeFini(etat) && !etat.tourLibre;
+// 0.29.1 : pendant un événement, le jeu continue avec les objets de l'événement pas encore restaurés.
+const jeuFini = () => programmeFini(etat) && !etat.tourLibre && !objetsEvenementRestants(etat).length;
 function ouvrirFin() {
   $("fin-texte").textContent = t("fin.texte", { n: ORDRE.length });
   $("fin-bilan").textContent = t("fin.bilan", { commandes: etat.stats.acceptees, pieces: etat.stats.pieces });

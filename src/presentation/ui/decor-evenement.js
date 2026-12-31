@@ -45,8 +45,10 @@ function majBandeau(ev) {
     accroche.after(b);
   }
   const titre = document.createElement("strong");
+  titre.dataset.i18n = `evt.${ev.id}.bandeau`; // retraduit si le joueur change de langue (0.29.1)
   titre.textContent = t(`evt.${ev.id}.bandeau`);
   const periode = document.createElement("small");
+  periode.dataset.i18n = `evt.${ev.id}.periode`;
   periode.textContent = t(`evt.${ev.id}.periode`);
   b.replaceChildren(titre, periode);
 }

@@ -3,21 +3,25 @@
 //  - Période en DATES LOCALES du téléphone (mois/jour inclus), répétée chaque année.
 //  - Forçage (bêta seulement) : réglage caché ou mode tournage `?tournage=1&evenement=saint-valentin` ; c'est la couche
 //    d'écran qui appelle forcerEvenement() (jamais dans le build Google Play).
-//  - Pendant l'événement, environ 1 objet sur 3 des commandes générées est un objet de l'événement. La décision est
+//  - Pendant l'événement, environ 1 objet sur 2 (jusqu'à ce que les 10 soient trouvés) des commandes générées est un objet de l'événement. La décision est
 //    prise à la création de la commande et ENREGISTRÉE (comme la crasse incrustée) : la commande se reconstruit
 //    à l'identique au rechargement, même après la fin de l'événement.
 //  - Récompense de collection : restaurer TOUS les objets de l'événement pendant une même édition (année) débloque une
 //    décoration exclusive de la rue, gardée pour toujours.
+//  - 0.29.1 (Jack : « si des joueurs sont déjà à x % du jeu, les 10 objets sont quand même accessibles ») : l'objet de l'événement
+//    prend la place d'un objet du programme, qui vient plus tard (rien n'est perdu). Et quand tout le jeu est déjà
+//    restauré, des commandes composées seulement d'objets de l'événement arrivent (seul: true), jusqu'au dernier.
 // Rien n'est payant.
 import { hasard } from "./util.js";
 import { OBJETS } from "./objets.js";
 import { commande, exclusDe, GUIDEES } from "./commandes.js";
+import { catalogueRestaure } from "./programme.js";
 import { EVENEMENT_VALENTIN, IDS_VALENTIN } from "./objets-valentin.js";
 
 // debut / fin : [mois (1-12), jour], bornes incluses. recompense : identifiant de la décoration exclusive (sauvegarde).
 export const EVENEMENTS = {
   [EVENEMENT_VALENTIN]: {
-    id: EVENEMENT_VALENTIN, nom: "Saint-Valentin", debut: [2, 1], fin: [2, 16], proportion: 1 / 3,
+    id: EVENEMENT_VALENTIN, nom: "Saint-Valentin", debut: [2, 7], fin: [2, 16], proportion: 1 / 2, // 0.29.1 (Jack) : une semaine avant
     objets: IDS_VALENTIN, recompense: "arche-roses"
   }
 };
@@ -63,6 +67,14 @@ export function joursRestants(ev, date = new Date()) {
 // Objets de l'événement déjà restaurés pendant cette édition.
 export const restauresEdition = (etat, edition) => etat.evenements?.[edition] ?? [];
 
+// Objets de l'événement en cours que ce joueur n'a pas encore restaurés cette année (hors commandes reportées).
+export function objetsEvenementRestants(etat, date = new Date()) {
+  const ev = evenementActif(date);
+  if (!ev) return [];
+  const deja = restauresEdition(etat, editionDe(ev, date)), exclus = exclusDe(etat);
+  return ev.objets.filter(id => (OBJETS[id].atelierMin ?? 1) <= (etat.boutique ?? 1) && !deja.includes(id) && !exclus.includes(id));
+}
+
 // Décision pour la commande `numero` (appelée à sa création) : { id, edition, numero, objets: [[index, idObjet], …] }
 // ou null. Jamais pendant les commandes guidées (tutoriel). Un objet remplacé viendra
 // dans une commande suivante. La toute première commande d'une édition contient toujours un objet de l'événement (le joueur le découvre).
@@ -74,8 +86,11 @@ export function deciderEvenement(etat, numero, date = new Date()) {
   const base = commande(numero, etat.collection, { boutique: etat.boutique ?? 1, exclus: exclusDe(etat) });
   const rand = hasard(numero * 389 + 11 + date.getFullYear() * 7);
   const premiere = !Object.hasOwn(etat.evenements ?? {}, edition);
-  const deja = restauresEdition(etat, edition);
-  const candidats = ev.objets.filter(id => (OBJETS[id].atelierMin ?? 1) <= (etat.boutique ?? 1) && !deja.includes(id) && !exclusDe(etat).includes(id));
+  const candidats = objetsEvenementRestants(etat, date);
+  if (candidats.length && catalogueRestaure(etat) && !etat.tourLibre) {
+    if (premiere) etat.evenements = { ...(etat.evenements ?? {}), [edition]: [] };
+    return { id: ev.id, edition, numero, seul: true, objets: candidats.slice(0, 2).map((id, i) => [i, id]) };
+  }
   const choisis = [];
   base.objets.forEach((id, index) => {
     const tirage = rand();
@@ -126,7 +141,7 @@ export function decisionValide(d, numero) {
   if (!ev || d.numero !== numero || typeof d.edition !== "string" || !d.edition.startsWith(`${ev.id}-`) || !Array.isArray(d.objets)) return null;
   const objets = d.objets.filter(p => Array.isArray(p) && Number.isInteger(p[0]) && p[0] >= 0 && ev.objets.includes(p[1]))
     .map(([i, id]) => [i, id]);
-  return objets.length ? { id: ev.id, edition: d.edition, numero, objets } : null;
+  return objets.length ? { id: ev.id, edition: d.edition, numero, ...(d.seul === true ? { seul: true } : {}), objets } : null;
 }
 
 export function progressionValide(p) {
