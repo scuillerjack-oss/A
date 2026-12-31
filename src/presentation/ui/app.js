@@ -144,7 +144,7 @@ const scene = new Scene($("surface"), {
   article: () => articleEnMain(etat, selection),       // 0.15.0 : gamme × outil choisi × matière de l'objet
   instrument: () => instrumentChoisi(etat, selection),
   onDebutGeste: trait => { fermerTiroir(); conseillerOutil(trait); },
-  onRestantes: () => { if (!toastZonesVu.has(`${etat.numero}-${etat.actif}-${selection}`)) { toastZonesVu.add(`${etat.numero}-${etat.actif}-${selection}`); $("indice").textContent = t("jeu.zones.restantes"); delete $("indice").dataset.rien; } },
+  onRestantes: () => { if (!toastZonesVu.has(`${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${selection}`)) { toastZonesVu.add(`${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${selection}`); $("indice").textContent = t("jeu.zones.restantes"); delete $("indice").dataset.rien; } },
   peutJouer: () => vue === "jeu" && !etat.livree && !document.querySelector("dialog[open]") && !tutoBloque(),
   qualiteAuto: () => etat.reglages.qualite === "auto",
   vibrer: ms => vibrer(etat.reglages.vibration, ms), // légère vibration continue du nettoyeur haute pression
@@ -154,7 +154,7 @@ const scene = new Scene($("surface"), {
   onFinGeste: trait => {
     const bloque = trait.outil === trait.surface.tenaceOutil && bloqueParIncrustation(trait.surface, etat.equipes[trait.outil]);
     // 0.18.0 : prévenu UNE fois par objet, puis le joueur finit tranquillement (payé selon le résultat)
-    const cle = `${etat.numero}-${etat.actif}-${etat.equipes[trait.outil]}`;
+    const cle = `${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${etat.equipes[trait.outil]}`;
     if (bloque && !incrustationsVues.has(cle)) {
       incrustationsVues.add(cle);
       afficherIncrustation(true);

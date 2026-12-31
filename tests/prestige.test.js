@@ -82,3 +82,17 @@ test("version Google Play : ni offre visible, ni bouton de test, tant que la ven
   for (const id of ["ligne-prestige", "fin-prestige", "prestige-suivante"]) assert.match(html, new RegExp(`id="${id}"[^>]*hidden`), id);
   assert.match(lire("src/presentation/ui/prestige.js"), /const visible = \(\) => enVente \|\| aPrestige\(etat\(\)\)/);
 });
+
+test("relecture : une commande Prestige ne fait pas sauter le début du jeu (un peu mieux payée qu'une commande normale)", async () => {
+  const { commande } = await import("../src/domain/commandes.js");
+  const { NIVEAUX_BOUTIQUE } = await import("../src/domain/boutique.js");
+  for (const n of [0, 5, 9, 20, 35, 80]) {
+    const p = commande(n, null, { prestige: 0, boutique: 2 }).prix, normal = commande(Math.min(n, 40), null, { boutique: 2 });
+    assert.ok(p > 0 && p <= normal.prix / normal.objets.length * 2 * 1.9, `commande ${n} : ${p}`);
+  }
+  assert.ok(commande(0, null, { prestige: 0 }).prix < NIVEAUX_BOUTIQUE[2].prix / 2);
+});
+
+test("relecture : en Atelier de nuit, le message de crasse incrustée a un fond sombre (texte clair)", () => {
+  assert.match(lire("styles.css"), /html\[data-ambiance="nuit"\] \.alerte \{ background: rgba\(31, 41, 51/);
+});
