@@ -669,3 +669,8 @@ html[data-ambiance="marbre"] .plateau { background:#c3c8cc; }
 .beta-niveaux .bouton { padding: .6rem 0; }
 #prestige-suivante { width: 100%; margin-bottom: .5rem; }
 html[data-ambiance="nuit"] .vitrine-objet.inconnu canvas { filter: brightness(0) invert(1) opacity(.16); }
+html[data-ambiance="nuit"] .vitrine-objet.objet-evenement { background: #3a2830; border-color: #8a5566; }
+html[data-ambiance="nuit"] .collection-evenement { background: #33242b; color: var(--encre); }
+html[data-ambiance="nuit"] .collection-evenement :is(h3, p) { color: var(--encre); }
+html[data-ambiance="nuit"] .etoiles span:not(.pleine) { color: #46566a; }
+html[data-ambiance="nuit"] .etoiles .pleine { color: #f2c65c; }
