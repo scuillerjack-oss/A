@@ -4,6 +4,7 @@ import { peindreObjet, cheminObjet } from "./objets.js";
 import { OBJETS } from "../../domain/objets.js";
 import { forme } from "../../domain/geometrie.js";
 import { hasard } from "../../domain/util.js";
+import { langue } from "../../domain/i18n.js";
 import { etabliNuit, etabliMarbre } from "./ambiances.js";
 import { peindreEtabliEvenement } from "./decor-evenement.js";
 
@@ -200,10 +201,14 @@ function dorer(g, id) {
 
 const cheminBoite = id => forme(OBJETS[id].silhouette).boite;
 
+// 0.30.0 : seuls les derniers fonds sont gardés. Chacun pèse 2 Mo : à 100 objets, plus la collection, le jeu montait à
+// 400 Mo d'images et un téléphone modeste pouvait fermer l'appli.
+const FONDS_MAX = 8;
 const fonds = new Map();
 export function fondObjet(id, decor = [], rare = false) {
-  const cle = `${ambiance}|${id}|${[...decor].sort().join()}|${rare ? "or" : ""}`;
-  if (fonds.has(cle)) return fonds.get(cle);
+  const cle = `${langue()}|${ambiance}|${id}|${[...decor].sort().join()}|${rare ? "or" : ""}`;
+  const connu = fonds.get(cle);
+  if (connu) { fonds.delete(cle); fonds.set(cle, connu); return connu; } // redevient le plus récent
   const c = toile(W * ECHELLE, H * ECHELLE);
   const g = c.getContext("2d");
   const base = etabli(decor);
@@ -212,26 +217,36 @@ export function fondObjet(id, decor = [], rare = false) {
   peindreObjet(g, id, base);
   if (rare) dorer(g, id);
   fonds.set(cle, c);
+  if (fonds.size > FONDS_MAX) fonds.delete(fonds.keys().next().value);
   return c;
 }
 
-// Objet seul (fond transparent), pour les vignettes de la collection et du bilan.
-const seuls = new Map();
+// Objet seul (fond transparent), en grand ; pas gardé en mémoire (voir vignetteObjet).
 export function objetSeul(id, rare = false) {
-  const cle = `${id}|${rare ? "or" : ""}`;
-  if (seuls.has(cle)) return seuls.get(cle);
   const c = toile(W * ECHELLE, H * ECHELLE);
   const g = c.getContext("2d");
   g.scale(ECHELLE, ECHELLE);
   peindreObjet(g, id, null);
   if (rare) dorer(g, id);
-  seuls.set(cle, c);
   return c;
+}
+
+// Vignette de la collection (280 × 210) : c'est elle qu'on garde, 8 fois plus légère que le grand dessin.
+// La langue compte : le paillasson dit « BIENVENUE » ou « WELCOME ».
+const vignettes = new Map();
+export function vignetteObjet(id, rare = false) {
+  const cle = `${langue()}|${id}|${rare ? "or" : ""}`;
+  if (!vignettes.has(cle)) {
+    const c = toile(280, 210);
+    c.getContext("2d").drawImage(objetSeul(id, rare), 0, 0, 280, 210);
+    vignettes.set(cle, c);
+  }
+  return vignettes.get(cle);
 }
 
 export function viderCaches() {
   fonds.clear();
-  seuls.clear();
+  vignettes.clear();
 }
 
 export { lineaire };

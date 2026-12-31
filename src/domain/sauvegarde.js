@@ -154,8 +154,10 @@ function restaurerCommande(data, collection, options = {}) {
     s.ordre = archive.ordre; s.essuye = archive.essuye; s.seche = archive.seche;
     // 0.15.0 : marques d'outil déconseillé (absentes avant) ; cellules mouillées à sécher (eauMax n'est pas enregistré :
     // une cellule rincée — elle avait du produit — compte comme mouillée, même si elle est déjà sèche)
+    // 0.30.0 : seulement si sa mousse est partie : en plein rinçage, l'étape « Sécher » se croyait à moitié faite après
+    // une relecture (68 % → 78 % affichés en rouvrant le jeu)
     s.abime = Number.isFinite(archive.abime) && archive.abime >= 0 ? archive.abime : 0;
-    for (const c of s.cellules) c.eauMax = Math.max(c.eau, s.essuye && c.couverture > .02 ? .07 : 0);
+    for (const c of s.cellules) c.eauMax = Math.max(c.eau, s.essuye && c.couverture > .02 && c.mousse < c.couverture - .01 ? .07 : 0);
   }
   return objets;
 }

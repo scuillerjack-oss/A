@@ -11,6 +11,7 @@ import { enregistrerVariantes } from "./variantes-salissure.js";
 import { FOYERS_SUP_LOT3, CRASSE_LOT3 } from "./objets-lot3.js";
 import { FOYERS_SUP_LOT4, CRASSE_LOT4 } from "./objets-lot4.js";
 import { FOYERS_SUP_LOT5, CRASSE_LOT5 } from "./objets-lot5.js";
+import { FOYERS_SUP_LOT6, CRASSE_LOT6 } from "./objets-lot6.js";
 import { FOYERS_SUP_PRESTIGE, CRASSE_PRESTIGE } from "./objets-prestige.js";
 import { FOYERS_SUP_VALENTIN, CRASSE_VALENTIN } from "./objets-valentin.js";
 
@@ -138,6 +139,9 @@ Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT4);
 // 0.28.0 : objets 61 à 70 (données dans objets-lot5.js).
 Object.assign(FOYERS_SUP, FOYERS_SUP_LOT5);
 Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT5);
+// 0.30.0 : objets 71 à 80 (données dans objets-lot6.js).
+Object.assign(FOYERS_SUP, FOYERS_SUP_LOT6);
+Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT6);
 // 0.29.0 : objets du Pack Prestige (données dans objets-prestige.js).
 Object.assign(FOYERS_SUP, FOYERS_SUP_PRESTIGE);
 Object.assign(CRASSE_PAR_OBJET, CRASSE_PRESTIGE);

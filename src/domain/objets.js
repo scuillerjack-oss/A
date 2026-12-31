@@ -14,6 +14,7 @@ import { OBJETS_LOT2 } from "./objets-lot2.js";
 import { OBJETS_LOT3 } from "./objets-lot3.js";
 import { OBJETS_LOT4 } from "./objets-lot4.js";
 import { OBJETS_LOT5 } from "./objets-lot5.js";
+import { OBJETS_LOT6 } from "./objets-lot6.js";
 import { OBJETS_PRESTIGE } from "./objets-prestige.js";
 import { OBJETS_VALENTIN } from "./objets-valentin.js";
 
@@ -234,6 +235,9 @@ Object.assign(OBJETS, OBJETS_LOT4);
 
 // ---- Objets 61 à 70 (lot 5, 0.28.0) : fiches dans objets-lot5.js ----
 Object.assign(OBJETS, OBJETS_LOT5);
+
+// ---- Objets 71 à 80 (lot 6, 0.30.0) : fiches dans objets-lot6.js ----
+Object.assign(OBJETS, OBJETS_LOT6);
 
 // ---- Objets du Pack Prestige (0.29.0) : fiches dans objets-prestige.js, hors du tirage normal (champ `prestige`) ----
 Object.assign(OBJETS, OBJETS_PRESTIGE);
