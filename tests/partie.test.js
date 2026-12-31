@@ -84,7 +84,7 @@ test("découverte : un joueur déjà loin rencontre chaque nouvel objet jamais r
   for (const id of anciens) etat.collection[id] = { restaurations: 2, meilleure: 95 };
   etat.objets = creerObjets(60, etat.collection);
   const decouverts = [];
-  for (let k = 0; k < 8; k++) {
+  for (let k = 0; k < 10; k++) { // 0.31.0 : le sac arrive un peu plus loin depuis les lots 7 et 8
     const c = commande(etat.numero, etat.collection);
     assert.deepEqual(c, commande(etat.numero, etat.collection), "reproductible");
     assert.deepEqual(etat.objets.map(s => s.id), c.objets);

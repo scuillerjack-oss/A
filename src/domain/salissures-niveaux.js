@@ -13,6 +13,7 @@ import { FOYERS_SUP_LOT4, CRASSE_LOT4 } from "./objets-lot4.js";
 import { FOYERS_SUP_LOT5, CRASSE_LOT5 } from "./objets-lot5.js";
 import { FOYERS_SUP_LOT6, CRASSE_LOT6 } from "./objets-lot6.js";
 import { FOYERS_SUP_LOT7, CRASSE_LOT7 } from "./objets-lot7.js";
+import { FOYERS_SUP_LOT8, CRASSE_LOT8 } from "./objets-lot8.js";
 import { FOYERS_SUP_PRESTIGE, CRASSE_PRESTIGE } from "./objets-prestige.js";
 import { FOYERS_SUP_VALENTIN, CRASSE_VALENTIN } from "./objets-valentin.js";
 
@@ -147,6 +148,9 @@ Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT6);
 // 0.31.0 : objets 81 à 90 (données dans objets-lot7.js).
 Object.assign(FOYERS_SUP, FOYERS_SUP_LOT7);
 Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT7);
+// 0.31.0 : objets 91 à 100 (données dans objets-lot8.js).
+Object.assign(FOYERS_SUP, FOYERS_SUP_LOT8);
+Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT8);
 // 0.29.0 : objets du Pack Prestige (données dans objets-prestige.js).
 Object.assign(FOYERS_SUP, FOYERS_SUP_PRESTIGE);
 Object.assign(CRASSE_PAR_OBJET, CRASSE_PRESTIGE);
