@@ -1663,6 +1663,32 @@ if (OUTILS_BETA && new URLSearchParams(location.search).get("tournage") === "1")
 }
 /*/TOURNAGE*/
 
+/*TOURNAGE*/
+// 0.28.1 : studio vidéo (bêta) : n'importe quel niveau d'atelier, dans une partie à part jamais enregistrée.
+let studioActif = false;
+if (OUTILS_BETA) import("./studio-video.js").then(m => {
+  const textes = m.installerStudio({
+    ancre: $("ligne-evenement") ?? $("ligne-fps"),
+    actif: () => studioActif,
+    reglages: () => etat.reglages,
+    filmer: partie => {
+      sauver();                                              // la vraie partie, une dernière fois…
+      chargement = { ...chargement, lectureSeule: true };    // … puis plus rien n'est écrit
+      studioActif = true;
+      partie.tutoriel.astuces = [...ASTUCES, ...[2, 3, 4, 5].map(n => `atelier-${n}`)]; // aucune bulle pendant une prise
+      etat = partie;
+      selection = premiereEtape();
+      niveauAffiche = etat.boutique;
+      $("reglages").close();
+      changerVue("jeu");
+      toast(t("studio.ouvert"));
+    },
+    quitter: () => location.reload()                         // la vraie partie est relue depuis le téléphone
+  });
+  $("ouvrir-reglages").addEventListener("click", textes);
+}).catch(() => { /* hors ligne et module absent du cache : pas de studio, le jeu continue */ });
+/*/TOURNAGE*/
+
 // Accès de test (Playwright) : lecture seule de l'état et du nettoyage automatique.
 window.__aNeuf = {
   etat: () => etat,
