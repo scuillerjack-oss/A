@@ -622,7 +622,7 @@ dialog:modal {
 
 /* ---------- Pack Prestige (0.29.0) : ambiances d'atelier (images validées par Jack le 31/12/2026) ---------- */
 html[data-ambiance="nuit"] { color-scheme: dark; --noyer:#0f1620; --noyer-2:#e8ddc8; --bois:#46566a; --papier:#27323e; --creme:#1f2933; --bord:#4c5c6c; --encre:#f4eee0; --doux:#b3bfc9; --sauge:#c47a48; --sauge-clair:#3a322c; --laiton:#e8a878; --corail:#e0805a; }
-html[data-ambiance="nuit"] body { background:radial-gradient(ellipse 90% 55% at 50% 0%,rgba(120,160,200,.2),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 50%,transparent 55%,rgba(2,5,10,.6)),linear-gradient(180deg,#24313f,#0d141c); }
+html[data-ambiance="nuit"] body { background: radial-gradient(ellipse 90% 55% at 50% 0%,rgba(120,160,200,.2),transparent 70%),linear-gradient(180deg,#24313f,#0d141c); background-repeat: no-repeat; background-color: #0d141c; }
 html[data-ambiance="nuit"] .bouton:not(.primaire), html[data-ambiance="nuit"] .outil, html[data-ambiance="nuit"] .barre-outils button, html[data-ambiance="nuit"] .carte-outil, html[data-ambiance="nuit"] .croix, html[data-ambiance="nuit"] .rond, html[data-ambiance="nuit"] .barre-droite button, html[data-ambiance="nuit"] .barre-bas button:not(.primaire) { background:linear-gradient(180deg,#34414f,#222d38); color:var(--encre); border-color:#5a6b7c; box-shadow:0 2px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14); }
 html[data-ambiance="nuit"] .bouton.primaire { background:linear-gradient(180deg,#d98f5c,#a85a2c); border-color:#7a3d1a; box-shadow:0 3px 0 #5a2a10,inset 0 1px 0 rgba(255,255,255,.35); }
 html[data-ambiance="nuit"] .bourse { background:linear-gradient(180deg,#3a4856,#27323e); border-color:#e8a878; color:#fff3df; }
@@ -637,7 +637,7 @@ html[data-ambiance="nuit"] .article.verrou, html[data-ambiance="nuit"] .carte-ou
 html[data-ambiance="nuit"] .regle-magasin { background:#33413a; color:#cfe8d6; }
 html[data-ambiance="nuit"] .article [class*=ideal], html[data-ambiance="nuit"] .article small, html[data-ambiance="nuit"] .ideal, html[data-ambiance="nuit"] .carte-outil small, html[data-ambiance="nuit"] .compat-texte { color:#9fd8b0; }
 html[data-ambiance="marbre"] { --noyer:#4a4f57; --noyer-2:#2c3036; --papier:#ffffff; --creme:#f3f4f5; --bord:#d9c48c; --encre:#1f2226; --doux:#646a72; --sauge:#a47820; --sauge-clair:#fbf3dc; --laiton:#d9a93f; }
-html[data-ambiance="marbre"] body { background:radial-gradient(ellipse 90% 55% at 50% 0%,rgba(255,255,255,.35),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 50%,transparent 60%,rgba(30,34,42,.4)),linear-gradient(180deg,#6d747d,#3c4149); }
+html[data-ambiance="marbre"] body { background: radial-gradient(ellipse 90% 55% at 50% 0%,rgba(255,255,255,.35),transparent 70%),linear-gradient(180deg,#6d747d,#3c4149); background-repeat: no-repeat; background-color: #3c4149; }
 html[data-ambiance="marbre"] .bouton:not(.primaire), html[data-ambiance="marbre"] .outil, html[data-ambiance="marbre"] .barre-outils button, html[data-ambiance="marbre"] .carte-outil, html[data-ambiance="marbre"] .croix, html[data-ambiance="marbre"] .rond, html[data-ambiance="marbre"] .barre-droite button, html[data-ambiance="marbre"] .barre-bas button:not(.primaire) { background:linear-gradient(180deg,#ffffff,#eceef0); color:var(--encre); border-color:#d9c48c; }
 html[data-ambiance="marbre"] .bouton.primaire { background:linear-gradient(180deg,#e6be5c,#b98826); color:#2a1e04; border-color:#8f6a1c; box-shadow:0 3px 0 #735310,inset 0 1px 0 rgba(255,255,255,.6); }
 html[data-ambiance="marbre"] .bourse { background:linear-gradient(180deg,#fff,#f6edd2); }
@@ -655,7 +655,7 @@ html[data-ambiance="marbre"] .plateau { background:#c3c8cc; }
 .prestige-liste { margin: .4rem 0; padding: 0; list-style: none; display: grid; gap: .45rem; }
 .prestige-liste li { padding-left: 1.5rem; position: relative; line-height: 1.35; }
 .prestige-liste li::before { content: "✦"; position: absolute; left: .2rem; color: var(--laiton); font-weight: 700; }
-.carte-prestige { display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left; margin-bottom: .8rem; padding: .7rem .9rem; border-radius: 14px; border: 2px solid var(--laiton); background: linear-gradient(120deg, #2a2118, #4a3826); color: #fff3d8; }
+.carte-prestige { display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left; grid-column: 1 / -1; padding: .7rem .9rem; border-radius: 14px; border: 2px solid var(--laiton); background: linear-gradient(120deg, #2a2118, #4a3826); color: #fff3d8; }
 .carte-prestige strong { display: block; font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; color: #ffe2a0; }
 .carte-prestige span { font-size: .8rem; }
 .carte-prestige .etoile { font-size: 1.5rem; color: #f2c65c; }
@@ -663,7 +663,9 @@ html[data-ambiance="marbre"] .plateau { background:#c3c8cc; }
 .collection-prestige h3 { color: var(--encre); }
 .collection-prestige p { font-size: .8rem; color: var(--doux); }
 .vitrine-objet.objet-prestige { border: 2px solid var(--laiton); }
-.bouton.prestige { border: 2px solid #d9a93f; background: linear-gradient(180deg, #4a3826, #2a2118); color: #ffe2a0; }
+.bouton.prestige.prestige.prestige { border: 2px solid #d9a93f; background: linear-gradient(180deg, #4a3826, #2a2118); color: #ffe2a0; }
 .beta-niveaux { margin-top: .9rem; padding: .6rem; border: 1px dashed var(--bord); border-radius: 12px; }
 .beta-niveaux div { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; margin-top: .4rem; }
 .beta-niveaux .bouton { padding: .6rem 0; }
+#prestige-suivante { width: 100%; margin-bottom: .5rem; }
+html[data-ambiance="nuit"] .vitrine-objet.inconnu canvas { filter: brightness(0) invert(1) opacity(.16); }
