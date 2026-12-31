@@ -101,6 +101,31 @@ const DESSINS = {
     }
     if (palier === 2) trait(g, [[-11, 23], [11, 23]], DORE, 1.6);
   },
+  // 0.28.0 : pain de savon noir dans son papier kraft, avec sa mousse
+  "savon-noir"(g, palier) {
+    const pain = D("M-22-2 Q-22-11-13-12 L13-14 Q23-14 23-5 L23 8 Q23 17 14 18 L-12 20 Q-22 20-22 11 Z");
+    forme(g, pain, degrade(g, -14, 20, ["#8a6236", "#54381c", "#2a1a0c"]));
+    g.save(); g.clip(pain);
+    g.fillStyle = degrade(g, -14, 20, [["#e8cfa0", "#c9a468"], ["#cfe3c4", "#8fb487"], ["#f6e3a1", "#cfa245"]][palier]); g.fillRect(-9, -20, 19, 44);
+    trait(g, [[-9, -16], [-9, 22]], "rgba(60,34,10,.5)", 1); trait(g, [[10, -16], [10, 22]], "rgba(60,34,10,.5)", 1);
+    ellipse(g, .5, 2.500, 6.500, 6.500, "#54381c"); ellipse(g, .5, 2.500, 4.600, 4.600, "#f3e2c0");
+    trait(g, [[.5, 6], [.5, 0]], "#4f8a3a", 1.300); ellipse(g, -1.300, 1, 2, 1.100, "#4f8a3a", .6); ellipse(g, 2.400, .4, 2, 1.100, "#4f8a3a", -.6);
+    g.restore();
+    trait(g, [[-18, -7], [-12, -8.500]], "#d9b98a", 1.800); if (palier === 2) trait(g, [[-6, 15], [7, 14.400]], DORE, 1.600);
+    for (const [x, y, r] of [[-20, 17, 5], [-13, 21, 4], [18, 18, 5.500], [24, 12, 3.500], [10, 21, 3.500], [22, -14, 3], [27, -8, 2]]) {
+      ellipse(g, x, y, r, r, "#fffaf0"); g.lineWidth = .8; g.strokeStyle = "#a88a5e"; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); ellipse(g, x - r * .3, y - r * .35, r * .28, r * .28, "#ffffff");
+    }
+  },
+  // 0.28.0 : coton-tige géant, tige rayée
+  "coton-tige"(g, palier) {
+    const tige = D("M-13-10 L-9-14 L25 20 L21 24 Z"), bout = D("M-24-12 C-28-20-22-28-14-25 C-8-23-3-16-4-11 C-5-6-10-5-14-6 C-19-6-22-8-24-12 Z"), talon = D("M19 20 C17 25 20 31 25 31 C31 31 32 25 29 21 C26 17 21 17 19 20 Z");
+    const c = [["#bfe6f4", "#5fb0d0"], ["#ffc7a6", "#e07a44"], ["#8a97b4", "#2f3e52"]][palier];
+    forme(g, tige, degrade(g, -14, 24, c));
+    g.save(); g.clip(tige); for (let k = 0; k < 6; k++) trait(g, [[-10 + k * 6.500, -14 + k * 6.500 + 6], [-4 + k * 6.500, -14 + k * 6.500]], "#ffffffb8", 2); g.restore();
+    for (const b of [talon, bout]) { forme(g, b, degrade(g, -28, 31, ["#ffffff", "#f1ede2", "#ddd5c2"]), "#8d8878", 1); }
+    for (const [x, y] of [[-19, -20], [-13, -20], [-17, -13], [-10, -14], [-8, -9], [24, 23], [27, 27]]) { g.lineWidth = .9; g.strokeStyle = "#cfc8b6"; g.beginPath(); g.arc(x, y, 2.600, .4, 3.600); g.stroke(); }
+    if (palier === 2) trait(g, [[-10, -7], [-6, -11]], DORE, 2);
+  },
   metaux(g, palier) {
     forme(g, P.boite, degrade(g, -7, 25, ["#f6e3a1", "#cfa245", "#7c5a19"]));
     forme(g, P.couvercle, degrade(g, -14, -2, ["#fbf0c8", "#d9b45a"]));
@@ -298,8 +323,8 @@ export function vignetteInstrument(id, palier, taille = 48) {
   c.width = c.height = taille * d;
   const g = c.getContext("2d");
   g.scale(d, d);
-  const longue = instrument(id)?.dessin === "buse"; // 0.25.0 : lance longue, réduite pour tenir dans la vignette
-  dessinerInstrument(g, id, palier, taille * (longue ? .38 : .5), taille / 2 + 1, taille / (longue ? 78 : 66), -.2);
+  const dessin = instrument(id)?.dessin, longue = dessin === "buse"; // 0.25.0 : lance longue, réduite pour tenir dans la vignette
+  dessinerInstrument(g, id, palier, taille * (longue ? .38 : .5), taille / 2 + 1, taille / (longue || dessin === "coton-tige" ? 78 : 66), -.2);
   return c;
 }
 

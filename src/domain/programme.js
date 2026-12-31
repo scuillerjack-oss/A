@@ -11,11 +11,11 @@ export const COMMANDES_GUIDEES = [
 
 export const ORDRE = [
   ...COMMANDES_GUIDEES.flat(),
-  "bonnet", "carafe", "valise", "gant", "vase", "trousse", "poele", "ballon", "tirelire", "chausson",
-  "arrosoir", "sac", "lampe", "dino", "casque", "fauteuil", "skate", "pull", "lanterne", "guitare",
-  "telephone", "casquette", "cafetiere", "bocal", "panier", "jante", "nain", "tableau", "poupee", "radio",
-  "selle", "chapeau", "robot", "accordeon", "gramophone", "photo", "blouson", "malle", "abatjour", "machine",
-  "cheval", "vitrail", "violon", "trophee", "soupiere", "persan", "scooter", "jukebox", "globe", "horloge"
+  "bonnet", "carafe", "valise", "gant", "vase", "tasse", "trousse", "poele", "ballon", "tirelire", "chausson",
+  "arrosoir", "sac", "parapluie", "lampe", "dino", "casque", "fauteuil", "skate", "plaid", "pull", "lanterne", "licorne", "guitare",
+  "telephone", "casquette", "boxe", "cafetiere", "bocal", "panier", "jante", "nain", "train", "tableau", "poupee", "manette", "radio",
+  "selle", "chapeau", "bouleneige", "robot", "accordeon", "gramophone", "photo", "blouson", "malle", "abatjour", "machine",
+  "cheval", "coucou", "vitrail", "violon", "trophee", "voiture", "soupiere", "persan", "scooter", "jukebox", "globe", "horloge"
 ];
 
 const RYTHME = [2, 1, 2, 3, 2]; // à partir de la 21e commande : 2 objets en moyenne

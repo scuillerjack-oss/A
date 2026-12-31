@@ -614,3 +614,5 @@ dialog:modal {
 .zone-indice .toast.long { font-size: .78rem; padding: .35rem .7rem; }
 @media (orientation: portrait) { .zone-indice .toast.haut { top: auto; bottom: calc(100% + 4.4rem); transform: translateX(-50%); animation-name: toast; } } /* sur l'en-tête du tiroir, pas sur les outils */
 #app > .toast { position: fixed; bottom: auto; top: calc(.8rem + var(--haut-sur)); z-index: 40; width: max-content; max-width: 90vw; white-space: normal; text-align: center; border-radius: 14px; background: #f3d57a; color: #2b1d14; }
+/* ===== 0.28.0 ===== */
+.nouveaux-resume .icones:not(:has(canvas:nth-child(4))) canvas { margin-right: 2px; } /* 3 outils ou moins : icônes séparées */

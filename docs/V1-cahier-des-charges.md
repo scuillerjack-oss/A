@@ -399,6 +399,17 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.28.0 (31/12/2026, lot 5 : objets 61 à 70)
+- **10 objets dessinés un par un** (`objets-lot5.js`) : tasse chat, parapluie à pois, plaid au crochet, licorne en peluche, gant de
+  boxe, locomotive en bois, manette de jeu, boule à neige, coucou suisse, voiture à pédales. Règle de Jack : jamais plus de 10 d'un coup.
+- **5 niveaux de salissure par objet**, choisis selon son histoire (`CRASSE_LOT5`), regardés un par un :
+  `docs/assets/objets-lot5-niveaux-1.jpg` et `-2.jpg`.
+- **2 outils, seulement là où il y avait un manque** : savon noir (bois et cuir : rien d'idéal en produit avant l'atelier 4) et
+  coton-tige géant (bois et recoins : rien d'idéal en frottage avant l'atelier 3). Atelier 2. Dessin, bruitage et effet propres.
+- **Prix recalés pour 70 objets / 41 commandes** : ateliers 300 / 650 / 1 200 / 2 000, rue 7 500 ; tout est acheté au 63e objet (90 %).
+- **Revenus recalculés sur 100 objets** : ≈ 41 € pour 1 000 joueurs en central (12 € à 109 €), voir `RENTABILITE-A-NEUF.md`.
+- Reste : 3 lots de 10 pour arriver à 100 (matières à favoriser : fibre, céramique, verre, laine, peluche).
+
 ## Réalisé — 0.27.0 (30/12/2026, plan validé par Jack : « on peut clairement partir là-dessus »)
 - **Ordre fixe** (`src/domain/programme.js`) : liste des 60 objets du plus simple au plus précieux et taille de chaque commande
   (36 commandes de 1 à 3 objets). L'atelier ne bloque plus aucun objet et ne change plus leur nombre : il change la saleté,

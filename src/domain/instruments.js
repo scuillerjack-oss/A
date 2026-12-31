@@ -49,10 +49,14 @@ export const INSTRUMENTS = {
       e: ["plastique", "metal", "ceramique"], d: ["peluche", "tissu", "laine", "cuir", "bois"], effet: "Graisse et suie sur les objets durs." },
     { id: "anticalcaire", nom: "Anticalcaire", atelier: 3, prix: 140, dessin: "anticalcaire", son: "brumisateur", rayon: 1.1, force: 1.1, // 0.24.0 : ne faisait pas mieux que le savon doux gratuit
       e: ["verre", "ceramique"], d: ["peluche", ...TEXTILES, "cuir", "bois"], effet: "Plus rapide que le savon sur le verre et la céramique." },
+    // 0.28.0 (Jack, 31/12 : « si certains objets nécessitent un nouvel outil alors on part dessus ») : rien d'idéal pour
+    // savonner le bois et le cuir avant l'atelier 4 (locomotive, coucou, gant de boxe…)
+    { id: "savon-noir", nom: "Savon noir", atelier: 2, prix: 100, dessin: "savon-noir", son: "savon-noir", geste: "chiffon",
+      e: ["bois", "cuir"], d: ["verre", ...TEXTILES], effet: "Le secret des grands-mères pour le bois et le cuir." },
     { id: "produit-metaux", nom: "Produit pour métaux", atelier: 4, prix: 180, dessin: "metaux", son: "pate", geste: "chiffon", force: 1.1,
       e: ["metal"], d: ["peluche", ...TEXTILES, "cuir", "bois", "plastique"], effet: "Rouille et ternissure : fait briller le métal." },
-    { id: "cire-bois", nom: "Cire et cirage", atelier: 4, prix: 160, dessin: "cire", son: "cire", geste: "chiffon",
-      e: ["bois", "cuir"], d: ["peluche", ...TEXTILES, "verre"], effet: "Nourrit le bois et le cuir." },
+    { id: "cire-bois", nom: "Cire et cirage", atelier: 4, prix: 160, dessin: "cire", son: "cire", geste: "chiffon", rayon: 1.1, force: 1.1, // 0.28.0 : mieux que le savon noir
+      e: ["bois", "cuir"], d: ["peluche", ...TEXTILES, "verre", "metal"], effet: "Nourrit le bois et le cuir." },
     { id: "mousse-active", nom: "Mousse active", atelier: 5, prix: 220, dessin: "mousse", son: "aerosol", rayon: 1.25,
       e: [...TEXTILES, "plastique", "ceramique"], d: [], effet: "Couvre très large, sur tout." }
   ],
@@ -63,6 +67,9 @@ export const INSTRUMENTS = {
       e: ["plastique", "verre", "ceramique"], d: [], effet: "Douce pour tout, idéale sur le plastique et le verre." },
     { id: "petite-brosse", nom: "Petite brosse", atelier: 2, prix: 110, dessin: "brosse-dents", son: "brosse-fine", rayon: .85, force: 1.3,
       e: ["peluche", "tissu", "cuir"], d: [], effet: "Précise : yeux des peluches, coutures, recoins." },
+    // 0.28.0 : rien d'idéal pour frotter le bois avant l'atelier 3, ni pour les petits recoins (boutons, sculptures)
+    { id: "coton-tige", nom: "Coton-tige géant", atelier: 2, prix: 90, dessin: "coton-tige", son: "coton-tige", geste: "chiffon", rayon: .8, force: 1.35,
+      e: ["bois", "plastique"], d: ["fibre", "laine"], effet: "Se glisse partout : boutons, sculptures, rainures." },
     { id: "microfibre", nom: "Chiffon microfibre", atelier: 3, prix: 130, dessin: "microfibre", son: "microfibre", geste: "chiffon",
       e: ["verre", "metal", "bois"], d: ["fibre", "laine"], effet: "Fait briller le verre, le métal et le bois." },
     { id: "paille-de-fer", nom: "Paille de fer", atelier: 4, prix: 170, dessin: "paille", son: "paille", force: 1.2,
@@ -113,8 +120,12 @@ for (const [categorie, liste] of Object.entries(INSTRUMENTS)) for (const i of li
 export const instrument = id => PAR_ID[id] ?? null;
 export const IDS_INSTRUMENTS = Object.keys(PAR_ID);
 // Outils ajoutés après coup (0.25.0) : annoncés une fois aux joueurs dont l'atelier les vend déjà (etat.lotOutils).
-export const LOT_OUTILS = 1;
-export const OUTILS_DU_LOT = ["rouleau-adhesif", "eponge-seau", "brosse-rotative", "buse-rotative", "air-chaud", "aspirateur-atelier", "lampe-chauffante"];
+export const LOT_OUTILS = 2;
+const OUTILS_PAR_LOT = {
+  1: ["rouleau-adhesif", "eponge-seau", "brosse-rotative", "buse-rotative", "air-chaud", "aspirateur-atelier", "lampe-chauffante"],
+  2: ["savon-noir", "coton-tige"] // 0.28.0
+};
+export const outilsDesLots = depuis => Object.entries(OUTILS_PAR_LOT).filter(([lot]) => Number(lot) > (depuis ?? 0)).flatMap(([, ids]) => ids);
 
 export function efficacite(id, matiere) {
   const i = instrument(id);

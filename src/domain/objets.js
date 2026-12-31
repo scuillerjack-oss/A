@@ -13,6 +13,7 @@
 import { OBJETS_LOT2 } from "./objets-lot2.js";
 import { OBJETS_LOT3 } from "./objets-lot3.js";
 import { OBJETS_LOT4 } from "./objets-lot4.js";
+import { OBJETS_LOT5 } from "./objets-lot5.js";
 import { OBJETS_VALENTIN } from "./objets-valentin.js";
 
 export const OBJETS = {
@@ -229,6 +230,9 @@ Object.assign(OBJETS, OBJETS_LOT3);
 
 // ---- Objets 51 à 60 (lot 4, 0.25.0) : fiches dans objets-lot4.js ----
 Object.assign(OBJETS, OBJETS_LOT4);
+
+// ---- Objets 61 à 70 (lot 5, 0.28.0) : fiches dans objets-lot5.js ----
+Object.assign(OBJETS, OBJETS_LOT5);
 
 // ---- Objets d'événement (0.13.0) : fiches dans objets-valentin.js, hors du tirage normal (champ `evenement`) ----
 Object.assign(OBJETS, OBJETS_VALENTIN);

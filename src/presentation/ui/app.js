@@ -10,7 +10,7 @@ import {
   doublerGain, coupDePouce, optionsCommande,
   articleEnMain, instrumentChoisi, adapterOutils, efficaciteEnMain, outilConseille, choisirInstrument, etatInstrument, acheterInstrument
 } from "../../domain/partie.js";
-import { LOT_OUTILS, OUTILS_DU_LOT, INSTRUMENTS, instrument, efficacite, nouveauxOutils } from "../../domain/instruments.js";
+import { LOT_OUTILS, outilsDesLots, INSTRUMENTS, instrument, efficacite, nouveauxOutils } from "../../domain/instruments.js";
 import { vignetteInstrument } from "../rendu/instruments.js";
 import { agrandir, prochainNiveau, infosNiveau, NIVEAU_MAX, DEFIS } from "../../domain/boutique.js";
 import { actualiserJournal, reclamerMission, jourDe } from "../../domain/journalier.js";
@@ -989,7 +989,7 @@ function majBoutonAgrandir() {
 function annoncerNouveauxOutils() {
   const niveau = etat.boutique ?? 1;
   const vus = etat.nouveauxOutilsVus ?? 1;
-  const lot = (etat.lotOutils ?? 0) < LOT_OUTILS ? OUTILS_DU_LOT.filter(id => instrument(id).atelier <= Math.min(vus, niveau)) : [];
+  const lot = (etat.lotOutils ?? 0) < LOT_OUTILS ? outilsDesLots(etat.lotOutils).filter(id => instrument(id).atelier <= Math.min(vus, niveau)) : [];
   if (niveau <= vus && !lot.length) return false;
   const ids = [...lot];
   const gammes = [];

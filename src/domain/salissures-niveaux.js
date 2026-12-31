@@ -10,6 +10,7 @@ import { MATIERES } from "./matieres.js";
 import { enregistrerVariantes } from "./variantes-salissure.js";
 import { FOYERS_SUP_LOT3, CRASSE_LOT3 } from "./objets-lot3.js";
 import { FOYERS_SUP_LOT4, CRASSE_LOT4 } from "./objets-lot4.js";
+import { FOYERS_SUP_LOT5, CRASSE_LOT5 } from "./objets-lot5.js";
 import { FOYERS_SUP_VALENTIN, CRASSE_VALENTIN } from "./objets-valentin.js";
 
 export const NIVEAU_MAX = 5;
@@ -133,6 +134,9 @@ Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT3);
 // 0.25.0 : objets 51 à 60 (données dans objets-lot4.js).
 Object.assign(FOYERS_SUP, FOYERS_SUP_LOT4);
 Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT4);
+// 0.28.0 : objets 61 à 70 (données dans objets-lot5.js).
+Object.assign(FOYERS_SUP, FOYERS_SUP_LOT5);
+Object.assign(CRASSE_PAR_OBJET, CRASSE_LOT5);
 
 export const niveauValide = n => Math.min(NIVEAU_MAX, Math.max(1, Math.floor(Number(n) || 1)));
 

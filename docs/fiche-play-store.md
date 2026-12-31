@@ -28,11 +28,11 @@ rendre leur éclat.
 Aspire la poussière, vaporise le produit, frotte les taches, rince la mousse au jet haute pression, sèche les zones
 humides. Chaque geste se voit et s’entend : bulles, gouttes, étincelles… jusqu’au « À neuf ! ».
 
-🧵 60 OBJETS, 10 MATIÈRES
+🧵 70 OBJETS, 10 MATIÈRES
 Tissu, laine, cuir, bois, métal, plastique, verre, céramique… Chaque matière réagit à sa façon :
 le métal résiste sans produit, la peluche boit l’eau, le verre se voile de calcaire.
 
-🧰 31 OUTILS À COLLECTIONNER
+🧰 33 OUTILS À COLLECTIONNER
 Gagne des pièces à chaque commande et trouve l’outil idéal pour chaque matière : plumeau, brosse vapeur,
 brosse rotative, canon à air chaud… en qualité Pro puis Expert. Puis embellis ton atelier.
 
@@ -69,12 +69,12 @@ Vacuum the dust, spray the cleaner, scrub the stains, blast the foam away with t
 dry the damp spots. Every move can be seen and heard: bubbles, droplets, sparkles… all the way to
 "good as new!".
 
-🧵 60 ITEMS, 10 MATERIALS
+🧵 70 ITEMS, 10 MATERIALS
 Fabric, wool, leather, wood, metal, plastic, glass, ceramic… Each material behaves its own way:
 metal resists without cleaner, plush soaks up water, glass clouds over with limescale.
 
 🧰 UPGRADE YOUR GEAR
-Earn coins with every order and find the ideal tool for each material among 31: feather duster,
+Earn coins with every order and find the ideal tool for each material among 33: feather duster,
 steam brush, drill brush, hot air blower… in Pro then Expert quality. Stubborn grime needs the right one!
 
 🏠 FROM SHACK TO FLAGSHIP STORE

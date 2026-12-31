@@ -14,7 +14,8 @@ export const STYLE_OUTIL = {
   "seche-cheveux": "secher", serviette: "absorbe", "sechage-air": "ventilateur", chamoisine: "reflet",
   // 0.25.0
   "rouleau-adhesif": "rouleau", "aspirateur-atelier": "tornade", "brosse-rotative": "rotative",
-  "eponge-seau": "essore", "buse-rotative": "rincer-tourne", "air-chaud": "air-chaud", "lampe-chauffante": "chaleur"
+  "eponge-seau": "essore", "buse-rotative": "rincer-tourne", "air-chaud": "air-chaud", "lampe-chauffante": "chaleur",
+  "savon-noir": "savon-noir", "coton-tige": "coton" // 0.28.0
 };
 
 export class Particules {
@@ -70,6 +71,16 @@ export class Particules {
             vx: -1.2 - Math.random() * 1.6 + Math.cos(a) * .5, vy: 1 + Math.random() * 1.3 + Math.sin(a) * .5,
             duree: 18 + Math.random() * 14, taille: style === "brumisateur" ? .4 + Math.random() * .6 : style === "gachette" ? 1 + Math.random() * 1.8 : .7 + Math.random() * 1.5,
             couleur: { produit: [235, 255, 240], gachette: [255, 214, 186], brumisateur: [205, 236, 255] }[style] });
+          break;
+        case "savon-noir": // savon noir : bulles ambrées et petites éclaboussures brunes
+          if (Math.random() < .5) this.ajouter({ type: "goutte", x: x + (Math.random() - .5) * r, y: y - 4, vx: (Math.random() - .5) * .8, vy: -.3,
+            duree: 16, taille: 1 + Math.random(), couleur: [122, 78, 36] });
+          if (Math.random() < .6) this.ajouter({ type: "envol", x: x + Math.cos(a) * r * .6, y: y + Math.sin(a) * r * .5, vx: Math.cos(a) * .3, vy: -.5 - Math.random() * .4,
+            duree: 26 + Math.random() * 14, taille: 1.4 + Math.random() * 1.8, couleur: [246, 214, 150] });
+          break;
+        case "coton": // coton-tige : minuscules grains délogés des rainures, en tout petit cercle
+          this.ajouter({ type: "envol", x: x + Math.cos(a) * r * .25, y: y + Math.sin(a) * r * .25, vx: Math.cos(a) * 1.1, vy: Math.sin(a) * 1.1 - .2,
+            duree: 14 + Math.random() * 8, taille: .5 + Math.random() * .7, couleur: couleurSalete });
           break;
         case "savon": // savon doux (pompe) : quelques gouttes de savon et des bulles, pas de brume
           if (Math.random() < .5) this.ajouter({ type: "goutte", x: x + (Math.random() - .5) * r, y: y - 6, vx: (Math.random() - .5) * .4, vy: .4,
