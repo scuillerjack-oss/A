@@ -52,7 +52,7 @@ export const EN = {
   "jeu.objet.fini": "{objet} good as new! Next one.",
   "jeu.peut.livrer": "Everything is good as new! You can deliver.",
   "jeu.etape.suivante": "Next step: {etape}. {aide}",
-  "jeu.qualite.reduite": "Quality lowered for smoother play",
+  "jeu.etape.oubliee": "{etape}: not quite finished!",
   "jeu.stockage.plein": "Phone storage full: progress not saved",
 
   "alerte.finir.bouton": "Finish anyway",
@@ -213,7 +213,8 @@ export const EN = {
   "reglages.qualite": "Graphics quality",
   "reglages.qualite.auto": "Automatic",
   "reglages.qualite.haute": "High",
-  "reglages.qualite.reduite": "Reduced (modest phone)",
+  "reglages.qualite.moyenne": "Medium",
+  "reglages.qualite.reduite": "Light",
   "reglages.pub.perso": "Personalised ads",
   "reglages.sans.pub": "Prestige Pack: test access",
   "prestige.titre": "Prestige Pack",

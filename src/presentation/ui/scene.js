@@ -5,7 +5,7 @@
 import { W, H, preparerTrait, tampon, prolonger, mesurer, cellulesRestantes, finirEtape } from "../../domain/surface.js";
 import { pointImpact } from "../../domain/outils.js";
 import { limite } from "../../domain/util.js";
-import { fondObjet } from "../rendu/etabli.js";
+import { fondObjet, noirceur } from "../rendu/etabli.js";
 import { cheminObjet } from "../rendu/objets.js";
 import { CoucheSalete, COULEURS_SALETE } from "../rendu/salissures.js";
 import { Particules } from "../rendu/particules.js";
@@ -16,6 +16,8 @@ import { dessinerJet, EauHautePression } from "../rendu/jet.js";
 import { dessinerDouche, PluieDouce, pommeDouche, VIBRATION_JET } from "../rendu/douche.js";
 
 export const IMAGE_PULSATION_MS = 66; // ≈ 15 i/s
+export const DENSITES = { haute: 2, moyenne: 1.5, reduite: 1 }; // finesse du dessin selon la qualité
+export const LENT_MS = 36; // sous ≈ 28 images par seconde (un téléphone bridé à 30 ne compte pas comme lent)
 
 // 0.17.0 : mouvement de la vignette pendant le geste. Brosses : vibration rapide ; chiffons, éponge, serviette, cire :
 // petits cercles d'essuyage ; plumeau : balancement ; sèche-cheveux, soufflette, aspirateur à main : léger tremblement
@@ -55,6 +57,7 @@ export class Scene {
     this.brillance = null;
     this.qualite = "haute";
     this.mesuresFps = [];
+    this.imagesGeste = 0;
     this.etapesValidees = {};
     this.restantes = null; // 0.15.0 : cellules encore à traiter en fin d'étape (surlignées)
     this.installer();
@@ -64,8 +67,8 @@ export class Scene {
     if (qualite && qualite !== this.qualite) {
       this.qualite = qualite;
       this.particules.actif = qualite !== "reduite";
-      this.eau.qualite = this.pluie.qualite = qualite === "reduite" ? "reduite" : "haute";
-      if (this.surface) this.couche = new CoucheSalete(this.surface, cheminObjet(this.surface.id), { qualite });
+      this.eau.qualite = this.pluie.qualite = qualite;
+      if (this.surface) this.couche = new CoucheSalete(this.surface, cheminObjet(this.surface.id), { qualite, noir: noirceur(this.surface.id, this.surface.rare) });
       this.dimensionner(true);
     }
   }
@@ -73,7 +76,7 @@ export class Scene {
   charger(surface) {
     this.terminerGeste();
     this.surface = surface;
-    this.couche = new CoucheSalete(surface, cheminObjet(surface.id), { qualite: this.qualite });
+    this.couche = new CoucheSalete(surface, cheminObjet(surface.id), { qualite: this.qualite, noir: noirceur(surface.id, surface.rare) });
     this.particules.liste = [];
     this.eau.vider();
     this.pluie.vider();
@@ -145,9 +148,10 @@ export class Scene {
   }
 
   dimensionner(force = false) {
+    if (this.aAlleger) this.terminerGeste(); // la baisse en attente d'abord, sinon ancienne densité
     const { width, height } = this.canvas.getBoundingClientRect();
     if (!width || !height) return;
-    const densite = this.qualite === "reduite" ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    const densite = Math.min(window.devicePixelRatio || 1, DENSITES[this.qualite] ?? 2);
     const l = Math.round(width * densite), h = Math.round(height * densite);
     if (force || this.canvas.width !== l || this.canvas.height !== h) {
       this.terminerGeste();
@@ -294,17 +298,25 @@ export class Scene {
     else if (pulsation) this.demanderDans(IMAGE_PULSATION_MS);
   }
 
+  // 0.31.3 (retour de Jack) : une pause du doigt était comptée comme un ralentissement ; une seconde d'attente entre deux
+  // gestes suffisait à « réduire la qualité » sur un téléphone qui allait bien. Maintenant : seules les images qui se
+  // suivent dans un même geste comptent, on prend la valeur du milieu (un à-coup isolé ne compte pas), il faut deux
+  // séries lentes de suite, et on ne descend que d'UN cran, doigt levé et sans message.
   mesurerFps(dt) {
+    if (this.imagesGeste++ < 1) return; // première image du geste : le temps de la pause
     this.mesuresFps.push(dt);
-    if (this.mesuresFps.length >= 90) {
-      const moyenne = this.mesuresFps.reduce((a, b) => a + b, 0) / this.mesuresFps.length;
-      this.mesuresFps = [];
-      this.dernierFps = Math.round(1000 / moyenne);
-      if (this.o.qualiteAuto() && moyenne > 26 && this.qualite !== "reduite") {
-        this.regler({ qualite: "reduite" });
-        this.o.onQualiteReduite?.();
-      }
-    }
+    if (this.mesuresFps.length < 90) return;
+    const milieu = this.mesuresFps.sort((a, b) => a - b)[45];
+    this.mesuresFps = [];
+    this.dernierFps = Math.round(1000 / milieu);
+    this.seriesLentes = milieu > LENT_MS ? (this.seriesLentes ?? 0) + 1 : 0;
+    if (this.seriesLentes >= 2 && this.qualite === "haute" && this.o.qualiteAuto()) this.aAlleger = true;
+  }
+
+  alleger() {
+    if (!this.aAlleger) return;
+    this.aAlleger = false;
+    if (this.qualite === "haute" && this.o.qualiteAuto()) this.regler({ qualite: "moyenne" });
   }
 
   progres(trait = this.geste?.trait) {
@@ -431,6 +443,7 @@ export class Scene {
     const outil = this.o.outil();
     const idOutil = this.o.instrument?.() ?? null;
     const trait = preparerTrait(this.surface, outil, this.o.article());
+    this.imagesGeste = 0;
     this.geste = { id, dernier: p, trait, palier: this.o.palier(), instrument: idOutil,
       son: instrument(idOutil)?.categorie === outil ? instrument(idOutil).son : (outil === "produit" ? "pschitt" : outil) };
     this.curseur = p;
@@ -472,6 +485,7 @@ export class Scene {
     if (!garderCurseur && g.id !== "clavier") this.curseur = null;
     this.progres(g.trait); // doigt levé juste après 97 % : les miettes partent aussi
     this.o.onFinGeste?.(g.trait);
+    this.alleger();
     this.demander();
   }
 }

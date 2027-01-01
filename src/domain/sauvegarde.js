@@ -162,7 +162,7 @@ function restaurerCommande(data, collection, options = {}) {
   return objets;
 }
 
-const QUALITES = ["auto", "haute", "reduite"];
+const QUALITES = ["auto", "haute", "moyenne", "reduite"];
 function reglagesValides(r) {
   const d = { ...REGLAGES_DEFAUT };
   if (!r || typeof r !== "object") return d;

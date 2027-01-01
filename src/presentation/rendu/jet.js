@@ -5,7 +5,7 @@
 // La largeur de l'éventail suit le rayon d'action de l'outil (compact 24, pro 36, expert 50) : le débit se voit.
 // Purement visuel : les règles (`rincer`, durées testées) ne changent pas. Particules plafonnées,
 // version allégée en qualité réduite.
-const PLAFOND = { haute: 260, reduite: 80 };
+const PLAFOND = { haute: 260, moyenne: 160, reduite: 80 };
 
 // Teinte d'une coulure : la crasse diluée dans l'eau (mélangée à un gris-bleu clair), jamais un trait sombre.
 export function eauGrise(c) {
