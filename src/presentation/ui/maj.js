@@ -18,11 +18,11 @@ async function prete() {
   return nouvelleVersionPrete({ cible, caches: noms, installation: Boolean(enregistrement.installing), attente: Boolean(enregistrement.waiting) });
 }
 
-async function appliquer() {
-  if (rechargementLance || !cible || !momentSur({ vue: vue(), arrierePlan: document.hidden })) return;
+async function appliquer(neuve = false) {
+  if (rechargementLance || !cible || !momentSur({ vue: vue(), arrierePlan: document.hidden, neuve })) return;
   if (!(await prete())) return;
   // 0.16.3 (relecture) : la préparation est asynchrone ; entre-temps le joueur a pu revenir en pleine partie → on revérifie
-  const moment = { vue: vue(), arrierePlan: document.hidden };
+  const moment = { vue: vue(), arrierePlan: document.hidden, neuve };
   if (rechargementLance || !cible || !momentSur(moment)) return;
   const maintenant = Date.now();
   if (!peutRecharger(journal(), cible, maintenant)) return; // garde-fou anti-boucle (par version ET toutes versions)
@@ -72,6 +72,7 @@ export function demarrerMaj() {
   // retour au premier plan (l'APK réaffiche la page déjà ouverte) : on revérifie ; passage en arrière-plan : moment sûr
   document.addEventListener('visibilitychange', () => { if (document.hidden) appliquer(); else verifier(); });
   setInterval(() => { if (!document.hidden) verifier(); }, MAJ.intervalleMs);
+  document.addEventListener('a-neuf-commande-neuve', () => appliquer(true)); // 0.31.4 : avant le premier coup de doigt
   // retour sur l'écran titre (vue changée) : moment sûr
   const app = document.getElementById('app');
   if (app) new MutationObserver(() => appliquer()).observe(app, { attributes: true, attributeFilter: ['data-vue'] });

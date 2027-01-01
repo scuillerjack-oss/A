@@ -224,22 +224,29 @@ export function fondObjet(id, decor = [], rare = false) {
 // 0.31.3 (vidéo de Jack : poêle mouillée ou sèche, aucune différence) : part « sombre » d'un objet, de 0 (clair) à 1
 // (noir). Mesuré sur les 130 objets : seuls les
 // vraiment noirs en ont besoin (les bruns et bleus foncés se lisent mieux avec le rendu habituel). Sur un objet noir, l'eau et la crasse foncées ne se voient pas : CoucheSalete les éclaircit d'autant.
-const sombres = new Map();
-export function noirceur(id, rare = false) {
+const luminosites = new Map();
+const borne = v => Math.min(1, Math.max(0, v));
+export const noirceur = (id, rare) => borne((70 - teinteMoyenne(id, rare).lum) / 9);
+// 0.31.4 (vidéo de Jack : mouton blanc devenu ardoise, pantoufle dorée devenue verte) : plus l'objet est clair, plus l'eau est légère.
+export const clarte = (id, rare) => borne((teinteMoyenne(id, rare).lum - 105) / 60);
+// Objet jaune ou doré : du bleu par-dessus donne du vert, l'eau y est donc grise.
+export const jaune = (id, rare) => borne((teinteMoyenne(id, rare).jaune - 50) / 40);
+export const reglagesEau = (id, rare) => ({ noir: noirceur(id, rare), clair: clarte(id, rare), jaune: jaune(id, rare) });
+function teinteMoyenne(id, rare = false) {
   const cle = `${id}|${rare ? "or" : ""}`;
-  if (sombres.has(cle)) return sombres.get(cle);
-  let k = 0;
+  if (luminosites.has(cle)) return luminosites.get(cle);
+  let k = { lum: 105, jaune: 0 };
   try {
     const c = toile(80, 60), g = c.getContext("2d");
     g.scale(80 / W, 60 / H);
     peindreObjet(g, id, null);
     if (rare) dorer(g, id);
     const d = g.getImageData(0, 0, 80, 60).data;
-    let total = 0, n = 0;
-    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { total += .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; n++; }
-    if (n) k = Math.min(1, Math.max(0, (70 - total / n) / 9));
+    let total = 0, chaud = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { total += .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; chaud += (d[i] + d[i + 1]) / 2 - d[i + 2]; n++; }
+    if (n) k = { lum: total / n, jaune: chaud / n };
   } catch { /* canvas illisible : rendu habituel */ }
-  sombres.set(cle, k);
+  luminosites.set(cle, k);
   return k;
 }
 

@@ -39,7 +39,7 @@ import { appliquerHabillage, ongletsEvenements, carteRecompenseRue, afficherLign
 const languesTelephone = () => (navigator.languages?.length ? [...navigator.languages] : [navigator.language]);
 import { ORDRE, commandePrevue, programmeFini, catalogueRestaure } from "../../domain/programme.js";
 import { Scene } from "./scene.js";
-import { fondObjet, noirceur, vignetteObjet, definirAmbiance } from "../rendu/etabli.js";
+import { fondObjet, reglagesEau, vignetteObjet, definirAmbiance } from "../rendu/etabli.js";
 import { PRESTIGE, ambianceDe, prochainePrestige, clientPrestige, nbCommandesPrestige } from "../../domain/prestige.js";
 import { installerPrestige } from "./prestige.js";
 import { cheminObjet } from "../rendu/objets.js";
@@ -250,7 +250,7 @@ function changerVue(nouvelle) {
   for (const id of ["titre", "jeu", "bilan", "magasin", "collection", "rue"]) $(id).hidden = id !== nouvelle;
   majSolde();
   if (nouvelle === "jeu") afficherJeu();
-  else if (nouvelle === "bilan") afficherBilan();
+  else if (nouvelle === "bilan") { afficherBilan(); prechaufferVignettes(); }
   else if (nouvelle === "magasin") afficherMagasin();
   else if (nouvelle === "collection") afficherCollection();
   else if (nouvelle === "rue") afficherRue();
@@ -690,6 +690,7 @@ $("suivante").addEventListener("click", () => {
   selection = premiereEtape();
   sauver();
   changerVue("jeu");
+  document.dispatchEvent(new Event("a-neuf-commande-neuve")); // moment sûr pour une mise à jour en attente (maj.js)
 });
 
 // ---------- Pack Prestige (0.29.0) ----------
@@ -802,7 +803,7 @@ function imageSurface(surface) {
   const g = c.getContext("2d");
   g.scale(2, 2);
   g.drawImage(fondObjet(surface.id, etat.atelier, surface.rare), 0, 0, W, H);
-  new CoucheSalete(surface, cheminObjet(surface.id), { noir: noirceur(surface.id, surface.rare) }).dessiner(g);
+  new CoucheSalete(surface, cheminObjet(surface.id), { ...reglagesEau(surface.id, surface.rare) }).dessiner(g);
   return c;
 }
 
@@ -812,6 +813,7 @@ function preparerComparaison() {
   const c = commandeEnCours(etat);
   const avant = creerSurface(s.id, graineObjet(etat.numero, objetBilan), !c.guidee,
     { niveau: c.guidee ? 1 : etat.boutiqueCommande ?? 1 }); // 0.28.1 : l'« avant » a la saleté du niveau d'atelier, comme sur l'établi
+  avant.rare = s.rare; // 0.31.4 : l'« avant » d'une édition dorée est doré aussi
   imagesComparaison = { avant: imageSurface(avant), apres: imageSurface(s) };
   cancelAnimationFrame(animationReveal);
   const debut = performance.now();
@@ -1217,6 +1219,7 @@ $("croix-missions").addEventListener("click", () => { audio.jouer("clic"); $("mi
 // ---------- Magasin ----------
 function ouvrirMagasin(idOutil = null) {
   retourDepuis = vue;
+  ancreMagasin = null;
   messageMagasin("");
   changerVue("magasin");
   const carte = idOutil && $("articles").querySelector(`article[data-instrument="${idOutil}"]`);
@@ -1316,8 +1319,20 @@ function afficherMagasin() {
     famille.append(h3, paliers);
     return famille;
   });
+  const avant = boutonAncre()?.getBoundingClientRect().top;
   $("articles").replaceChildren(...prestige.carteMagasin(), sectionOutils(), ...famillesHtml, sectionAtelier());
+  const b = avant === undefined ? null : boutonAncre();
+  if (b) window.scrollBy({ top: b.getBoundingClientRect().top - avant, behavior: "instant" });
 }
+// 0.31.4 (vidéo de Jack) : après un achat, les autres cartes changent de hauteur (« ou 1 pub ») et la liste sautait sous le
+// doigt. La carte touchée reste exactement à sa place.
+let ancreMagasin = null;
+const boutonAncre = () => (ancreMagasin ? $("articles").querySelector(ancreMagasin) : null);
+$("articles").addEventListener("click", e => {
+  const d = e.target.closest("article")?.querySelector("button[data-instrument], button[data-palier], button[data-atelier]")?.dataset;
+  ancreMagasin = !d ? null : d.instrument ? `button[data-instrument="${d.instrument}"]` : d.atelier ? `button[data-atelier="${d.atelier}"]`
+    : `button[data-outil="${d.outil}"][data-palier="${d.palier}"]`;
+}, true);
 
 // 0.15.0 : outils par matière, débloqués par le niveau d'atelier, rangés par catégorie.
 function sectionOutils() {
@@ -1454,9 +1469,17 @@ function peindreVignettes() {
   const fin = performance.now() + 14;
   while (aPeindre.length && performance.now() < fin) {
     const [c, id, rare] = aPeindre.shift();
-    if (c.isConnected) c.getContext("2d").drawImage(vignetteObjet(id, rare), 0, 0);
+    if (c.isConnected) { const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(vignetteObjet(id, rare), 0, 0); }
   }
   if (aPeindre.length && vue === "collection") imageVignettes = requestAnimationFrame(peindreVignettes);
+}
+// 0.31.4 : pendant le bilan (rien à nettoyer), on prépare une à une les vignettes déjà gagnées : la collection s'ouvre prête.
+let prechauffe = 0;
+function prechaufferVignettes() {
+  clearTimeout(prechauffe);
+  const ids = ORDRE.filter(id => etat.collection[id]).slice(0, 12);
+  const suite = () => { if (vue !== "bilan" || !ids.length) return; const id = ids.shift(); vignetteObjet(id, Boolean(etat.collection[id].rare)); prechauffe = setTimeout(suite, 150); };
+  prechauffe = setTimeout(suite, 1800); // après l'animation avant / après
 }
 function afficherCollection() {
   aPeindre = [];
@@ -1490,11 +1513,11 @@ function carteCollection(id, arrivee = null) {
   d.className = `vitrine-objet${fiche ? "" : " inconnu"}`;
   const c = document.createElement("canvas");
   c.width = 280; c.height = 210;
-  if (!fiche) {
-    const g = c.getContext("2d");
-    g.scale(280 / W, 210 / H);
-    g.fill(cheminObjet(id), "evenodd");
-  } else if (guetteur) { c.vignette = [c, id, Boolean(fiche.rare)]; guetteur.observe(c); }
+  const g = c.getContext("2d"); // silhouette tout de suite : 0.31.4, plus de cartes vides le temps de peindre l'objet
+  g.scale(280 / W, 210 / H);
+  if (fiche) g.fillStyle = "#e0d3b8";
+  g.fill(cheminObjet(id), "evenodd");
+  if (!fiche) { /* objet inconnu : la silhouette suffit */ } else if (guetteur) { c.vignette = [c, id, Boolean(fiche.rare)]; guetteur.observe(c); }
   else aPeindre.push([c, id, Boolean(fiche.rare)]);
   const nom = document.createElement("strong");
   nom.textContent = fiche ? `${fiche.rare ? "✦ " : ""}${nomObjet(id)}` : "???";

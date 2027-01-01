@@ -38,8 +38,10 @@ export function nouvelleVersionPrete({ cible, caches = [], installation = false,
 // Moment sûr pour recharger sans rien faire perdre : écran titre visible (rien en cours), ou appli en arrière-plan
 // (le joueur ne voit rien ; la partie, cellules de l'objet en cours comprises, est sauvegardée au passage en
 // arrière-plan par app.js). Jamais sous les yeux du joueur en pleine partie, au magasin, etc.
-export function momentSur({ vue, arrierePlan }) {
-  return Boolean(arrierePlan) || vue === 'titre';
+// 0.31.4 : ou commande toute neuve (rien de commencé) ; Jack a joué une soirée entière sur l'ancienne version, sans jamais
+// repasser par l'écran titre.
+export function momentSur({ vue, arrierePlan, neuve }) {
+  return Boolean(arrierePlan) || (Boolean(neuve) && vue === 'jeu') || vue === 'titre';
 }
 
 function journalCourant(journal, cible, maintenant) {

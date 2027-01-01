@@ -399,6 +399,12 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.31.4 (01/01/2027 au soir, deuxième vidéo de Jack, filmée sur la 0.31.2)
+- **Mise à jour** : aussi appliquée au début d'une commande neuve (avant : seulement écran titre ou appli en arrière-plan).
+- **Édition dorée** : l'image « avant » du bilan est dorée aussi. **Objets clairs mouillés** : eau plus légère (le mouton blanc reste clair).
+- **Magasin** : la carte achetée reste sous le doigt. **Collection** : silhouettes tout de suite, vignettes préparées pendant le bilan.
+- **Page de l'atelier en anglais** : ne déborde plus à droite. Missions : le texte ne passe plus sous la croix. Dernières zones : halo uni.
+
 ## Réalisé — 0.31.3 (01/01/2027, première vidéo de la grande bêta de Jack)
 - **Étape finie = gros ✓ vert** (pastille agrandie qui « saute », ✓ à la place du « 100 % »). Étape laissée en route (cochon à 99 %) : pastille
   orange « ! » qui bat, et un message court une seule fois par étape, au premier coup de doigt de l'outil suivant.
