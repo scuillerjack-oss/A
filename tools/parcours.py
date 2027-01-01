@@ -252,7 +252,7 @@ def parcours(p, largeur, hauteur, nom, langue="fr"):
     page.screenshot(path=f"{OUT}/{nom}-09-commande-3.png")
     # Améliorations d'atelier (0.2.0) : on crédite des pièces de test, on achète tout, l'établi change.
     page.evaluate("() => { const e = __aNeuf.etat(); e.solde = 3000; e.boutique = 1; }")
-    page.click("#ouvrir-magasin"); page.wait_for_timeout(300)
+    page.click("#ouvrir-magasin"); page.wait_for_timeout(700)  # au-delà de la protection contre le double appui
     for a in ["lampe", "plante", "outils", "radio", "enseigne"]:
         page.click(f'button[data-atelier="{a}"]'); page.wait_for_timeout(120)
     e = page.evaluate("__aNeuf.etat()")
