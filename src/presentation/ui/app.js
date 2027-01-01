@@ -598,8 +598,8 @@ $("alerte-finir").addEventListener("click", () => {
 $("alerte-magasin").addEventListener("click", () => { audio.jouer("clic"); $("alerte").hidden = true; ouvrirMagasin(); });
 $("alerte-reporter").addEventListener("click", () => {
   if (!reporterCommande(etat)) return;
-  oublisVus.clear(); toastZonesVu.clear();
   incrustationsVues.clear(); // elle reviendra avec le même numéro : le message (et « Reporter ») doit réapparaître
+  oublisVus.clear(); toastZonesVu.clear();
   audio.jouer("clic");
   selection = premiereEtape();
   sauver();
