@@ -688,9 +688,9 @@ $("suivante").addEventListener("click", () => {
   if (!commandeSuivante(etat)) return;
   audio.jouer("clic");
   selection = premiereEtape();
-  sauver();
+  const sauve = sauver();
   changerVue("jeu");
-  document.dispatchEvent(new Event("a-neuf-commande-neuve")); // moment sûr pour une mise à jour en attente (maj.js)
+  if (sauve) document.dispatchEvent(new Event("a-neuf-commande-neuve")); // moment sûr pour une mise à jour en attente (maj.js)
 });
 
 // ---------- Pack Prestige (0.29.0) ----------

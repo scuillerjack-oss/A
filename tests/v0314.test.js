@@ -11,7 +11,7 @@ test("mise à jour : une commande toute neuve est un moment sûr, une commande e
   assert.equal(momentSur({ vue: "jeu", arrierePlan: false }), false);
   assert.equal(momentSur({ vue: "magasin", arrierePlan: false, neuve: true }), false);
   const app = lire("src/presentation/ui/app.js");
-  assert.match(app, /sauver\(\);\s*changerVue\("jeu"\);\s*document\.dispatchEvent\(new Event\("a-neuf-commande-neuve"\)\)/, "sauvegardé AVANT de recharger");
+  assert.match(app, /const sauve = sauver\(\);\s*changerVue\("jeu"\);\s*if \(sauve\) document\.dispatchEvent\(new Event\("a-neuf-commande-neuve"\)\)/, "sauvegardé AVANT de recharger");
   assert.match(lire("src/presentation/ui/maj.js"), /'a-neuf-commande-neuve', \(\) => appliquer\(true\)/);
 });
 

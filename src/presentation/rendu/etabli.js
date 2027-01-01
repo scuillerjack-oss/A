@@ -243,7 +243,7 @@ function teinteMoyenne(id, rare = false) {
     if (rare) dorer(g, id);
     const d = g.getImageData(0, 0, 80, 60).data;
     let total = 0, chaud = 0, n = 0;
-    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { total += .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; chaud += (d[i] + d[i + 1]) / 2 - d[i + 2]; n++; }
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { total += .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; chaud += Math.min(d[i], d[i + 1]) - d[i + 2]; /* rouge ET vert : ni les bruns ni les rouges */ n++; }
     if (n) k = { lum: total / n, jaune: chaud / n };
   } catch { /* canvas illisible : rendu habituel */ }
   luminosites.set(cle, k);
