@@ -399,6 +399,15 @@ Branche `mission/v0.9.0` (depuis `main` 0.8.0, ce5ad66).
 - La sauvegarde passe en lecture seule AVANT le chargement du module de tournage.
 - Le bloc « tournage » d'`app.js` est retiré du build Google Play (balises `/*TOURNAGE*/ … /*/TOURNAGE*/`, comme les blocs BETA).
 
+## Réalisé — 0.31.3 (01/01/2027, première vidéo de la grande bêta de Jack)
+- **Étape finie = gros ✓ vert** (pastille agrandie qui « saute », ✓ à la place du « 100 % »). Étape laissée en route (cochon à 99 %) : pastille
+  orange « ! » qui bat, et un message court une seule fois par étape, au premier coup de doigt de l'outil suivant.
+- **Poêle en fonte** : sale, mouillée et sèche se distinguent enfin (crasse terreuse claire, film d'eau clair). Mesuré sur les 130 objets :
+  c'était la seule vraiment noire ; les autres gardent leur rendu.
+- **Qualité graphique** : une pause du doigt (~1 s) était comptée comme un ralentissement et faisait baisser la qualité à tort. Corrigé. La qualité
+  commence en haute ; si le téléphone rame vraiment, elle descend d'un seul cran (« Moyenne »), doigt levé, sans message. Réglages :
+  Automatique / Haute / Moyenne / Légère.
+
 ## Réalisé — 0.31.2 (nuit du 31/12/2026, refus du consentement)
 - **« Refuser » = pubs NON personnalisées, au même rythme** (avant : plus aucune pub imposée, soit un avantage du Pack Prestige offert). Accord de
   Jack après vérification des règles de Google (mode « limited ads » prévu quand le joueur ne consent pas). Texte de la fenêtre corrigé FR et EN.

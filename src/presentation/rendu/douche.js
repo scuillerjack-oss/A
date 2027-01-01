@@ -8,7 +8,7 @@
 // Purement visuel : les règles de rinçage (surface.js) ne changent pas. Particules plafonnées, allégées en qualité réduite.
 import { eauGrise } from "./jet.js";
 
-const PLAFOND = { haute: 130, reduite: 40 };
+const PLAFOND = { haute: 130, moyenne: 85, reduite: 40 };
 const MAX_TYPE = { perle: 40, ruisselle: 30, brume: 10, mousse: 16 };
 
 // Débit visuel de la pomme par palier : nombre de gouttes en vol, ouverture du cône (part du rayon), vitesse.

@@ -48,7 +48,7 @@ export const FR = {
   "jeu.objet.fini": "{objet} à neuf ! Au suivant.",
   "jeu.peut.livrer": "Tout est à neuf ! Tu peux livrer.",
   "jeu.etape.suivante": "Étape suivante : {etape}. {aide}",
-  "jeu.qualite.reduite": "Qualité réduite pour plus de fluidité",
+  "jeu.etape.oubliee": "{etape} n’est pas tout à fait fini !",
   "jeu.stockage.plein": "Stockage du téléphone plein : progression non enregistrée",
 
   // Crasse incrustée
@@ -219,7 +219,8 @@ export const FR = {
   "reglages.qualite": "Qualité graphique",
   "reglages.qualite.auto": "Automatique",
   "reglages.qualite.haute": "Haute",
-  "reglages.qualite.reduite": "Réduite (téléphone modeste)",
+  "reglages.qualite.moyenne": "Moyenne",
+  "reglages.qualite.reduite": "Légère",
   "reglages.pub.perso": "Publicités personnalisées",
   "reglages.sans.pub": "Pack Prestige : accès de test",
   "prestige.titre": "Pack Prestige",

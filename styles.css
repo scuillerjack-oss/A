@@ -158,11 +158,21 @@ button { font: inherit; color: inherit; }
   display: grid; justify-items: center; gap: .15rem; color: #f0e3cc; font-size: .7rem; font-weight: 700; text-align: center;
 }
 .etapes .pastille {
-  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-  border: 2px solid rgba(240, 227, 204, .5); font-size: .8rem; color: #fff;
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid rgba(240, 227, 204, .5); font-size: .95rem; color: #fff;
 }
 .etapes li.suivante .pastille { border-color: var(--laiton); box-shadow: 0 0 0 3px rgba(217,169,63,.3); }
-.etapes li.validee .pastille { background: var(--sauge); border-color: #8cc4a5; }
+/* 0.31.3 (Jack : « le check vert en gros ») : étape finie = gros ✓ vert vif ; étape laissée en route = « ! » orange qui bat */
+.etapes li.validee .pastille { background: #2fa35f; border-color: #c9f2d8; font-size: 1.35rem; font-weight: 900; line-height: 1; }
+.etapes li.validee { color: #c9f2d8; }
+@media (max-height: 720px) { .etapes .pastille { width: 28px; height: 28px; } }
+.etapes li.vient .pastille { animation: valide .6s ease; }
+@keyframes valide { 0% { transform: scale(.6); } 45% { transform: scale(1.45); } 100% { transform: scale(1); } }
+.etapes li.oubliee .pastille { background: #e07b1f; border-color: #ffe0b8; font-size: 1.3rem; font-weight: 900; line-height: 1; animation: oubli 1s ease-in-out infinite; }
+.etapes li.oubliee { color: #ffcf94; }
+@keyframes oubli { 50% { transform: scale(1.14); box-shadow: 0 0 0 6px rgba(224, 123, 31, .35); } }
+@media (prefers-reduced-motion: reduce) { .etapes li.vient .pastille, .etapes li.oubliee .pastille { animation: none; } }
+.jauge-haut strong.faite { display: grid; place-items: center; width: 22px; height: 22px; margin: -3px 0; border-radius: 50%; background: #2fa35f; color: #fff; font-size: 1rem; line-height: 1; }
 .indice { color: #f4e6cd; font-size: .85rem; min-height: 2.4em; text-align: center; line-height: 1.25; }
 
 .outils { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
@@ -347,6 +357,7 @@ dialog .actions { margin-top: .8rem; }
   .commande h2 { font-size: 1rem; }
   .plateau { align-self: start; }
   .etapes { padding: .25rem; }
+  .etapes .pastille { width: 28px; height: 28px; }
   .indice { min-height: 2.2em; font-size: .78rem; }
   .outil canvas { width: 36px; height: 36px; }
   .bouton { min-height: 40px; padding: .45rem .6rem; }

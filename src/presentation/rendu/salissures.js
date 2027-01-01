@@ -25,9 +25,17 @@ const texturesSalete = new Map();
 // Texture de la saleté (0.5.1 : plus organique, moins « voile gris flou ») : plaques, grain fin, mouchetures sombres
 // et traînées. Elle colore la carte des taches (qui garde la forme et l'intensité exactes de la saleté).
 export const graineDuType = type => [...type].reduce((s, c) => (Math.imul(s, 31) + c.charCodeAt(0)) >>> 0, 7) % 100003;
-function textureSalete(type) {
-  if (texturesSalete.has(type)) return texturesSalete.get(type);
-  const { tache, sombre } = COULEURS_SALETE[type];
+// 0.31.3 : sur un objet sombre (voir noirceur), crasse terreuse claire et poussière claire, sinon elles ne se voient pas.
+const melange = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+export function couleursPour(type, noir = 0) {
+  const c = COULEURS_SALETE[type] ?? COULEURS_SALETE.boue, k = noir * .7;
+  if (!k) return c;
+  return { tache: melange(c.tache, [184, 148, 102], k), sombre: melange(c.sombre, [116, 84, 52], k), poussiere: melange(c.poussiere, [190, 178, 156], k) };
+}
+function textureSalete(type, noir = 0) {
+  const cle = noir ? `${type}|${Math.round(noir * 4)}` : type;
+  if (texturesSalete.has(cle)) return texturesSalete.get(cle);
+  const { tache, sombre } = couleursPour(type, noir ? Math.round(noir * 4) / 4 : 0);
   const w = 400, h = 300;
   const c = toile(w, h);
   const g = c.getContext("2d");
@@ -120,7 +128,7 @@ function textureSalete(type) {
       }
     }
   }
-  texturesSalete.set(type, c);
+  texturesSalete.set(cle, c);
   return c;
 }
 
@@ -154,13 +162,15 @@ function dessinerToiles(surface) {
 const DENSITE_CALQUE = 2;
 
 export class CoucheSalete {
-  constructor(surface, chemin, { qualite = "haute" } = {}) {
+  constructor(surface, chemin, { qualite = "haute", noir = 0 } = {}) {
+    this.noir = noir;
     this.surface = surface;
     this.chemin = chemin;
     this.qualite = qualite;
-    this.couleurs = COULEURS_SALETE[surface.props.salete] ?? COULEURS_SALETE.boue;
+    this.couleurs = couleursPour(surface.props.salete, noir);
+    this.couleurEau = melange([30, 78, 120], [158, 206, 236], noir); // objet sombre : film d'eau clair
     this.densiteVoile = TEXTILES.includes(surface.definition.matiere) ? 190 : 120;
-    this.texture = textureSalete(surface.props.salete in COULEURS_SALETE ? surface.props.salete : "boue");
+    this.texture = textureSalete(surface.props.salete in COULEURS_SALETE ? surface.props.salete : "boue", noir);
     this.cartes = {};
     for (const nom of ["tache", "eau", "voile", "mousse"]) {
       const c = toile(COLS, RANGS);
@@ -224,7 +234,7 @@ export class CoucheSalete {
     t[i] = tr; t[i + 1] = tg; t[i + 2] = tb;
     t[i + 3] = Math.min(255, c.tache * (this.surface.props.salete === "calcaire" ? 270 : 262));
     const e = this.cartes.eau.img.data;
-    e[i] = 30; e[i + 1] = 78; e[i + 2] = 120;
+    [e[i], e[i + 1], e[i + 2]] = this.couleurEau;
     e[i + 3] = Math.min(255, c.eau * 150);
     const v = this.cartes.voile.img.data;
     const [pr, pg, pb] = this.couleurs.poussiere;
@@ -358,9 +368,10 @@ export class CoucheSalete {
     ctx.drawImage(this.cartes.mousse.c, 0, 0, W, H);
     // humidité : assombrit et bleuit
     ctx.globalCompositeOperation = "multiply";
-    ctx.drawImage(this.cartes.eau.c, 0, 0, W, H);
+    ctx.globalAlpha = 1 - this.noir;
+    if (this.noir < 1) ctx.drawImage(this.cartes.eau.c, 0, 0, W, H);
     ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = .5;
+    ctx.globalAlpha = .5 + .25 * this.noir;
     ctx.drawImage(this.cartes.eau.c, 0, 0, W, H);
     ctx.globalAlpha = 1;
     // grains, bulles, gouttes

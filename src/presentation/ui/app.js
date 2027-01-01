@@ -39,7 +39,7 @@ import { appliquerHabillage, ongletsEvenements, carteRecompenseRue, afficherLign
 const languesTelephone = () => (navigator.languages?.length ? [...navigator.languages] : [navigator.language]);
 import { ORDRE, commandePrevue, programmeFini, catalogueRestaure } from "../../domain/programme.js";
 import { Scene } from "./scene.js";
-import { fondObjet, vignetteObjet, definirAmbiance } from "../rendu/etabli.js";
+import { fondObjet, noirceur, vignetteObjet, definirAmbiance } from "../rendu/etabli.js";
 import { PRESTIGE, ambianceDe, prochainePrestige, clientPrestige, nbCommandesPrestige } from "../../domain/prestige.js";
 import { installerPrestige } from "./prestige.js";
 import { cheminObjet } from "../rendu/objets.js";
@@ -144,12 +144,11 @@ const scene = new Scene($("surface"), {
   palier: palierSelection,
   article: () => articleEnMain(etat, selection),       // 0.15.0 : gamme × outil choisi × matière de l'objet
   instrument: () => instrumentChoisi(etat, selection),
-  onDebutGeste: trait => { fermerTiroir(); conseillerOutil(trait); },
+  onDebutGeste: trait => { fermerTiroir(); conseillerOutil(trait); prevenirOubli(); },
   onRestantes: () => { if (!toastZonesVu.has(`${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${selection}`)) { toastZonesVu.add(`${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${selection}`); $("indice").textContent = t("jeu.zones.restantes"); delete $("indice").dataset.rien; } },
   peutJouer: () => vue === "jeu" && !etat.livree && !document.querySelector("dialog[open]") && !tutoBloque(),
   qualiteAuto: () => etat.reglages.qualite === "auto",
   vibrer: ms => vibrer(etat.reglages.vibration, ms), // légère vibration continue du nettoyeur haute pression
-  onQualiteReduite: () => toast(t("jeu.qualite.reduite")),
   onProgres: m => afficherMesure(m),
   onEtape: (etape, m) => etapeValidee(etape, m),
   onFinGeste: trait => {
@@ -182,7 +181,7 @@ const scene = new Scene($("surface"), {
 });
 
 function qualiteEffective() {
-  return etat.reglages.qualite === "reduite" ? "reduite" : "haute";
+  return ["reduite", "moyenne"].includes(etat.reglages.qualite) ? etat.reglages.qualite : "haute"; // « auto » commence en haute
 }
 scene.regler({ qualite: qualiteEffective() });
 
@@ -495,6 +494,20 @@ function conseillerOutil(trait) {
   vibrer(etat.reglages.vibration, [10, 40, 10]);
 }
 
+// 0.31.3 : étape commencée mais pas finie, alors que le joueur tient déjà l'outil d'une étape suivante.
+function etapeOubliee(s, m) {
+  const ici = s.props.etapes.indexOf(selection);
+  return s.props.etapes.find((e, i) => i < ici && !m.etapes[e] && (m.progression?.[e] ?? 0) >= .5) ?? null;
+}
+const oublisVus = new Set();
+function prevenirOubli() {
+  const s = objetActif(etat), e = etapeOubliee(s, mesurer(s)), cle = `${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${e}`;
+  if (!e || e === commandeEnCours(etat).tenace?.outil && bloqueParIncrustation(s, etat.equipes[e]) || oublisVus.has(cle)) return; // une fois par étape
+  oublisVus.add(cle);
+  toast(t("jeu.etape.oubliee", { etape: nomEtape(e) }), 2600);
+  vibrer(etat.reglages.vibration, [10, 40, 10]);
+}
+
 function afficherMesure(m, tous = false) {
   const s = objetActif(etat);
   // 0.15.0 : la jauge montre l'étape de l'outil en main, mesurée cellule par cellule (100 % = tout est traité)
@@ -504,16 +517,21 @@ function afficherMesure(m, tous = false) {
   const auMieux = m.fini && m.limitee;
   const valeur = m.fini ? 100 : Math.floor((m.progression?.[etapeJauge] ?? 0) * 100);
   $("jauge-nom").textContent = auMieux ? t("jeu.resultat") : m.fini ? t("jeu.aneuf.jauge") : nomEtape(etapeJauge);
-  $("pourcentage").textContent = auMieux ? "✓" : pourcent(valeur);
+  // 0.31.3 (vidéo de Jack : cochon laissé à 99 % sans le voir) : étape finie = gros ✓ vert, plus un simple « 100 % »
+  const faite = m.fini || Boolean(m.etapes[etapeJauge]);
+  $("pourcentage").textContent = faite ? "✓" : pourcent(Math.min(99, valeur));
+  $("pourcentage").classList.toggle("faite", faite);
   $("proprete").style.width = `${valeur}%`;
   $("proprete").classList.toggle("fini", m.fini || valeur >= 100);
   $("proprete").dataset.etape = m.fini ? "fini" : etapeJauge;
   const suivante = etapeSuivante(s, m);
+  const oubliee = etapeOubliee(s, m);
   for (const li of $("etapes").children) {
     const ok = m.etapes[li.dataset.etape];
+    li.classList.toggle("oubliee", li.dataset.etape === oubliee);
     li.classList.toggle("validee", ok);
     li.classList.toggle("suivante", li.dataset.etape === suivante);
-    li.firstElementChild.textContent = ok ? "✓" : s.props.etapes.indexOf(li.dataset.etape) + 1;
+    li.firstElementChild.textContent = ok ? "✓" : li.dataset.etape === oubliee ? "!" : s.props.etapes.indexOf(li.dataset.etape) + 1;
   }
   for (const b of $("outils").children) b.classList.toggle("conseille", b.dataset.outil === suivante && b.dataset.outil !== selection);
   [...$("objets").children].forEach((b, i) => {
@@ -526,6 +544,8 @@ function afficherMesure(m, tous = false) {
 }
 
 function etapeValidee(etape, m) {
+  const puce = [...$("etapes").children].find(li => li.dataset.etape === etape);
+  if (puce) { puce.classList.remove("vient"); void puce.offsetWidth; puce.classList.add("vient"); } // le ✓ grossit un instant
   audio.jouer("etape");
   vibrer(etat.reglages.vibration, 15);
   const s = objetActif(etat);
@@ -780,7 +800,7 @@ function imageSurface(surface) {
   const g = c.getContext("2d");
   g.scale(2, 2);
   g.drawImage(fondObjet(surface.id, etat.atelier, surface.rare), 0, 0, W, H);
-  new CoucheSalete(surface, cheminObjet(surface.id)).dessiner(g);
+  new CoucheSalete(surface, cheminObjet(surface.id), { noir: noirceur(surface.id) }).dessiner(g);
   return c;
 }
 
