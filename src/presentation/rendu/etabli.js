@@ -225,19 +225,21 @@ export function fondObjet(id, decor = [], rare = false) {
 // (noir). Mesuré sur les 130 objets : seuls les
 // vraiment noirs en ont besoin (les bruns et bleus foncés se lisent mieux avec le rendu habituel). Sur un objet noir, l'eau et la crasse foncées ne se voient pas : CoucheSalete les éclaircit d'autant.
 const sombres = new Map();
-export function noirceur(id) {
-  if (sombres.has(id)) return sombres.get(id);
+export function noirceur(id, rare = false) {
+  const cle = `${id}|${rare ? "or" : ""}`;
+  if (sombres.has(cle)) return sombres.get(cle);
   let k = 0;
   try {
     const c = toile(80, 60), g = c.getContext("2d");
     g.scale(80 / W, 60 / H);
     peindreObjet(g, id, null);
+    if (rare) dorer(g, id);
     const d = g.getImageData(0, 0, 80, 60).data;
     let total = 0, n = 0;
     for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { total += .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; n++; }
-    if (n) k = Math.min(1, Math.max(0, (74 - total / n) / 12));
+    if (n) k = Math.min(1, Math.max(0, (70 - total / n) / 9));
   } catch { /* canvas illisible : rendu habituel */ }
-  sombres.set(id, k);
+  sombres.set(cle, k);
   return k;
 }
 

@@ -144,7 +144,7 @@ const scene = new Scene($("surface"), {
   palier: palierSelection,
   article: () => articleEnMain(etat, selection),       // 0.15.0 : gamme × outil choisi × matière de l'objet
   instrument: () => instrumentChoisi(etat, selection),
-  onDebutGeste: trait => { fermerTiroir(); conseillerOutil(trait); prevenirOubli(); },
+  onDebutGeste: trait => { fermerTiroir(); if (!conseillerOutil(trait)) prevenirOubli(); }, // un seul message à la fois
   onRestantes: () => { if (!toastZonesVu.has(`${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${selection}`)) { toastZonesVu.add(`${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${selection}`); $("indice").textContent = t("jeu.zones.restantes"); delete $("indice").dataset.rien; } },
   peutJouer: () => vue === "jeu" && !etat.livree && !document.querySelector("dialog[open]") && !tutoBloque(),
   qualiteAuto: () => etat.reglages.qualite === "auto",
@@ -492,6 +492,7 @@ function conseillerOutil(trait) {
     ? t("outil.deconseille", { de: instrumentDe(trait.article.instrument), matiere, le: instrumentLe(conseil) })
     : t("outil.deconseille.seul", { outil: nomInstrument(trait.article.instrument), matiere }), 3600);
   vibrer(etat.reglages.vibration, [10, 40, 10]);
+  return true;
 }
 
 // 0.31.3 : étape commencée mais pas finie, alors que le joueur tient déjà l'outil d'une étape suivante.
@@ -502,7 +503,7 @@ function etapeOubliee(s, m) {
 const oublisVus = new Set();
 function prevenirOubli() {
   const s = objetActif(etat), e = etapeOubliee(s, mesurer(s)), cle = `${etat.numero}-${etat.prestige ?? ""}-${etat.actif}-${e}`;
-  if (!e || e === commandeEnCours(etat).tenace?.outil && bloqueParIncrustation(s, etat.equipes[e]) || oublisVus.has(cle)) return; // une fois par étape
+  if (!e || oublisVus.has(cle)) return; // une fois par étape
   oublisVus.add(cle);
   toast(t("jeu.etape.oubliee", { etape: nomEtape(e) }), 2600);
   vibrer(etat.reglages.vibration, [10, 40, 10]);
@@ -597,6 +598,7 @@ $("alerte-finir").addEventListener("click", () => {
 $("alerte-magasin").addEventListener("click", () => { audio.jouer("clic"); $("alerte").hidden = true; ouvrirMagasin(); });
 $("alerte-reporter").addEventListener("click", () => {
   if (!reporterCommande(etat)) return;
+  oublisVus.clear(); toastZonesVu.clear();
   incrustationsVues.clear(); // elle reviendra avec le même numéro : le message (et « Reporter ») doit réapparaître
   audio.jouer("clic");
   selection = premiereEtape();
@@ -800,7 +802,7 @@ function imageSurface(surface) {
   const g = c.getContext("2d");
   g.scale(2, 2);
   g.drawImage(fondObjet(surface.id, etat.atelier, surface.rare), 0, 0, W, H);
-  new CoucheSalete(surface, cheminObjet(surface.id), { noir: noirceur(surface.id) }).dessiner(g);
+  new CoucheSalete(surface, cheminObjet(surface.id), { noir: noirceur(surface.id, surface.rare) }).dessiner(g);
   return c;
 }
 

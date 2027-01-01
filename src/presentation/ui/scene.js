@@ -17,7 +17,7 @@ import { dessinerDouche, PluieDouce, pommeDouche, VIBRATION_JET } from "../rendu
 
 export const IMAGE_PULSATION_MS = 66; // ≈ 15 i/s
 export const DENSITES = { haute: 2, moyenne: 1.5, reduite: 1 }; // finesse du dessin selon la qualité
-export const LENT_MS = 30; // sous ≈ 33 images par seconde, le nettoyage saccade
+export const LENT_MS = 36; // sous ≈ 28 images par seconde (un téléphone bridé à 30 ne compte pas comme lent)
 
 // 0.17.0 : mouvement de la vignette pendant le geste. Brosses : vibration rapide ; chiffons, éponge, serviette, cire :
 // petits cercles d'essuyage ; plumeau : balancement ; sèche-cheveux, soufflette, aspirateur à main : léger tremblement
@@ -68,7 +68,7 @@ export class Scene {
       this.qualite = qualite;
       this.particules.actif = qualite !== "reduite";
       this.eau.qualite = this.pluie.qualite = qualite;
-      if (this.surface) this.couche = new CoucheSalete(this.surface, cheminObjet(this.surface.id), { qualite, noir: noirceur(this.surface.id) });
+      if (this.surface) this.couche = new CoucheSalete(this.surface, cheminObjet(this.surface.id), { qualite, noir: noirceur(this.surface.id, this.surface.rare) });
       this.dimensionner(true);
     }
   }
@@ -76,7 +76,7 @@ export class Scene {
   charger(surface) {
     this.terminerGeste();
     this.surface = surface;
-    this.couche = new CoucheSalete(surface, cheminObjet(surface.id), { qualite: this.qualite, noir: noirceur(surface.id) });
+    this.couche = new CoucheSalete(surface, cheminObjet(surface.id), { qualite: this.qualite, noir: noirceur(surface.id, surface.rare) });
     this.particules.liste = [];
     this.eau.vider();
     this.pluie.vider();
@@ -148,6 +148,7 @@ export class Scene {
   }
 
   dimensionner(force = false) {
+    if (this.aAlleger) this.terminerGeste(); // la baisse en attente d'abord, sinon ancienne densité
     const { width, height } = this.canvas.getBoundingClientRect();
     if (!width || !height) return;
     const densite = Math.min(window.devicePixelRatio || 1, DENSITES[this.qualite] ?? 2);
