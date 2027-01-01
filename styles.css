@@ -733,3 +733,9 @@ html[data-ambiance="nuit"] .recompense-evenement { color: var(--encre); }
 @media (orientation: landscape) and (max-width: 760px) { .famille .article .nom { font-size: .68rem; } }
 .bilan-jour { margin-top: -.35rem; font-size: .88rem; }
 #r-confidentialite { color: inherit; }
+
+/* 0.31.4 (vidéo de Jack) : un mot long du titre (« neighbourhood ») dans la police du téléphone élargissait toute la page */
+.ecran-carte > .carte { grid-template-columns: minmax(0, 1fr); }
+.ecran-carte .entete-carte h2 { overflow-wrap: anywhere; }
+#titre-rue { font-size: clamp(1.1rem, 5.6vw, 1.5rem); line-height: 1.15; }
+#commande-du-jour { padding-right: 3rem; }

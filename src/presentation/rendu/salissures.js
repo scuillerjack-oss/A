@@ -162,13 +162,14 @@ function dessinerToiles(surface) {
 const DENSITE_CALQUE = 2;
 
 export class CoucheSalete {
-  constructor(surface, chemin, { qualite = "haute", noir = 0 } = {}) {
+  constructor(surface, chemin, { qualite = "haute", noir = 0, clair = 0, jaune = 0 } = {}) {
     this.noir = noir;
+    this.clair = clair;
     this.surface = surface;
     this.chemin = chemin;
     this.qualite = qualite;
     this.couleurs = couleursPour(surface.props.salete, noir);
-    this.couleurEau = melange([30, 78, 120], [158, 206, 236], noir); // objet sombre : film d'eau clair
+    this.couleurEau = noir ? melange([30, 78, 120], [158, 206, 236], noir) : melange(melange([30, 78, 120], [66, 124, 176], clair), [104, 100, 112], jaune); // objet sombre : film d'eau clair
     this.densiteVoile = TEXTILES.includes(surface.definition.matiere) ? 190 : 120;
     this.texture = textureSalete(surface.props.salete in COULEURS_SALETE ? surface.props.salete : "boue", noir);
     this.cartes = {};
@@ -368,10 +369,10 @@ export class CoucheSalete {
     ctx.drawImage(this.cartes.mousse.c, 0, 0, W, H);
     // humidité : assombrit et bleuit
     ctx.globalCompositeOperation = "multiply";
-    ctx.globalAlpha = 1 - this.noir;
+    ctx.globalAlpha = 1 - this.noir - .35 * this.clair;
     if (this.noir < 1) ctx.drawImage(this.cartes.eau.c, 0, 0, W, H);
     ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = .5 + .25 * this.noir;
+    ctx.globalAlpha = .5 + .25 * this.noir - .22 * this.clair;
     ctx.drawImage(this.cartes.eau.c, 0, 0, W, H);
     ctx.globalAlpha = 1;
     // grains, bulles, gouttes

@@ -38,7 +38,8 @@ test("dessins : aucune marque réelle écrite sur un objet (la malle portait le 
 test("collection : seules les vignettes proches de l'écran sont peintes (100 objets), silhouettes simples pour les inconnus", () => {
   const app = lire("src/presentation/ui/app.js");
   assert.match(app, /new IntersectionObserver/);
-  assert.match(app, /if \(!fiche\) \{[\s\S]{0,140}g\.fill\(cheminObjet\(id\), "evenodd"\)/);
+  // 0.31.4 : la silhouette est tracée pour tous, tout de suite ; un objet inconnu n'est jamais envoyé à la peinture détaillée
+  assert.match(app, /g\.fill\(cheminObjet\(id\), "evenodd"\);\s*if \(!fiche\) \{[^}]*\} else if \(guetteur\)/);
 });
 
 test("politique de confidentialité accessible dans l'appli Google Play (réglages, hors blocs de bêta), avec un retour au jeu", () => {

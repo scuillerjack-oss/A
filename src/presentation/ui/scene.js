@@ -5,7 +5,7 @@
 import { W, H, preparerTrait, tampon, prolonger, mesurer, cellulesRestantes, finirEtape } from "../../domain/surface.js";
 import { pointImpact } from "../../domain/outils.js";
 import { limite } from "../../domain/util.js";
-import { fondObjet, noirceur } from "../rendu/etabli.js";
+import { fondObjet, reglagesEau } from "../rendu/etabli.js";
 import { cheminObjet } from "../rendu/objets.js";
 import { CoucheSalete, COULEURS_SALETE } from "../rendu/salissures.js";
 import { Particules } from "../rendu/particules.js";
@@ -68,7 +68,7 @@ export class Scene {
       this.qualite = qualite;
       this.particules.actif = qualite !== "reduite";
       this.eau.qualite = this.pluie.qualite = qualite;
-      if (this.surface) this.couche = new CoucheSalete(this.surface, cheminObjet(this.surface.id), { qualite, noir: noirceur(this.surface.id, this.surface.rare) });
+      if (this.surface) this.couche = new CoucheSalete(this.surface, cheminObjet(this.surface.id), { qualite, ...reglagesEau(this.surface.id, this.surface.rare) });
       this.dimensionner(true);
     }
   }
@@ -76,7 +76,7 @@ export class Scene {
   charger(surface) {
     this.terminerGeste();
     this.surface = surface;
-    this.couche = new CoucheSalete(surface, cheminObjet(surface.id), { qualite: this.qualite, noir: noirceur(surface.id, surface.rare) });
+    this.couche = new CoucheSalete(surface, cheminObjet(surface.id), { qualite: this.qualite, ...reglagesEau(surface.id, surface.rare) });
     this.particules.liste = [];
     this.eau.vider();
     this.pluie.vider();
@@ -106,6 +106,8 @@ export class Scene {
     for (const c of this.restantes) { ctx.moveTo(c.x + r + 3, c.y); ctx.arc(c.x, c.y, r + 3, 0, Math.PI * 2); }
     ctx.fillStyle = `rgba(255, 221, 120, ${.07 + .09 * k})`;
     ctx.fill();
+    // 0.31.4 : grande zone = halo uni (les anneaux qui se chevauchent faisaient un grillage)
+    if (this.restantes.length > 14) { ctx.fill(); ctx.restore(); return true; }
     ctx.beginPath();
     for (const c of this.restantes) { ctx.moveTo(c.x + r, c.y); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); }
     ctx.lineWidth = 1.1;
